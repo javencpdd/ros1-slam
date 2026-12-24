@@ -1,0 +1,124 @@
+digraph system_landscape {
+  graph [rankdir=TB, nodesep=0.32, ranksep=0.55, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.3, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.2,
+        margin="0.11,0.06", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=8.7, color="#64748b", arrowsize=0.62, penwidth=1.1];
+
+  subgraph cluster_actor {
+    label="① 操作者 / 主机面"; fontsize=10.4; fontcolor="#475569"; color="#fde68a"; style="rounded,dashed"; margin=12;
+    ls_operator [id="ls_operator", label="操作者 / 开发者", shape=box3d, fillcolor="#fef3c7", color="#d97706"];
+    ls_console_ui [id="ls_console_ui", label="Console UI\n:8780 页面 / 场景选择", fillcolor="#e0f2fe", color="#0284c7"];
+    ls_console_agent [id="ls_console_agent", label="Console agent\n白名单启停 / 只读 ROS\nhost-only", fillcolor="#e0f2fe", color="#0284c7"];
+    ls_web [id="ls_web", label="web/ 官网 / 文档面\nhost-only", fillcolor="#e0f2fe", color="#0284c7"];
+  }
+
+  subgraph cluster_runtime {
+    label="② ROS1-SLAM 运行系统"; fontsize=10.4; fontcolor="#475569"; color="#bbf7d0"; style="rounded,dashed"; margin=14;
+
+    subgraph cluster_orch {
+      label="编排 / 装配"; fontsize=9.8; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=9;
+      ls_bt [id="ls_bt", label="nav_bt\nBT 任务顺序 / 取消 / 恢复\n唯一目标序列所有者", fillcolor="#dcfce7", color="#16a34a"];
+      ls_platform [id="ls_platform", label="nav_platform\nmanifest / graph / app\nAssembly / ProcessRunner\n执行域与身份守卫", fillcolor="#dcfce7", color="#16a34a"];
+      ls_task_tools [id="ls_task_tools", label="task_tools\n位点录制 / 步态/UDP 封装\n不在导航运行链", fillcolor="#f1f5f9", color="#94a3b8", style="rounded,filled,dashed"];
+    }
+
+    subgraph cluster_perception {
+      label="感知 / 建图 / 定位"; fontsize=9.8; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=9;
+      ls_sensors [id="ls_sensors", label="drivers / sensors\nMid360 / IMU / qnx2ros", fillcolor="#e0f2fe", color="#0284c7"];
+      ls_lio [id="ls_lio", label="mapping\nSuper-LIO（默认）\nFaster-LIO（显式对比）", fillcolor="#dbeafe", color="#2563eb"];
+      ls_localization [id="ls_localization", label="localization\nMCL 3DL / HDL 承载\nNDT odom monitor", fillcolor="#dbeafe", color="#2563eb"];
+      ls_perception [id="ls_perception", label="perception\n障碍 / 语义 / 高程桥", fillcolor="#dbeafe", color="#2563eb"];
+    }
+
+    subgraph cluster_planning {
+      label="规划 / 跟踪"; fontsize=9.8; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=9;
+      ls_global [id="ls_global", label="全局规划\nSupport A*（默认）\nPCT 多层 tomogram（实验）", fillcolor="#dcfce7", color="#16a34a"];
+      ls_local [id="ls_local", label="局部规划\nLocal Native（默认）\nSCAN（可选 local 角色）", fillcolor="#dcfce7", color="#16a34a"];
+      ls_tracking [id="ls_tracking", label="tracking / local_motion\ntrack_segment / cmd3d / pose_mux", fillcolor="#dcfce7", color="#16a34a"];
+    }
+
+    subgraph cluster_safety {
+      label="安全 / 执行"; fontsize=9.8; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=9;
+      ls_safety [id="ls_safety", label="navigation_safety\n唯一 /cmd_vel 写者\nmux / supervisor / safety_core", fillcolor="#fef3c7", color="#d97706"];
+      ls_robots [id="ls_robots", label="robots/bringup + carriers\nmode_*.launch / Gazebo carrier\nLite3 边界 / 步态", fillcolor="#fef3c7", color="#d97706"];
+    }
+
+    subgraph cluster_data {
+      label="契约 / 地图 / 数据"; fontsize=9.8; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=9;
+      ls_interfaces [id="ls_interfaces", label="navigation/interfaces\nmap/task/robot/route schema\n消息与校验器", fillcolor="#ede9fe", color="#7c3aed"];
+      ls_maps [id="ls_maps", label="maps\nnav_maps 注册/版本/摘要\nmap_service 查询/缓存/增量", fillcolor="#ede9fe", color="#7c3aed"];
+      ls_trav [id="ls_trav", label="traversability 能力视图\nprofile + policy → view\n（可选，默认未接）", fillcolor="#fef2f2", color="#dc2626"];
+      ls_data [id="ls_data", label="data/maps\nregistry / PCD / support_map\nhost-local 数据面", fillcolor="#f1f5f9", color="#94a3b8"];
+    }
+  }
+
+  subgraph cluster_sim {
+    label="③ 仿真分仓"; fontsize=10.4; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=12;
+    ls_sim [id="ls_sim", label="subprojects/simulation\nsimulation / gazebo_sim\nworlds / assets / Mid360 插件", fillcolor="#e0f2fe", color="#0284c7"];
+    ls_mujoco [id="ls_mujoco", label="MuJoCo 资产 / 专项驱动\nlocomotion_lab（只读资产）", fillcolor="#f1f5f9", color="#94a3b8"];
+  }
+
+  subgraph cluster_build {
+    label="④ 构建 / 发布 / 证据"; fontsize=10.4; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=12;
+    ls_build [id="ls_build", label="tooling/build\nprofiles: robot / x86_sim\ntarget_workspace plan/build", fillcolor="#f5f3ff", color="#a855f7"];
+    ls_docker [id="ls_docker", label="docker/\nbuilder + runtime + sim-viz\nROS1 Noetic 容器", fillcolor="#f5f3ff", color="#a855f7"];
+    ls_ws [id="ls_ws", label="workspaces/navigation/<target>/<abi>/<key>\ninstall.ready / identity.json", fillcolor="#f5f3ff", color="#a855f7"];
+    ls_verify [id="ls_verify", label="verification + scripts/verify\ncatalog / runner / gates\ninstall guard", fillcolor="#ecfdf5", color="#16a34a"];
+    ls_evidence [id="ls_evidence", label="note/进度 + L1 报告\n验收证据 / 失败原件", fillcolor="#ecfdf5", color="#16a34a"];
+  }
+
+  subgraph cluster_ext {
+    label="⑤ 外部依赖 / 环境"; fontsize=10.4; fontcolor="#475569"; color="#e2e8f0"; style="rounded,dashed"; margin=12;
+    ls_ros [id="ls_ros", label="ROS1 Noetic", fillcolor="#f1f5f9", color="#94a3b8"];
+    ls_gazebo [id="ls_gazebo", label="Gazebo / gzserver", fillcolor="#f1f5f9", color="#94a3b8"];
+    ls_hw [id="ls_hw", label="Lite3 机器人\nMid360 / IMU / 底盘", shape=box3d, fillcolor="#f1f5f9", color="#94a3b8"];
+    ls_upstream [id="ls_upstream", label="第三方算法原件\nSuper-LIO / Faster-LIO\nHDL / NDT / SCAN 上游", fillcolor="#f1f5f9", color="#94a3b8"];
+  }
+
+  ls_retired [id="ls_retired", shape=note, label="已退役（2026-12-22）：\nFAR / far_planner / visibility_graph_msg\nscan_bt_nav / scan_far_sim / scan_bt_bridge / far_scan_bridge\n不再作为当前系统入口", fillcolor="#fff1f2", color="#dc2626", fontsize=9.3];
+  ls_host_note [id="ls_host_note", shape=note, label="host-only：web/、console/、data/console/\n不进 Lite3/M20 target 或机器人镜像", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.3];
+
+  ls_operator -> ls_console_ui [label="使用"];
+  ls_operator -> ls_web [label="文档"];
+  ls_console_ui -> ls_console_agent [label="HTTP :8780"];
+  ls_console_agent -> ls_sim [label="白名单启停", style=dashed];
+  ls_console_agent -> ls_ros [label="只读订阅 / 任务下发", style=dashed];
+
+  ls_sim -> ls_gazebo [label="world / 传感"];
+  ls_gazebo -> ls_sensors [label="仿真传感器"];
+  ls_hw -> ls_sensors [label="真实传感器"];
+  ls_sensors -> ls_lio [label="点云 / IMU"];
+  ls_lio -> ls_localization [label="odom / TF"];
+  ls_lio -> ls_perception [label="点云 / 地形"];
+  ls_perception -> ls_local [label="障碍 / 高程"];
+  ls_localization -> ls_global [label="pose"];
+  ls_localization -> ls_local [label="pose / 心跳"];
+  ls_maps -> ls_global [label="support_map"];
+  ls_interfaces -> ls_global [label="map/route 契约", style=dashed];
+  ls_interfaces -> ls_safety [label="安全契约", style=dashed];
+  ls_trav -> ls_local [label="可选 view", style=dashed, color="#dc2626"];
+  ls_trav -> ls_global [label="可选 view", style=dashed, color="#dc2626"];
+
+  ls_bt -> ls_global [label="RequestPath"];
+  ls_global -> ls_local [label="Path → path_goal"];
+  ls_local -> ls_tracking [label="轨迹 / 命令"];
+  ls_tracking -> ls_safety [label="候选速度"];
+  ls_safety -> ls_robots [label="/cmd_vel 唯一出口"];
+  ls_robots -> ls_hw [label="UDP / 步态"];
+  ls_robots -> ls_gazebo [label="仿真 carrier", style=dashed];
+  ls_platform -> ls_bt [label="装配 / 启动", style=dashed];
+  ls_platform -> ls_safety [label="装配 / 预检", style=dashed];
+
+  ls_build -> ls_ws [label="生成代际"];
+  ls_docker -> ls_build [label="builder 调用", style=dashed];
+  ls_ws -> ls_ros [label="安装态运行"];
+  ls_verify -> ls_platform [label="catalog / regression", style=dashed];
+  ls_verify -> ls_safety [label="verify / guard", style=dashed];
+  ls_verify -> ls_evidence [label="证据"];
+  ls_evidence -> ls_verify [label="失败原件 / 基线", style=dashed];
+  ls_docker -> ls_gazebo [label="容器运行"];
+  ls_upstream -> ls_lio [label="原件", style=dashed];
+  ls_upstream -> ls_localization [label="原件", style=dashed];
+  ls_mujoco -> ls_robots [label="专项驱动", style=dashed];
+}

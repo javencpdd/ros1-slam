@@ -1,0 +1,91 @@
+digraph system_layers {
+  graph [rankdir=TB, nodesep=0.30, ranksep=0.50, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.25, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.0,
+        margin="0.10,0.055", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=8.5, color="#64748b", arrowsize=0.62, penwidth=1.1];
+
+  subgraph cluster_ly_contracts {
+    label="契约 / 数据面"; fontsize=10.2; fontcolor="#475569"; color="#ddd6fe"; style="rounded,dashed"; margin=12;
+    ly_interfaces [id="ly_interfaces", label="navigation/interfaces\nmap/task/robot/route schema\nmsgs + validator", fillcolor="#ede9fe", color="#7c3aed"];
+    ly_maps      [id="ly_maps",      label="navigation/maps\nnav_maps 注册/版本/摘要\nmap_service 查询/缓存/增量", fillcolor="#ede9fe", color="#7c3aed"];
+    ly_data      [id="ly_data",      label="data/maps + registry\nPCD / support_map / views\nhost-local", fillcolor="#f1f5f9", color="#94a3b8"];
+  }
+
+  subgraph cluster_ly_common {
+    label="公共算法底座"; fontsize=10.2; fontcolor="#475569"; color="#bbf7d0"; style="rounded,dashed"; margin=12;
+    ly_geometry [id="ly_geometry", label="common/geometry\n格索引 / RLE / support_map", fillcolor="#dcfce7", color="#16a34a"];
+    ly_pose     [id="ly_pose",     label="common/pose_safety\n位姿/时钟/命令适配", fillcolor="#dcfce7", color="#16a34a"];
+    ly_traj     [id="ly_traj",     label="common/trajectory_validation\n支撑/净空/运动学检查", fillcolor="#dcfce7", color="#16a34a"];
+    ly_trav     [id="ly_trav",     label="common/traversability\nprofile+policy → view\n静态/实时评价", fillcolor="#fef2f2", color="#dc2626"];
+    ly_motion   [id="ly_motion",   label="common/local_motion\ncmd3d / 仲裁适配", fillcolor="#dcfce7", color="#16a34a"];
+  }
+
+  subgraph cluster_ly_algo {
+    label="算法域"; fontsize=10.2; fontcolor="#475569"; color="#bfdbfe"; style="rounded,dashed"; margin=12;
+    ly_mapping [id="ly_mapping", label="algorithms/mapping\nsuper_lio / faster_lio / pcd2grid", fillcolor="#dbeafe", color="#2563eb"];
+    ly_loc     [id="ly_loc",     label="algorithms/localization\nmcl_3dl / HDL / ndt_odom_monitor", fillcolor="#dbeafe", color="#2563eb"];
+    ly_perc    [id="ly_perc",    label="algorithms/perception\nperception / semantic", fillcolor="#dbeafe", color="#2563eb"];
+    ly_global  [id="ly_global",  label="algorithms/planning/global\nsupport（默认） / pct（实验）", fillcolor="#dcfce7", color="#16a34a"];
+    ly_local   [id="ly_local",   label="algorithms/planning/local\nlocal_native（默认） / scan + scan_planner", fillcolor="#dcfce7", color="#16a34a"];
+    ly_track   [id="ly_track",   label="algorithms/tracking\ntracking / 轨迹切片", fillcolor="#dcfce7", color="#16a34a"];
+  }
+
+  subgraph cluster_ly_platform {
+    label="平台域"; fontsize=10.2; fontcolor="#475569"; color="#bbf7d0"; style="rounded,dashed"; margin=12;
+    ly_navplatform [id="ly_navplatform", label="platform/nav_platform\nassembly / runtime / adapters\ncontracts / regression", fillcolor="#dcfce7", color="#16a34a"];
+    ly_bt          [id="ly_bt",          label="platform/nav_bt\nBT 树 / goal / stop", fillcolor="#dcfce7", color="#16a34a"];
+    ly_safety      [id="ly_safety",      label="platform/navigation_safety\nmux / supervisor / safety_core", fillcolor="#fef3c7", color="#d97706"];
+    ly_tasks       [id="ly_tasks",       label="platform/task_tools\n位点录制 / UDP 封装", fillcolor="#f1f5f9", color="#94a3b8"];
+  }
+
+  subgraph cluster_ly_robots {
+    label="机器人域"; fontsize=10.2; fontcolor="#475569"; color="#fde68a"; style="rounded,dashed"; margin=12;
+    ly_robots [id="ly_robots", label="robots/drivers + bringup\n驱动 / mode_*.launch / carrier", fillcolor="#fef3c7", color="#d97706"];
+    ly_cap    [id="ly_cap",    label="robots/capability\nrobot.v2 / 能力查询", fillcolor="#fef3c7", color="#d97706"];
+    ly_gait   [id="ly_gait",   label="robots/gait + calibration\n步态 / 标定 / 外参", fillcolor="#fef3c7", color="#d97706"];
+  }
+
+  ly_sim     [id="ly_sim",     label="subprojects/simulation\nGazebo / carrier / worlds / Mid360 插件", fillcolor="#e0f2fe", color="#0284c7"];
+  ly_console [id="ly_console", label="subprojects/console\nagent :8780 / UI / scenarios\nhost-only", fillcolor="#e0f2fe", color="#0284c7"];
+  ly_build   [id="ly_build",   label="tooling/build + docker\ntarget_workspace / profiles\nbuilder / runtime / sim-viz", fillcolor="#f5f3ff", color="#a855f7"];
+  ly_ws      [id="ly_ws",      label="workspaces/navigation/<target>/<abi>/<key>\ninstall.ready / identity", fillcolor="#f5f3ff", color="#a855f7"];
+  ly_verify  [id="ly_verify",  label="navigation/verification + scripts/verify\ncatalog / runner / gates / install guard", fillcolor="#ecfdf5", color="#16a34a"];
+  ly_evidence[id="ly_evidence",label="note/进度 + L1 报告\n证据 / 失败原件 / 台账", fillcolor="#ecfdf5", color="#16a34a"];
+
+  ly_interfaces -> ly_maps [label="map/route"];
+  ly_interfaces -> ly_global [label="schema", style=dashed];
+  ly_interfaces -> ly_safety [label="safety", style=dashed];
+  ly_maps -> ly_global [label="support_map"];
+  ly_data -> ly_maps [label="registry / PCD"];
+  ly_geometry -> ly_global [label="格集"];
+  ly_geometry -> ly_local [label="格集/扫掠"];
+  ly_pose -> ly_local [label="pose/clock"];
+  ly_traj -> ly_local [label="checker"];
+  ly_trav -> ly_global [label="可选 view", style=dashed, color="#dc2626"];
+  ly_trav -> ly_local [label="可选 view", style=dashed, color="#dc2626"];
+  ly_mapping -> ly_loc [label="odom/TF"];
+  ly_mapping -> ly_global [label="cloud/terrain", style=dashed];
+  ly_loc -> ly_global [label="pose"];
+  ly_loc -> ly_local [label="pose"];
+  ly_perc -> ly_local [label="obstacles"];
+  ly_global -> ly_bt [label="Path", style=dashed];
+  ly_local -> ly_track [label="trajectory"];
+  ly_track -> ly_safety [label="candidate cmd"];
+  ly_navplatform -> ly_bt [label="assembly"];
+  ly_navplatform -> ly_safety [label="preflight"];
+  ly_bt -> ly_robots [label="mission"];
+  ly_safety -> ly_robots [label="/cmd_vel"];
+  ly_robots -> ly_sim [label="Gazebo entry", style=dashed];
+  ly_cap -> ly_local [label="profile (prohibited)", style=dashed];
+  ly_gait -> ly_robots [label="gait/calib"];
+
+  ly_build -> ly_ws [label="build"];
+  ly_sim -> ly_build [label="x86_sim extra source"];
+  ly_build -> ly_sim [label="Docker context", style=dashed];
+  ly_ws -> ly_robots [label="install runtime", style=dashed];
+  ly_verify -> ly_robots [label="gates/regression", style=dashed];
+  ly_verify -> ly_evidence [label="reports"];
+  ly_console -> ly_sim [label="whitelist stacks", style=dashed];
+  ly_console -> ly_evidence [label="run logs", style=dashed];
+}

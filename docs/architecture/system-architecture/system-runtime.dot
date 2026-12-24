@@ -1,0 +1,82 @@
+digraph system_runtime {
+  graph [rankdir=TB, nodesep=0.32, ranksep=0.42, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.25, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.0,
+        margin="0.10,0.055", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=8.5, color="#64748b", arrowsize=0.62, penwidth=1.1];
+
+  subgraph cluster_rt_sensor {
+    label="① 传感器 / 输入"; fontsize=10.0; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=10;
+    rt_mid360 [id="rt_mid360", label="Mid360 / Livox\n点云 + IMU", fillcolor="#e0f2fe", color="#0284c7"];
+    rt_odom   [id="rt_odom",   label="qnx2ros / 底盘\nodom + IMU", fillcolor="#e0f2fe", color="#0284c7"];
+    rt_map_in [id="rt_map_in", label="data/maps + registry\nPCD / support_map", fillcolor="#ede9fe", color="#7c3aed"];
+    rt_goal   [id="rt_goal",   label="/nav/bt/goal\n任务目标", fillcolor="#e0f2fe", color="#0284c7"];
+  }
+
+  subgraph cluster_rt_state {
+    label="② 建图 / 定位 / 感知"; fontsize=10.0; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=10;
+    rt_lio   [id="rt_lio",   label="mapping\nSuper-LIO（默认）\nFaster-LIO（显式对比）", fillcolor="#dbeafe", color="#2563eb"];
+    rt_loc   [id="rt_loc",   label="localization\nMCL 3DL / HDL\nNDT monitor", fillcolor="#dbeafe", color="#2563eb"];
+    rt_perc  [id="rt_perc",  label="perception\n障碍 / 语义 / 高程", fillcolor="#dbeafe", color="#2563eb"];
+    rt_tf    [id="rt_tf",    label="TF / odom / cloud_registered", fillcolor="#f1f5f9", color="#94a3b8"];
+  }
+
+  rt_assembly [id="rt_assembly", label="nav_platform Assembly\nmanifest/graph → 进程\n执行域 / 身份守卫", fillcolor="#dcfce7", color="#16a34a"];
+  rt_bt       [id="rt_bt",       label="nav_bt / BT\n目标顺序 / 取消 / 恢复", fillcolor="#dcfce7", color="#16a34a"];
+  rt_global   [id="rt_global",   label="全局规划\nSupport A*（默认）\nPCT tomogram（实验）", fillcolor="#dcfce7", color="#16a34a"];
+  rt_pathgoal [id="rt_pathgoal", label="path_goal\n首个未到达点\nmission/revision", fillcolor="#dcfce7", color="#16a34a"];
+
+  subgraph cluster_rt_local {
+    label="③ 局部 / 跟踪"; fontsize=10.0; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=10;
+    rt_local [id="rt_local", label="Local Native（默认）\n时空 A* + track_segment", fillcolor="#dcfce7", color="#16a34a"];
+    rt_scan  [id="rt_scan",  label="SCAN（可选 local 角色）\nscan_local_graph + scan_local_bridge\nFSM + B 样条", fillcolor="#f1f5f9", color="#94a3b8", style="rounded,filled,dashed"];
+    rt_track [id="rt_track", label="tracking / local_motion\n轨迹切片 / 命令适配", fillcolor="#dcfce7", color="#16a34a"];
+  }
+
+  rt_trav [id="rt_trav", label="可选 traversability_map/v1\n能力视图 + 实时门控\n默认未接", fillcolor="#fef2f2", color="#dc2626", style="rounded,filled,dashed"];
+
+  subgraph cluster_rt_safety {
+    label="④ 安全 / 执行"; fontsize=10.0; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=10;
+    rt_safety [id="rt_safety", label="navigation_safety\n唯一 /cmd_vel 写者\nmux / supervisor / hold", fillcolor="#fef3c7", color="#d97706"];
+    rt_carrier[id="rt_carrier",label="carrier / drivers / gait\nGazebo carrier / Lite3 边界", fillcolor="#fef3c7", color="#d97706"];
+    rt_robot  [id="rt_robot",  label="Gazebo / Lite3\n执行与反馈", shape=box3d, fillcolor="#f1f5f9", color="#94a3b8"];
+  }
+
+  rt_console [id="rt_console", label="Console agent / UI\n只读 ROS + 白名单启停", fillcolor="#e0f2fe", color="#0284c7"];
+  rt_verify  [id="rt_verify",  label="verification / scripts/verify\ncatalog / gates / regression", fillcolor="#ecfdf5", color="#16a34a"];
+  rt_fail    [id="rt_fail",    label="fail-closed\n心跳/时钟/代次/有效期失效\n→ 零速 / stop latch", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+  rt_retired [id="rt_retired", shape=note, label="已退役：FAR / SCAN-BT bridges / P4 HDL suite\n（2026-12-22 b7150bac + 06ad7450）", fillcolor="#fff1f2", color="#dc2626", fontsize=9.2];
+
+  rt_mid360 -> rt_lio [label="点云 + IMU"];
+  rt_odom -> rt_lio [label="odom + IMU"];
+  rt_lio -> rt_tf [label="Odometry / TF / cloud"];
+  rt_lio -> rt_loc [label="初始位姿 / TF", style=dashed];
+  rt_odom -> rt_loc [label="IMU / 轮速"];
+  rt_lio -> rt_perc [label="点云 / 地形"];
+  rt_loc -> rt_global [label="pose"];
+  rt_loc -> rt_local [label="pose / localization_ok"];
+  rt_map_in -> rt_global [label="support_map"];
+  rt_perc -> rt_local [label="obstacles"];
+  rt_trav -> rt_global [label="可选 view", style=dashed, color="#dc2626"];
+  rt_trav -> rt_local [label="可选 view", style=dashed, color="#dc2626"];
+
+  rt_assembly -> rt_bt [label="装配 / 启动", style=dashed];
+  rt_assembly -> rt_safety [label="装配 / 预检", style=dashed];
+  rt_goal -> rt_bt [label="goal"];
+  rt_bt -> rt_global [label="RequestPath"];
+  rt_global -> rt_pathgoal [label="Path + status"];
+  rt_pathgoal -> rt_local [label="goal_task"];
+  rt_pathgoal -> rt_scan [label="local goal / route", style=dashed];
+  rt_local -> rt_track [label="轨迹 / 命令"];
+  rt_scan -> rt_track [label="bspline / cmd", style=dashed];
+  rt_track -> rt_safety [label="候选速度"];
+  rt_safety -> rt_carrier [label="/cmd_vel 唯一出口"];
+  rt_carrier -> rt_robot [label="UDP / 步态 / 仿真"];
+  rt_robot -> rt_odom [label="odom / 反馈", style=dashed];
+  rt_robot -> rt_mid360 [label="仿真传感", style=dashed];
+  rt_console -> rt_bt [label="只读 / 任务下发", style=dashed];
+  rt_console -> rt_safety [label="只读", style=dashed];
+  rt_verify -> rt_assembly [label="catalog / preflight", style=dashed];
+  rt_verify -> rt_safety [label="gate / verify", style=dashed];
+  rt_fail -> rt_safety [label="零速锁存", color="#dc2626", style=dashed];
+}

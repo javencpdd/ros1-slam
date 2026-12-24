@@ -1,0 +1,62 @@
+digraph planning_pct {
+  graph [rankdir=TB, nodesep=0.34, ranksep=0.45, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.25, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.3,
+        margin="0.11,0.06", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=8.8, color="#64748b", arrowsize=0.65, penwidth=1.1];
+
+  subgraph cluster_p_in {
+    label="输入"; fontsize=10.3; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=12;
+    p_map     [id="p_map",     label="/nav_support_map\nsupport_map JSON", fillcolor="#e0f2fe", color="#0284c7"];
+    p_start   [id="p_start",   label="/nav/global/start\nPoseStamped", fillcolor="#e0f2fe", color="#0284c7"];
+    p_goal    [id="p_goal",    label="/nav/global/goal\n+ /nav/bt/goal_task", fillcolor="#e0f2fe", color="#0284c7"];
+    p_request [id="p_request", label="可选 /nav/global/plan_request\n+ goal identity", fillcolor="#e0f2fe", color="#0284c7"];
+    p_cancel  [id="p_cancel",  label="/nav/local/cancel", fillcolor="#e0f2fe", color="#0284c7"];
+  }
+
+  p_cb      [id="p_cb",      label="pct_node 回调\non_map / on_start / on_goal / on_goal_task", fillcolor="#dcfce7", color="#16a34a"];
+  p_trigger [id="p_trigger", label="trigger()\n快照输入；in_flight / pending\n必要时取消旧搜索；启动线程", fillcolor="#dcfce7", color="#16a34a"];
+  p_plan    [id="p_plan",    label="pct_planner.plan()", fillcolor="#dcfce7", color="#16a34a"];
+
+  p_build    [id="p_build",    label="build_tomogram()\n每个 XY 堆叠多层\ncolumns 按 z 排序；v1/v2/v3\nv3 尊重实测 cells", fillcolor="#dcfce7", color="#16a34a"];
+  p_validate [id="p_validate", shape=diamond, label="map 契约？\nkind=support_map？", fillcolor="#fef3c7", color="#d97706"];
+  p_fail_map [id="p_fail_map", label="E_PLAN_MAP_INVALID\nE_PLAN_MAP_KIND\nE_PLAN_INPUT", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+
+  p_resolve  [id="p_resolve", shape=diamond, label="start/goal 支撑关联？\n包络 / 净空？", fillcolor="#fef3c7", color="#d97706"];
+  p_fail_goal[id="p_fail_goal", label="E_PLAN_GOAL_INVALID\nE_PLAN_OBSTACLE\nE_PLAN_CLEARANCE", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+
+  p_cells   [id="p_cells",   label="过滤 tomogram cells\n净空 / 障碍 / 可通行视图", fillcolor="#dcfce7", color="#16a34a"];
+  p_bridges [id="p_bridges", label="显式 edges → 最近格对\nstep/slope/portal 校验", fillcolor="#dcfce7", color="#16a34a"];
+  p_astar   [id="p_astar",   label="A* 在 (surface, ix, iy)\n8 邻域 + 跨面桥\ntransition_cost=0.1", fillcolor="#dcfce7", color="#16a34a"];
+  p_astar_d [id="p_astar_d", shape=diamond, label="到达 goal？\nbudget / cancel？", fillcolor="#fef3c7", color="#d97706"];
+  p_fail_astar[id="p_fail_astar", label="E_PLAN_NO_ROUTE\nE_PLAN_BUDGET_EXCEEDED\nE_PLAN_CANCELLED", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+
+  p_result  [id="p_result",  label="回溯 path / transitions / length\nbackend=pct + tomogram stats", fillcolor="#dcfce7", color="#16a34a"];
+  p_publish [id="p_publish", label="publish\nPath /global_path + path_task\nRoute /nav/local/route\nstatus /global_path/status", fillcolor="#ede9fe", color="#7c3aed"];
+  p_consumers[id="p_consumers", label="下游（可选）\npath_goal 消费 Path / path_task\nlocal_native route_execution 消费 Route", fillcolor="#f1f5f9", color="#94a3b8", style="rounded,filled,dashed"];
+
+  p_boundary [id="p_boundary", shape=note, label="不在 mode_sim_bt.launch（已固定 support）\npct_stack.launch 独立启动；Console two_floor 可选 support/pct\nT-20261221-04 8 跑 pct 组合到达 PASS（generic_sim）\nREADME 仍写“尚未接入场景图”（滞后）；真机/ARM NOT_RUN", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.3];
+  p_cap      [id="p_cap", shape=note, label="可选 traversability_map/v1\nPCT 只消费 cell/edge passable\npct_stack 默认未提供\n见“机器人能力”页", fillcolor="#fef2f2", color="#dc2626", fontsize=9.6];
+  p_note     [id="p_note", shape=note, label="与 Support 的区别：\nPCT 先在每个 XY 建多层 tomogram，再在层间用 transition_cost 搜索；\nSupport 直接以声明支撑面建图。", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.6];
+
+  p_map -> p_cb [label="JSON"];
+  p_start -> p_cb;
+  p_goal -> p_cb;
+  p_request -> p_trigger [label="identity", style=dashed];
+  p_cancel -> p_trigger [label="cancel", color="#dc2626", style=dashed];
+  p_cb -> p_trigger -> p_plan;
+  p_plan -> p_build;
+  p_build -> p_validate;
+  p_validate -> p_fail_map [label="否"];
+  p_validate -> p_resolve [label="是"];
+  p_resolve -> p_fail_goal [label="否"];
+  p_resolve -> p_cells [label="是"];
+  p_cap -> p_cells [label="optional view", style=dashed, color="#dc2626"];
+  p_cells -> p_bridges -> p_astar -> p_astar_d;
+  p_astar_d -> p_astar [label="继续展开", style=dashed];
+  p_astar_d -> p_fail_astar [label="否"];
+  p_astar_d -> p_result [label="是"];
+  p_result -> p_publish;
+  p_publish -> p_consumers [label="Path / Route", style=dashed];
+  p_publish -> p_trigger [label="新 goal / pending", color="#dc2626", style=dashed];
+}

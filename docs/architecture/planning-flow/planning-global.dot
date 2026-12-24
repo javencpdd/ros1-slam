@@ -1,0 +1,55 @@
+digraph planning_global {
+  graph [rankdir=TB, nodesep=0.32, ranksep=0.45, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.25, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.5,
+        margin="0.11,0.06", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=8.8, color="#64748b", arrowsize=0.65, penwidth=1.1];
+
+  subgraph cluster_g_in {
+    label="输入"; fontsize=10.5; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=10;
+    g_map   [id="g_map",   label="/nav_support_map\nJSON String", fillcolor="#e0f2fe", color="#0284c7"];
+    g_start [id="g_start", label="/nav/global/start\nPoseStamped", fillcolor="#e0f2fe", color="#0284c7"];
+    g_goal  [id="g_goal",  label="/nav/bt/goal_task\n原子 goal（含身份）", fillcolor="#e0f2fe", color="#0284c7"];
+  }
+
+  g_cb     [id="g_cb",     label="topic_node 回调\non_map / on_pose(start) / on_goal_task", fillcolor="#dcfce7", color="#16a34a"];
+  g_replan [id="g_replan", label="replan()\ngeneration++\n取消旧 job，快照输入", fillcolor="#dcfce7", color="#16a34a"];
+  g_run    [id="g_run",    label="run()\n地图/版本/route reference 校验", fillcolor="#dcfce7", color="#16a34a"];
+  g_plan   [id="g_plan",   label="support_planner.plan()", fillcolor="#dcfce7", color="#16a34a"];
+
+  g_validate [id="g_validate", shape=diamond, label="map 契约？\nkind=support_map？", fillcolor="#fef3c7", color="#d97706"];
+  g_fail_map [id="g_fail_map", label="E_PLAN_MAP_INVALID\nE_PLAN_MAP_KIND", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+
+  g_resolve  [id="g_resolve", shape=diamond, label="start/goal 支撑关联？\n包络 / 净空？", fillcolor="#fef3c7", color="#d97706"];
+  g_fail_goal[id="g_fail_goal", label="E_PLAN_GOAL_INVALID\nE_PLAN_OBSTACLE\nE_PLAN_CLEARANCE", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+
+  g_cells   [id="g_cells",   label="生成每面格集\n按净空 / 障碍 / 可通行视图过滤", fillcolor="#dcfce7", color="#16a34a"];
+  g_bridges [id="g_bridges", label="显式 edges → 最近格对\n障碍 / 净空 / 坡限校验", fillcolor="#dcfce7", color="#16a34a"];
+  g_astar   [id="g_astar",   label="A* 展开\n(面, ix, iy)\n8 邻域 + 跨面桥\n步长 + 0.1/转层", fillcolor="#dcfce7", color="#16a34a"];
+  g_astar_d [id="g_astar_d", shape=diamond, label="到达 goal？\nbudget / cancel？", fillcolor="#fef3c7", color="#d97706"];
+  g_fail_astar[id="g_fail_astar", label="E_PLAN_NO_ROUTE\nE_PLAN_BUDGET_EXCEEDED\nE_PLAN_CANCELLED", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+
+  g_result  [id="g_result",  label="回溯路径\nsegments / transitions / length", fillcolor="#dcfce7", color="#16a34a"];
+  g_publish [id="g_publish", label="publish Path + status\n代次检查：旧结果不覆盖", fillcolor="#ede9fe", color="#7c3aed"];
+  g_pathgoal[id="g_pathgoal",label="path_goal\n首个未到达点\n去重 / 超时推进\n→ /nav/local/goal(_task)", fillcolor="#dcfce7", color="#16a34a"];
+
+  g_pct_note [id="g_pct_note", shape=note, label="PCT 实验后端见“PCT 实验”页\n未接入 mode_sim_bt.launch\nFAR 已于 2026-12-22 退役（b7150bac + 06ad7450）", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.5];
+  g_cap [id="g_cap", shape=note, label="可选 traversability_map/v1\nSupport 只消费 cell/edge passable\n默认 mode_sim_bt 未提供\n见“机器人能力”页", fillcolor="#fef2f2", color="#dc2626", fontsize=9.5];
+
+  g_map -> g_cb;
+  g_start -> g_cb;
+  g_goal -> g_cb;
+  g_cb -> g_replan -> g_run -> g_plan;
+  g_plan -> g_validate;
+  g_validate -> g_fail_map [label="否"];
+  g_validate -> g_resolve [label="是"];
+  g_resolve -> g_fail_goal [label="否"];
+  g_resolve -> g_cells [label="是"];
+  g_cap -> g_cells [label="optional view", style=dashed, color="#dc2626"];
+  g_cells -> g_bridges -> g_astar -> g_astar_d;
+  g_astar_d -> g_astar [label="继续展开", style=dashed];
+  g_astar_d -> g_fail_astar [label="否"];
+  g_astar_d -> g_result [label="是"];
+  g_result -> g_publish -> g_pathgoal;
+  g_publish -> g_replan [label="新输入 / cancel", color="#dc2626", style=dashed];
+}

@@ -1,0 +1,1556 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ROS1-SLAM 系统架构</title><style>
+:root{--bg:#f4f7f5;--panel:#fff;--ink:#0f172a;--muted:#64748b;--line:#dbe4e0;--green:#16a34a;--teal:#0d9488;--amber:#d97706;--violet:#7c3aed;--red:#dc2626;--blue:#0284c7;--shadow:0 18px 50px rgba(15,23,42,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(1200px 600px at 12% -10%,#e5f6ec 0,transparent 55%),var(--bg);color:var(--ink);font-family:"Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+header.top{padding:34px 40px 18px;max-width:1680px;margin:0 auto}.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);font-weight:700}
+h1{font-size:clamp(26px,3.2vw,42px);line-height:1.12;margin:10px 0 8px;letter-spacing:-.02em}.sub{color:#334155;font-size:15px;margin:0 0 14px}.meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}.meta code{background:#eaf1ed;border:1px solid #d6e3db;border-radius:6px;padding:1px 6px;color:#14532d}
+nav.tabs{max-width:1680px;margin:0 auto;padding:10px 40px;display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:20;background:rgba(244,247,245,.92);backdrop-filter:blur(12px)}
+.tab{border:1px solid var(--line);background:#fff;color:#334155;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:.18s}.tab:hover{border-color:#9ed8b5;color:#166534}.tab.active{background:#0f2e20;border-color:#0f2e20;color:#fff;box-shadow:0 8px 20px rgba(15,46,32,.18)}
+main{max-width:1680px;margin:0 auto;padding:8px 40px 50px}.tab-panel{display:none}.tab-panel.active{display:block;animation:rise .22s ease-out}@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}.diagram-panel,.steps-panel,.evidence-card,.note-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.diagram-panel{overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:16px 18px;border-bottom:1px solid #edf2ef}.panel-head h2{font-size:18px;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:2px 0 0}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #edf2ef;background:linear-gradient(#fbfdfc,#f6faf8);font-size:11.5px;color:var(--muted);flex-wrap:wrap}.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.legend span{display:inline-flex;align-items:center;gap:5px}.dot{width:22px;height:0;border-top:2px solid #64748b;display:inline-block}.dot.dash{border-top-style:dashed}.dot.red{border-color:var(--red);border-top-style:dashed}.zoom-controls{display:flex;gap:6px;align-items:center}.zbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;color:#334155}.zbtn:hover{border-color:#9ed8b5;color:#166534}.zoom-label{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:#334155;font-weight:600}
+.diagram-scroll{overflow:auto;max-height:calc(100vh - 250px);padding:14px;background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(0deg,#f1f5f3 0 1px,transparent 1px 24px)}.diagram-stage{position:relative}.diagram-stage svg{display:block;max-width:none!important;height:auto}
+.steps-panel{position:sticky;top:70px;max-height:calc(100vh - 86px);display:flex;flex-direction:column}.steps{overflow:auto;padding:10px 12px 16px}.step{display:flex;gap:10px;width:100%;text-align:left;border:1px solid transparent;border-left:3px solid transparent;background:transparent;border-radius:10px;padding:10px 10px 10px 8px;cursor:pointer;font:inherit;color:inherit;transition:.16s}.step:hover{background:#f7fbf8;border-color:#e2efe7}.step.active{background:#f0fbf4;border-color:#b7e4c7;border-left-color:var(--green);box-shadow:0 4px 14px rgba(22,163,74,.08)}.step .num{font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:.08em;padding-top:3px;min-width:18px}.step.active .num{color:var(--green)}.step .body{display:flex;flex-direction:column;gap:4px;min-width:0}.step .title{font-size:13px;font-weight:700;color:#1e293b}.step .summary{font-size:11.5px;color:var(--muted);line-height:1.45}.step .detail{display:none;margin-top:6px;padding-top:8px;border-top:1px dashed #cfe5d8}.step.active .detail{display:block}.step .desc{display:block;font-size:11.5px;color:#334155;line-height:1.6}.step .refs{display:flex;flex-direction:column;gap:2px;margin-top:8px}.step .refs code{font-size:10px;color:#166534;background:#eaf6ee;border:1px solid #d3ead9;border-radius:5px;padding:2px 5px;white-space:normal;word-break:break-all}
+svg .node{cursor:pointer;transition:opacity .18s,filter .18s}svg .node:hover{filter:drop-shadow(0 0 5px rgba(22,163,74,.45))}svg.has-focus .edge{opacity:.15}svg.has-focus .node{opacity:.22}svg.has-focus .node.active{opacity:1}svg .node.active polygon,svg .node.active path,svg .node.active ellipse{stroke:#f59e0b!important;stroke-width:2.6!important}svg .node.active text{font-weight:700}
+.evidence-wrap{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}.evidence-card h2{font-size:17px;margin:0;padding:16px 18px;border-bottom:1px solid #edf2ef}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #edf2ef;vertical-align:top}th{position:sticky;top:0;background:#f7fbf9;color:#475569;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}td code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:11px;color:#0f3d2e}.lines{display:block;color:#94a3b8;font-size:10px;margin-top:2px}.tag{display:inline-block;background:#eef7f1;border:1px solid #d6eadc;color:#166534;border-radius:999px;padding:2px 8px;font-size:10.5px;white-space:nowrap}.conf{font-size:10px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:2px 7px}.conf.high{background:#dcfce7;color:#166534}.conf.medium{background:#fef3c7;color:#92400e}
+.side{display:flex;flex-direction:column;gap:18px}.note-card{padding:18px}.note-card h3{font-size:14px;margin:0 0 8px}.note-card p,.note-card li{font-size:12px;color:#475569;line-height:1.65}.note-card ul{margin:6px 0 0 18px;padding:0}.note-card code{font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;color:#0f3d2e;background:#eef7f1;border-radius:4px;padding:1px 4px}
+.footer{max-width:1680px;margin:0 auto;padding:0 40px 40px;color:#94a3b8;font-size:11px}@media(max-width:1120px){.workspace,.evidence-wrap{grid-template-columns:1fr}.steps-panel{position:static;max-height:none}.diagram-scroll{max-height:none}header.top,nav.tabs,main,.footer{padding-left:18px;padding-right:18px}}
+</style></head><body>
+<header class="top"><div class="eyebrow">Architecture Model · ROS1-SLAM</div><h1>ROS1-SLAM 系统架构</h1><p class="sub">操作者 / Console → 感知/定位 → 规划/跟踪 → 安全仲裁 → Gazebo / Lite3；含源码分层与构建证据</p><div class="meta"><span>代码基线 <code>06ad7450</code></span><span>生成 2026-12-22</span><span>场景技能 system-modeler + graphviz</span><span>点击节点或右侧步骤查看证据</span></div></header>
+<nav class="tabs"><button class="tab active" data-tab="landscape" type="button">系统全景</button><button class="tab" data-tab="runtime" type="button">运行时链</button><button class="tab" data-tab="layers" type="button">源码分层</button><button class="tab" data-tab="evidence" type="button">证据与边界</button></nav>
+<main>
+<section class="tab-panel active" id="panel-landscape"><div class="workspace"><div class="diagram-panel" data-flow="landscape"><div class="panel-head"><div><h2>系统全景</h2><p>主机面 / ROS1-SLAM 运行系统 / 仿真 / 构建证据 / 外部依赖</p></div></div><div class="toolbar"><div class="legend"><span><i class="dot"></i>运行/依赖</span><span><i class="dot dash"></i>装配/只读/可选</span><span><i class="dot red"></i>退役/拒绝</span></div><div class="zoom-controls"><button class="zbtn" data-zoom="out" type="button">−</button><span class="zoom-label">90%</span><button class="zbtn" data-zoom="in" type="button">+</button><button class="zbtn" data-zoom="fit" type="button">适应宽度</button></div></div><div class="diagram-scroll"><div class="diagram-stage"><!-- Generated by graphviz version 2.43.0 (0)
+ -->
+<!-- Title: system_landscape Pages: 1 -->
+<svg width="2213pt" height="1466pt"
+ viewBox="0.00 0.00 2212.70 1466.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="ls-graph" class="graph" transform="scale(1 1) rotate(0) translate(21.6 1444.6)">
+<title>system_landscape</title>
+<polygon fill="#ffffff" stroke="transparent" points="-21.6,21.6 -21.6,-1444.6 2191.1,-1444.6 2191.1,21.6 -21.6,21.6"/>
+<g id="ls-clust1" class="cluster">
+<title>cluster_actor</title>
+<path fill="#ffffff" stroke="#fde68a" stroke-dasharray="5,2" d="M73,-1115.5C73,-1115.5 318,-1115.5 318,-1115.5 324,-1115.5 330,-1121.5 330,-1127.5 330,-1127.5 330,-1370.5 330,-1370.5 330,-1376.5 324,-1382.5 318,-1382.5 318,-1382.5 73,-1382.5 73,-1382.5 67,-1382.5 61,-1376.5 61,-1370.5 61,-1370.5 61,-1127.5 61,-1127.5 61,-1121.5 67,-1115.5 73,-1115.5"/>
+<text text-anchor="middle" x="195.5" y="-1370.18" font-family="Noto Sans CJK SC" font-size="10.40" fill="#475569">① 操作者 / 主机面</text>
+</g>
+<g id="ls-clust2" class="cluster">
+<title>cluster_runtime</title>
+<path fill="#ffffff" stroke="#bbf7d0" stroke-dasharray="5,2" d="M362,-94C362,-94 1219,-94 1219,-94 1225,-94 1231,-100 1231,-106 1231,-106 1231,-1403 1231,-1403 1231,-1409 1225,-1415 1219,-1415 1219,-1415 362,-1415 362,-1415 356,-1415 350,-1409 350,-1403 350,-1403 350,-106 350,-106 350,-100 356,-94 362,-94"/>
+<text text-anchor="middle" x="790.5" y="-1402.68" font-family="Noto Sans CJK SC" font-size="10.40" fill="#475569">② ROS1&#45;SLAM 运行系统</text>
+</g>
+<g id="ls-clust3" class="cluster">
+<title>cluster_orch</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M1063,-625C1063,-625 1199,-625 1199,-625 1205,-625 1211,-631 1211,-637 1211,-637 1211,-1370 1211,-1370 1211,-1376 1205,-1382 1199,-1382 1199,-1382 1063,-1382 1063,-1382 1057,-1382 1051,-1376 1051,-1370 1051,-1370 1051,-637 1051,-637 1051,-631 1057,-625 1063,-625"/>
+<text text-anchor="middle" x="1131" y="-1370.16" font-family="Noto Sans CJK SC" font-size="9.80" fill="#475569">编排 / 装配</text>
+</g>
+<g id="ls-clust4" class="cluster">
+<title>cluster_perception</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M892,-569C892,-569 1025,-569 1025,-569 1031,-569 1037,-575 1037,-581 1037,-581 1037,-881.5 1037,-881.5 1037,-887.5 1031,-893.5 1025,-893.5 1025,-893.5 892,-893.5 892,-893.5 886,-893.5 880,-887.5 880,-881.5 880,-881.5 880,-581 880,-581 880,-575 886,-569 892,-569"/>
+<text text-anchor="middle" x="958.5" y="-881.66" font-family="Noto Sans CJK SC" font-size="9.80" fill="#475569">感知 / 建图 / 定位</text>
+</g>
+<g id="ls-clust5" class="cluster">
+<title>cluster_planning</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M625,-306C625,-306 807,-306 807,-306 813,-306 819,-312 819,-318 819,-318 819,-549 819,-549 819,-555 813,-561 807,-561 807,-561 625,-561 625,-561 619,-561 613,-555 613,-549 613,-549 613,-318 613,-318 613,-312 619,-306 625,-306"/>
+<text text-anchor="middle" x="716" y="-549.16" font-family="Noto Sans CJK SC" font-size="9.80" fill="#475569">规划 / 跟踪</text>
+</g>
+<g id="ls-clust6" class="cluster">
+<title>cluster_safety</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M633,-108C633,-108 793,-108 793,-108 799,-108 805,-114 805,-120 805,-120 805,-265 805,-265 805,-271 799,-277 793,-277 793,-277 633,-277 633,-277 627,-277 621,-271 621,-265 621,-265 621,-120 621,-120 621,-114 627,-108 633,-108"/>
+<text text-anchor="middle" x="713" y="-265.16" font-family="Noto Sans CJK SC" font-size="9.80" fill="#475569">安全 / 执行</text>
+</g>
+<g id="ls-clust7" class="cluster">
+<title>cluster_data</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M376,-625C376,-625 854,-625 854,-625 860,-625 866,-631 866,-637 866,-637 866,-1370 866,-1370 866,-1376 860,-1382 854,-1382 854,-1382 376,-1382 376,-1382 370,-1382 364,-1376 364,-1370 364,-1370 364,-637 364,-637 364,-631 370,-625 376,-625"/>
+<text text-anchor="middle" x="615" y="-1370.16" font-family="Noto Sans CJK SC" font-size="9.80" fill="#475569">契约 / 地图 / 数据</text>
+</g>
+<g id="ls-clust8" class="cluster">
+<title>cluster_sim</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M20,-198.5C20,-198.5 176,-198.5 176,-198.5 182,-198.5 188,-204.5 188,-210.5 188,-210.5 188,-1077.5 188,-1077.5 188,-1083.5 182,-1089.5 176,-1089.5 176,-1089.5 20,-1089.5 20,-1089.5 14,-1089.5 8,-1083.5 8,-1077.5 8,-1077.5 8,-210.5 8,-210.5 8,-204.5 14,-198.5 20,-198.5"/>
+<text text-anchor="middle" x="98" y="-1077.18" font-family="Noto Sans CJK SC" font-size="10.40" fill="#475569">③ 仿真分仓</text>
+</g>
+<g id="ls-clust9" class="cluster">
+<title>cluster_build</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M1385,-721C1385,-721 1619,-721 1619,-721 1625,-721 1631,-727 1631,-733 1631,-733 1631,-1373 1631,-1373 1631,-1379 1625,-1385 1619,-1385 1619,-1385 1385,-1385 1385,-1385 1379,-1385 1373,-1379 1373,-1373 1373,-1373 1373,-733 1373,-733 1373,-727 1379,-721 1385,-721"/>
+<text text-anchor="middle" x="1502" y="-1372.68" font-family="Noto Sans CJK SC" font-size="10.40" fill="#475569">④ 构建 / 发布 / 证据</text>
+</g>
+<g id="ls-clust10" class="cluster">
+<title>cluster_ext</title>
+<path fill="#ffffff" stroke="#e2e8f0" stroke-dasharray="5,2" d="M208,-8C208,-8 330,-8 330,-8 336,-8 342,-14 342,-20 342,-20 342,-1075 342,-1075 342,-1081 336,-1087 330,-1087 330,-1087 208,-1087 208,-1087 202,-1087 196,-1081 196,-1075 196,-1075 196,-20 196,-20 196,-14 202,-8 208,-8"/>
+<text text-anchor="middle" x="269" y="-1074.68" font-family="Noto Sans CJK SC" font-size="10.40" fill="#475569">⑤ 外部依赖 / 环境</text>
+</g>
+<!-- ls_operator -->
+<g id="ls_operator" class="node">
+<title>ls_operator</title>
+<polygon fill="#fef3c7" stroke="#d97706" stroke-width="1.2" points="221,-1351.5 137,-1351.5 133,-1347.5 133,-1315.5 217,-1315.5 221,-1319.5 221,-1351.5"/>
+<polyline fill="none" stroke="#d97706" stroke-width="1.2" points="217,-1347.5 133,-1347.5 "/>
+<polyline fill="none" stroke="#d97706" stroke-width="1.2" points="217,-1347.5 217,-1315.5 "/>
+<polyline fill="none" stroke="#d97706" stroke-width="1.2" points="217,-1347.5 221,-1351.5 "/>
+<text text-anchor="middle" x="177" y="-1330.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">操作者 / 开发者</text>
+</g>
+<!-- ls_console_ui -->
+<g id="ls_console_ui" class="node">
+<title>ls_console_ui</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M178.5,-1257C178.5,-1257 85.5,-1257 85.5,-1257 79.5,-1257 73.5,-1251 73.5,-1245 73.5,-1245 73.5,-1233 73.5,-1233 73.5,-1227 79.5,-1221 85.5,-1221 85.5,-1221 178.5,-1221 178.5,-1221 184.5,-1221 190.5,-1227 190.5,-1233 190.5,-1233 190.5,-1245 190.5,-1245 190.5,-1251 184.5,-1257 178.5,-1257"/>
+<text text-anchor="middle" x="132" y="-1241.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Console UI</text>
+<text text-anchor="middle" x="132" y="-1230.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">:8780 页面 / 场景选择</text>
+</g>
+<!-- ls_operator&#45;&gt;ls_console_ui -->
+<g id="ls-edge1" class="edge">
+<title>ls_operator&#45;&gt;ls_console_ui</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M168.54,-1315.1C161.33,-1300.28 150.91,-1278.88 143.05,-1262.71"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="144.94,-1261.63 140.27,-1257.01 141.04,-1263.53 144.94,-1261.63"/>
+<text text-anchor="middle" x="165.5" y="-1282.54" font-family="Noto Sans CJK SC" font-size="8.70">使用</text>
+</g>
+<!-- ls_web -->
+<g id="ls_web" class="node">
+<title>ls_web</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M306,-1257C306,-1257 226,-1257 226,-1257 220,-1257 214,-1251 214,-1245 214,-1245 214,-1233 214,-1233 214,-1227 220,-1221 226,-1221 226,-1221 306,-1221 306,-1221 312,-1221 318,-1227 318,-1233 318,-1233 318,-1245 318,-1245 318,-1251 312,-1257 306,-1257"/>
+<text text-anchor="middle" x="266" y="-1241.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">web/ 官网 / 文档面</text>
+<text text-anchor="middle" x="266" y="-1230.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">host&#45;only</text>
+</g>
+<!-- ls_operator&#45;&gt;ls_web -->
+<g id="ls-edge2" class="edge">
+<title>ls_operator&#45;&gt;ls_web</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M193.74,-1315.1C208.25,-1300.02 229.32,-1278.12 244.97,-1261.86"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="246.9,-1262.98 249.64,-1257.01 243.77,-1259.97 246.9,-1262.98"/>
+<text text-anchor="middle" x="236.5" y="-1282.54" font-family="Noto Sans CJK SC" font-size="8.70">文档</text>
+</g>
+<!-- ls_console_agent -->
+<g id="ls_console_agent" class="node">
+<title>ls_console_agent</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M182.5,-1168.5C182.5,-1168.5 85.5,-1168.5 85.5,-1168.5 79.5,-1168.5 73.5,-1162.5 73.5,-1156.5 73.5,-1156.5 73.5,-1139.5 73.5,-1139.5 73.5,-1133.5 79.5,-1127.5 85.5,-1127.5 85.5,-1127.5 182.5,-1127.5 182.5,-1127.5 188.5,-1127.5 194.5,-1133.5 194.5,-1139.5 194.5,-1139.5 194.5,-1156.5 194.5,-1156.5 194.5,-1162.5 188.5,-1168.5 182.5,-1168.5"/>
+<text text-anchor="middle" x="134" y="-1156.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Console agent</text>
+<text text-anchor="middle" x="134" y="-1145.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">白名单启停 / 只读 ROS</text>
+<text text-anchor="middle" x="134" y="-1134.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">host&#45;only</text>
+</g>
+<!-- ls_console_ui&#45;&gt;ls_console_agent -->
+<g id="ls-edge3" class="edge">
+<title>ls_console_ui&#45;&gt;ls_console_agent</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M132.39,-1220.84C132.68,-1207.87 133.08,-1189.85 133.41,-1175.1"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="135.59,-1174.83 133.56,-1168.59 131.25,-1174.74 135.59,-1174.83"/>
+<text text-anchor="middle" x="156.5" y="-1191.54" font-family="Noto Sans CJK SC" font-size="8.70">HTTP :8780</text>
+</g>
+<!-- ls_sim -->
+<g id="ls_sim" class="node">
+<title>ls_sim</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M164,-1058.5C164,-1058.5 36,-1058.5 36,-1058.5 30,-1058.5 24,-1052.5 24,-1046.5 24,-1046.5 24,-1029.5 24,-1029.5 24,-1023.5 30,-1017.5 36,-1017.5 36,-1017.5 164,-1017.5 164,-1017.5 170,-1017.5 176,-1023.5 176,-1029.5 176,-1029.5 176,-1046.5 176,-1046.5 176,-1052.5 170,-1058.5 164,-1058.5"/>
+<text text-anchor="middle" x="100" y="-1046.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">subprojects/simulation</text>
+<text text-anchor="middle" x="100" y="-1035.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">simulation / gazebo_sim</text>
+<text text-anchor="middle" x="100" y="-1024.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">worlds / assets / Mid360 插件</text>
+</g>
+<!-- ls_console_agent&#45;&gt;ls_sim -->
+<g id="ls-edge4" class="edge">
+<title>ls_console_agent&#45;&gt;ls_sim</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M127.84,-1127.44C122.32,-1109.89 114.17,-1084.01 108.11,-1064.77"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="110.16,-1064.04 106.23,-1058.78 106.02,-1065.34 110.16,-1064.04"/>
+<text text-anchor="middle" x="145" y="-1100.54" font-family="Noto Sans CJK SC" font-size="8.70">白名单启停</text>
+</g>
+<!-- ls_ros -->
+<g id="ls_ros" class="node">
+<title>ls_ros</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" d="M295,-1056C295,-1056 243,-1056 243,-1056 237,-1056 231,-1050 231,-1044 231,-1044 231,-1032 231,-1032 231,-1026 237,-1020 243,-1020 243,-1020 295,-1020 295,-1020 301,-1020 307,-1026 307,-1032 307,-1032 307,-1044 307,-1044 307,-1050 301,-1056 295,-1056"/>
+<text text-anchor="middle" x="269" y="-1035.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">ROS1 Noetic</text>
+</g>
+<!-- ls_console_agent&#45;&gt;ls_ros -->
+<g id="ls-edge5" class="edge">
+<title>ls_console_agent&#45;&gt;ls_ros</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M158.45,-1127.44C182.14,-1108.49 217.98,-1079.82 242.38,-1060.29"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="243.92,-1061.84 247.41,-1056.27 241.21,-1058.45 243.92,-1061.84"/>
+<text text-anchor="middle" x="234.5" y="-1100.54" font-family="Noto Sans CJK SC" font-size="8.70">只读订阅 / 任务下发</text>
+</g>
+<!-- ls_bt -->
+<g id="ls_bt" class="node">
+<title>ls_bt</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M1180,-675C1180,-675 1072,-675 1072,-675 1066,-675 1060,-669 1060,-663 1060,-663 1060,-646 1060,-646 1060,-640 1066,-634 1072,-634 1072,-634 1180,-634 1180,-634 1186,-634 1192,-640 1192,-646 1192,-646 1192,-663 1192,-663 1192,-669 1186,-675 1180,-675"/>
+<text text-anchor="middle" x="1126" y="-662.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">nav_bt</text>
+<text text-anchor="middle" x="1126" y="-651.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">BT 任务顺序 / 取消 / 恢复</text>
+<text text-anchor="middle" x="1126" y="-640.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">唯一目标序列所有者</text>
+</g>
+<!-- ls_global -->
+<g id="ls_global" class="node">
+<title>ls_global</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M764,-533C764,-533 634,-533 634,-533 628,-533 622,-527 622,-521 622,-521 622,-504 622,-504 622,-498 628,-492 634,-492 634,-492 764,-492 764,-492 770,-492 776,-498 776,-504 776,-504 776,-521 776,-521 776,-527 770,-533 764,-533"/>
+<text text-anchor="middle" x="699" y="-520.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">全局规划</text>
+<text text-anchor="middle" x="699" y="-509.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Support A*（默认）</text>
+<text text-anchor="middle" x="699" y="-498.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">PCT 多层 tomogram（实验）</text>
+</g>
+<!-- ls_bt&#45;&gt;ls_global -->
+<g id="ls-edge20" class="edge">
+<title>ls_bt&#45;&gt;ls_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1119.21,-633.92C1111.11,-613.86 1095.52,-583.59 1071,-569 1051.84,-557.6 993.12,-563.81 971,-561 907.35,-552.91 835.91,-540.3 782.22,-530.1"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="782.59,-527.96 776.09,-528.93 781.77,-532.23 782.59,-527.96"/>
+<text text-anchor="middle" x="1134" y="-594.04" font-family="Noto Sans CJK SC" font-size="8.70">RequestPath</text>
+</g>
+<!-- ls_platform -->
+<g id="ls_platform" class="node">
+<title>ls_platform</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M1190,-777C1190,-777 1072,-777 1072,-777 1066,-777 1060,-771 1060,-765 1060,-765 1060,-737 1060,-737 1060,-731 1066,-725 1072,-725 1072,-725 1190,-725 1190,-725 1196,-725 1202,-731 1202,-737 1202,-737 1202,-765 1202,-765 1202,-771 1196,-777 1190,-777"/>
+<text text-anchor="middle" x="1131" y="-764.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">nav_platform</text>
+<text text-anchor="middle" x="1131" y="-753.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">manifest / graph / app</text>
+<text text-anchor="middle" x="1131" y="-742.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Assembly / ProcessRunner</text>
+<text text-anchor="middle" x="1131" y="-731.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">执行域与身份守卫</text>
+</g>
+<!-- ls_platform&#45;&gt;ls_bt -->
+<g id="ls-edge27" class="edge">
+<title>ls_platform&#45;&gt;ls_bt</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1129.66,-724.68C1128.95,-711.33 1128.09,-694.99 1127.38,-681.54"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1129.54,-681.28 1127.04,-675.2 1125.2,-681.5 1129.54,-681.28"/>
+<text text-anchor="middle" x="1150.5" y="-698.04" font-family="Noto Sans CJK SC" font-size="8.70">装配 / 启动</text>
+</g>
+<!-- ls_safety -->
+<g id="ls_safety" class="node">
+<title>ls_safety</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.2" d="M783,-249C783,-249 649,-249 649,-249 643,-249 637,-243 637,-237 637,-237 637,-220 637,-220 637,-214 643,-208 649,-208 649,-208 783,-208 783,-208 789,-208 795,-214 795,-220 795,-220 795,-237 795,-237 795,-243 789,-249 783,-249"/>
+<text text-anchor="middle" x="716" y="-236.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">navigation_safety</text>
+<text text-anchor="middle" x="716" y="-225.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">唯一 /cmd_vel 写者</text>
+<text text-anchor="middle" x="716" y="-214.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">mux / supervisor / safety_core</text>
+</g>
+<!-- ls_platform&#45;&gt;ls_safety -->
+<g id="ls-edge28" class="edge">
+<title>ls_platform&#45;&gt;ls_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1192.56,-724.91C1199.9,-719.42 1206.41,-712.84 1211,-705 1260.55,-620.27 1203.79,-320.66 1167,-285 1141.3,-260.09 925.33,-242.6 801.82,-234.54"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="801.61,-232.35 795.28,-234.11 801.33,-236.68 801.61,-232.35"/>
+<text text-anchor="middle" x="1242.5" y="-465.04" font-family="Noto Sans CJK SC" font-size="8.70">装配 / 预检</text>
+</g>
+<!-- ls_task_tools -->
+<g id="ls_task_tools" class="node">
+<title>ls_task_tools</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,2" d="M1187,-1354C1187,-1354 1075,-1354 1075,-1354 1069,-1354 1063,-1348 1063,-1342 1063,-1342 1063,-1325 1063,-1325 1063,-1319 1069,-1313 1075,-1313 1075,-1313 1187,-1313 1187,-1313 1193,-1313 1199,-1319 1199,-1325 1199,-1325 1199,-1342 1199,-1342 1199,-1348 1193,-1354 1187,-1354"/>
+<text text-anchor="middle" x="1131" y="-1341.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">task_tools</text>
+<text text-anchor="middle" x="1131" y="-1330.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">位点录制 / 步态/UDP 封装</text>
+<text text-anchor="middle" x="1131" y="-1319.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">不在导航运行链</text>
+</g>
+<!-- ls_sensors -->
+<g id="ls_sensors" class="node">
+<title>ls_sensors</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M1003.5,-865.5C1003.5,-865.5 902.5,-865.5 902.5,-865.5 896.5,-865.5 890.5,-859.5 890.5,-853.5 890.5,-853.5 890.5,-841.5 890.5,-841.5 890.5,-835.5 896.5,-829.5 902.5,-829.5 902.5,-829.5 1003.5,-829.5 1003.5,-829.5 1009.5,-829.5 1015.5,-835.5 1015.5,-841.5 1015.5,-841.5 1015.5,-853.5 1015.5,-853.5 1015.5,-859.5 1009.5,-865.5 1003.5,-865.5"/>
+<text text-anchor="middle" x="953" y="-850.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">drivers / sensors</text>
+<text text-anchor="middle" x="953" y="-839.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Mid360 / IMU / qnx2ros</text>
+</g>
+<!-- ls_lio -->
+<g id="ls_lio" class="node">
+<title>ls_lio</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M1005,-771.5C1005,-771.5 901,-771.5 901,-771.5 895,-771.5 889,-765.5 889,-759.5 889,-759.5 889,-742.5 889,-742.5 889,-736.5 895,-730.5 901,-730.5 901,-730.5 1005,-730.5 1005,-730.5 1011,-730.5 1017,-736.5 1017,-742.5 1017,-742.5 1017,-759.5 1017,-759.5 1017,-765.5 1011,-771.5 1005,-771.5"/>
+<text text-anchor="middle" x="953" y="-759.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">mapping</text>
+<text text-anchor="middle" x="953" y="-748.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Super&#45;LIO（默认）</text>
+<text text-anchor="middle" x="953" y="-737.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Faster&#45;LIO（显式对比）</text>
+</g>
+<!-- ls_sensors&#45;&gt;ls_lio -->
+<g id="ls-edge9" class="edge">
+<title>ls_sensors&#45;&gt;ls_lio</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M953,-829.17C953,-814.77 953,-794.09 953,-777.75"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="955.17,-777.71 953,-771.51 950.83,-777.71 955.17,-777.71"/>
+<text text-anchor="middle" x="974" y="-800.04" font-family="Noto Sans CJK SC" font-size="8.70">点云 / IMU</text>
+</g>
+<!-- ls_localization -->
+<g id="ls_localization" class="node">
+<title>ls_localization</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M985,-675C985,-675 901,-675 901,-675 895,-675 889,-669 889,-663 889,-663 889,-646 889,-646 889,-640 895,-634 901,-634 901,-634 985,-634 985,-634 991,-634 997,-640 997,-646 997,-646 997,-663 997,-663 997,-669 991,-675 985,-675"/>
+<text text-anchor="middle" x="943" y="-662.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">localization</text>
+<text text-anchor="middle" x="943" y="-651.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">MCL 3DL / HDL 承载</text>
+<text text-anchor="middle" x="943" y="-640.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">NDT odom monitor</text>
+</g>
+<!-- ls_lio&#45;&gt;ls_localization -->
+<g id="ls-edge10" class="edge">
+<title>ls_lio&#45;&gt;ls_localization</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M950.93,-730.42C949.43,-716.23 947.38,-696.9 945.74,-681.42"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="947.88,-680.99 945.07,-675.06 943.56,-681.45 947.88,-680.99"/>
+<text text-anchor="middle" x="969.5" y="-698.04" font-family="Noto Sans CJK SC" font-size="8.70">odom / TF</text>
+</g>
+<!-- ls_perception -->
+<g id="ls_perception" class="node">
+<title>ls_perception</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M1016.5,-614C1016.5,-614 933.5,-614 933.5,-614 927.5,-614 921.5,-608 921.5,-602 921.5,-602 921.5,-590 921.5,-590 921.5,-584 927.5,-578 933.5,-578 933.5,-578 1016.5,-578 1016.5,-578 1022.5,-578 1028.5,-584 1028.5,-590 1028.5,-590 1028.5,-602 1028.5,-602 1028.5,-608 1022.5,-614 1016.5,-614"/>
+<text text-anchor="middle" x="975" y="-598.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">perception</text>
+<text text-anchor="middle" x="975" y="-587.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">障碍 / 语义 / 高程桥</text>
+</g>
+<!-- ls_lio&#45;&gt;ls_perception -->
+<g id="ls-edge11" class="edge">
+<title>ls_lio&#45;&gt;ls_perception</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M976.33,-730.34C990.8,-716.54 1008.08,-696.73 1016,-675 1023.61,-654.12 1026.38,-644.65 1016,-625 1014.85,-622.81 1013.43,-620.77 1011.84,-618.85"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1013.11,-617.04 1007.24,-614.1 1009.99,-620.06 1013.11,-617.04"/>
+<text text-anchor="middle" x="1027.5" y="-698.04" font-family="Noto Sans CJK SC" font-size="8.70">点云 / 地形</text>
+</g>
+<!-- ls_localization&#45;&gt;ls_global -->
+<g id="ls-edge13" class="edge">
+<title>ls_localization&#45;&gt;ls_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M923.13,-633.97C903.36,-615.36 871.51,-587.51 840,-569 817.21,-555.61 790.58,-544.18 766.65,-535.24"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="767.19,-533.13 760.62,-533.02 765.69,-537.2 767.19,-533.13"/>
+<text text-anchor="middle" x="909.5" y="-594.04" font-family="Noto Sans CJK SC" font-size="8.70">pose</text>
+</g>
+<!-- ls_local -->
+<g id="ls_local" class="node">
+<title>ls_local</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M798,-442C798,-442 688,-442 688,-442 682,-442 676,-436 676,-430 676,-430 676,-413 676,-413 676,-407 682,-401 688,-401 688,-401 798,-401 798,-401 804,-401 810,-407 810,-413 810,-413 810,-430 810,-430 810,-436 804,-442 798,-442"/>
+<text text-anchor="middle" x="743" y="-429.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">局部规划</text>
+<text text-anchor="middle" x="743" y="-418.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Local Native（默认）</text>
+<text text-anchor="middle" x="743" y="-407.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">SCAN（可选 local 角色）</text>
+</g>
+<!-- ls_localization&#45;&gt;ls_local -->
+<g id="ls-edge14" class="edge">
+<title>ls_localization&#45;&gt;ls_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M945,-633.88C947.77,-595.37 947.99,-509.52 902,-462 889.7,-449.3 851.86,-439.62 816.18,-433.02"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="816.5,-430.87 810.01,-431.91 815.73,-435.14 816.5,-430.87"/>
+<text text-anchor="middle" x="965" y="-510.54" font-family="Noto Sans CJK SC" font-size="8.70">pose / 心跳</text>
+</g>
+<!-- ls_perception&#45;&gt;ls_local -->
+<g id="ls-edge12" class="edge">
+<title>ls_perception&#45;&gt;ls_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M985.04,-577.55C999.63,-549.65 1022.04,-494.8 994,-462 971.51,-435.69 882.26,-426.79 816.56,-423.85"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="816.57,-421.68 810.28,-423.58 816.38,-426.01 816.57,-421.68"/>
+<text text-anchor="middle" x="1029.5" y="-510.54" font-family="Noto Sans CJK SC" font-size="8.70">障碍 / 高程</text>
+</g>
+<!-- ls_global&#45;&gt;ls_local -->
+<g id="ls-edge21" class="edge">
+<title>ls_global&#45;&gt;ls_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M708.77,-491.75C715.15,-478.84 723.54,-461.87 730.42,-447.95"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="732.46,-448.72 733.26,-442.2 728.57,-446.79 732.46,-448.72"/>
+<text text-anchor="middle" x="758" y="-465.04" font-family="Noto Sans CJK SC" font-size="8.70">Path → path_goal</text>
+</g>
+<!-- ls_tracking -->
+<g id="ls_tracking" class="node">
+<title>ls_tracking</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M798,-351C798,-351 634,-351 634,-351 628,-351 622,-345 622,-339 622,-339 622,-327 622,-327 622,-321 628,-315 634,-315 634,-315 798,-315 798,-315 804,-315 810,-321 810,-327 810,-327 810,-339 810,-339 810,-345 804,-351 798,-351"/>
+<text text-anchor="middle" x="716" y="-335.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">tracking / local_motion</text>
+<text text-anchor="middle" x="716" y="-324.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">track_segment / cmd3d / pose_mux</text>
+</g>
+<!-- ls_local&#45;&gt;ls_tracking -->
+<g id="ls-edge22" class="edge">
+<title>ls_local&#45;&gt;ls_tracking</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M736.87,-400.87C732.83,-387.9 727.5,-370.85 723.24,-357.21"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="725.29,-356.48 721.37,-351.21 721.15,-357.77 725.29,-356.48"/>
+<text text-anchor="middle" x="752.5" y="-374.04" font-family="Noto Sans CJK SC" font-size="8.70">轨迹 / 命令</text>
+</g>
+<!-- ls_tracking&#45;&gt;ls_safety -->
+<g id="ls-edge23" class="edge">
+<title>ls_tracking&#45;&gt;ls_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M716,-314.61C716,-298.44 716,-274.11 716,-255.61"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="718.17,-255.28 716,-249.08 713.83,-255.28 718.17,-255.28"/>
+<text text-anchor="middle" x="734.5" y="-288.04" font-family="Noto Sans CJK SC" font-size="8.70">候选速度</text>
+</g>
+<!-- ls_robots -->
+<g id="ls_robots" class="node">
+<title>ls_robots</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.2" d="M784.5,-158C784.5,-158 641.5,-158 641.5,-158 635.5,-158 629.5,-152 629.5,-146 629.5,-146 629.5,-129 629.5,-129 629.5,-123 635.5,-117 641.5,-117 641.5,-117 784.5,-117 784.5,-117 790.5,-117 796.5,-123 796.5,-129 796.5,-129 796.5,-146 796.5,-146 796.5,-152 790.5,-158 784.5,-158"/>
+<text text-anchor="middle" x="713" y="-145.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">robots/bringup + carriers</text>
+<text text-anchor="middle" x="713" y="-134.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">mode_*.launch / Gazebo carrier</text>
+<text text-anchor="middle" x="713" y="-123.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Lite3 边界 / 步态</text>
+</g>
+<!-- ls_safety&#45;&gt;ls_robots -->
+<g id="ls-edge24" class="edge">
+<title>ls_safety&#45;&gt;ls_robots</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M715.33,-207.75C714.91,-195.07 714.35,-178.47 713.88,-164.7"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="716.04,-164.32 713.66,-158.2 711.7,-164.47 716.04,-164.32"/>
+<text text-anchor="middle" x="752" y="-181.04" font-family="Noto Sans CJK SC" font-size="8.70">/cmd_vel 唯一出口</text>
+</g>
+<!-- ls_gazebo -->
+<g id="ls_gazebo" class="node">
+<title>ls_gazebo</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" d="M318,-967.5C318,-967.5 242,-967.5 242,-967.5 236,-967.5 230,-961.5 230,-955.5 230,-955.5 230,-943.5 230,-943.5 230,-937.5 236,-931.5 242,-931.5 242,-931.5 318,-931.5 318,-931.5 324,-931.5 330,-937.5 330,-943.5 330,-943.5 330,-955.5 330,-955.5 330,-961.5 324,-967.5 318,-967.5"/>
+<text text-anchor="middle" x="280" y="-946.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Gazebo / gzserver</text>
+</g>
+<!-- ls_robots&#45;&gt;ls_gazebo -->
+<g id="ls-edge26" class="edge">
+<title>ls_robots&#45;&gt;ls_gazebo</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M796.52,-139.6C938.34,-142.2 1214.31,-150.75 1249,-178 1267.18,-192.28 1265,-204.38 1265,-227.5 1265,-468 1265,-468 1265,-468 1265,-592.99 1339.25,-759.08 1269,-807 1115.09,-911.99 523.03,-940.42 336.57,-946.84"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="336.24,-944.68 330.11,-947.06 336.38,-949.02 336.24,-944.68"/>
+<text text-anchor="middle" x="1298.5" y="-510.54" font-family="Noto Sans CJK SC" font-size="8.70">仿真 carrier</text>
+</g>
+<!-- ls_hw -->
+<g id="ls_hw" class="node">
+<title>ls_hw</title>
+<polygon fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" points="330,-56 226,-56 222,-52 222,-20 326,-20 330,-24 330,-56"/>
+<polyline fill="none" stroke="#94a3b8" stroke-width="1.2" points="326,-52 222,-52 "/>
+<polyline fill="none" stroke="#94a3b8" stroke-width="1.2" points="326,-52 326,-20 "/>
+<polyline fill="none" stroke="#94a3b8" stroke-width="1.2" points="326,-52 330,-56 "/>
+<text text-anchor="middle" x="276" y="-40.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Lite3 机器人</text>
+<text text-anchor="middle" x="276" y="-29.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Mid360 / IMU / 底盘</text>
+</g>
+<!-- ls_robots&#45;&gt;ls_hw -->
+<g id="ls-edge25" class="edge">
+<title>ls_robots&#45;&gt;ls_hw</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M678.85,-116.87C663.19,-108.66 644.12,-99.71 626,-94 527.34,-62.92 407.26,-48.94 336.48,-43.01"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="336.56,-40.84 330.21,-42.49 336.21,-45.16 336.56,-40.84"/>
+<text text-anchor="middle" x="620" y="-79.04" font-family="Noto Sans CJK SC" font-size="8.70">UDP / 步态</text>
+</g>
+<!-- ls_interfaces -->
+<g id="ls_interfaces" class="node">
+<title>ls_interfaces</title>
+<path fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2" d="M522.5,-675C522.5,-675 385.5,-675 385.5,-675 379.5,-675 373.5,-669 373.5,-663 373.5,-663 373.5,-646 373.5,-646 373.5,-640 379.5,-634 385.5,-634 385.5,-634 522.5,-634 522.5,-634 528.5,-634 534.5,-640 534.5,-646 534.5,-646 534.5,-663 534.5,-663 534.5,-669 528.5,-675 522.5,-675"/>
+<text text-anchor="middle" x="454" y="-662.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">navigation/interfaces</text>
+<text text-anchor="middle" x="454" y="-651.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">map/task/robot/route schema</text>
+<text text-anchor="middle" x="454" y="-640.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">消息与校验器</text>
+</g>
+<!-- ls_interfaces&#45;&gt;ls_global -->
+<g id="ls-edge16" class="edge">
+<title>ls_interfaces&#45;&gt;ls_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M489.29,-633.82C522.57,-615.21 573.8,-586.42 618,-561 631.85,-553.03 646.96,-544.21 660.35,-536.34"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="661.72,-538.05 665.97,-533.04 659.52,-534.31 661.72,-538.05"/>
+<text text-anchor="middle" x="632" y="-594.04" font-family="Noto Sans CJK SC" font-size="8.70">map/route 契约</text>
+</g>
+<!-- ls_interfaces&#45;&gt;ls_safety -->
+<g id="ls-edge17" class="edge">
+<title>ls_interfaces&#45;&gt;ls_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M459.76,-633.97C461.4,-627.65 463.01,-620.58 464,-614 470.63,-569.77 469,-558.22 469,-513.5 469,-513.5 469,-513.5 469,-332 469,-255.12 562.86,-308.47 633,-277 648.78,-269.92 665.46,-260.74 679.7,-252.34"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="681.02,-254.08 685.23,-249.04 678.79,-250.35 681.02,-254.08"/>
+<text text-anchor="middle" x="487.5" y="-419.54" font-family="Noto Sans CJK SC" font-size="8.70">安全契约</text>
+</g>
+<!-- ls_maps -->
+<g id="ls_maps" class="node">
+<title>ls_maps</title>
+<path fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2" d="M698,-675C698,-675 570,-675 570,-675 564,-675 558,-669 558,-663 558,-663 558,-646 558,-646 558,-640 564,-634 570,-634 570,-634 698,-634 698,-634 704,-634 710,-640 710,-646 710,-646 710,-663 710,-663 710,-669 704,-675 698,-675"/>
+<text text-anchor="middle" x="634" y="-662.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">maps</text>
+<text text-anchor="middle" x="634" y="-651.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">nav_maps 注册/版本/摘要</text>
+<text text-anchor="middle" x="634" y="-640.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">map_service 查询/缓存/增量</text>
+</g>
+<!-- ls_maps&#45;&gt;ls_global -->
+<g id="ls-edge15" class="edge">
+<title>ls_maps&#45;&gt;ls_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M643.18,-633.74C654.69,-608.93 674.47,-566.34 687.13,-539.07"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="689.23,-539.7 689.87,-533.16 685.29,-537.87 689.23,-539.7"/>
+<text text-anchor="middle" x="699.5" y="-594.04" font-family="Noto Sans CJK SC" font-size="8.70">support_map</text>
+</g>
+<!-- ls_trav -->
+<g id="ls_trav" class="node">
+<title>ls_trav</title>
+<path fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" d="M845,-675C845,-675 745,-675 745,-675 739,-675 733,-669 733,-663 733,-663 733,-646 733,-646 733,-640 739,-634 745,-634 745,-634 845,-634 845,-634 851,-634 857,-640 857,-646 857,-646 857,-663 857,-663 857,-669 851,-675 845,-675"/>
+<text text-anchor="middle" x="795" y="-662.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">traversability 能力视图</text>
+<text text-anchor="middle" x="795" y="-651.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">profile + policy → view</text>
+<text text-anchor="middle" x="795" y="-640.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">（可选，默认未接）</text>
+</g>
+<!-- ls_trav&#45;&gt;ls_global -->
+<g id="ls-edge19" class="edge">
+<title>ls_trav&#45;&gt;ls_global</title>
+<path fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="5,2" d="M781.45,-633.74C764.3,-608.72 734.74,-565.62 716.06,-538.39"/>
+<polygon fill="#dc2626" stroke="#dc2626" stroke-width="1.1" points="717.78,-537.05 712.48,-533.16 714.2,-539.5 717.78,-537.05"/>
+<text text-anchor="middle" x="785.5" y="-594.04" font-family="Noto Sans CJK SC" font-size="8.70">可选 view</text>
+</g>
+<!-- ls_trav&#45;&gt;ls_local -->
+<g id="ls-edge18" class="edge">
+<title>ls_trav&#45;&gt;ls_local</title>
+<path fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="5,2" d="M808.51,-633.84C811.98,-627.75 815.22,-620.84 817,-614 833.98,-548.61 851.75,-519.93 817,-462 813.2,-455.66 807.99,-450.28 802.09,-445.73"/>
+<polygon fill="#dc2626" stroke="#dc2626" stroke-width="1.1" points="803.29,-443.92 796.98,-442.1 800.78,-447.46 803.29,-443.92"/>
+<text text-anchor="middle" x="855.5" y="-510.54" font-family="Noto Sans CJK SC" font-size="8.70">可选 view</text>
+</g>
+<!-- ls_data -->
+<g id="ls_data" class="node">
+<title>ls_data</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" d="M679.5,-1354C679.5,-1354 550.5,-1354 550.5,-1354 544.5,-1354 538.5,-1348 538.5,-1342 538.5,-1342 538.5,-1325 538.5,-1325 538.5,-1319 544.5,-1313 550.5,-1313 550.5,-1313 679.5,-1313 679.5,-1313 685.5,-1313 691.5,-1319 691.5,-1325 691.5,-1325 691.5,-1342 691.5,-1342 691.5,-1348 685.5,-1354 679.5,-1354"/>
+<text text-anchor="middle" x="615" y="-1341.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">data/maps</text>
+<text text-anchor="middle" x="615" y="-1330.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">registry / PCD / support_map</text>
+<text text-anchor="middle" x="615" y="-1319.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">host&#45;local 数据面</text>
+</g>
+<!-- ls_sim&#45;&gt;ls_gazebo -->
+<g id="ls-edge6" class="edge">
+<title>ls_sim&#45;&gt;ls_gazebo</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M140.84,-1017.37C170.11,-1003.31 209.39,-984.43 238.75,-970.32"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="239.84,-972.21 244.49,-967.57 237.96,-968.3 239.84,-972.21"/>
+<text text-anchor="middle" x="226" y="-990.54" font-family="Noto Sans CJK SC" font-size="8.70">world / 传感</text>
+</g>
+<!-- ls_mujoco -->
+<g id="ls_mujoco" class="node">
+<title>ls_mujoco</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" d="M163.5,-246.5C163.5,-246.5 32.5,-246.5 32.5,-246.5 26.5,-246.5 20.5,-240.5 20.5,-234.5 20.5,-234.5 20.5,-222.5 20.5,-222.5 20.5,-216.5 26.5,-210.5 32.5,-210.5 32.5,-210.5 163.5,-210.5 163.5,-210.5 169.5,-210.5 175.5,-216.5 175.5,-222.5 175.5,-222.5 175.5,-234.5 175.5,-234.5 175.5,-240.5 169.5,-246.5 163.5,-246.5"/>
+<text text-anchor="middle" x="98" y="-231.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">MuJoCo 资产 / 专项驱动</text>
+<text text-anchor="middle" x="98" y="-220.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">locomotion_lab（只读资产）</text>
+</g>
+<!-- ls_mujoco&#45;&gt;ls_robots -->
+<g id="ls-edge39" class="edge">
+<title>ls_mujoco&#45;&gt;ls_robots</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M175.69,-221.81C253.27,-215.58 375.8,-204.27 481,-188 544,-178.26 560.64,-172.25 623.02,-158.65"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="623.6,-160.74 629.2,-157.31 622.68,-156.5 623.6,-160.74"/>
+<text text-anchor="middle" x="554.5" y="-181.04" font-family="Noto Sans CJK SC" font-size="8.70">专项驱动</text>
+</g>
+<!-- ls_build -->
+<g id="ls_build" class="node">
+<title>ls_build</title>
+<path fill="#f5f3ff" stroke="#a855f7" stroke-width="1.2" d="M1583.5,-1259.5C1583.5,-1259.5 1454.5,-1259.5 1454.5,-1259.5 1448.5,-1259.5 1442.5,-1253.5 1442.5,-1247.5 1442.5,-1247.5 1442.5,-1230.5 1442.5,-1230.5 1442.5,-1224.5 1448.5,-1218.5 1454.5,-1218.5 1454.5,-1218.5 1583.5,-1218.5 1583.5,-1218.5 1589.5,-1218.5 1595.5,-1224.5 1595.5,-1230.5 1595.5,-1230.5 1595.5,-1247.5 1595.5,-1247.5 1595.5,-1253.5 1589.5,-1259.5 1583.5,-1259.5"/>
+<text text-anchor="middle" x="1519" y="-1247.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">tooling/build</text>
+<text text-anchor="middle" x="1519" y="-1236.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">profiles: robot / x86_sim</text>
+<text text-anchor="middle" x="1519" y="-1225.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">target_workspace plan/build</text>
+</g>
+<!-- ls_ws -->
+<g id="ls_ws" class="node">
+<title>ls_ws</title>
+<path fill="#f5f3ff" stroke="#a855f7" stroke-width="1.2" d="M1606.5,-1166C1606.5,-1166 1397.5,-1166 1397.5,-1166 1391.5,-1166 1385.5,-1160 1385.5,-1154 1385.5,-1154 1385.5,-1142 1385.5,-1142 1385.5,-1136 1391.5,-1130 1397.5,-1130 1397.5,-1130 1606.5,-1130 1606.5,-1130 1612.5,-1130 1618.5,-1136 1618.5,-1142 1618.5,-1142 1618.5,-1154 1618.5,-1154 1618.5,-1160 1612.5,-1166 1606.5,-1166"/>
+<text text-anchor="middle" x="1502" y="-1150.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">workspaces/navigation/&lt;target&gt;/&lt;abi&gt;/&lt;key&gt;</text>
+<text text-anchor="middle" x="1502" y="-1139.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">install.ready / identity.json</text>
+</g>
+<!-- ls_build&#45;&gt;ls_ws -->
+<g id="ls-edge29" class="edge">
+<title>ls_build&#45;&gt;ls_ws</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1515.23,-1218.25C1512.65,-1204.75 1509.22,-1186.79 1506.5,-1172.55"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1508.6,-1171.97 1505.3,-1166.29 1504.33,-1172.79 1508.6,-1171.97"/>
+<text text-anchor="middle" x="1529.5" y="-1191.54" font-family="Noto Sans CJK SC" font-size="8.70">生成代际</text>
+</g>
+<!-- ls_docker -->
+<g id="ls_docker" class="node">
+<title>ls_docker</title>
+<path fill="#f5f3ff" stroke="#a855f7" stroke-width="1.2" d="M1603.5,-1354C1603.5,-1354 1484.5,-1354 1484.5,-1354 1478.5,-1354 1472.5,-1348 1472.5,-1342 1472.5,-1342 1472.5,-1325 1472.5,-1325 1472.5,-1319 1478.5,-1313 1484.5,-1313 1484.5,-1313 1603.5,-1313 1603.5,-1313 1609.5,-1313 1615.5,-1319 1615.5,-1325 1615.5,-1325 1615.5,-1342 1615.5,-1342 1615.5,-1348 1609.5,-1354 1603.5,-1354"/>
+<text text-anchor="middle" x="1544" y="-1341.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">docker/</text>
+<text text-anchor="middle" x="1544" y="-1330.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">builder + runtime + sim&#45;viz</text>
+<text text-anchor="middle" x="1544" y="-1319.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">ROS1 Noetic 容器</text>
+</g>
+<!-- ls_docker&#45;&gt;ls_build -->
+<g id="ls-edge30" class="edge">
+<title>ls_docker&#45;&gt;ls_build</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1538.7,-1312.88C1534.99,-1299.15 1529.99,-1280.66 1525.96,-1265.74"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1528.01,-1265.01 1524.29,-1259.59 1523.82,-1266.14 1528.01,-1265.01"/>
+<text text-anchor="middle" x="1556.5" y="-1282.54" font-family="Noto Sans CJK SC" font-size="8.70">builder 调用</text>
+</g>
+<!-- ls_docker&#45;&gt;ls_gazebo -->
+<g id="ls-edge36" class="edge">
+<title>ls_docker&#45;&gt;ls_gazebo</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1601.66,-1312.98C1632.83,-1298.41 1665,-1274.9 1665,-1240 1665,-1240 1665,-1240 1665,-1037 1665,-969.28 596.38,-953.79 336.47,-951.02"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="336.33,-948.85 330.11,-950.96 336.29,-953.19 336.33,-948.85"/>
+<text text-anchor="middle" x="1683.5" y="-1146.04" font-family="Noto Sans CJK SC" font-size="8.70">容器运行</text>
+</g>
+<!-- ls_ws&#45;&gt;ls_ros -->
+<g id="ls-edge31" class="edge">
+<title>ls_ws&#45;&gt;ls_ros</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1462.17,-1129.96C1433.7,-1118.62 1394.2,-1104.55 1358,-1097.5 1152.86,-1057.54 491.63,-1042.99 313.54,-1039.75"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="313.39,-1037.58 307.16,-1039.63 313.32,-1041.91 313.39,-1037.58"/>
+<text text-anchor="middle" x="1417" y="-1100.54" font-family="Noto Sans CJK SC" font-size="8.70">安装态运行</text>
+</g>
+<!-- ls_verify -->
+<g id="ls_verify" class="node">
+<title>ls_verify</title>
+<path fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2" d="M1578.5,-868C1578.5,-868 1461.5,-868 1461.5,-868 1455.5,-868 1449.5,-862 1449.5,-856 1449.5,-856 1449.5,-839 1449.5,-839 1449.5,-833 1455.5,-827 1461.5,-827 1461.5,-827 1578.5,-827 1578.5,-827 1584.5,-827 1590.5,-833 1590.5,-839 1590.5,-839 1590.5,-856 1590.5,-856 1590.5,-862 1584.5,-868 1578.5,-868"/>
+<text text-anchor="middle" x="1520" y="-855.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">verification + scripts/verify</text>
+<text text-anchor="middle" x="1520" y="-844.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">catalog / runner / gates</text>
+<text text-anchor="middle" x="1520" y="-833.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">install guard</text>
+</g>
+<!-- ls_verify&#45;&gt;ls_platform -->
+<g id="ls-edge32" class="edge">
+<title>ls_verify&#45;&gt;ls_platform</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1463.02,-826.97C1433.17,-817.16 1395.86,-805.57 1362,-797 1311.31,-784.16 1253.57,-772.92 1208.5,-764.88"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1208.71,-762.71 1202.22,-763.76 1207.95,-766.98 1208.71,-762.71"/>
+<text text-anchor="middle" x="1436.5" y="-800.04" font-family="Noto Sans CJK SC" font-size="8.70">catalog / regression</text>
+</g>
+<!-- ls_verify&#45;&gt;ls_safety -->
+<g id="ls-edge33" class="edge">
+<title>ls_verify&#45;&gt;ls_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1563.98,-826.97C1591.98,-811.23 1623,-786.1 1623,-752 1623,-752 1623,-752 1623,-332 1623,-249.82 1027.5,-233.52 801.55,-230.29"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="801.53,-228.12 795.3,-230.21 801.47,-232.46 801.53,-228.12"/>
+<text text-anchor="middle" x="1650.5" y="-510.54" font-family="Noto Sans CJK SC" font-size="8.70">verify / guard</text>
+</g>
+<!-- ls_evidence -->
+<g id="ls_evidence" class="node">
+<title>ls_evidence</title>
+<path fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2" d="M1557.5,-769C1557.5,-769 1472.5,-769 1472.5,-769 1466.5,-769 1460.5,-763 1460.5,-757 1460.5,-757 1460.5,-745 1460.5,-745 1460.5,-739 1466.5,-733 1472.5,-733 1472.5,-733 1557.5,-733 1557.5,-733 1563.5,-733 1569.5,-739 1569.5,-745 1569.5,-745 1569.5,-757 1569.5,-757 1569.5,-763 1563.5,-769 1557.5,-769"/>
+<text text-anchor="middle" x="1515" y="-753.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">note/进度 + L1 报告</text>
+<text text-anchor="middle" x="1515" y="-742.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">验收证据 / 失败原件</text>
+</g>
+<!-- ls_verify&#45;&gt;ls_evidence -->
+<g id="ls-edge34" class="edge">
+<title>ls_verify&#45;&gt;ls_evidence</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1518.96,-826.92C1518.17,-811.97 1517.08,-791.32 1516.24,-775.48"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1518.4,-775.1 1515.9,-769.02 1514.06,-775.33 1518.4,-775.1"/>
+<text text-anchor="middle" x="1526.5" y="-800.04" font-family="Noto Sans CJK SC" font-size="8.70">证据</text>
+</g>
+<!-- ls_evidence&#45;&gt;ls_verify -->
+<g id="ls-edge35" class="edge">
+<title>ls_evidence&#45;&gt;ls_verify</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1515.9,-769.02C1516.66,-783.39 1517.76,-804.2 1518.63,-820.63"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1516.47,-820.84 1518.96,-826.92 1520.8,-820.61 1516.47,-820.84"/>
+<text text-anchor="middle" x="1548.5" y="-800.04" font-family="Noto Sans CJK SC" font-size="8.70">失败原件 / 基线</text>
+</g>
+<!-- ls_gazebo&#45;&gt;ls_sensors -->
+<g id="ls-edge7" class="edge">
+<title>ls_gazebo&#45;&gt;ls_sensors</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M330.06,-947.2C456.28,-943.39 784.79,-930.16 887,-893.5 901.94,-888.14 916.72,-878.58 928.49,-869.64"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="930.12,-871.12 933.67,-865.6 927.45,-867.7 930.12,-871.12"/>
+<text text-anchor="middle" x="873" y="-904.54" font-family="Noto Sans CJK SC" font-size="8.70">仿真传感器</text>
+</g>
+<!-- ls_hw&#45;&gt;ls_sensors -->
+<g id="ls-edge8" class="edge">
+<title>ls_hw&#45;&gt;ls_sensors</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M330.13,-39.12C540.42,-39.81 1293.51,-44.48 1333,-76 1354.74,-93.35 1349,-108.69 1349,-136.5 1349,-752 1349,-752 1349,-752 1349,-777.46 1352.54,-790.68 1333,-807 1309.68,-826.46 1125.2,-838.3 1022.11,-843.45"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1021.83,-841.3 1015.75,-843.77 1022.05,-845.63 1021.83,-841.3"/>
+<text text-anchor="middle" x="1372" y="-419.54" font-family="Noto Sans CJK SC" font-size="8.70">真实传感器</text>
+</g>
+<!-- ls_upstream -->
+<g id="ls_upstream" class="node">
+<title>ls_upstream</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" d="M318,-868C318,-868 220,-868 220,-868 214,-868 208,-862 208,-856 208,-856 208,-839 208,-839 208,-833 214,-827 220,-827 220,-827 318,-827 318,-827 324,-827 330,-833 330,-839 330,-839 330,-856 330,-856 330,-862 324,-868 318,-868"/>
+<text text-anchor="middle" x="269" y="-855.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">第三方算法原件</text>
+<text text-anchor="middle" x="269" y="-844.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">Super&#45;LIO / Faster&#45;LIO</text>
+<text text-anchor="middle" x="269" y="-833.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#0f172a">HDL / NDT / SCAN 上游</text>
+</g>
+<!-- ls_upstream&#45;&gt;ls_lio -->
+<g id="ls-edge37" class="edge">
+<title>ls_upstream&#45;&gt;ls_lio</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M330.16,-844.45C441.8,-839.64 685.49,-824.21 885,-777 889.29,-775.98 893.68,-774.78 898.07,-773.45"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="898.77,-775.51 904.03,-771.58 897.46,-771.37 898.77,-775.51"/>
+<text text-anchor="middle" x="794.5" y="-800.04" font-family="Noto Sans CJK SC" font-size="8.70">原件</text>
+</g>
+<!-- ls_upstream&#45;&gt;ls_localization -->
+<g id="ls-edge38" class="edge">
+<title>ls_upstream&#45;&gt;ls_localization</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M330.1,-846.37C530.02,-845.37 1155.66,-837.39 1221,-777 1248,-752.04 1256.18,-722.71 1232,-695 1202.98,-661.74 1079.44,-655.46 1003.59,-654.84"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1003.52,-652.67 997.31,-654.8 1003.49,-657.01 1003.52,-652.67"/>
+<text text-anchor="middle" x="1255.5" y="-749.04" font-family="Noto Sans CJK SC" font-size="8.70">原件</text>
+</g>
+<!-- ls_retired -->
+<g id="ls_retired" class="node">
+<title>ls_retired</title>
+<polygon fill="#fff1f2" stroke="#dc2626" stroke-width="1.2" points="1931,-1357.5 1643,-1357.5 1643,-1309.5 1937,-1309.5 1937,-1351.5 1931,-1357.5"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.2" points="1931,-1357.5 1931,-1351.5 "/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.2" points="1937,-1351.5 1931,-1351.5 "/>
+<text text-anchor="middle" x="1790" y="-1346.06" font-family="Noto Sans CJK SC" font-size="9.30" fill="#0f172a">已退役（2026&#45;12&#45;22）：</text>
+<text text-anchor="middle" x="1790" y="-1336.06" font-family="Noto Sans CJK SC" font-size="9.30" fill="#0f172a">FAR / far_planner / visibility_graph_msg</text>
+<text text-anchor="middle" x="1790" y="-1326.06" font-family="Noto Sans CJK SC" font-size="9.30" fill="#0f172a">scan_bt_nav / scan_far_sim / scan_bt_bridge / far_scan_bridge</text>
+<text text-anchor="middle" x="1790" y="-1316.06" font-family="Noto Sans CJK SC" font-size="9.30" fill="#0f172a">不再作为当前系统入口</text>
+</g>
+<!-- ls_host_note -->
+<g id="ls_host_note" class="node">
+<title>ls_host_note</title>
+<polygon fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2" points="2163.5,-1351.5 1960.5,-1351.5 1960.5,-1315.5 2169.5,-1315.5 2169.5,-1345.5 2163.5,-1351.5"/>
+<polyline fill="none" stroke="#f59e0b" stroke-width="1.2" points="2163.5,-1351.5 2163.5,-1345.5 "/>
+<polyline fill="none" stroke="#f59e0b" stroke-width="1.2" points="2169.5,-1345.5 2163.5,-1345.5 "/>
+<text text-anchor="middle" x="2065" y="-1336.06" font-family="Noto Sans CJK SC" font-size="9.30" fill="#0f172a">host&#45;only：web/、console/、data/console/</text>
+<text text-anchor="middle" x="2065" y="-1326.06" font-family="Noto Sans CJK SC" font-size="9.30" fill="#0f172a">不进 Lite3/M20 target 或机器人镜像</text>
+</g>
+</g>
+</svg></div></div></div><aside class="steps-panel"><div class="panel-head"><div><h2>系统分区</h2><p>点击步骤或图中节点</p></div></div><div class="steps"><button class="step" data-step="host" type="button"><span class="num">01</span><span class="body"><span class="title">操作者与主机面</span><span class="summary">Console UI/agent 白名单启停；web 只作文档面。</span><span class="detail"><span class="desc">Console UI :8780 与 host agent 负责白名单启停 demo 栈、只读订阅 ROS 和任务下发；web/ 与 data/console 是 host-only，不进 Lite3/M20 target 或机器人镜像。</span><span class="refs"><code>subprojects/console/README.md:1-30</code><code>README.md:13-31</code><code>note/架构/项目架构与目录.md:7-27</code></span></span></span></button>
+<button class="step" data-step="orchestration" type="button"><span class="num">02</span><span class="body"><span class="title">编排 / 装配</span><span class="summary">nav_bt 目标顺序；nav_platform manifest/graph/Assembly；task_tools 不在运行链。</span><span class="detail"><span class="desc">nav_bt 拥有任务顺序、取消与有界恢复；nav_platform 负责 manifest/graph、组件组合、执行域/身份守卫与 ProcessRunner；task_tools 是位点录制/步态/UDP 工具，不在导航运行链。</span><span class="refs"><code>navigation/platform/nav_bt/README.md:1-20</code><code>navigation/platform/nav_platform/README.md:1-40</code><code>note/架构/项目架构与目录.md:5-27</code></span></span></span></button>
+<button class="step" data-step="perception" type="button"><span class="num">03</span><span class="body"><span class="title">感知 / 建图 / 定位</span><span class="summary">Mid360/IMU → Super-LIO（默认）/Faster-LIO；MCL/HDL/NDT。</span><span class="detail"><span class="desc">drivers 提供传感器与 qnx2ros；mapping 默认 Super-LIO，Faster-LIO 是显式对比入口；localization 承载 MCL 3DL/HDL，NDT 只是 monitor；perception 提供障碍/语义/高程桥。</span><span class="refs"><code>navigation/README.md:20-60</code><code>navigation/robots/bringup/launch/mode_mapping.launch:1-45</code><code>navigation/robots/bringup/launch/mode_localize.launch:1-45</code></span></span></span></button>
+<button class="step" data-step="planning" type="button"><span class="num">04</span><span class="body"><span class="title">规划 / 跟踪</span><span class="summary">Support（默认）/ PCT（实验）；Local Native（默认）/ SCAN（可选）。</span><span class="detail"><span class="desc">全局默认 Support A*，PCT 为多层 tomogram 实验后端；局部默认 Local Native 时空 A*，SCAN 通过 scan_local_graph/scan_local_bridge 作为可选 local 角色；tracking 负责轨迹切片与命令适配。</span><span class="refs"><code>navigation/algorithms/planning/global/spatial/support/README.md:1-35</code><code>navigation/algorithms/planning/global/spatial/pct/README.md:1-35</code><code>navigation/algorithms/planning/local/spatial/local_native/README.md:1-30</code><code>navigation/algorithms/planning/local/spatial/scan/README.md:1-33</code></span></span></span></button>
+<button class="step" data-step="safety" type="button"><span class="num">05</span><span class="body"><span class="title">安全 / 执行</span><span class="summary">navigation_safety 唯一 /cmd_vel 写者；carrier/drivers/gait 执行。</span><span class="detail"><span class="desc">navigation_safety 提供唯一最终运动授权与速度仲裁（mux/supervisor/hold）；robots/bringup 与 carrier/drivers/gait 负责 Gazebo/Lite3 执行边界与反馈；仿真/真机各有独立入口和授权边界。</span><span class="refs"><code>navigation/platform/navigation_safety/README.md:1-25</code><code>navigation/robots/bringup/launch/mode_sim_bt.launch:1-96</code><code>note/架构/项目架构与目录.md:84-95</code></span></span></span></button>
+<button class="step" data-step="data" type="button"><span class="num">06</span><span class="body"><span class="title">契约 / 地图 / 数据</span><span class="summary">schemas、nav_maps/map_service、可选能力视图、host-local 数据。</span><span class="detail"><span class="desc">navigation/interfaces 是 map/task/robot/route schema 与校验器的公共面；navigation/maps 提供注册、版本、摘要、查询/缓存/增量；traversability view 是可选能力层；data/maps 是 host-local 数据面。</span><span class="refs"><code>navigation/interfaces/README.md:1-40</code><code>navigation/maps/nav_maps/README.md:1-5</code><code>navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json:1-65</code></span></span></span></button>
+<button class="step" data-step="external" type="button"><span class="num">07</span><span class="body"><span class="title">仿真 / 外部依赖</span><span class="summary">Gazebo/仿真分仓、ROS1 Noetic、Lite3/Mid360、MuJoCo、第三方算法。</span><span class="detail"><span class="desc">subprojects/simulation 自持 Gazebo world/carrier/资产与 Mid360 插件；ROS1 Noetic、Gazebo、Lite3/Mid360 硬件、MuJoCo 资产与第三方算法原件是外部依赖；仿真结果不能当真实定位/真机能力。</span><span class="refs"><code>subprojects/simulation/README.md:1-40</code><code>note/架构/项目架构与目录.md:29-53</code><code>tooling/build/README.md:1-30</code></span></span></span></button>
+<button class="step" data-step="build" type="button"><span class="num">08</span><span class="body"><span class="title">构建 / 验证 / 证据</span><span class="summary">target_workspace → workspaces 代际；Docker；verification/gates；note 证据。</span><span class="detail"><span class="desc">tooling/build 从 navigation + simulation 生成 robot/x86_sim 安装代际；Docker builder/runtime/sim-viz 共用同一计划器；verification + scripts/verify 是统一验证/门禁；note/进度 保存证据与失败原件。FAR/SCAN-BT/P4 HDL suite 已于 2026-12-22 退役。</span><span class="refs"><code>tooling/build/README.md:1-67</code><code>docker/README.md:1-40</code><code>navigation/verification/README.md:1-35</code></span></span></span></button></div></aside></div></section>
+<section class="tab-panel" id="panel-runtime"><div class="workspace"><div class="diagram-panel" data-flow="runtime"><div class="panel-head"><div><h2>运行时链</h2><p>传感器 → 建图/定位 → 全局/局部 → 安全 → carrier；含 Console/验证/失败边界</p></div></div><div class="toolbar"><div class="legend"><span><i class="dot"></i>数据/命令</span><span><i class="dot dash"></i>装配/只读/可选</span><span><i class="dot red"></i>失败/退役</span></div><div class="zoom-controls"><button class="zbtn" data-zoom="out" type="button">−</button><span class="zoom-label">90%</span><button class="zbtn" data-zoom="in" type="button">+</button><button class="zbtn" data-zoom="fit" type="button">适应宽度</button></div></div><div class="diagram-scroll"><div class="diagram-stage"><!-- Generated by graphviz version 2.43.0 (0)
+ -->
+<!-- Title: system_runtime Pages: 1 -->
+<svg width="1226pt" height="1012pt"
+ viewBox="0.00 0.00 1226.00 1011.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rt-graph" class="graph" transform="scale(1 1) rotate(0) translate(18 993.5)">
+<title>system_runtime</title>
+<polygon fill="#ffffff" stroke="transparent" points="-18,18 -18,-993.5 1208,-993.5 1208,18 -18,18"/>
+<g id="rt-clust1" class="cluster">
+<title>cluster_rt_sensor</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M20,-8C20,-8 128,-8 128,-8 134,-8 140,-14 140,-20 140,-20 140,-955.5 140,-955.5 140,-961.5 134,-967.5 128,-967.5 128,-967.5 20,-967.5 20,-967.5 14,-967.5 8,-961.5 8,-955.5 8,-955.5 8,-20 8,-20 8,-14 14,-8 20,-8"/>
+<text text-anchor="middle" x="74" y="-955.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#475569">① 传感器 / 输入</text>
+</g>
+<g id="rt-clust2" class="cluster">
+<title>cluster_rt_state</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M202,-659.5C202,-659.5 476,-659.5 476,-659.5 482,-659.5 488,-665.5 488,-671.5 488,-671.5 488,-858.5 488,-858.5 488,-864.5 482,-870.5 476,-870.5 476,-870.5 202,-870.5 202,-870.5 196,-870.5 190,-864.5 190,-858.5 190,-858.5 190,-671.5 190,-671.5 190,-665.5 196,-659.5 202,-659.5"/>
+<text text-anchor="middle" x="339" y="-858.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#475569">② 建图 / 定位 / 感知</text>
+</g>
+<g id="rt-clust3" class="cluster">
+<title>cluster_rt_local</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M396,-341C396,-341 733,-341 733,-341 739,-341 745,-347 745,-353 745,-353 745,-486.5 745,-486.5 745,-492.5 739,-498.5 733,-498.5 733,-498.5 396,-498.5 396,-498.5 390,-498.5 384,-492.5 384,-486.5 384,-486.5 384,-353 384,-353 384,-347 390,-341 396,-341"/>
+<text text-anchor="middle" x="564.5" y="-486.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#475569">③ 局部 / 跟踪</text>
+</g>
+<g id="rt-clust4" class="cluster">
+<title>cluster_rt_safety</title>
+<path fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5,2" d="M745,-86C745,-86 877,-86 877,-86 883,-86 889,-92 889,-98 889,-98 889,-304 889,-304 889,-310 883,-316 877,-316 877,-316 745,-316 745,-316 739,-316 733,-310 733,-304 733,-304 733,-98 733,-98 733,-92 739,-86 745,-86"/>
+<text text-anchor="middle" x="811" y="-304" font-family="Noto Sans CJK SC" font-size="10.00" fill="#475569">④ 安全 / 执行</text>
+</g>
+<!-- rt_mid360 -->
+<g id="rt_mid360" class="node">
+<title>rt_mid360</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M117.5,-938.5C117.5,-938.5 60.5,-938.5 60.5,-938.5 54.5,-938.5 48.5,-932.5 48.5,-926.5 48.5,-926.5 48.5,-914.5 48.5,-914.5 48.5,-908.5 54.5,-902.5 60.5,-902.5 60.5,-902.5 117.5,-902.5 117.5,-902.5 123.5,-902.5 129.5,-908.5 129.5,-914.5 129.5,-914.5 129.5,-926.5 129.5,-926.5 129.5,-932.5 123.5,-938.5 117.5,-938.5"/>
+<text text-anchor="middle" x="89" y="-923.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Mid360 / Livox</text>
+<text text-anchor="middle" x="89" y="-912.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">点云 + IMU</text>
+</g>
+<!-- rt_lio -->
+<g id="rt_lio" class="node">
+<title>rt_lio</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M309.5,-841.5C309.5,-841.5 212.5,-841.5 212.5,-841.5 206.5,-841.5 200.5,-835.5 200.5,-829.5 200.5,-829.5 200.5,-812.5 200.5,-812.5 200.5,-806.5 206.5,-800.5 212.5,-800.5 212.5,-800.5 309.5,-800.5 309.5,-800.5 315.5,-800.5 321.5,-806.5 321.5,-812.5 321.5,-812.5 321.5,-829.5 321.5,-829.5 321.5,-835.5 315.5,-841.5 309.5,-841.5"/>
+<text text-anchor="middle" x="261" y="-829.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">mapping</text>
+<text text-anchor="middle" x="261" y="-818.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Super&#45;LIO（默认）</text>
+<text text-anchor="middle" x="261" y="-807.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Faster&#45;LIO（显式对比）</text>
+</g>
+<!-- rt_mid360&#45;&gt;rt_lio -->
+<g id="rt-edge1" class="edge">
+<title>rt_mid360&#45;&gt;rt_lio</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M119.35,-902.29C147.59,-886.29 189.85,-862.33 220.86,-844.75"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="222.19,-846.49 226.52,-841.55 220.05,-842.72 222.19,-846.49"/>
+<text text-anchor="middle" x="180.5" y="-880.7" font-family="Noto Sans CJK SC" font-size="8.50">点云 + IMU</text>
+</g>
+<!-- rt_odom -->
+<g id="rt_odom" class="node">
+<title>rt_odom</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M118.5,-54C118.5,-54 63.5,-54 63.5,-54 57.5,-54 51.5,-48 51.5,-42 51.5,-42 51.5,-30 51.5,-30 51.5,-24 57.5,-18 63.5,-18 63.5,-18 118.5,-18 118.5,-18 124.5,-18 130.5,-24 130.5,-30 130.5,-30 130.5,-42 130.5,-42 130.5,-48 124.5,-54 118.5,-54"/>
+<text text-anchor="middle" x="91" y="-39" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">qnx2ros / 底盘</text>
+<text text-anchor="middle" x="91" y="-28" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">odom + IMU</text>
+</g>
+<!-- rt_odom&#45;&gt;rt_lio -->
+<g id="rt-edge2" class="edge">
+<title>rt_odom&#45;&gt;rt_lio</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M77.59,-54.04C67.36,-68.77 55,-91.1 55,-113 55,-592 55,-592 55,-592 55,-645.49 56.74,-668.13 95,-705.5 110.38,-720.52 122.17,-710.12 141,-720.5 177.95,-740.87 214.4,-773.33 237.26,-795.6"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="235.98,-797.39 241.93,-800.19 239.03,-794.3 235.98,-797.39"/>
+<text text-anchor="middle" x="79" y="-406.7" font-family="Noto Sans CJK SC" font-size="8.50">odom + IMU</text>
+</g>
+<!-- rt_loc -->
+<g id="rt_loc" class="node">
+<title>rt_loc</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M295,-761.5C295,-761.5 237,-761.5 237,-761.5 231,-761.5 225,-755.5 225,-749.5 225,-749.5 225,-732.5 225,-732.5 225,-726.5 231,-720.5 237,-720.5 237,-720.5 295,-720.5 295,-720.5 301,-720.5 307,-726.5 307,-732.5 307,-732.5 307,-749.5 307,-749.5 307,-755.5 301,-761.5 295,-761.5"/>
+<text text-anchor="middle" x="266" y="-749.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">localization</text>
+<text text-anchor="middle" x="266" y="-738.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">MCL 3DL / HDL</text>
+<text text-anchor="middle" x="266" y="-727.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">NDT monitor</text>
+</g>
+<!-- rt_odom&#45;&gt;rt_loc -->
+<g id="rt-edge5" class="edge">
+<title>rt_odom&#45;&gt;rt_loc</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M101.63,-54.11C109.91,-69.07 120,-91.68 120,-113 120,-370 120,-370 120,-370 120,-526.51 141.54,-574.38 227,-705.5 229.27,-708.98 231.98,-712.32 234.9,-715.46"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="233.72,-717.35 239.63,-720.22 236.8,-714.29 233.72,-717.35"/>
+<text text-anchor="middle" x="141" y="-366.7" font-family="Noto Sans CJK SC" font-size="8.50">IMU / 轮速</text>
+</g>
+<!-- rt_map_in -->
+<g id="rt_map_in" class="node">
+<title>rt_map_in</title>
+<path fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2" d="M117.5,-759C117.5,-759 30.5,-759 30.5,-759 24.5,-759 18.5,-753 18.5,-747 18.5,-747 18.5,-735 18.5,-735 18.5,-729 24.5,-723 30.5,-723 30.5,-723 117.5,-723 117.5,-723 123.5,-723 129.5,-729 129.5,-735 129.5,-735 129.5,-747 129.5,-747 129.5,-753 123.5,-759 117.5,-759"/>
+<text text-anchor="middle" x="74" y="-744" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">data/maps + registry</text>
+<text text-anchor="middle" x="74" y="-733" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">PCD / support_map</text>
+</g>
+<!-- rt_global -->
+<g id="rt_global" class="node">
+<title>rt_global</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M555.5,-651.5C555.5,-651.5 456.5,-651.5 456.5,-651.5 450.5,-651.5 444.5,-645.5 444.5,-639.5 444.5,-639.5 444.5,-622.5 444.5,-622.5 444.5,-616.5 450.5,-610.5 456.5,-610.5 456.5,-610.5 555.5,-610.5 555.5,-610.5 561.5,-610.5 567.5,-616.5 567.5,-622.5 567.5,-622.5 567.5,-639.5 567.5,-639.5 567.5,-645.5 561.5,-651.5 555.5,-651.5"/>
+<text text-anchor="middle" x="506" y="-639.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">全局规划</text>
+<text text-anchor="middle" x="506" y="-628.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Support A*（默认）</text>
+<text text-anchor="middle" x="506" y="-617.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">PCT tomogram（实验）</text>
+</g>
+<!-- rt_map_in&#45;&gt;rt_global -->
+<g id="rt-edge9" class="edge">
+<title>rt_map_in&#45;&gt;rt_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M87.09,-722.9C91.26,-717.38 95.86,-711.21 100,-705.5 114.61,-685.33 110.08,-671.32 132,-659.5 146.2,-651.84 391.47,-653.91 437.8,-651.49"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="438.16,-653.64 444.16,-650.96 437.8,-649.31 438.16,-653.64"/>
+<text text-anchor="middle" x="158.5" y="-685.2" font-family="Noto Sans CJK SC" font-size="8.50">support_map</text>
+</g>
+<!-- rt_goal -->
+<g id="rt_goal" class="node">
+<title>rt_goal</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M117.5,-839C117.5,-839 68.5,-839 68.5,-839 62.5,-839 56.5,-833 56.5,-827 56.5,-827 56.5,-815 56.5,-815 56.5,-809 62.5,-803 68.5,-803 68.5,-803 117.5,-803 117.5,-803 123.5,-803 129.5,-809 129.5,-815 129.5,-815 129.5,-827 129.5,-827 129.5,-833 123.5,-839 117.5,-839"/>
+<text text-anchor="middle" x="93" y="-824" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">/nav/bt/goal</text>
+<text text-anchor="middle" x="93" y="-813" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">任务目标</text>
+</g>
+<!-- rt_bt -->
+<g id="rt_bt" class="node">
+<title>rt_bt</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M597.5,-759C597.5,-759 512.5,-759 512.5,-759 506.5,-759 500.5,-753 500.5,-747 500.5,-747 500.5,-735 500.5,-735 500.5,-729 506.5,-723 512.5,-723 512.5,-723 597.5,-723 597.5,-723 603.5,-723 609.5,-729 609.5,-735 609.5,-735 609.5,-747 609.5,-747 609.5,-753 603.5,-759 597.5,-759"/>
+<text text-anchor="middle" x="555" y="-744" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">nav_bt / BT</text>
+<text text-anchor="middle" x="555" y="-733" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">目标顺序 / 取消 / 恢复</text>
+</g>
+<!-- rt_goal&#45;&gt;rt_bt -->
+<g id="rt-edge15" class="edge">
+<title>rt_goal&#45;&gt;rt_bt</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M129.92,-810.74C146.63,-806.92 166.7,-802.84 185,-800.5 220.97,-795.89 477.79,-800.05 511,-785.5 521.59,-780.86 531.06,-772.43 538.47,-764.22"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="540.41,-765.28 542.81,-759.17 537.12,-762.45 540.41,-765.28"/>
+<text text-anchor="middle" x="533.5" y="-778.7" font-family="Noto Sans CJK SC" font-size="8.50">goal</text>
+</g>
+<!-- rt_lio&#45;&gt;rt_loc -->
+<g id="rt-edge4" class="edge">
+<title>rt_lio&#45;&gt;rt_loc</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M263.6,-800.33C264.15,-795.49 264.67,-790.31 265,-785.5 265.39,-779.87 265.64,-773.81 265.79,-768.07"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="267.97,-767.75 265.94,-761.51 263.63,-767.66 267.97,-767.75"/>
+<text text-anchor="middle" x="290.5" y="-778.7" font-family="Noto Sans CJK SC" font-size="8.50">初始位姿 / TF</text>
+</g>
+<!-- rt_perc -->
+<g id="rt_perc" class="node">
+<title>rt_perc</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M317,-705.5C317,-705.5 251,-705.5 251,-705.5 245,-705.5 239,-699.5 239,-693.5 239,-693.5 239,-681.5 239,-681.5 239,-675.5 245,-669.5 251,-669.5 251,-669.5 317,-669.5 317,-669.5 323,-669.5 329,-675.5 329,-681.5 329,-681.5 329,-693.5 329,-693.5 329,-699.5 323,-705.5 317,-705.5"/>
+<text text-anchor="middle" x="284" y="-690.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">perception</text>
+<text text-anchor="middle" x="284" y="-679.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">障碍 / 语义 / 高程</text>
+</g>
+<!-- rt_lio&#45;&gt;rt_perc -->
+<g id="rt-edge6" class="edge">
+<title>rt_lio&#45;&gt;rt_perc</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M239.52,-800.16C219.84,-779.51 196.14,-746.6 213,-720.5 215.88,-716.04 223.69,-711.3 233.12,-706.88"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="234.06,-708.83 238.83,-704.31 232.29,-704.87 234.06,-708.83"/>
+<text text-anchor="middle" x="246.5" y="-778.7" font-family="Noto Sans CJK SC" font-size="8.50">点云 / 地形</text>
+</g>
+<!-- rt_tf -->
+<g id="rt_tf" class="node">
+<title>rt_tf</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" d="M465.5,-759C465.5,-759 342.5,-759 342.5,-759 336.5,-759 330.5,-753 330.5,-747 330.5,-747 330.5,-735 330.5,-735 330.5,-729 336.5,-723 342.5,-723 342.5,-723 465.5,-723 465.5,-723 471.5,-723 477.5,-729 477.5,-735 477.5,-735 477.5,-747 477.5,-747 477.5,-753 471.5,-759 465.5,-759"/>
+<text text-anchor="middle" x="404" y="-738.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">TF / odom / cloud_registered</text>
+</g>
+<!-- rt_lio&#45;&gt;rt_tf -->
+<g id="rt-edge3" class="edge">
+<title>rt_lio&#45;&gt;rt_tf</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M321.78,-800.64C332.49,-796.28 343.3,-791.22 353,-785.5 363.32,-779.42 373.59,-771.19 382.17,-763.53"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="383.64,-765.13 386.76,-759.35 380.72,-761.93 383.64,-765.13"/>
+<text text-anchor="middle" x="409" y="-778.7" font-family="Noto Sans CJK SC" font-size="8.50">Odometry / TF / cloud</text>
+</g>
+<!-- rt_loc&#45;&gt;rt_global -->
+<g id="rt-edge7" class="edge">
+<title>rt_loc&#45;&gt;rt_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M307.29,-724.53C311.24,-723.14 315.19,-721.77 319,-720.5 341.01,-713.16 347.56,-714.36 369,-705.5 403.82,-691.11 441.39,-670.56 468.37,-654.85"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="469.71,-656.58 473.96,-651.57 467.51,-652.84 469.71,-656.58"/>
+<text text-anchor="middle" x="467.5" y="-685.2" font-family="Noto Sans CJK SC" font-size="8.50">pose</text>
+</g>
+<!-- rt_local -->
+<g id="rt_local" class="node">
+<title>rt_local</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M722.5,-467C722.5,-467 621.5,-467 621.5,-467 615.5,-467 609.5,-461 609.5,-455 609.5,-455 609.5,-443 609.5,-443 609.5,-437 615.5,-431 621.5,-431 621.5,-431 722.5,-431 722.5,-431 728.5,-431 734.5,-437 734.5,-443 734.5,-443 734.5,-455 734.5,-455 734.5,-461 728.5,-467 722.5,-467"/>
+<text text-anchor="middle" x="672" y="-452" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Local Native（默认）</text>
+<text text-anchor="middle" x="672" y="-441" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">时空 A* + track_segment</text>
+</g>
+<!-- rt_loc&#45;&gt;rt_local -->
+<g id="rt-edge8" class="edge">
+<title>rt_loc&#45;&gt;rt_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M307.02,-723.53C311.02,-722.34 315.06,-721.3 319,-720.5 353.67,-713.48 610.9,-729.37 637,-705.5 702.74,-645.37 687.43,-524.34 677.35,-473.42"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="679.46,-472.92 676.09,-467.29 675.21,-473.79 679.46,-472.92"/>
+<text text-anchor="middle" x="728" y="-588.7" font-family="Noto Sans CJK SC" font-size="8.50">pose / localization_ok</text>
+</g>
+<!-- rt_perc&#45;&gt;rt_local -->
+<g id="rt-edge10" class="edge">
+<title>rt_perc&#45;&gt;rt_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M308.72,-669.48C367.7,-629.14 515.84,-529.33 571,-506.5 585.74,-500.4 591.49,-505.14 606,-498.5 621.16,-491.56 636.28,-480.8 648.21,-471.18"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="649.71,-472.76 653.12,-467.14 646.96,-469.41 649.71,-472.76"/>
+<text text-anchor="middle" x="450.5" y="-588.7" font-family="Noto Sans CJK SC" font-size="8.50">obstacles</text>
+</g>
+<!-- rt_assembly -->
+<g id="rt_assembly" class="node">
+<title>rt_assembly</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M879.5,-841.5C879.5,-841.5 780.5,-841.5 780.5,-841.5 774.5,-841.5 768.5,-835.5 768.5,-829.5 768.5,-829.5 768.5,-812.5 768.5,-812.5 768.5,-806.5 774.5,-800.5 780.5,-800.5 780.5,-800.5 879.5,-800.5 879.5,-800.5 885.5,-800.5 891.5,-806.5 891.5,-812.5 891.5,-812.5 891.5,-829.5 891.5,-829.5 891.5,-835.5 885.5,-841.5 879.5,-841.5"/>
+<text text-anchor="middle" x="830" y="-829.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">nav_platform Assembly</text>
+<text text-anchor="middle" x="830" y="-818.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">manifest/graph → 进程</text>
+<text text-anchor="middle" x="830" y="-807.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">执行域 / 身份守卫</text>
+</g>
+<!-- rt_assembly&#45;&gt;rt_bt -->
+<g id="rt-edge13" class="edge">
+<title>rt_assembly&#45;&gt;rt_bt</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M815.03,-800.36C807.13,-791.5 796.66,-781.84 785,-776.5 718.46,-746 692.89,-775.27 621,-761.5 619.24,-761.16 617.46,-760.8 615.67,-760.41"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="616.07,-758.28 609.54,-759.01 615.1,-762.51 616.07,-758.28"/>
+<text text-anchor="middle" x="819.5" y="-778.7" font-family="Noto Sans CJK SC" font-size="8.50">装配 / 启动</text>
+</g>
+<!-- rt_safety -->
+<g id="rt_safety" class="node">
+<title>rt_safety</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.2" d="M855.5,-287C855.5,-287 758.5,-287 758.5,-287 752.5,-287 746.5,-281 746.5,-275 746.5,-275 746.5,-258 746.5,-258 746.5,-252 752.5,-246 758.5,-246 758.5,-246 855.5,-246 855.5,-246 861.5,-246 867.5,-252 867.5,-258 867.5,-258 867.5,-275 867.5,-275 867.5,-281 861.5,-287 855.5,-287"/>
+<text text-anchor="middle" x="807" y="-275" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">navigation_safety</text>
+<text text-anchor="middle" x="807" y="-264" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">唯一 /cmd_vel 写者</text>
+<text text-anchor="middle" x="807" y="-253" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">mux / supervisor / hold</text>
+</g>
+<!-- rt_assembly&#45;&gt;rt_safety -->
+<g id="rt-edge14" class="edge">
+<title>rt_assembly&#45;&gt;rt_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M846.73,-800.23C857.69,-785.25 870,-763.61 870,-742 870,-742 870,-742 870,-368 870,-338.57 850.37,-310.69 833.03,-291.79"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="834.51,-290.2 828.68,-287.18 831.36,-293.18 834.51,-290.2"/>
+<text text-anchor="middle" x="890.5" y="-548.7" font-family="Noto Sans CJK SC" font-size="8.50">装配 / 预检</text>
+</g>
+<!-- rt_bt&#45;&gt;rt_global -->
+<g id="rt-edge16" class="edge">
+<title>rt_bt&#45;&gt;rt_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M547.13,-722.65C539.1,-704.96 526.56,-677.33 517.44,-657.22"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="519.39,-656.25 514.85,-651.5 515.43,-658.04 519.39,-656.25"/>
+<text text-anchor="middle" x="564" y="-685.2" font-family="Noto Sans CJK SC" font-size="8.50">RequestPath</text>
+</g>
+<!-- rt_pathgoal -->
+<g id="rt_pathgoal" class="node">
+<title>rt_pathgoal</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M539.5,-571.5C539.5,-571.5 472.5,-571.5 472.5,-571.5 466.5,-571.5 460.5,-565.5 460.5,-559.5 460.5,-559.5 460.5,-542.5 460.5,-542.5 460.5,-536.5 466.5,-530.5 472.5,-530.5 472.5,-530.5 539.5,-530.5 539.5,-530.5 545.5,-530.5 551.5,-536.5 551.5,-542.5 551.5,-542.5 551.5,-559.5 551.5,-559.5 551.5,-565.5 545.5,-571.5 539.5,-571.5"/>
+<text text-anchor="middle" x="506" y="-559.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">path_goal</text>
+<text text-anchor="middle" x="506" y="-548.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">首个未到达点</text>
+<text text-anchor="middle" x="506" y="-537.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">mission/revision</text>
+</g>
+<!-- rt_global&#45;&gt;rt_pathgoal -->
+<g id="rt-edge17" class="edge">
+<title>rt_global&#45;&gt;rt_pathgoal</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M506,-610.32C506,-600.53 506,-588.56 506,-578.02"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="508.17,-577.88 506,-571.68 503.83,-577.88 508.17,-577.88"/>
+<text text-anchor="middle" x="531.5" y="-588.7" font-family="Noto Sans CJK SC" font-size="8.50">Path + status</text>
+</g>
+<!-- rt_pathgoal&#45;&gt;rt_local -->
+<g id="rt-edge18" class="edge">
+<title>rt_pathgoal&#45;&gt;rt_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M547.68,-530.38C565.94,-521.32 587.41,-510.02 606,-498.5 619.42,-490.19 633.61,-479.97 645.38,-471.05"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="646.99,-472.55 650.6,-467.06 644.36,-469.1 646.99,-472.55"/>
+<text text-anchor="middle" x="608.5" y="-508.7" font-family="Noto Sans CJK SC" font-size="8.50">goal_task</text>
+</g>
+<!-- rt_scan -->
+<g id="rt_scan" class="node">
+<title>rt_scan</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,2" d="M574,-469.5C574,-469.5 406,-469.5 406,-469.5 400,-469.5 394,-463.5 394,-457.5 394,-457.5 394,-440.5 394,-440.5 394,-434.5 400,-428.5 406,-428.5 406,-428.5 574,-428.5 574,-428.5 580,-428.5 586,-434.5 586,-440.5 586,-440.5 586,-457.5 586,-457.5 586,-463.5 580,-469.5 574,-469.5"/>
+<text text-anchor="middle" x="490" y="-457.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">SCAN（可选 local 角色）</text>
+<text text-anchor="middle" x="490" y="-446.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">scan_local_graph + scan_local_bridge</text>
+<text text-anchor="middle" x="490" y="-435.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">FSM + B 样条</text>
+</g>
+<!-- rt_pathgoal&#45;&gt;rt_scan -->
+<g id="rt-edge19" class="edge">
+<title>rt_pathgoal&#45;&gt;rt_scan</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M502.84,-530.24C500.36,-514.77 496.9,-493.1 494.19,-476.18"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="496.28,-475.5 493.15,-469.72 491.99,-476.18 496.28,-475.5"/>
+<text text-anchor="middle" x="533.5" y="-508.7" font-family="Noto Sans CJK SC" font-size="8.50">local goal / route</text>
+</g>
+<!-- rt_track -->
+<g id="rt_track" class="node">
+<title>rt_track</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M722,-387C722,-387 622,-387 622,-387 616,-387 610,-381 610,-375 610,-375 610,-363 610,-363 610,-357 616,-351 622,-351 622,-351 722,-351 722,-351 728,-351 734,-357 734,-363 734,-363 734,-375 734,-375 734,-381 728,-387 722,-387"/>
+<text text-anchor="middle" x="672" y="-372" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">tracking / local_motion</text>
+<text text-anchor="middle" x="672" y="-361" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">轨迹切片 / 命令适配</text>
+</g>
+<!-- rt_local&#45;&gt;rt_track -->
+<g id="rt-edge20" class="edge">
+<title>rt_local&#45;&gt;rt_track</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M672,-430.69C672,-419.78 672,-405.56 672,-393.62"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="674.17,-393.46 672,-387.26 669.83,-393.46 674.17,-393.46"/>
+<text text-anchor="middle" x="692.5" y="-406.7" font-family="Noto Sans CJK SC" font-size="8.50">轨迹 / 命令</text>
+</g>
+<!-- rt_scan&#45;&gt;rt_track -->
+<g id="rt-edge21" class="edge">
+<title>rt_scan&#45;&gt;rt_track</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M535.93,-428.32C563.65,-416.44 598.84,-401.35 626.49,-389.5"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="627.43,-391.46 632.27,-387.03 625.72,-387.47 627.43,-391.46"/>
+<text text-anchor="middle" x="613" y="-406.7" font-family="Noto Sans CJK SC" font-size="8.50">bspline / cmd</text>
+</g>
+<!-- rt_track&#45;&gt;rt_safety -->
+<g id="rt-edge22" class="edge">
+<title>rt_track&#45;&gt;rt_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M695.41,-351C709.29,-340.89 727.19,-327.78 743,-316 753.86,-307.91 765.69,-298.98 776.19,-291.01"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="777.6,-292.66 781.23,-287.18 774.98,-289.21 777.6,-292.66"/>
+<text text-anchor="middle" x="748" y="-326.2" font-family="Noto Sans CJK SC" font-size="8.50">候选速度</text>
+</g>
+<!-- rt_trav -->
+<g id="rt_trav" class="node">
+<title>rt_trav</title>
+<path fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5,2" d="M759.5,-761.5C759.5,-761.5 644.5,-761.5 644.5,-761.5 638.5,-761.5 632.5,-755.5 632.5,-749.5 632.5,-749.5 632.5,-732.5 632.5,-732.5 632.5,-726.5 638.5,-720.5 644.5,-720.5 644.5,-720.5 759.5,-720.5 759.5,-720.5 765.5,-720.5 771.5,-726.5 771.5,-732.5 771.5,-732.5 771.5,-749.5 771.5,-749.5 771.5,-755.5 765.5,-761.5 759.5,-761.5"/>
+<text text-anchor="middle" x="702" y="-749.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">可选 traversability_map/v1</text>
+<text text-anchor="middle" x="702" y="-738.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">能力视图 + 实时门控</text>
+<text text-anchor="middle" x="702" y="-727.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">默认未接</text>
+</g>
+<!-- rt_trav&#45;&gt;rt_global -->
+<g id="rt-edge11" class="edge">
+<title>rt_trav&#45;&gt;rt_global</title>
+<path fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="5,2" d="M673.35,-720.41C647.51,-703.19 608.13,-678.06 572,-659.5 568.52,-657.71 564.9,-655.95 561.22,-654.23"/>
+<polygon fill="#dc2626" stroke="#dc2626" stroke-width="1.1" points="561.95,-652.18 555.41,-651.57 560.15,-656.12 561.95,-652.18"/>
+<text text-anchor="middle" x="668.5" y="-685.2" font-family="Noto Sans CJK SC" font-size="8.50">可选 view</text>
+</g>
+<!-- rt_trav&#45;&gt;rt_local -->
+<g id="rt-edge12" class="edge">
+<title>rt_trav&#45;&gt;rt_local</title>
+<path fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="5,2" d="M727.28,-720.17C731.24,-715.8 734.76,-710.85 737,-705.5 771.15,-623.89 769.96,-586.87 733,-506.5 726.56,-492.5 714.89,-480.35 703.46,-470.94"/>
+<polygon fill="#dc2626" stroke="#dc2626" stroke-width="1.1" points="704.8,-469.24 698.59,-467.08 702.1,-472.64 704.8,-469.24"/>
+<text text-anchor="middle" x="779.5" y="-588.7" font-family="Noto Sans CJK SC" font-size="8.50">可选 view</text>
+</g>
+<!-- rt_carrier -->
+<g id="rt_carrier" class="node">
+<title>rt_carrier</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.2" d="M866.5,-207C866.5,-207 755.5,-207 755.5,-207 749.5,-207 743.5,-201 743.5,-195 743.5,-195 743.5,-183 743.5,-183 743.5,-177 749.5,-171 755.5,-171 755.5,-171 866.5,-171 866.5,-171 872.5,-171 878.5,-177 878.5,-183 878.5,-183 878.5,-195 878.5,-195 878.5,-201 872.5,-207 866.5,-207"/>
+<text text-anchor="middle" x="811" y="-192" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">carrier / drivers / gait</text>
+<text text-anchor="middle" x="811" y="-181" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Gazebo carrier / Lite3 边界</text>
+</g>
+<!-- rt_safety&#45;&gt;rt_carrier -->
+<g id="rt-edge23" class="edge">
+<title>rt_safety&#45;&gt;rt_carrier</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M808.05,-245.66C808.57,-235.91 809.19,-224.09 809.74,-213.85"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="811.92,-213.7 810.08,-207.39 807.58,-213.47 811.92,-213.7"/>
+<text text-anchor="middle" x="845" y="-224.2" font-family="Noto Sans CJK SC" font-size="8.50">/cmd_vel 唯一出口</text>
+</g>
+<!-- rt_robot -->
+<g id="rt_robot" class="node">
+<title>rt_robot</title>
+<polygon fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" points="851,-132 775,-132 771,-128 771,-96 847,-96 851,-100 851,-132"/>
+<polyline fill="none" stroke="#94a3b8" stroke-width="1.2" points="847,-128 771,-128 "/>
+<polyline fill="none" stroke="#94a3b8" stroke-width="1.2" points="847,-128 847,-96 "/>
+<polyline fill="none" stroke="#94a3b8" stroke-width="1.2" points="847,-128 851,-132 "/>
+<text text-anchor="middle" x="811" y="-117" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Gazebo / Lite3</text>
+<text text-anchor="middle" x="811" y="-106" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">执行与反馈</text>
+</g>
+<!-- rt_carrier&#45;&gt;rt_robot -->
+<g id="rt-edge24" class="edge">
+<title>rt_carrier&#45;&gt;rt_robot</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M811,-170.7C811,-161.06 811,-148.93 811,-138.45"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="813.17,-138.38 811,-132.18 808.83,-138.38 813.17,-138.38"/>
+<text text-anchor="middle" x="844" y="-149.2" font-family="Noto Sans CJK SC" font-size="8.50">UDP / 步态 / 仿真</text>
+</g>
+<!-- rt_robot&#45;&gt;rt_mid360 -->
+<g id="rt-edge26" class="edge">
+<title>rt_robot&#45;&gt;rt_mid360</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M851.26,-117.52C898.14,-121.23 971.84,-129.67 993,-147 1008.13,-159.4 1009,-168.44 1009,-188 1009,-552 1009,-552 1009,-552 1009,-708.65 1040.48,-816.2 901,-887.5 866.82,-904.97 303.56,-915.87 135.79,-918.74"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="135.68,-916.57 129.52,-918.85 135.75,-920.91 135.68,-916.57"/>
+<text text-anchor="middle" x="1026" y="-508.7" font-family="Noto Sans CJK SC" font-size="8.50">仿真传感</text>
+</g>
+<!-- rt_robot&#45;&gt;rt_odom -->
+<g id="rt-edge25" class="edge">
+<title>rt_robot&#45;&gt;rt_odom</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M787.81,-95.94C781.37,-92.01 774.17,-88.31 767,-86 649.41,-48.16 270.01,-39.43 137.33,-37.51"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="137.05,-35.34 130.82,-37.42 136.99,-39.68 137.05,-35.34"/>
+<text text-anchor="middle" x="749" y="-71.2" font-family="Noto Sans CJK SC" font-size="8.50">odom / 反馈</text>
+</g>
+<!-- rt_console -->
+<g id="rt_console" class="node">
+<title>rt_console</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M681,-839C681,-839 591,-839 591,-839 585,-839 579,-833 579,-827 579,-827 579,-815 579,-815 579,-809 585,-803 591,-803 591,-803 681,-803 681,-803 687,-803 693,-809 693,-815 693,-815 693,-827 693,-827 693,-833 687,-839 681,-839"/>
+<text text-anchor="middle" x="636" y="-824" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Console agent / UI</text>
+<text text-anchor="middle" x="636" y="-813" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">只读 ROS + 白名单启停</text>
+</g>
+<!-- rt_console&#45;&gt;rt_bt -->
+<g id="rt-edge27" class="edge">
+<title>rt_console&#45;&gt;rt_bt</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M618.02,-802.69C606.07,-791.18 590.27,-775.97 577.49,-763.66"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="578.9,-762 572.93,-759.26 575.89,-765.13 578.9,-762"/>
+<text text-anchor="middle" x="626" y="-778.7" font-family="Noto Sans CJK SC" font-size="8.50">只读 / 任务下发</text>
+</g>
+<!-- rt_console&#45;&gt;rt_safety -->
+<g id="rt-edge28" class="edge">
+<title>rt_console&#45;&gt;rt_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M693,-809.14C713.65,-803.81 736.63,-796.16 756,-785.5 798.67,-762.01 807,-737.21 807,-688.5 807,-688.5 807,-688.5 807,-368 807,-342.65 807,-313.71 807,-293.41"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="809.17,-293.34 807,-287.14 804.83,-293.34 809.17,-293.34"/>
+<text text-anchor="middle" x="815.5" y="-548.7" font-family="Noto Sans CJK SC" font-size="8.50">只读</text>
+</g>
+<!-- rt_verify -->
+<g id="rt_verify" class="node">
+<title>rt_verify</title>
+<path fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2" d="M945,-938.5C945,-938.5 831,-938.5 831,-938.5 825,-938.5 819,-932.5 819,-926.5 819,-926.5 819,-914.5 819,-914.5 819,-908.5 825,-902.5 831,-902.5 831,-902.5 945,-902.5 945,-902.5 951,-902.5 957,-908.5 957,-914.5 957,-914.5 957,-926.5 957,-926.5 957,-932.5 951,-938.5 945,-938.5"/>
+<text text-anchor="middle" x="888" y="-923.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">verification / scripts/verify</text>
+<text text-anchor="middle" x="888" y="-912.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">catalog / gates / regression</text>
+</g>
+<!-- rt_verify&#45;&gt;rt_assembly -->
+<g id="rt-edge29" class="edge">
+<title>rt_verify&#45;&gt;rt_assembly</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M870.66,-902.39C866.53,-897.79 862.35,-892.65 859,-887.5 850.96,-875.14 844.15,-860.17 839.15,-847.67"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="841.11,-846.74 836.84,-841.75 837.07,-848.31 841.11,-846.74"/>
+<text text-anchor="middle" x="894" y="-880.7" font-family="Noto Sans CJK SC" font-size="8.50">catalog / preflight</text>
+</g>
+<!-- rt_verify&#45;&gt;rt_safety -->
+<g id="rt-edge30" class="edge">
+<title>rt_verify&#45;&gt;rt_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M916.3,-902.23C921.48,-897.97 926.38,-893.02 930,-887.5 946.41,-862.43 946,-851.97 946,-822 946,-822 946,-822 946,-368 946,-347.19 944.1,-339.3 930,-324 914.86,-307.56 893.99,-295.54 873.74,-286.92"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="874.32,-284.82 867.76,-284.47 872.67,-288.83 874.32,-284.82"/>
+<text text-anchor="middle" x="969" y="-588.7" font-family="Noto Sans CJK SC" font-size="8.50">gate / verify</text>
+</g>
+<!-- rt_fail -->
+<g id="rt_fail" class="node">
+<title>rt_fail</title>
+<path fill="#fee2e2" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5,2" d="M361.5,-389.5C361.5,-389.5 252.5,-389.5 252.5,-389.5 246.5,-389.5 240.5,-383.5 240.5,-377.5 240.5,-377.5 240.5,-360.5 240.5,-360.5 240.5,-354.5 246.5,-348.5 252.5,-348.5 252.5,-348.5 361.5,-348.5 361.5,-348.5 367.5,-348.5 373.5,-354.5 373.5,-360.5 373.5,-360.5 373.5,-377.5 373.5,-377.5 373.5,-383.5 367.5,-389.5 361.5,-389.5"/>
+<text text-anchor="middle" x="307" y="-377.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">fail&#45;closed</text>
+<text text-anchor="middle" x="307" y="-366.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">心跳/时钟/代次/有效期失效</text>
+<text text-anchor="middle" x="307" y="-355.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">→ 零速 / stop latch</text>
+</g>
+<!-- rt_fail&#45;&gt;rt_safety -->
+<g id="rt-edge31" class="edge">
+<title>rt_fail&#45;&gt;rt_safety</title>
+<path fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="5,2" d="M373.92,-364.31C479.04,-357.79 677.61,-342.39 743,-316 757.13,-310.3 770.85,-300.63 781.95,-291.42"/>
+<polygon fill="#dc2626" stroke="#dc2626" stroke-width="1.1" points="783.54,-292.91 786.85,-287.23 780.73,-289.61 783.54,-292.91"/>
+<text text-anchor="middle" x="733" y="-326.2" font-family="Noto Sans CJK SC" font-size="8.50">零速锁存</text>
+</g>
+<!-- rt_retired -->
+<g id="rt_retired" class="node">
+<title>rt_retired</title>
+<polygon fill="#fff1f2" stroke="#dc2626" stroke-width="1.2" points="1184,-938.5 980,-938.5 980,-902.5 1190,-902.5 1190,-932.5 1184,-938.5"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.2" points="1184,-938.5 1184,-932.5 "/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.2" points="1190,-932.5 1184,-932.5 "/>
+<text text-anchor="middle" x="1085" y="-923.14" font-family="Noto Sans CJK SC" font-size="9.20" fill="#0f172a">已退役：FAR / SCAN&#45;BT bridges / P4 HDL suite</text>
+<text text-anchor="middle" x="1085" y="-913.14" font-family="Noto Sans CJK SC" font-size="9.20" fill="#0f172a">（2026&#45;12&#45;22 b7150bac + 06ad7450）</text>
+</g>
+</g>
+</svg></div></div></div><aside class="steps-panel"><div class="panel-head"><div><h2>执行步骤</h2><p>点击步骤或图中节点</p></div></div><div class="steps"><button class="step" data-step="sensors" type="button"><span class="num">01</span><span class="body"><span class="title">传感器 / 输入</span><span class="summary">Mid360/IMU、底盘 odom、map/registry、BT goal。</span><span class="detail"><span class="desc">Mid360/IMU 与 qnx2ros 提供点云/IMU/odom；data/maps + registry 提供 support_map 与地图身份；/nav/bt/goal 是任务入口。</span><span class="refs"><code>navigation/robots/bringup/launch/mode_mapping.launch:1-45</code><code>navigation/robots/bringup/launch/mode_sim_bt.launch:1-96</code></span></span></span></button>
+<button class="step" data-step="state" type="button"><span class="num">02</span><span class="body"><span class="title">建图 / 定位 / 感知</span><span class="summary">Super-LIO（默认）/Faster-LIO；MCL/HDL；障碍/语义/高程；TF/cloud。</span><span class="detail"><span class="desc">LIO 输出 /Odometry、/cloud_registered 与 TF；localization 提供 pose/localization_ok；perception 提供障碍/语义/高程；三者共同给规划提供状态与地图更新。</span><span class="refs"><code>navigation/robots/bringup/launch/mode_mapping.launch:1-45</code><code>navigation/robots/bringup/launch/mode_localize.launch:1-45</code><code>note/架构/项目架构与目录.md:29-53</code></span></span></span></button>
+<button class="step" data-step="orchestration" type="button"><span class="num">03</span><span class="body"><span class="title">装配与 BT</span><span class="summary">Assembly 启动节点；BT 拥有目标顺序/取消/恢复。</span><span class="detail"><span class="desc">nav_platform Assembly 从 manifest/graph 启动 ROS 节点，执行域/身份守卫在启动前生效；BT 接收 /nav/bt/goal，负责目标顺序、取消与有界恢复，不重实现规划。</span><span class="refs"><code>navigation/platform/nav_platform/README.md:1-40</code><code>navigation/platform/nav_bt/README.md:1-20</code><code>navigation/platform/nav_bt/launch/bt_console.launch:1-30</code></span></span></span></button>
+<button class="step" data-step="global" type="button"><span class="num">04</span><span class="body"><span class="title">全局规划与路径交接</span><span class="summary">Support（默认）/PCT（实验）→ Path/Route → path_goal。</span><span class="detail"><span class="desc">Support 在支撑面栅格上做有界 A*；PCT 在每 XY 多层 tomogram 上按 transition_cost 搜索；path_goal 只取首个未到达点，带 mission/revision 身份下发。</span><span class="refs"><code>navigation/algorithms/planning/global/spatial/support/support_planner.py:139-510</code><code>navigation/algorithms/planning/global/spatial/pct/pct_planner.py:126-504</code><code>navigation/algorithms/planning/global/spatial/support/README.md:1-35</code></span></span></span></button>
+<button class="step" data-step="local" type="button"><span class="num">05</span><span class="body"><span class="title">局部规划 / 跟踪</span><span class="summary">Local Native（默认）/SCAN（可选）→ tracking。</span><span class="detail"><span class="desc">Local Native 在支撑面 × 栅格 × 时间上搜有限时域，track_segment 按反馈执行；SCAN 通过 scan_local_graph/scan_local_bridge 接入，FSM+B 样条；tracking 做轨迹切片与命令适配。</span><span class="refs"><code>navigation/algorithms/planning/local/spatial/local_native/planner_core.py:116-686</code><code>navigation/robots/bringup/launch/scan_local_graph.launch:1-104</code><code>navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:384-442</code></span></span></span></button>
+<button class="step" data-step="safety" type="button"><span class="num">06</span><span class="body"><span class="title">安全仲裁与执行</span><span class="summary">候选速度 → navigation_safety → /cmd_vel → carrier/drivers/gait。</span><span class="detail"><span class="desc">navigation_safety 是唯一最终运动授权和 /cmd_vel 写者；carrier/drivers/gait 发往 Gazebo 或 Lite3；反馈 odom/传感回灌。</span><span class="refs"><code>navigation/platform/navigation_safety/README.md:1-25</code><code>navigation/robots/bringup/launch/mode_sim_bt.launch:1-96</code><code>navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:1-40</code></span></span></span></button>
+<button class="step" data-step="observability" type="button"><span class="num">07</span><span class="body"><span class="title">能力 / Console / 验证</span><span class="summary">可选能力视图；Console 只读；verification/gates。</span><span class="detail"><span class="desc">traversability view 是可选能力层，默认未接；Console 只读 ROS + 白名单启停；verification/catalog 与 scripts/verify 做 preflight、gate 和回归。</span><span class="refs"><code>navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json:1-77</code><code>subprojects/console/README.md:1-30</code><code>navigation/verification/README.md:1-35</code></span></span></span></button>
+<button class="step" data-step="boundary" type="button"><span class="num">08</span><span class="body"><span class="title">失败 / 退役边界</span><span class="summary">心跳/时钟/代次/有效期失效 → 零速；FAR/SCAN-BT 已退役。</span><span class="detail"><span class="desc">pose/obstacles/localization 心跳、时钟、地图代次、轨迹有效期任一失效都会零速/stop latch；FAR、SCAN-BT bridges、P4 HDL suite 已于 2026-12-22 退役。</span><span class="refs"><code>navigation/algorithms/planning/local/spatial/local_native/ros_node_signals.py:29-96</code><code>navigation/algorithms/planning/local/spatial/local_native/ros_node_control.py:178-330</code><code>navigation/platform/navigation_safety/README.md:1-25</code></span></span></span></button></div></aside></div></section>
+<section class="tab-panel" id="panel-layers"><div class="workspace"><div class="diagram-panel" data-flow="layers"><div class="panel-head"><div><h2>源码分层</h2><p>契约/数据 → 公共算法 → 算法域 → 平台/机器人 → 仿真/Console → 构建/证据</p></div></div><div class="toolbar"><div class="legend"><span><i class="dot"></i>依赖/使用</span><span><i class="dot dash"></i>构建/观测/可选</span><span><i class="dot red"></i>能力/退役</span></div><div class="zoom-controls"><button class="zbtn" data-zoom="out" type="button">−</button><span class="zoom-label">90%</span><button class="zbtn" data-zoom="in" type="button">+</button><button class="zbtn" data-zoom="fit" type="button">适应宽度</button></div></div><div class="diagram-scroll"><div class="diagram-stage"><!-- Generated by graphviz version 2.43.0 (0)
+ -->
+<!-- Title: system_layers Pages: 1 -->
+<svg width="2314pt" height="807pt"
+ viewBox="0.00 0.00 2314.00 806.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="ly-graph" class="graph" transform="scale(1 1) rotate(0) translate(18 788.5)">
+<title>system_layers</title>
+<polygon fill="#ffffff" stroke="transparent" points="-18,18 -18,-788.5 2296,-788.5 2296,18 -18,18"/>
+<g id="ly-clust1" class="cluster">
+<title>cluster_ly_contracts</title>
+<path fill="#ffffff" stroke="#ddd6fe" stroke-dasharray="5,2" d="M1637,-574C1637,-574 1954,-574 1954,-574 1960,-574 1966,-580 1966,-586 1966,-586 1966,-750.5 1966,-750.5 1966,-756.5 1960,-762.5 1954,-762.5 1954,-762.5 1637,-762.5 1637,-762.5 1631,-762.5 1625,-756.5 1625,-750.5 1625,-750.5 1625,-586 1625,-586 1625,-580 1631,-574 1637,-574"/>
+<text text-anchor="middle" x="1795.5" y="-750.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#475569">契约 / 数据面</text>
+</g>
+<g id="ly-clust2" class="cluster">
+<title>cluster_ly_common</title>
+<path fill="#ffffff" stroke="#bbf7d0" stroke-dasharray="5,2" d="M560,-574C560,-574 1159,-574 1159,-574 1165,-574 1171,-580 1171,-586 1171,-586 1171,-748 1171,-748 1171,-754 1165,-760 1159,-760 1159,-760 560,-760 560,-760 554,-760 548,-754 548,-748 548,-748 548,-586 548,-586 548,-580 554,-574 560,-574"/>
+<text text-anchor="middle" x="859.5" y="-747.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#475569">公共算法底座</text>
+</g>
+<g id="ly-clust3" class="cluster">
+<title>cluster_ly_algo</title>
+<path fill="#ffffff" stroke="#bfdbfe" stroke-dasharray="5,2" d="M1191,-407.5C1191,-407.5 1605,-407.5 1605,-407.5 1611,-407.5 1617,-413.5 1617,-419.5 1617,-419.5 1617,-748 1617,-748 1617,-754 1611,-760 1605,-760 1605,-760 1191,-760 1191,-760 1185,-760 1179,-754 1179,-748 1179,-748 1179,-419.5 1179,-419.5 1179,-413.5 1185,-407.5 1191,-407.5"/>
+<text text-anchor="middle" x="1398" y="-747.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#475569">算法域</text>
+</g>
+<g id="ly-clust4" class="cluster">
+<title>cluster_ly_platform</title>
+<path fill="#ffffff" stroke="#bbf7d0" stroke-dasharray="5,2" d="M1986,-321.5C1986,-321.5 2258,-321.5 2258,-321.5 2264,-321.5 2270,-327.5 2270,-333.5 2270,-333.5 2270,-748 2270,-748 2270,-754 2264,-760 2258,-760 2258,-760 1986,-760 1986,-760 1980,-760 1974,-754 1974,-748 1974,-748 1974,-333.5 1974,-333.5 1974,-327.5 1980,-321.5 1986,-321.5"/>
+<text text-anchor="middle" x="2122" y="-747.84" font-family="Noto Sans CJK SC" font-size="10.20" fill="#475569">平台域</text>
+</g>
+<g id="ly-clust5" class="cluster">
+<title>cluster_ly_robots</title>
+<path fill="#ffffff" stroke="#fde68a" stroke-dasharray="5,2" d="M374,-238C374,-238 528,-238 528,-238 534,-238 540,-244 540,-250 540,-250 540,-643.5 540,-643.5 540,-649.5 534,-655.5 528,-655.5 528,-655.5 374,-655.5 374,-655.5 368,-655.5 362,-649.5 362,-643.5 362,-643.5 362,-250 362,-250 362,-244 368,-238 374,-238"/>
+<text text-anchor="middle" x="451" y="-643.34" font-family="Noto Sans CJK SC" font-size="10.20" fill="#475569">机器人域</text>
+</g>
+<!-- ly_interfaces -->
+<g id="ly_interfaces" class="node">
+<title>ly_interfaces</title>
+<path fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2" d="M1941.5,-731.5C1941.5,-731.5 1810.5,-731.5 1810.5,-731.5 1804.5,-731.5 1798.5,-725.5 1798.5,-719.5 1798.5,-719.5 1798.5,-702.5 1798.5,-702.5 1798.5,-696.5 1804.5,-690.5 1810.5,-690.5 1810.5,-690.5 1941.5,-690.5 1941.5,-690.5 1947.5,-690.5 1953.5,-696.5 1953.5,-702.5 1953.5,-702.5 1953.5,-719.5 1953.5,-719.5 1953.5,-725.5 1947.5,-731.5 1941.5,-731.5"/>
+<text text-anchor="middle" x="1876" y="-719.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">navigation/interfaces</text>
+<text text-anchor="middle" x="1876" y="-708.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">map/task/robot/route schema</text>
+<text text-anchor="middle" x="1876" y="-697.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">msgs + validator</text>
+</g>
+<!-- ly_maps -->
+<g id="ly_maps" class="node">
+<title>ly_maps</title>
+<path fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2" d="M1831.5,-627C1831.5,-627 1714.5,-627 1714.5,-627 1708.5,-627 1702.5,-621 1702.5,-615 1702.5,-615 1702.5,-598 1702.5,-598 1702.5,-592 1708.5,-586 1714.5,-586 1714.5,-586 1831.5,-586 1831.5,-586 1837.5,-586 1843.5,-592 1843.5,-598 1843.5,-598 1843.5,-615 1843.5,-615 1843.5,-621 1837.5,-627 1831.5,-627"/>
+<text text-anchor="middle" x="1773" y="-615" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">navigation/maps</text>
+<text text-anchor="middle" x="1773" y="-604" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">nav_maps 注册/版本/摘要</text>
+<text text-anchor="middle" x="1773" y="-593" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">map_service 查询/缓存/增量</text>
+</g>
+<!-- ly_interfaces&#45;&gt;ly_maps -->
+<g id="ly-edge1" class="edge">
+<title>ly_interfaces&#45;&gt;ly_maps</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1856.14,-690.24C1839.33,-673.5 1815.17,-649.46 1797.22,-631.6"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1798.72,-630.04 1792.8,-627.2 1795.66,-633.11 1798.72,-630.04"/>
+<text text-anchor="middle" x="1857" y="-665.7" font-family="Noto Sans CJK SC" font-size="8.50">map/route</text>
+</g>
+<!-- ly_global -->
+<g id="ly_global" class="node">
+<title>ly_global</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M1566,-539C1566,-539 1438,-539 1438,-539 1432,-539 1426,-533 1426,-527 1426,-527 1426,-515 1426,-515 1426,-509 1432,-503 1438,-503 1438,-503 1566,-503 1566,-503 1572,-503 1578,-509 1578,-515 1578,-515 1578,-527 1578,-527 1578,-533 1572,-539 1566,-539"/>
+<text text-anchor="middle" x="1502" y="-524" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">algorithms/planning/global</text>
+<text text-anchor="middle" x="1502" y="-513" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">support（默认） / pct（实验）</text>
+</g>
+<!-- ly_interfaces&#45;&gt;ly_global -->
+<g id="ly-edge2" class="edge">
+<title>ly_interfaces&#45;&gt;ly_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1798.31,-692.22C1738.86,-678.32 1666.17,-660.52 1661,-655.5 1628.36,-623.78 1665.44,-588.93 1633,-557 1619.74,-543.94 1602.17,-535.61 1584.22,-530.34"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1584.68,-528.21 1578.13,-528.66 1583.53,-532.4 1584.68,-528.21"/>
+<text text-anchor="middle" x="1676.5" y="-604.2" font-family="Noto Sans CJK SC" font-size="8.50">schema</text>
+</g>
+<!-- ly_safety -->
+<g id="ly_safety" class="node">
+<title>ly_safety</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.2" d="M2245.5,-369.5C2245.5,-369.5 2116.5,-369.5 2116.5,-369.5 2110.5,-369.5 2104.5,-363.5 2104.5,-357.5 2104.5,-357.5 2104.5,-345.5 2104.5,-345.5 2104.5,-339.5 2110.5,-333.5 2116.5,-333.5 2116.5,-333.5 2245.5,-333.5 2245.5,-333.5 2251.5,-333.5 2257.5,-339.5 2257.5,-345.5 2257.5,-345.5 2257.5,-357.5 2257.5,-357.5 2257.5,-363.5 2251.5,-369.5 2245.5,-369.5"/>
+<text text-anchor="middle" x="2181" y="-354.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">platform/navigation_safety</text>
+<text text-anchor="middle" x="2181" y="-343.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">mux / supervisor / safety_core</text>
+</g>
+<!-- ly_interfaces&#45;&gt;ly_safety -->
+<g id="ly-edge3" class="edge">
+<title>ly_interfaces&#45;&gt;ly_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1885.33,-690.46C1894.13,-670.2 1906,-637.35 1906,-607.5 1906,-607.5 1906,-607.5 1906,-436.5 1906,-425.93 2026.33,-392.59 2107.79,-371.23"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="2108.63,-373.25 2114.08,-369.58 2107.53,-369.05 2108.63,-373.25"/>
+<text text-anchor="middle" x="1918" y="-518.7" font-family="Noto Sans CJK SC" font-size="8.50">safety</text>
+</g>
+<!-- ly_maps&#45;&gt;ly_global -->
+<g id="ly-edge4" class="edge">
+<title>ly_maps&#45;&gt;ly_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1750.57,-585.89C1737.76,-575.72 1720.91,-563.99 1704,-557 1666.38,-541.44 1622.05,-532.8 1584.52,-528"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1584.49,-525.81 1578.07,-527.2 1583.96,-530.12 1584.49,-525.81"/>
+<text text-anchor="middle" x="1746.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">support_map</text>
+</g>
+<!-- ly_data -->
+<g id="ly_data" class="node">
+<title>ly_data</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" d="M1764.5,-731.5C1764.5,-731.5 1649.5,-731.5 1649.5,-731.5 1643.5,-731.5 1637.5,-725.5 1637.5,-719.5 1637.5,-719.5 1637.5,-702.5 1637.5,-702.5 1637.5,-696.5 1643.5,-690.5 1649.5,-690.5 1649.5,-690.5 1764.5,-690.5 1764.5,-690.5 1770.5,-690.5 1776.5,-696.5 1776.5,-702.5 1776.5,-702.5 1776.5,-719.5 1776.5,-719.5 1776.5,-725.5 1770.5,-731.5 1764.5,-731.5"/>
+<text text-anchor="middle" x="1707" y="-719.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">data/maps + registry</text>
+<text text-anchor="middle" x="1707" y="-708.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">PCD / support_map / views</text>
+<text text-anchor="middle" x="1707" y="-697.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">host&#45;local</text>
+</g>
+<!-- ly_data&#45;&gt;ly_maps -->
+<g id="ly-edge5" class="edge">
+<title>ly_data&#45;&gt;ly_maps</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1719.73,-690.24C1730.32,-673.79 1745.46,-650.27 1756.89,-632.51"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1758.78,-633.59 1760.31,-627.2 1755.13,-631.24 1758.78,-633.59"/>
+<text text-anchor="middle" x="1763" y="-665.7" font-family="Noto Sans CJK SC" font-size="8.50">registry / PCD</text>
+</g>
+<!-- ly_geometry -->
+<g id="ly_geometry" class="node">
+<title>ly_geometry</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M1147,-624.5C1147,-624.5 1031,-624.5 1031,-624.5 1025,-624.5 1019,-618.5 1019,-612.5 1019,-612.5 1019,-600.5 1019,-600.5 1019,-594.5 1025,-588.5 1031,-588.5 1031,-588.5 1147,-588.5 1147,-588.5 1153,-588.5 1159,-594.5 1159,-600.5 1159,-600.5 1159,-612.5 1159,-612.5 1159,-618.5 1153,-624.5 1147,-624.5"/>
+<text text-anchor="middle" x="1089" y="-609.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">common/geometry</text>
+<text text-anchor="middle" x="1089" y="-598.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">格索引 / RLE / support_map</text>
+</g>
+<!-- ly_geometry&#45;&gt;ly_global -->
+<g id="ly-edge6" class="edge">
+<title>ly_geometry&#45;&gt;ly_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1129.51,-588.47C1143.41,-583.17 1159.2,-577.74 1174,-574 1279.92,-547.23 1311.22,-557.94 1419.58,-539.4"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1420.07,-541.52 1425.8,-538.32 1419.32,-537.24 1420.07,-541.52"/>
+<text text-anchor="middle" x="1266.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">格集</text>
+</g>
+<!-- ly_local -->
+<g id="ly_local" class="node">
+<title>ly_local</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M1391.5,-539C1391.5,-539 1202.5,-539 1202.5,-539 1196.5,-539 1190.5,-533 1190.5,-527 1190.5,-527 1190.5,-515 1190.5,-515 1190.5,-509 1196.5,-503 1202.5,-503 1202.5,-503 1391.5,-503 1391.5,-503 1397.5,-503 1403.5,-509 1403.5,-515 1403.5,-515 1403.5,-527 1403.5,-527 1403.5,-533 1397.5,-539 1391.5,-539"/>
+<text text-anchor="middle" x="1297" y="-524" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">algorithms/planning/local</text>
+<text text-anchor="middle" x="1297" y="-513" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">local_native（默认） / scan + scan_planner</text>
+</g>
+<!-- ly_geometry&#45;&gt;ly_local -->
+<g id="ly-edge7" class="edge">
+<title>ly_geometry&#45;&gt;ly_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1131.59,-588.4C1165.52,-574.78 1213.04,-555.7 1248.45,-541.49"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1249.52,-543.4 1254.46,-539.08 1247.9,-539.37 1249.52,-543.4"/>
+<text text-anchor="middle" x="1223.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">格集/扫掠</text>
+</g>
+<!-- ly_pose -->
+<g id="ly_pose" class="node">
+<title>ly_pose</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M985,-624.5C985,-624.5 895,-624.5 895,-624.5 889,-624.5 883,-618.5 883,-612.5 883,-612.5 883,-600.5 883,-600.5 883,-594.5 889,-588.5 895,-588.5 895,-588.5 985,-588.5 985,-588.5 991,-588.5 997,-594.5 997,-600.5 997,-600.5 997,-612.5 997,-612.5 997,-618.5 991,-624.5 985,-624.5"/>
+<text text-anchor="middle" x="940" y="-609.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">common/pose_safety</text>
+<text text-anchor="middle" x="940" y="-598.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">位姿/时钟/命令适配</text>
+</g>
+<!-- ly_pose&#45;&gt;ly_local -->
+<g id="ly-edge8" class="edge">
+<title>ly_pose&#45;&gt;ly_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M972.53,-588.37C983.55,-583.13 996.09,-577.76 1008,-574 1025.44,-568.49 1114.09,-552.83 1188.67,-540.12"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1189.18,-542.23 1194.93,-539.05 1188.45,-537.95 1189.18,-542.23"/>
+<text text-anchor="middle" x="1112.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">pose/clock</text>
+</g>
+<!-- ly_traj -->
+<g id="ly_traj" class="node">
+<title>ly_traj</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M706,-624.5C706,-624.5 572,-624.5 572,-624.5 566,-624.5 560,-618.5 560,-612.5 560,-612.5 560,-600.5 560,-600.5 560,-594.5 566,-588.5 572,-588.5 572,-588.5 706,-588.5 706,-588.5 712,-588.5 718,-594.5 718,-600.5 718,-600.5 718,-612.5 718,-612.5 718,-618.5 712,-624.5 706,-624.5"/>
+<text text-anchor="middle" x="639" y="-609.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">common/trajectory_validation</text>
+<text text-anchor="middle" x="639" y="-598.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">支撑/净空/运动学检查</text>
+</g>
+<!-- ly_traj&#45;&gt;ly_local -->
+<g id="ly-edge9" class="edge">
+<title>ly_traj&#45;&gt;ly_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M681.93,-588.37C696.66,-583.06 713.36,-577.65 729,-574 925.75,-528.01 982.8,-559.68 1184.17,-539.28"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1184.53,-541.42 1190.48,-538.63 1184.09,-537.1 1184.53,-541.42"/>
+<text text-anchor="middle" x="829.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">checker</text>
+</g>
+<!-- ly_trav -->
+<g id="ly_trav" class="node">
+<title>ly_trav</title>
+<path fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" d="M848.5,-627C848.5,-627 751.5,-627 751.5,-627 745.5,-627 739.5,-621 739.5,-615 739.5,-615 739.5,-598 739.5,-598 739.5,-592 745.5,-586 751.5,-586 751.5,-586 848.5,-586 848.5,-586 854.5,-586 860.5,-592 860.5,-598 860.5,-598 860.5,-615 860.5,-615 860.5,-621 854.5,-627 848.5,-627"/>
+<text text-anchor="middle" x="800" y="-615" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">common/traversability</text>
+<text text-anchor="middle" x="800" y="-604" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">profile+policy → view</text>
+<text text-anchor="middle" x="800" y="-593" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">静态/实时评价</text>
+</g>
+<!-- ly_trav&#45;&gt;ly_global -->
+<g id="ly-edge10" class="edge">
+<title>ly_trav&#45;&gt;ly_global</title>
+<path fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="5,2" d="M838,-585.94C848.73,-581.23 860.6,-576.77 872,-574 1107.94,-516.77 1178.11,-571.35 1419.37,-539.33"/>
+<polygon fill="#dc2626" stroke="#dc2626" stroke-width="1.1" points="1419.97,-541.43 1425.83,-538.45 1419.39,-537.13 1419.97,-541.43"/>
+<text text-anchor="middle" x="968.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">可选 view</text>
+</g>
+<!-- ly_trav&#45;&gt;ly_local -->
+<g id="ly-edge11" class="edge">
+<title>ly_trav&#45;&gt;ly_local</title>
+<path fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="5,2" d="M839.25,-585.94C849.69,-581.41 861.09,-577.03 872,-574 1005.72,-536.81 1046.06,-556 1184.24,-539.33"/>
+<polygon fill="#dc2626" stroke="#dc2626" stroke-width="1.1" points="1184.58,-541.47 1190.47,-538.56 1184.05,-537.16 1184.58,-541.47"/>
+<text text-anchor="middle" x="961.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">可选 view</text>
+</g>
+<!-- ly_motion -->
+<g id="ly_motion" class="node">
+<title>ly_motion</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M907.5,-729C907.5,-729 810.5,-729 810.5,-729 804.5,-729 798.5,-723 798.5,-717 798.5,-717 798.5,-705 798.5,-705 798.5,-699 804.5,-693 810.5,-693 810.5,-693 907.5,-693 907.5,-693 913.5,-693 919.5,-699 919.5,-705 919.5,-705 919.5,-717 919.5,-717 919.5,-723 913.5,-729 907.5,-729"/>
+<text text-anchor="middle" x="859" y="-714" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">common/local_motion</text>
+<text text-anchor="middle" x="859" y="-703" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">cmd3d / 仲裁适配</text>
+</g>
+<!-- ly_mapping -->
+<g id="ly_mapping" class="node">
+<title>ly_mapping</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M1468,-729C1468,-729 1334,-729 1334,-729 1328,-729 1322,-723 1322,-717 1322,-717 1322,-705 1322,-705 1322,-699 1328,-693 1334,-693 1334,-693 1468,-693 1468,-693 1474,-693 1480,-699 1480,-705 1480,-705 1480,-717 1480,-717 1480,-723 1474,-729 1468,-729"/>
+<text text-anchor="middle" x="1401" y="-714" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">algorithms/mapping</text>
+<text text-anchor="middle" x="1401" y="-703" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">super_lio / faster_lio / pcd2grid</text>
+</g>
+<!-- ly_loc -->
+<g id="ly_loc" class="node">
+<title>ly_loc</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M1593,-624.5C1593,-624.5 1439,-624.5 1439,-624.5 1433,-624.5 1427,-618.5 1427,-612.5 1427,-612.5 1427,-600.5 1427,-600.5 1427,-594.5 1433,-588.5 1439,-588.5 1439,-588.5 1593,-588.5 1593,-588.5 1599,-588.5 1605,-594.5 1605,-600.5 1605,-600.5 1605,-612.5 1605,-612.5 1605,-618.5 1599,-624.5 1593,-624.5"/>
+<text text-anchor="middle" x="1516" y="-609.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">algorithms/localization</text>
+<text text-anchor="middle" x="1516" y="-598.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">mcl_3dl / HDL / ndt_odom_monitor</text>
+</g>
+<!-- ly_mapping&#45;&gt;ly_loc -->
+<g id="ly-edge12" class="edge">
+<title>ly_mapping&#45;&gt;ly_loc</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1420.25,-692.84C1439.98,-675.25 1470.72,-647.86 1492.03,-628.87"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1493.5,-630.46 1496.69,-624.71 1490.62,-627.22 1493.5,-630.46"/>
+<text text-anchor="middle" x="1469.5" y="-665.7" font-family="Noto Sans CJK SC" font-size="8.50">odom/TF</text>
+</g>
+<!-- ly_mapping&#45;&gt;ly_global -->
+<g id="ly-edge13" class="edge">
+<title>ly_mapping&#45;&gt;ly_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1385.34,-692.77C1377.26,-682.69 1368.23,-669.27 1364,-655.5 1353.36,-620.88 1343.39,-603.79 1364,-574 1372.36,-561.91 1400.99,-550.2 1430.02,-540.97"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1430.94,-542.96 1436.21,-539.04 1429.65,-538.81 1430.94,-542.96"/>
+<text text-anchor="middle" x="1390" y="-604.2" font-family="Noto Sans CJK SC" font-size="8.50">cloud/terrain</text>
+</g>
+<!-- ly_loc&#45;&gt;ly_global -->
+<g id="ly-edge14" class="edge">
+<title>ly_loc&#45;&gt;ly_global</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1513.1,-588.2C1511.03,-575.88 1508.23,-559.19 1505.96,-545.64"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1508.06,-545.03 1504.9,-539.28 1503.78,-545.75 1508.06,-545.03"/>
+<text text-anchor="middle" x="1518.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">pose</text>
+</g>
+<!-- ly_loc&#45;&gt;ly_local -->
+<g id="ly-edge15" class="edge">
+<title>ly_loc&#45;&gt;ly_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1477.07,-588.44C1454.68,-578.83 1425.93,-566.81 1400,-557 1385.7,-551.59 1370.15,-546.1 1355.57,-541.13"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1355.95,-538.96 1349.38,-539.03 1354.56,-543.07 1355.95,-538.96"/>
+<text text-anchor="middle" x="1431.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">pose</text>
+</g>
+<!-- ly_perc -->
+<g id="ly_perc" class="node">
+<title>ly_perc</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" d="M1297,-624.5C1297,-624.5 1203,-624.5 1203,-624.5 1197,-624.5 1191,-618.5 1191,-612.5 1191,-612.5 1191,-600.5 1191,-600.5 1191,-594.5 1197,-588.5 1203,-588.5 1203,-588.5 1297,-588.5 1297,-588.5 1303,-588.5 1309,-594.5 1309,-600.5 1309,-600.5 1309,-612.5 1309,-612.5 1309,-618.5 1303,-624.5 1297,-624.5"/>
+<text text-anchor="middle" x="1250" y="-609.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">algorithms/perception</text>
+<text text-anchor="middle" x="1250" y="-598.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">perception / semantic</text>
+</g>
+<!-- ly_perc&#45;&gt;ly_local -->
+<g id="ly-edge16" class="edge">
+<title>ly_perc&#45;&gt;ly_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1259.74,-588.2C1266.8,-575.66 1276.41,-558.58 1284.11,-544.91"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1286.12,-545.75 1287.27,-539.28 1282.34,-543.62 1286.12,-545.75"/>
+<text text-anchor="middle" x="1294.5" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">obstacles</text>
+</g>
+<!-- ly_bt -->
+<g id="ly_bt" class="node">
+<title>ly_bt</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M2070,-369.5C2070,-369.5 1998,-369.5 1998,-369.5 1992,-369.5 1986,-363.5 1986,-357.5 1986,-357.5 1986,-345.5 1986,-345.5 1986,-339.5 1992,-333.5 1998,-333.5 1998,-333.5 2070,-333.5 2070,-333.5 2076,-333.5 2082,-339.5 2082,-345.5 2082,-345.5 2082,-357.5 2082,-357.5 2082,-363.5 2076,-369.5 2070,-369.5"/>
+<text text-anchor="middle" x="2034" y="-354.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">platform/nav_bt</text>
+<text text-anchor="middle" x="2034" y="-343.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">BT 树 / goal / stop</text>
+</g>
+<!-- ly_global&#45;&gt;ly_bt -->
+<g id="ly-edge17" class="edge">
+<title>ly_global&#45;&gt;ly_bt</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M1549.32,-502.89C1621.91,-476.93 1765.34,-426.71 1889,-390 1918.78,-381.16 1952.34,-372.4 1979.67,-365.58"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1980.27,-367.67 1985.76,-364.06 1979.22,-363.45 1980.27,-367.67"/>
+<text text-anchor="middle" x="1838.5" y="-435.2" font-family="Noto Sans CJK SC" font-size="8.50">Path</text>
+</g>
+<!-- ly_track -->
+<g id="ly_track" class="node">
+<title>ly_track</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M1593,-455.5C1593,-455.5 1509,-455.5 1509,-455.5 1503,-455.5 1497,-449.5 1497,-443.5 1497,-443.5 1497,-431.5 1497,-431.5 1497,-425.5 1503,-419.5 1509,-419.5 1509,-419.5 1593,-419.5 1593,-419.5 1599,-419.5 1605,-425.5 1605,-431.5 1605,-431.5 1605,-443.5 1605,-443.5 1605,-449.5 1599,-455.5 1593,-455.5"/>
+<text text-anchor="middle" x="1551" y="-440.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">algorithms/tracking</text>
+<text text-anchor="middle" x="1551" y="-429.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">tracking / 轨迹切片</text>
+</g>
+<!-- ly_local&#45;&gt;ly_track -->
+<g id="ly-edge18" class="edge">
+<title>ly_local&#45;&gt;ly_track</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1403.53,-512.14C1434.72,-507.02 1468.17,-498.65 1497,-485 1509.69,-479 1521.73,-469.18 1531.21,-460.11"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1532.76,-461.64 1535.65,-455.74 1529.71,-458.55 1532.76,-461.64"/>
+<text text-anchor="middle" x="1531.5" y="-478.2" font-family="Noto Sans CJK SC" font-size="8.50">trajectory</text>
+</g>
+<!-- ly_track&#45;&gt;ly_safety -->
+<g id="ly-edge19" class="edge">
+<title>ly_track&#45;&gt;ly_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1605.11,-431.86C1702.92,-423.08 1915.5,-402.15 2093,-372 2095.38,-371.6 2097.79,-371.17 2100.22,-370.73"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="2100.99,-372.79 2106.69,-369.51 2100.19,-368.52 2100.99,-372.79"/>
+<text text-anchor="middle" x="2003.5" y="-392.2" font-family="Noto Sans CJK SC" font-size="8.50">candidate cmd</text>
+</g>
+<!-- ly_navplatform -->
+<g id="ly_navplatform" class="node">
+<title>ly_navplatform</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" d="M2144.5,-458C2144.5,-458 2015.5,-458 2015.5,-458 2009.5,-458 2003.5,-452 2003.5,-446 2003.5,-446 2003.5,-429 2003.5,-429 2003.5,-423 2009.5,-417 2015.5,-417 2015.5,-417 2144.5,-417 2144.5,-417 2150.5,-417 2156.5,-423 2156.5,-429 2156.5,-429 2156.5,-446 2156.5,-446 2156.5,-452 2150.5,-458 2144.5,-458"/>
+<text text-anchor="middle" x="2080" y="-446" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">platform/nav_platform</text>
+<text text-anchor="middle" x="2080" y="-435" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">assembly / runtime / adapters</text>
+<text text-anchor="middle" x="2080" y="-424" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">contracts / regression</text>
+</g>
+<!-- ly_navplatform&#45;&gt;ly_bt -->
+<g id="ly-edge20" class="edge">
+<title>ly_navplatform&#45;&gt;ly_bt</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M2069.1,-416.59C2062.33,-404.22 2053.59,-388.28 2046.54,-375.39"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="2048.3,-374.1 2043.42,-369.71 2044.5,-376.19 2048.3,-374.1"/>
+<text text-anchor="middle" x="2076.5" y="-392.2" font-family="Noto Sans CJK SC" font-size="8.50">assembly</text>
+</g>
+<!-- ly_navplatform&#45;&gt;ly_safety -->
+<g id="ly-edge21" class="edge">
+<title>ly_navplatform&#45;&gt;ly_safety</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M2110.11,-416.96C2118.08,-411.42 2126.54,-405.2 2134,-399 2143.06,-391.47 2152.42,-382.49 2160.37,-374.45"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="2162.35,-375.53 2165.13,-369.58 2159.24,-372.5 2162.35,-375.53"/>
+<text text-anchor="middle" x="2160" y="-392.2" font-family="Noto Sans CJK SC" font-size="8.50">preflight</text>
+</g>
+<!-- ly_robots -->
+<g id="ly_robots" class="node">
+<title>ly_robots</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.2" d="M515.5,-286C515.5,-286 386.5,-286 386.5,-286 380.5,-286 374.5,-280 374.5,-274 374.5,-274 374.5,-262 374.5,-262 374.5,-256 380.5,-250 386.5,-250 386.5,-250 515.5,-250 515.5,-250 521.5,-250 527.5,-256 527.5,-262 527.5,-262 527.5,-274 527.5,-274 527.5,-280 521.5,-286 515.5,-286"/>
+<text text-anchor="middle" x="451" y="-271" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">robots/drivers + bringup</text>
+<text text-anchor="middle" x="451" y="-260" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">驱动 / mode_*.launch / carrier</text>
+</g>
+<!-- ly_bt&#45;&gt;ly_robots -->
+<g id="ly-edge22" class="edge">
+<title>ly_bt&#45;&gt;ly_robots</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M1985.76,-348.02C1761.63,-336.48 820.76,-288.04 534.19,-273.28"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="534.26,-271.11 527.96,-272.96 534.04,-275.45 534.26,-271.11"/>
+<text text-anchor="middle" x="1304.5" y="-306.2" font-family="Noto Sans CJK SC" font-size="8.50">mission</text>
+</g>
+<!-- ly_safety&#45;&gt;ly_robots -->
+<g id="ly-edge23" class="edge">
+<title>ly_safety&#45;&gt;ly_robots</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M2137.32,-333.37C2123.37,-328.65 2107.73,-324.11 2093,-321.5 1788.77,-267.66 823.45,-267.35 533.89,-268.52"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="533.78,-266.35 527.59,-268.55 533.8,-270.69 533.78,-266.35"/>
+<text text-anchor="middle" x="2036.5" y="-306.2" font-family="Noto Sans CJK SC" font-size="8.50">/cmd_vel</text>
+</g>
+<!-- ly_tasks -->
+<g id="ly_tasks" class="node">
+<title>ly_tasks</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" d="M2163,-729C2163,-729 2081,-729 2081,-729 2075,-729 2069,-723 2069,-717 2069,-717 2069,-705 2069,-705 2069,-699 2075,-693 2081,-693 2081,-693 2163,-693 2163,-693 2169,-693 2175,-699 2175,-705 2175,-705 2175,-717 2175,-717 2175,-723 2169,-729 2163,-729"/>
+<text text-anchor="middle" x="2122" y="-714" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">platform/task_tools</text>
+<text text-anchor="middle" x="2122" y="-703" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">位点录制 / UDP 封装</text>
+</g>
+<!-- ly_sim -->
+<g id="ly_sim" class="node">
+<title>ly_sim</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M363.5,-203C363.5,-203 196.5,-203 196.5,-203 190.5,-203 184.5,-197 184.5,-191 184.5,-191 184.5,-179 184.5,-179 184.5,-173 190.5,-167 196.5,-167 196.5,-167 363.5,-167 363.5,-167 369.5,-167 375.5,-173 375.5,-179 375.5,-179 375.5,-191 375.5,-191 375.5,-197 369.5,-203 363.5,-203"/>
+<text text-anchor="middle" x="280" y="-188" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">subprojects/simulation</text>
+<text text-anchor="middle" x="280" y="-177" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">Gazebo / carrier / worlds / Mid360 插件</text>
+</g>
+<!-- ly_robots&#45;&gt;ly_sim -->
+<g id="ly-edge24" class="edge">
+<title>ly_robots&#45;&gt;ly_sim</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M414.74,-249.82C387.55,-236.95 350.3,-219.3 321.85,-205.82"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="322.45,-203.71 315.92,-203.01 320.59,-207.63 322.45,-203.71"/>
+<text text-anchor="middle" x="396.5" y="-223.2" font-family="Noto Sans CJK SC" font-size="8.50">Gazebo entry</text>
+</g>
+<!-- ly_cap -->
+<g id="ly_cap" class="node">
+<title>ly_cap</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.2" d="M516,-624.5C516,-624.5 440,-624.5 440,-624.5 434,-624.5 428,-618.5 428,-612.5 428,-612.5 428,-600.5 428,-600.5 428,-594.5 434,-588.5 440,-588.5 440,-588.5 516,-588.5 516,-588.5 522,-588.5 528,-594.5 528,-600.5 528,-600.5 528,-612.5 528,-612.5 528,-618.5 522,-624.5 516,-624.5"/>
+<text text-anchor="middle" x="478" y="-609.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">robots/capability</text>
+<text text-anchor="middle" x="478" y="-598.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">robot.v2 / 能力查询</text>
+</g>
+<!-- ly_cap&#45;&gt;ly_local -->
+<g id="ly-edge25" class="edge">
+<title>ly_cap&#45;&gt;ly_local</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M507.15,-588.36C518.04,-582.78 530.75,-577.2 543,-574 666.21,-541.84 701.86,-563.97 829,-557 985.9,-548.39 1027.38,-555 1183.9,-539.3"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="1184.53,-541.42 1190.48,-538.64 1184.09,-537.1 1184.53,-541.42"/>
+<text text-anchor="middle" x="867" y="-559.2" font-family="Noto Sans CJK SC" font-size="8.50">profile (prohibited)</text>
+</g>
+<!-- ly_gait -->
+<g id="ly_gait" class="node">
+<title>ly_gait</title>
+<path fill="#fef3c7" stroke="#d97706" stroke-width="1.2" d="M502.5,-369.5C502.5,-369.5 399.5,-369.5 399.5,-369.5 393.5,-369.5 387.5,-363.5 387.5,-357.5 387.5,-357.5 387.5,-345.5 387.5,-345.5 387.5,-339.5 393.5,-333.5 399.5,-333.5 399.5,-333.5 502.5,-333.5 502.5,-333.5 508.5,-333.5 514.5,-339.5 514.5,-345.5 514.5,-345.5 514.5,-357.5 514.5,-357.5 514.5,-363.5 508.5,-369.5 502.5,-369.5"/>
+<text text-anchor="middle" x="451" y="-354.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">robots/gait + calibration</text>
+<text text-anchor="middle" x="451" y="-343.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">步态 / 标定 / 外参</text>
+</g>
+<!-- ly_gait&#45;&gt;ly_robots -->
+<g id="ly-edge26" class="edge">
+<title>ly_gait&#45;&gt;ly_robots</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M451,-333.22C451,-321.44 451,-305.69 451,-292.74"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="453.17,-292.46 451,-286.26 448.83,-292.46 453.17,-292.46"/>
+<text text-anchor="middle" x="469.5" y="-306.2" font-family="Noto Sans CJK SC" font-size="8.50">gait/calib</text>
+</g>
+<!-- ly_build -->
+<g id="ly_build" class="node">
+<title>ly_build</title>
+<path fill="#f5f3ff" stroke="#a855f7" stroke-width="1.2" d="M405,-122C405,-122 289,-122 289,-122 283,-122 277,-116 277,-110 277,-110 277,-93 277,-93 277,-87 283,-81 289,-81 289,-81 405,-81 405,-81 411,-81 417,-87 417,-93 417,-93 417,-110 417,-110 417,-116 411,-122 405,-122"/>
+<text text-anchor="middle" x="347" y="-110" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">tooling/build + docker</text>
+<text text-anchor="middle" x="347" y="-99" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">target_workspace / profiles</text>
+<text text-anchor="middle" x="347" y="-88" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">builder / runtime / sim&#45;viz</text>
+</g>
+<!-- ly_sim&#45;&gt;ly_build -->
+<g id="ly-edge28" class="edge">
+<title>ly_sim&#45;&gt;ly_build</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M255.08,-166.66C246.67,-158.65 240.8,-148.95 247,-140 253.14,-131.15 261.64,-124.38 271.11,-119.21"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="272.24,-121.07 276.8,-116.34 270.28,-117.2 272.24,-121.07"/>
+<text text-anchor="middle" x="288" y="-142.2" font-family="Noto Sans CJK SC" font-size="8.50">x86_sim extra source</text>
+</g>
+<!-- ly_console -->
+<g id="ly_console" class="node">
+<title>ly_console</title>
+<path fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" d="M126,-372C126,-372 12,-372 12,-372 6,-372 0,-366 0,-360 0,-360 0,-343 0,-343 0,-337 6,-331 12,-331 12,-331 126,-331 126,-331 132,-331 138,-337 138,-343 138,-343 138,-360 138,-360 138,-366 132,-372 126,-372"/>
+<text text-anchor="middle" x="69" y="-360" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">subprojects/console</text>
+<text text-anchor="middle" x="69" y="-349" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">agent :8780 / UI / scenarios</text>
+<text text-anchor="middle" x="69" y="-338" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">host&#45;only</text>
+</g>
+<!-- ly_console&#45;&gt;ly_sim -->
+<g id="ly-edge33" class="edge">
+<title>ly_console&#45;&gt;ly_sim</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M68.68,-330.99C69.36,-306.06 74.37,-263.11 99,-238 120.06,-216.54 149.34,-203.78 178.22,-196.25"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="178.88,-198.33 184.38,-194.72 177.84,-194.11 178.88,-198.33"/>
+<text text-anchor="middle" x="129" y="-265.7" font-family="Noto Sans CJK SC" font-size="8.50">whitelist stacks</text>
+</g>
+<!-- ly_evidence -->
+<g id="ly_evidence" class="node">
+<title>ly_evidence</title>
+<path fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2" d="M267.5,-286C267.5,-286 182.5,-286 182.5,-286 176.5,-286 170.5,-280 170.5,-274 170.5,-274 170.5,-262 170.5,-262 170.5,-256 176.5,-250 182.5,-250 182.5,-250 267.5,-250 267.5,-250 273.5,-250 279.5,-256 279.5,-262 279.5,-262 279.5,-274 279.5,-274 279.5,-280 273.5,-286 267.5,-286"/>
+<text text-anchor="middle" x="225" y="-271" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">note/进度 + L1 报告</text>
+<text text-anchor="middle" x="225" y="-260" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">证据 / 失败原件 / 台账</text>
+</g>
+<!-- ly_console&#45;&gt;ly_evidence -->
+<g id="ly-edge34" class="edge">
+<title>ly_console&#45;&gt;ly_evidence</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M106.37,-330.98C130.65,-318.29 162.22,-301.8 186.69,-289.01"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="187.94,-290.81 192.43,-286.01 185.93,-286.96 187.94,-290.81"/>
+<text text-anchor="middle" x="173" y="-306.2" font-family="Noto Sans CJK SC" font-size="8.50">run logs</text>
+</g>
+<!-- ly_build&#45;&gt;ly_sim -->
+<g id="ly-edge29" class="edge">
+<title>ly_build&#45;&gt;ly_sim</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M342.62,-122.38C340,-131.16 335.97,-141.23 330,-149 326.08,-154.1 321.2,-158.76 316.04,-162.88"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="314.46,-161.36 310.82,-166.83 317.07,-164.83 314.46,-161.36"/>
+<text text-anchor="middle" x="366" y="-142.2" font-family="Noto Sans CJK SC" font-size="8.50">Docker context</text>
+</g>
+<!-- ly_ws -->
+<g id="ly_ws" class="node">
+<title>ly_ws</title>
+<path fill="#f5f3ff" stroke="#a855f7" stroke-width="1.2" d="M498.5,-36C498.5,-36 299.5,-36 299.5,-36 293.5,-36 287.5,-30 287.5,-24 287.5,-24 287.5,-12 287.5,-12 287.5,-6 293.5,0 299.5,0 299.5,0 498.5,0 498.5,0 504.5,0 510.5,-6 510.5,-12 510.5,-12 510.5,-24 510.5,-24 510.5,-30 504.5,-36 498.5,-36"/>
+<text text-anchor="middle" x="399" y="-21" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">workspaces/navigation/&lt;target&gt;/&lt;abi&gt;/&lt;key&gt;</text>
+<text text-anchor="middle" x="399" y="-10" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">install.ready / identity</text>
+</g>
+<!-- ly_build&#45;&gt;ly_ws -->
+<g id="ly-edge27" class="edge">
+<title>ly_build&#45;&gt;ly_ws</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M359.59,-80.77C367.15,-68.92 376.79,-53.81 384.64,-41.5"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="386.61,-42.46 388.11,-36.06 382.95,-40.12 386.61,-42.46"/>
+<text text-anchor="middle" x="386.5" y="-56.2" font-family="Noto Sans CJK SC" font-size="8.50">build</text>
+</g>
+<!-- ly_ws&#45;&gt;ly_robots -->
+<g id="ly-edge30" class="edge">
+<title>ly_ws&#45;&gt;ly_robots</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M408.77,-36.07C415.27,-48.21 423.43,-65.13 428,-81 444.4,-137.96 449.1,-208.03 450.46,-243.72"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="448.29,-243.85 450.67,-249.97 452.63,-243.7 448.29,-243.85"/>
+<text text-anchor="middle" x="470.5" y="-142.2" font-family="Noto Sans CJK SC" font-size="8.50">install runtime</text>
+</g>
+<!-- ly_verify -->
+<g id="ly_verify" class="node">
+<title>ly_verify</title>
+<path fill="#ecfdf5" stroke="#16a34a" stroke-width="1.2" d="M338,-369.5C338,-369.5 172,-369.5 172,-369.5 166,-369.5 160,-363.5 160,-357.5 160,-357.5 160,-345.5 160,-345.5 160,-339.5 166,-333.5 172,-333.5 172,-333.5 338,-333.5 338,-333.5 344,-333.5 350,-339.5 350,-345.5 350,-345.5 350,-357.5 350,-357.5 350,-363.5 344,-369.5 338,-369.5"/>
+<text text-anchor="middle" x="255" y="-354.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">navigation/verification + scripts/verify</text>
+<text text-anchor="middle" x="255" y="-343.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#0f172a">catalog / runner / gates / install guard</text>
+</g>
+<!-- ly_verify&#45;&gt;ly_robots -->
+<g id="ly-edge31" class="edge">
+<title>ly_verify&#45;&gt;ly_robots</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="5,2" d="M296.09,-333.41C327.58,-320.32 371.07,-302.24 403.95,-288.56"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="405.07,-290.45 409.97,-286.06 403.41,-286.44 405.07,-290.45"/>
+<text text-anchor="middle" x="396" y="-306.2" font-family="Noto Sans CJK SC" font-size="8.50">gates/regression</text>
+</g>
+<!-- ly_verify&#45;&gt;ly_evidence -->
+<g id="ly-edge32" class="edge">
+<title>ly_verify&#45;&gt;ly_evidence</title>
+<path fill="none" stroke="#64748b" stroke-width="1.1" d="M248.64,-333.22C244.26,-321.33 238.4,-305.4 233.61,-292.39"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="1.1" points="235.53,-291.33 231.35,-286.26 231.46,-292.83 235.53,-291.33"/>
+<text text-anchor="middle" x="255" y="-306.2" font-family="Noto Sans CJK SC" font-size="8.50">reports</text>
+</g>
+</g>
+</svg></div></div></div><aside class="steps-panel"><div class="panel-head"><div><h2>分层</h2><p>点击步骤或图中节点</p></div></div><div class="steps"><button class="step" data-step="contracts" type="button"><span class="num">01</span><span class="body"><span class="title">契约 / 数据面</span><span class="summary">interfaces、maps/map_service、data/maps registry。</span><span class="detail"><span class="desc">navigation/interfaces 是公共 schema/消息/校验器；navigation/maps 负责注册、版本、摘要、查询/缓存/增量；data/maps 是 host-local 数据。</span><span class="refs"><code>navigation/interfaces/README.md:1-40</code><code>navigation/maps/nav_maps/README.md:1-5</code><code>navigation/README.md:1-20</code></span></span></span></button>
+<button class="step" data-step="common" type="button"><span class="num">02</span><span class="body"><span class="title">公共算法底座</span><span class="summary">geometry、pose_safety、trajectory_validation、traversability、local_motion。</span><span class="detail"><span class="desc">geometry 提供格索引/RLE/support_map；pose_safety 提供位姿/时钟/命令适配；trajectory_validation 做支撑/净空/运动学检查；traversability 是能力视图；local_motion 提供 cmd3d/仲裁适配。</span><span class="refs"><code>navigation/algorithms/common/geometry/README.md:1-40</code><code>navigation/algorithms/common/traversability/navigation_traversability/map_v1.py:86-251</code><code>navigation/algorithms/common/pose_safety/pose_safety/__init__.py:1-40</code></span></span></span></button>
+<button class="step" data-step="algorithms" type="button"><span class="num">03</span><span class="body"><span class="title">算法域</span><span class="summary">mapping/localization/perception/planning/tracking。</span><span class="detail"><span class="desc">mapping 含 Super-LIO/Faster-LIO/pcd2grid；localization 含 MCL/HDL/NDT monitor；planning 含 Support/PCT 与 Local Native/SCAN；tracking 负责片段跟踪与命令适配。</span><span class="refs"><code>navigation/README.md:20-60</code><code>note/架构/项目架构与目录.md:29-53</code><code>navigation/algorithms/planning/local/spatial/local_native/README.md:1-30</code></span></span></span></button>
+<button class="step" data-step="platform" type="button"><span class="num">04</span><span class="body"><span class="title">平台域</span><span class="summary">nav_platform、nav_bt、navigation_safety、task_tools。</span><span class="detail"><span class="desc">nav_platform 负责 manifest/graph/Assembly/运行；nav_bt 负责任务顺序/取消/恢复；navigation_safety 是唯一最终运动授权与 /cmd_vel 写者；task_tools 不在导航运行链。</span><span class="refs"><code>navigation/platform/nav_platform/README.md:1-40</code><code>navigation/platform/nav_bt/README.md:1-20</code><code>navigation/platform/navigation_safety/README.md:1-25</code></span></span></span></button>
+<button class="step" data-step="robots" type="button"><span class="num">05</span><span class="body"><span class="title">机器人域</span><span class="summary">drivers/bringup、capability、gait/calibration。</span><span class="detail"><span class="desc">drivers/bringup 提供传感器、mode_*.launch 与 carrier；capability 提供 robot.v2/能力查询（当前 declared+prohibited）；gait/calibration 提供步态、标定与外参。</span><span class="refs"><code>navigation/robots/bringup/README.md:1-40</code><code>navigation/robots/capability/robots_capability/capability.py:1-45</code><code>navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json:1-65</code></span></span></span></button>
+<button class="step" data-step="sim-console" type="button"><span class="num">06</span><span class="body"><span class="title">仿真 / Console</span><span class="summary">simulation 独立 ws；Console host-only。</span><span class="detail"><span class="desc">subprojects/simulation 是独立 catkin 工作区（world/asset/Mid360 插件）；subprojects/console 是 host-only agent/UI/scenario；二者不互相 import P1 源码。</span><span class="refs"><code>subprojects/simulation/README.md:1-40</code><code>subprojects/console/README.md:1-30</code><code>note/架构/项目架构与目录.md:7-27</code></span></span></span></button>
+<button class="step" data-step="build" type="button"><span class="num">07</span><span class="body"><span class="title">构建 / 验证 / 证据</span><span class="summary">target_workspace → workspaces；verification/gates；note 证据。</span><span class="detail"><span class="desc">tooling/build 从 navigation + simulation 生成 robot/x86_sim 安装代际；workspaces/navigation/&lt;target&gt;/&lt;abi&gt;/&lt;key&gt; 含 install.ready/identity；verification+scripts/verify 做编目/门禁；note/进度 存证据与失败原件。</span><span class="refs"><code>tooling/build/README.md:1-67</code><code>navigation/verification/README.md:1-35</code><code>README.md:23-31</code></span></span></span></button></div></aside></div></section>
+<section class="tab-panel" id="panel-evidence"><div class="evidence-wrap"><div class="evidence-card"><h2>代码 / launch / 文档证据</h2><div class="table-scroll"><table><thead><tr><th>分组</th><th>文件:行</th><th>用途</th><th>置信度</th></tr></thead><tbody><tr><td><span class="tag">系统边界</span></td><td><code>README.md</code><span class="lines">13-31</span></td><td>源码根、仿真/Console、构建与文档入口</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">系统边界</span></td><td><code>note/架构/项目架构与目录.md</code><span class="lines">1-120</span></td><td>两条装配链、源码分层、运行入口与数据边界</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">导航总览</span></td><td><code>navigation/README.md</code><span class="lines">1-80</span></td><td>Navigation 目标源码根、组件职责与入口</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">默认运行</span></td><td><code>navigation/robots/bringup/launch/mode_sim_bt.launch</code><span class="lines">1-96</span></td><td>固定 support + local_native + BT/安全链</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">建图</span></td><td><code>navigation/robots/bringup/launch/mode_mapping.launch</code><span class="lines">1-45</span></td><td>SUP + drivers + Super-LIO（默认）/Faster-LIO</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">定位</span></td><td><code>navigation/robots/bringup/launch/mode_localize.launch</code><span class="lines">1-45</span></td><td>SUP + drivers + HDL + safety</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">平台</span></td><td><code>navigation/platform/nav_platform/README.md</code><span class="lines">1-40</span></td><td>manifest/graph/Assembly/运行/回归</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">BT</span></td><td><code>navigation/platform/nav_bt/README.md</code><span class="lines">1-20</span></td><td>BT 拥有任务顺序/取消/恢复</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">安全</span></td><td><code>navigation/platform/navigation_safety/README.md</code><span class="lines">1-25</span></td><td>唯一授权与 /cmd_vel 写者</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">全局默认</span></td><td><code>navigation/algorithms/planning/global/spatial/support/README.md</code><span class="lines">1-35</span></td><td>Support 支撑图 A*</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">全局实验</span></td><td><code>navigation/algorithms/planning/global/spatial/pct/README.md</code><span class="lines">1-35</span></td><td>PCT 多层 tomogram；Console two_floor 可选</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">局部默认</span></td><td><code>navigation/algorithms/planning/local/spatial/local_native/README.md</code><span class="lines">1-30</span></td><td>Local Native 时空 A* 与命令边界</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">SCAN 局部</span></td><td><code>navigation/robots/bringup/launch/scan_local_graph.launch</code><span class="lines">1-104</span></td><td>scan_local_bridge + 70_scan + scan_planner</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">地图</span></td><td><code>navigation/maps/nav_maps/README.md</code><span class="lines">1-5</span></td><td>注册/版本/摘要/发布</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">契约</span></td><td><code>navigation/interfaces/README.md</code><span class="lines">1-40</span></td><td>公共 schema/消息/校验器</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">仿真</span></td><td><code>subprojects/simulation/README.md</code><span class="lines">1-40</span></td><td>独立 ws、world/asset、Mid360 插件</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">Console</span></td><td><code>subprojects/console/README.md</code><span class="lines">1-30</span></td><td>host-only agent/UI/scenario</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">构建</span></td><td><code>tooling/build/README.md</code><span class="lines">1-67</span></td><td>target_workspace/phases/profiles/隔离空间</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">Docker</span></td><td><code>docker/README.md</code><span class="lines">1-40</span></td><td>builder/runtime/sim-viz 容器</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">验证</span></td><td><code>navigation/verification/README.md</code><span class="lines">1-35</span></td><td>catalog/runner/evaluator/退出码</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">能力</span></td><td><code>navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json</code><span class="lines">1-65</span></td><td>Lite3 declared+prohibited 能力</td><td><span class="conf high">HIGH</span></td></tr>
+<tr><td><span class="tag">能力策略</span></td><td><code>navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json</code><span class="lines">1-77</span></td><td>x86_sim scoped policy；grants_motion=false</td><td><span class="conf high">HIGH</span></td></tr></tbody></table></div></div><aside class="side"><div class="note-card"><h3>边界与未验证</h3><ul><li>本页基于 <code>06ad7450</code> 的代码/launch/README 静态追踪，未重跑仿真，不构成验收或真机许可。</li><li>FAR / far_planner / visibility_graph_msg、scan_bt_nav / scan_far_sim / scan_bt_bridge / far_scan_bridge、P4 HDL suite 已于 2026-12-22 退役；当前 SCAN 只保留 scan_local_graph + scan_local_bridge + scan_planner。</li><li>默认链是 <code>mode_sim_bt.launch</code> 的固定 support + local_native；PCT 是 Console two_floor 可选实验；SCAN 是可选 local 角色。</li><li>机器人能力视图是可选/独立装配；默认未传 <code>robot_profile_json</code>/<code>traversability_view_json</code>，且 <code>lite3_robot_v2</code> 能力块为 declared+prohibited。</li><li>policy_sha256 绑定既有视图；改 allowlist 会改变 digest，必须同步重建 views/证据。</li></ul></div><div class="note-card"><h3>如何复现</h3><p>从仓库根执行：</p><p><code>dot -Tsvg docs/architecture/system-architecture/system-landscape.dot -o docs/architecture/system-architecture/system-landscape.svg</code></p><p>运行时/分层图同理，再执行 <code>python3 build_page.py</code>。</p></div></aside></div></section>
+</main><div class="footer">System Modeler + Graphviz · 只读代码证据 · 生成于 2026-12-22 · 未执行构建或仿真</div><script>
+const FLOWS={"landscape": {"title": "系统全景", "subtitle": "操作者 / 主机面 → ROS1-SLAM 运行系统 → 仿真 / 外部 / 构建证据", "steps": [{"id": "host", "num": "01", "title": "操作者与主机面", "summary": "Console UI/agent 白名单启停；web 只作文档面。", "desc": "Console UI :8780 与 host agent 负责白名单启停 demo 栈、只读订阅 ROS 和任务下发；web/ 与 data/console 是 host-only，不进 Lite3/M20 target 或机器人镜像。", "refs": ["subprojects/console/README.md:1-30", "README.md:13-31", "note/架构/项目架构与目录.md:7-27"], "nodes": ["ls_operator", "ls_console_ui", "ls_console_agent", "ls_web", "ls_host_note"]}, {"id": "orchestration", "num": "02", "title": "编排 / 装配", "summary": "nav_bt 目标顺序；nav_platform manifest/graph/Assembly；task_tools 不在运行链。", "desc": "nav_bt 拥有任务顺序、取消与有界恢复；nav_platform 负责 manifest/graph、组件组合、执行域/身份守卫与 ProcessRunner；task_tools 是位点录制/步态/UDP 工具，不在导航运行链。", "refs": ["navigation/platform/nav_bt/README.md:1-20", "navigation/platform/nav_platform/README.md:1-40", "note/架构/项目架构与目录.md:5-27"], "nodes": ["ls_bt", "ls_platform", "ls_task_tools"]}, {"id": "perception", "num": "03", "title": "感知 / 建图 / 定位", "summary": "Mid360/IMU → Super-LIO（默认）/Faster-LIO；MCL/HDL/NDT。", "desc": "drivers 提供传感器与 qnx2ros；mapping 默认 Super-LIO，Faster-LIO 是显式对比入口；localization 承载 MCL 3DL/HDL，NDT 只是 monitor；perception 提供障碍/语义/高程桥。", "refs": ["navigation/README.md:20-60", "navigation/robots/bringup/launch/mode_mapping.launch:1-45", "navigation/robots/bringup/launch/mode_localize.launch:1-45"], "nodes": ["ls_sensors", "ls_lio", "ls_localization", "ls_perception"]}, {"id": "planning", "num": "04", "title": "规划 / 跟踪", "summary": "Support（默认）/ PCT（实验）；Local Native（默认）/ SCAN（可选）。", "desc": "全局默认 Support A*，PCT 为多层 tomogram 实验后端；局部默认 Local Native 时空 A*，SCAN 通过 scan_local_graph/scan_local_bridge 作为可选 local 角色；tracking 负责轨迹切片与命令适配。", "refs": ["navigation/algorithms/planning/global/spatial/support/README.md:1-35", "navigation/algorithms/planning/global/spatial/pct/README.md:1-35", "navigation/algorithms/planning/local/spatial/local_native/README.md:1-30", "navigation/algorithms/planning/local/spatial/scan/README.md:1-33"], "nodes": ["ls_global", "ls_local", "ls_tracking"]}, {"id": "safety", "num": "05", "title": "安全 / 执行", "summary": "navigation_safety 唯一 /cmd_vel 写者；carrier/drivers/gait 执行。", "desc": "navigation_safety 提供唯一最终运动授权与速度仲裁（mux/supervisor/hold）；robots/bringup 与 carrier/drivers/gait 负责 Gazebo/Lite3 执行边界与反馈；仿真/真机各有独立入口和授权边界。", "refs": ["navigation/platform/navigation_safety/README.md:1-25", "navigation/robots/bringup/launch/mode_sim_bt.launch:1-96", "note/架构/项目架构与目录.md:84-95"], "nodes": ["ls_safety", "ls_robots"]}, {"id": "data", "num": "06", "title": "契约 / 地图 / 数据", "summary": "schemas、nav_maps/map_service、可选能力视图、host-local 数据。", "desc": "navigation/interfaces 是 map/task/robot/route schema 与校验器的公共面；navigation/maps 提供注册、版本、摘要、查询/缓存/增量；traversability view 是可选能力层；data/maps 是 host-local 数据面。", "refs": ["navigation/interfaces/README.md:1-40", "navigation/maps/nav_maps/README.md:1-5", "navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json:1-65"], "nodes": ["ls_interfaces", "ls_maps", "ls_trav", "ls_data"]}, {"id": "external", "num": "07", "title": "仿真 / 外部依赖", "summary": "Gazebo/仿真分仓、ROS1 Noetic、Lite3/Mid360、MuJoCo、第三方算法。", "desc": "subprojects/simulation 自持 Gazebo world/carrier/资产与 Mid360 插件；ROS1 Noetic、Gazebo、Lite3/Mid360 硬件、MuJoCo 资产与第三方算法原件是外部依赖；仿真结果不能当真实定位/真机能力。", "refs": ["subprojects/simulation/README.md:1-40", "note/架构/项目架构与目录.md:29-53", "tooling/build/README.md:1-30"], "nodes": ["ls_sim", "ls_gazebo", "ls_hw", "ls_mujoco", "ls_ros", "ls_upstream"]}, {"id": "build", "num": "08", "title": "构建 / 验证 / 证据", "summary": "target_workspace → workspaces 代际；Docker；verification/gates；note 证据。", "desc": "tooling/build 从 navigation + simulation 生成 robot/x86_sim 安装代际；Docker builder/runtime/sim-viz 共用同一计划器；verification + scripts/verify 是统一验证/门禁；note/进度 保存证据与失败原件。FAR/SCAN-BT/P4 HDL suite 已于 2026-12-22 退役。", "refs": ["tooling/build/README.md:1-67", "docker/README.md:1-40", "navigation/verification/README.md:1-35"], "nodes": ["ls_build", "ls_docker", "ls_ws", "ls_verify", "ls_evidence", "ls_retired"]}]}, "runtime": {"title": "运行时链", "subtitle": "传感器 → 建图/定位 → 全局/局部 → 安全仲裁 → 载体；含 Console/验证/失败边界", "steps": [{"id": "sensors", "num": "01", "title": "传感器 / 输入", "summary": "Mid360/IMU、底盘 odom、map/registry、BT goal。", "desc": "Mid360/IMU 与 qnx2ros 提供点云/IMU/odom；data/maps + registry 提供 support_map 与地图身份；/nav/bt/goal 是任务入口。", "refs": ["navigation/robots/bringup/launch/mode_mapping.launch:1-45", "navigation/robots/bringup/launch/mode_sim_bt.launch:1-96"], "nodes": ["rt_mid360", "rt_odom", "rt_map_in", "rt_goal"]}, {"id": "state", "num": "02", "title": "建图 / 定位 / 感知", "summary": "Super-LIO（默认）/Faster-LIO；MCL/HDL；障碍/语义/高程；TF/cloud。", "desc": "LIO 输出 /Odometry、/cloud_registered 与 TF；localization 提供 pose/localization_ok；perception 提供障碍/语义/高程；三者共同给规划提供状态与地图更新。", "refs": ["navigation/robots/bringup/launch/mode_mapping.launch:1-45", "navigation/robots/bringup/launch/mode_localize.launch:1-45", "note/架构/项目架构与目录.md:29-53"], "nodes": ["rt_lio", "rt_loc", "rt_perc", "rt_tf"]}, {"id": "orchestration", "num": "03", "title": "装配与 BT", "summary": "Assembly 启动节点；BT 拥有目标顺序/取消/恢复。", "desc": "nav_platform Assembly 从 manifest/graph 启动 ROS 节点，执行域/身份守卫在启动前生效；BT 接收 /nav/bt/goal，负责目标顺序、取消与有界恢复，不重实现规划。", "refs": ["navigation/platform/nav_platform/README.md:1-40", "navigation/platform/nav_bt/README.md:1-20", "navigation/platform/nav_bt/launch/bt_console.launch:1-30"], "nodes": ["rt_assembly", "rt_bt"]}, {"id": "global", "num": "04", "title": "全局规划与路径交接", "summary": "Support（默认）/PCT（实验）→ Path/Route → path_goal。", "desc": "Support 在支撑面栅格上做有界 A*；PCT 在每 XY 多层 tomogram 上按 transition_cost 搜索；path_goal 只取首个未到达点，带 mission/revision 身份下发。", "refs": ["navigation/algorithms/planning/global/spatial/support/support_planner.py:139-510", "navigation/algorithms/planning/global/spatial/pct/pct_planner.py:126-504", "navigation/algorithms/planning/global/spatial/support/README.md:1-35"], "nodes": ["rt_global", "rt_pathgoal"]}, {"id": "local", "num": "05", "title": "局部规划 / 跟踪", "summary": "Local Native（默认）/SCAN（可选）→ tracking。", "desc": "Local Native 在支撑面 × 栅格 × 时间上搜有限时域，track_segment 按反馈执行；SCAN 通过 scan_local_graph/scan_local_bridge 接入，FSM+B 样条；tracking 做轨迹切片与命令适配。", "refs": ["navigation/algorithms/planning/local/spatial/local_native/planner_core.py:116-686", "navigation/robots/bringup/launch/scan_local_graph.launch:1-104", "navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:384-442"], "nodes": ["rt_local", "rt_scan", "rt_track"]}, {"id": "safety", "num": "06", "title": "安全仲裁与执行", "summary": "候选速度 → navigation_safety → /cmd_vel → carrier/drivers/gait。", "desc": "navigation_safety 是唯一最终运动授权和 /cmd_vel 写者；carrier/drivers/gait 发往 Gazebo 或 Lite3；反馈 odom/传感回灌。", "refs": ["navigation/platform/navigation_safety/README.md:1-25", "navigation/robots/bringup/launch/mode_sim_bt.launch:1-96", "navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:1-40"], "nodes": ["rt_safety", "rt_carrier", "rt_robot"]}, {"id": "observability", "num": "07", "title": "能力 / Console / 验证", "summary": "可选能力视图；Console 只读；verification/gates。", "desc": "traversability view 是可选能力层，默认未接；Console 只读 ROS + 白名单启停；verification/catalog 与 scripts/verify 做 preflight、gate 和回归。", "refs": ["navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json:1-77", "subprojects/console/README.md:1-30", "navigation/verification/README.md:1-35"], "nodes": ["rt_trav", "rt_console", "rt_verify"]}, {"id": "boundary", "num": "08", "title": "失败 / 退役边界", "summary": "心跳/时钟/代次/有效期失效 → 零速；FAR/SCAN-BT 已退役。", "desc": "pose/obstacles/localization 心跳、时钟、地图代次、轨迹有效期任一失效都会零速/stop latch；FAR、SCAN-BT bridges、P4 HDL suite 已于 2026-12-22 退役。", "refs": ["navigation/algorithms/planning/local/spatial/local_native/ros_node_signals.py:29-96", "navigation/algorithms/planning/local/spatial/local_native/ros_node_control.py:178-330", "navigation/platform/navigation_safety/README.md:1-25"], "nodes": ["rt_fail", "rt_retired"]}]}, "layers": {"title": "源码分层", "subtitle": "导航源码唯一权威根 → 算法/平台/机器人/地图/仿真/Console → 构建与证据", "steps": [{"id": "contracts", "num": "01", "title": "契约 / 数据面", "summary": "interfaces、maps/map_service、data/maps registry。", "desc": "navigation/interfaces 是公共 schema/消息/校验器；navigation/maps 负责注册、版本、摘要、查询/缓存/增量；data/maps 是 host-local 数据。", "refs": ["navigation/interfaces/README.md:1-40", "navigation/maps/nav_maps/README.md:1-5", "navigation/README.md:1-20"], "nodes": ["ly_interfaces", "ly_maps", "ly_data"]}, {"id": "common", "num": "02", "title": "公共算法底座", "summary": "geometry、pose_safety、trajectory_validation、traversability、local_motion。", "desc": "geometry 提供格索引/RLE/support_map；pose_safety 提供位姿/时钟/命令适配；trajectory_validation 做支撑/净空/运动学检查；traversability 是能力视图；local_motion 提供 cmd3d/仲裁适配。", "refs": ["navigation/algorithms/common/geometry/README.md:1-40", "navigation/algorithms/common/traversability/navigation_traversability/map_v1.py:86-251", "navigation/algorithms/common/pose_safety/pose_safety/__init__.py:1-40"], "nodes": ["ly_geometry", "ly_pose", "ly_traj", "ly_trav", "ly_motion"]}, {"id": "algorithms", "num": "03", "title": "算法域", "summary": "mapping/localization/perception/planning/tracking。", "desc": "mapping 含 Super-LIO/Faster-LIO/pcd2grid；localization 含 MCL/HDL/NDT monitor；planning 含 Support/PCT 与 Local Native/SCAN；tracking 负责片段跟踪与命令适配。", "refs": ["navigation/README.md:20-60", "note/架构/项目架构与目录.md:29-53", "navigation/algorithms/planning/local/spatial/local_native/README.md:1-30"], "nodes": ["ly_mapping", "ly_loc", "ly_perc", "ly_global", "ly_local", "ly_track"]}, {"id": "platform", "num": "04", "title": "平台域", "summary": "nav_platform、nav_bt、navigation_safety、task_tools。", "desc": "nav_platform 负责 manifest/graph/Assembly/运行；nav_bt 负责任务顺序/取消/恢复；navigation_safety 是唯一最终运动授权与 /cmd_vel 写者；task_tools 不在导航运行链。", "refs": ["navigation/platform/nav_platform/README.md:1-40", "navigation/platform/nav_bt/README.md:1-20", "navigation/platform/navigation_safety/README.md:1-25"], "nodes": ["ly_navplatform", "ly_bt", "ly_safety", "ly_tasks"]}, {"id": "robots", "num": "05", "title": "机器人域", "summary": "drivers/bringup、capability、gait/calibration。", "desc": "drivers/bringup 提供传感器、mode_*.launch 与 carrier；capability 提供 robot.v2/能力查询（当前 declared+prohibited）；gait/calibration 提供步态、标定与外参。", "refs": ["navigation/robots/bringup/README.md:1-40", "navigation/robots/capability/robots_capability/capability.py:1-45", "navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json:1-65"], "nodes": ["ly_robots", "ly_cap", "ly_gait"]}, {"id": "sim-console", "num": "06", "title": "仿真 / Console", "summary": "simulation 独立 ws；Console host-only。", "desc": "subprojects/simulation 是独立 catkin 工作区（world/asset/Mid360 插件）；subprojects/console 是 host-only agent/UI/scenario；二者不互相 import P1 源码。", "refs": ["subprojects/simulation/README.md:1-40", "subprojects/console/README.md:1-30", "note/架构/项目架构与目录.md:7-27"], "nodes": ["ly_sim", "ly_console"]}, {"id": "build", "num": "07", "title": "构建 / 验证 / 证据", "summary": "target_workspace → workspaces；verification/gates；note 证据。", "desc": "tooling/build 从 navigation + simulation 生成 robot/x86_sim 安装代际；workspaces/navigation/<target>/<abi>/<key> 含 install.ready/identity；verification+scripts/verify 做编目/门禁；note/进度 存证据与失败原件。", "refs": ["tooling/build/README.md:1-67", "navigation/verification/README.md:1-35", "README.md:23-31"], "nodes": ["ly_build", "ly_ws", "ly_verify", "ly_evidence"]}]}};const state={flow:null,zoom:{},step:{}};const $=(s,el=document)=>el.querySelector(s);const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
+function showTab(id){$$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));$$('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));state.flow=id;const p=document.getElementById('panel-'+id);if(p&&FLOWS[id]&&!state.zoom[id])requestAnimationFrame(()=>applyZoom(id,.9));}
+function activateStep(flowId,stepId){const flow=FLOWS[flowId];if(!flow)return;const step=flow.steps.find(s=>s.id===stepId);if(!step)return;const p=document.getElementById('panel-'+flowId);if(!p)return;const svg=$('svg',p);if(!svg)return;svg.classList.add('has-focus');$$('g.node',svg).forEach(n=>n.classList.toggle('active',step.nodes.includes(n.id)));$$('.step',p).forEach(c=>c.classList.toggle('active',c.dataset.step===stepId));state.step[flowId]=stepId;const card=$('.step[data-step="'+stepId+'"]',p);if(card)card.scrollIntoView({block:'nearest',behavior:'smooth'});}
+function clearFocus(flowId){const p=document.getElementById('panel-'+flowId);if(!p)return;const svg=$('svg',p);if(!svg)return;svg.classList.remove('has-focus');$$('g.node',svg).forEach(n=>n.classList.remove('active'));$$('.step',p).forEach(c=>c.classList.remove('active'));state.step[flowId]=null;}
+function applyZoom(flowId,z){const p=document.getElementById('panel-'+flowId);if(!p)return;const stage=$('.diagram-stage',p);const svg=$('svg',stage);if(!svg)return;const vb=svg.viewBox.baseVal,w=vb.width,h=vb.height;z=Math.max(.25,Math.min(2.6,z));state.zoom[flowId]=z;stage.style.width=(w*z)+'px';stage.style.height=(h*z)+'px';svg.style.width=w+'px';svg.style.height=h+'px';svg.style.transformOrigin='top left';svg.style.transform='scale('+z+')';const lab=$('.zoom-label',p);if(lab)lab.textContent=Math.round(z*100)+'%';}
+function fitWidth(flowId){const p=document.getElementById('panel-'+flowId);if(!p)return;const sc=$('.diagram-scroll',p),svg=$('svg',p);if(!sc||!svg)return;const w=svg.viewBox.baseVal.width||svg.getBoundingClientRect().width;applyZoom(flowId,Math.min(1,Math.max(320,sc.clientWidth-28)/w));}
+function init(){$$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$$('.diagram-panel').forEach(p=>{const flowId=p.dataset.flow,svg=$('svg',p);if(svg){$$('g.node',svg).forEach(n=>n.addEventListener('click',()=>{const step=FLOWS[flowId].steps.find(s=>s.nodes.includes(n.id));if(step)activateStep(flowId,step.id);else clearFocus(flowId);}));applyZoom(flowId,.9);}const minus=$('.zbtn[data-zoom="out"]',p),plus=$('.zbtn[data-zoom="in"]',p),fit=$('.zbtn[data-zoom="fit"]',p);if(minus)minus.addEventListener('click',()=>applyZoom(flowId,(state.zoom[flowId]||.9)-.12));if(plus)plus.addEventListener('click',()=>applyZoom(flowId,(state.zoom[flowId]||.9)+.12));if(fit)fit.addEventListener('click',()=>fitWidth(flowId));});$$('.steps-panel').forEach(p=>{const flowId=p.closest('.tab-panel').id.replace('panel-','');$$('.step',p).forEach(c=>c.addEventListener('click',()=>activateStep(flowId,c.dataset.step)));});showTab('landscape');window.addEventListener('resize',()=>{if(state.flow&&state.zoom[state.flow])applyZoom(state.flow,state.zoom[state.flow]);});}
+document.addEventListener('DOMContentLoaded',init);
+</script></body></html>

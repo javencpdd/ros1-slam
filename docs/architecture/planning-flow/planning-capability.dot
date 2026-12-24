@@ -1,0 +1,64 @@
+digraph planning_capability {
+  graph [rankdir=TB, nodesep=0.32, ranksep=0.48, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.25, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.0,
+        margin="0.10,0.055", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=8.6, color="#64748b", arrowsize=0.62, penwidth=1.1];
+
+  subgraph cluster_c_in {
+    label="输入"; fontsize=10.0; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=12;
+    c_profile [id="c_profile", label="lite3_robot_v2.json（robot.v2）\nfootprint 0.62 × 0.38 m；height 0.436 m\nmax slope 15°；max step 0.12 m\nroughness 0.03 m；min clearance 0.35 m\nbrake 1.0 m/s²；latency 0.1 s\n全部 level=declared + composition_use=prohibited\nevidence.sample_size=0", fillcolor="#fef2f2", color="#dc2626"];
+    c_policy  [id="c_policy",  label="lite3_x86_sim_policy.json\ntarget=x86_sim；simulation only\nscenario allowlist：x86_sim_fixture /\ntwo_floor_nav / scan_nav\nconditions：speed 0.2 m/s\nbrake_margin 0.3 m；lateral 0.1 m\naccept_declared_fields（scoped exception）\ngrants_motion=false；real_robot=prohibited", fillcolor="#fffbeb", color="#d97706"];
+    c_map     [id="c_map",     label="support_map v1/v2/v3\nmap_id / map_version / frame", fillcolor="#e0f2fe", color="#0284c7"];
+    c_obs     [id="c_obs",     label="terrain_observation\nPCD / declared support geometry\nunknown_policy=keep_unknown", fillcolor="#e0f2fe", color="#0284c7"];
+  }
+
+  c_resolve [id="c_resolve", label="resolve_capability()\npolicy schema / target / execution_domain\nrobot/model allowlist\nscenario allowlist\nprofile/policy sha256 对账\nlimits + required conditions", fillcolor="#dcfce7", color="#16a34a"];
+  c_fail    [id="c_fail",    label="E_TRAV_POLICY_MISMATCH\nE_TRAV_ROBOT_MISMATCH\nE_TRAV_DOMAIN\nE_TRAV_CONDITIONS_MISSING", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+  c_compile [id="c_compile", label="compile_view()\n逐 cell：slope / step / roughness / clearance\nunknown 保持 unknown（static_unknown_passable=false）\nedges：step / slope / portal", fillcolor="#dcfce7", color="#16a34a"];
+  c_view    [id="c_view",    label="traversability_map/v1\ncapability.limits + conditions\nlayers / cells / edges\nview_id + content_sha256\ngrants_motion=false\nreal_robot=prohibited", fillcolor="#ede9fe", color="#7c3aed"];
+
+  subgraph cluster_c_use {
+    label="规划消费点（可选）"; fontsize=10.0; fontcolor="#475569"; color="#bbf7d0";
+    style="rounded,dashed"; margin=12;
+    c_support [id="c_support", label="Support A*\n可选 traversability_map\nverify_view_for_map\ncell / edge passable\n结果回显 view_id", fillcolor="#dcfce7", color="#16a34a"];
+    c_pct     [id="c_pct",     label="PCT\n可选 traversability_map\ncell / edge passable\nroute verify", fillcolor="#f5f3ff", color="#a855f7"];
+    c_local   [id="c_local",   label="Local Native\ntraversability_view_json\nrequire_live_terrain=true\n(+ execute_route)\n收紧 max_step/slope/radius/height/clearance\nruntime speed / cell / sweep / segment / kinematics", fillcolor="#dcfce7", color="#16a34a"];
+    c_scan    [id="c_scan",    label="SCAN local bridge\nview args\nruntime_speed_error\nview_path_error / live_path_error\nroute binding", fillcolor="#f1f5f9", color="#94a3b8"];
+  }
+
+  c_default   [id="c_default",   shape=note, label="默认 mode_sim_bt.launch：\n未设置 robot_profile_json / traversability_view_json\n（对 Support/PCT/Local/SCAN 四条链都默认无 view）\nlocal_native 用 local_native.yaml 实验值：\nmax_step 0.15 / slope 40° / radius 0.35 / height 0.436 / clearance 0.10\nSupport/PCT 用调用方参数；不读 lite3_robot_v2", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.3];
+  c_prohibited[id="c_prohibited", label="lite3_robot_v2 的能力块全部 declared+prohibited\ncapability.usable() 抛 E_TRAJ_CAPABILITY_UNVERIFIED\n不能直接用于判定/运动授权", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+  c_scope     [id="c_scope",     shape=note, label="policy 只覆盖 x86_sim + simulation + 允许场景\naccept_declared_fields 是显式合同例外\n不是真机/现场证据", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.3];
+  c_policy_digest [id="c_policy_digest", shape=note, label="policy_sha256 绑定既有视图：\n改 allowlist（如删 scan_nav）会改变 digest\n既有视图 preflight 报 E_TRAV_DIGEST\n须同步重建 views/证据；当前 policy 仍列 scan_nav", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.1];
+  subgraph cluster_c_bottom {
+    label="验收 / 授权边界"; fontsize=9.6; fontcolor="#475569"; color="#e2e8f0";
+    style="rounded,dashed"; margin=10;
+    c_safety  [id="c_safety",  shape=note, label="能力相容 ≠ 运动许可\n最终授权/停止归 Safety（OPN-02 / R2-02）", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.3];
+    c_run     [id="c_run",     shape=note, label="T-20261221-04 b56d5222：\nSupport/PCT × local/SCAN 8 跑 view 绑定到达 PASS\ngeneric_sim 载体，非真机；scan_nav 新视图 NOT_RUN；真机/ARM NOT_RUN", fillcolor="#ecfdf5", color="#16a34a", fontsize=9.2];
+    c_retired [id="c_retired", shape=note, label="FAR / far_planner / visibility_graph_msg\nscan_bt_nav / scan_far_sim / scan_bt_bridge / far_scan_bridge\n2026-12-22 退役（b7150bac + 06ad7450）\nSCAN 局部保留 scan_local_bridge + scan_planner", fillcolor="#f1f5f9", color="#94a3b8", fontsize=9.0];
+  }
+
+  { rank=sink; c_safety; c_run; c_retired; }
+
+  c_profile -> c_resolve [label="profile + sha256"];
+  c_policy -> c_resolve [label="policy + sha256"];
+  c_resolve -> c_fail [label="校验失败"];
+  c_resolve -> c_compile [label="limits / conditions"];
+  c_map -> c_compile [label="cells / edges 骨架"];
+  c_obs -> c_compile [label="测量值"];
+  c_compile -> c_view;
+
+  c_view -> c_support [label="optional", style=dashed];
+  c_view -> c_pct [label="optional", style=dashed];
+  c_view -> c_local [label="view json + live", style=dashed];
+  c_view -> c_scan [label="view args", style=dashed];
+
+  c_default -> c_local [label="默认无 view（同四条链）", style=dashed, color="#94a3b8"];
+  c_prohibited -> c_default [label="不可直接代入", color="#dc2626", style=dashed];
+  c_scope -> c_policy [label="作用域", style=dashed];
+  c_local -> c_safety [style=invis];
+  c_local -> c_run [style=invis];
+  c_view -> c_safety [label="grants_motion=false", style=dashed];
+  c_view -> c_run [label="view-bound run", style=dashed, color="#16a34a"];
+}

@@ -1,0 +1,83 @@
+digraph planning_overview {
+  graph [rankdir=LR, nodesep=0.30, ranksep=0.60, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.25, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.5,
+        margin="0.12,0.07", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=9, color="#64748b", arrowsize=0.7, penwidth=1.1];
+
+  subgraph cluster_inputs {
+    label="① 输入 / 契约"; fontsize=10.5; fontcolor="#475569"; color="#cbd5e1";
+    style="rounded,dashed"; margin=12; rank=same;
+    ov_goal     [id="ov_goal",     label="BT / 任务目标\n/nav/bt/goal", fillcolor="#e0f2fe", color="#0284c7"];
+    ov_map      [id="ov_map",      label="支撑图\n/nav_support_map\n(String JSON)", fillcolor="#e0f2fe", color="#0284c7"];
+    ov_feedback [id="ov_feedback", label="反馈输入\npose + obstacles 心跳\n+ localization_ok", fillcolor="#e0f2fe", color="#0284c7"];
+    ov_cloud    [id="ov_cloud",    label="点云 / 扫描\nSCAN 局部消费", fillcolor="#e0f2fe", color="#0284c7"];
+    ov_cap      [id="ov_cap",      label="机器人能力 / 通行视图\nlite3_robot_v2 + x86_sim policy\n→ traversability_map/v1\n默认未提供（见能力页）", shape=note, fillcolor="#fef2f2", color="#dc2626", fontsize=9.3];
+  }
+
+  subgraph cluster_global {
+    label="② 全局规划"; fontsize=10.5; fontcolor="#475569"; color="#bbf7d0";
+    style="rounded,dashed"; margin=12; rank=same;
+    ov_support [id="ov_support", label="默认：Support A*\n支撑面 × XY 栅格\n显式跨面边 / 有界展开", fillcolor="#dcfce7", color="#16a34a"];
+    ov_pct     [id="ov_pct",     label="实验：PCT\n每 XY 多层 tomogram\ntransition_cost 搜索\n未接入默认 launch", fillcolor="#faf5ff", color="#a855f7", style="rounded,filled,dashed"];
+  }
+
+  subgraph cluster_handoff {
+    label="③ 路径交接"; fontsize=10.5; fontcolor="#475569"; color="#ddd6fe";
+    style="rounded,dashed"; margin=12; rank=same;
+    ov_path     [id="ov_path",     label="/global_path\nPath + status", fillcolor="#ede9fe", color="#7c3aed"];
+    ov_pathgoal [id="ov_pathgoal", label="path_goal\n首个未到达点\n去重 / 超时推进", fillcolor="#dcfce7", color="#16a34a"];
+  }
+
+  subgraph cluster_local {
+    label="④ 局部规划"; fontsize=10.5; fontcolor="#475569"; color="#bbf7d0";
+    style="rounded,dashed"; margin=12; rank=same;
+    ov_native [id="ov_native", label="默认：Local Native\n有限时域时空 A*\n+ track_segment", fillcolor="#dcfce7", color="#16a34a"];
+    ov_scan   [id="ov_scan",   label="备选：SCAN\nscan_local_bridge\n无 BT 桥", fillcolor="#f1f5f9", color="#94a3b8", style="rounded,filled,dashed"];
+  }
+
+  subgraph cluster_actuation {
+    label="⑤ 输出 / 仲裁"; fontsize=10.5; fontcolor="#475569"; color="#fde68a";
+    style="rounded,dashed"; margin=12; rank=same;
+    ov_cmd   [id="ov_cmd",   label="/nav/local/cmd_vel_3d\nTwistStamped\n(可选 plain Twist)", fillcolor="#ede9fe", color="#7c3aed"];
+    ov_mux   [id="ov_mux",   label="Safety mux\n唯一 /cmd_vel 写者", fillcolor="#fef3c7", color="#d97706"];
+    ov_drive [id="ov_drive", label="底盘 / 步态执行", shape=box3d, fillcolor="#f1f5f9", color="#94a3b8"];
+  }
+
+  subgraph cluster_guard {
+    label="⑥ 失败 / 取消"; fontsize=10.5; fontcolor="#7f1d1d"; color="#fecaca";
+    style="rounded,dashed"; margin=12; rank=same;
+    ov_fail   [id="ov_fail",   label="fail-closed\n心跳过期 / 时钟异常\n→ 零速 / stop latch", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+    ov_cancel [id="ov_cancel", label="cancel / 新任务\ngeneration++\n（详图见两条链）", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+  }
+
+  ov_note [id="ov_note", shape=note, label="实线：默认链（mode_sim_bt.launch，固定 support + local_native）\n紫色虚线：PCT 实验（pct_stack.launch）\nSCAN 局部：scan_local_graph.launch + scan_local_bridge（无 BT 桥）\nFAR / SCAN-BT / P4 suite 已于 2026-12-22 退役（b7150bac + 06ad7450）", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.4];
+
+  ov_map      -> ov_support [label="support_map"];
+  ov_goal     -> ov_support [label="goal / goal_task"];
+  ov_feedback -> ov_support [label="start pose"];
+  ov_support  -> ov_path [label="Path + status"];
+
+  ov_map      -> ov_pct [label="support_map", style=dashed, color="#a855f7"];
+  ov_goal     -> ov_pct [label="goal", style=dashed, color="#a855f7"];
+  ov_feedback -> ov_pct [label="start pose", style=dashed, color="#a855f7"];
+  ov_pct      -> ov_path [label="Path / Route / status", style=dashed, color="#a855f7"];
+
+  ov_path     -> ov_pathgoal [label="首个未到达"];
+  ov_pathgoal -> ov_native [label="goal_task\nreference_type=path"];
+  ov_feedback -> ov_native [label="pose / heartbeat"];
+  ov_map      -> ov_native [label="support map"];
+
+  ov_pathgoal -> ov_scan [label="local goal / route", style=dashed, color="#94a3b8"];
+  ov_feedback -> ov_scan [label="pose", style=dashed, color="#94a3b8"];
+  ov_cloud    -> ov_scan [label="cloud", style=dashed, color="#94a3b8"];
+  ov_map      -> ov_scan [label="support map", style=dashed, color="#94a3b8"];
+
+  ov_native -> ov_cmd [label="TwistStamped / Twist"];
+  ov_scan   -> ov_cmd [label="scan_local_bridge\n/nav/local/cmd_vel_3d", style=dashed, color="#94a3b8"];
+  ov_cmd    -> ov_mux [label="/cmd_vel_raw"];
+  ov_mux    -> ov_drive [label="/cmd_vel\n唯一写者"];
+  ov_drive  -> ov_feedback [label="里程计 / 定位", style=dashed, color="#94a3b8", constraint=false];
+
+  ov_fail -> ov_cmd [label="零度 / stop latch", color="#dc2626", style=dashed, constraint=false];
+}

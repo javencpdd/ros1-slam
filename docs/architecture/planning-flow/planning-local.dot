@@ -1,0 +1,80 @@
+digraph planning_local {
+  graph [rankdir=TB, nodesep=0.34, ranksep=0.46, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.25, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.3,
+        margin="0.11,0.06", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=8.8, color="#64748b", arrowsize=0.65, penwidth=1.1];
+
+  subgraph cluster_l_in {
+    label="输入"; fontsize=10.3; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=12;
+    l_path   [id="l_path",   label="/global_path\nPath", fillcolor="#e0f2fe", color="#0284c7"];
+    l_inputs [id="l_inputs", label="局部输入契约\n/nav/local/pose (+ pose_plan)\n/nav/local/obstacles（心跳）\n/nav/local/localization_ok\n/nav_support_map\n/nav/local/cancel", fillcolor="#e0f2fe", color="#0284c7", fontsize=9.6];
+    l_cap    [id="l_cap",    label="可选能力输入\ntraversability_view_json\nrequire_live_terrain=true\n(+ robot_profile_json)\n默认未设置", fillcolor="#fef2f2", color="#dc2626", fontsize=9.4];
+  }
+
+  subgraph cluster_l_pg {
+    label="路径 → 局部目标（path_goal）"; fontsize=10.3; fontcolor="#475569"; color="#ddd6fe";
+    style="rounded,dashed"; margin=12;
+    l_pg_path [id="l_pg_path", label="on_path / on_path_task\n_first_unreached()", fillcolor="#ede9fe", color="#7c3aed"];
+    l_pg_tick [id="l_pg_tick", label="0.2 s tick\n到达 / 卡住超时 → 推进", fillcolor="#ede9fe", color="#7c3aed"];
+    l_goal    [id="l_goal",    label="goal_task + goal_meta\nreference_type=path", fillcolor="#ede9fe", color="#7c3aed"];
+  }
+
+  l_shared [id="l_shared", label="共享状态 + generation\n新输入 / 心跳 → plan_wake\n撤销 = stop latch", fillcolor="#dcfce7", color="#16a34a"];
+  l_worker [id="l_worker", label="PlannerWorker（fork）\n回调线程不等待长搜索", fillcolor="#dcfce7", color="#16a34a"];
+  l_plan   [id="l_plan",   label="planner_core.plan()", fillcolor="#dcfce7", color="#16a34a"];
+
+  l_validate [id="l_validate", shape=diamond, label="config / map / profile？\nstart/goal 支撑关联？", fillcolor="#fef3c7", color="#d97706"];
+  l_fail_in  [id="l_fail_in", label="E_LOCAL_INPUT / MAP / SUPPORT\nCLEARANCE / ENVELOPE", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+  l_reach    [id="l_reach", shape=diamond, label="目标面有向可达？", fillcolor="#fef3c7", color="#d97706"];
+  l_fail_reach[id="l_fail_reach", label="E_LOCAL_NO_ROUTE\n（拓扑不可达）", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+
+  l_lattice [id="l_lattice", label="地图锚定格 + 时间层\nstate=(surface, ix, iy, tick)\nhorizon = horizon_s / tick_s", fillcolor="#dcfce7", color="#16a34a"];
+  l_search  [id="l_search",  label="时空 A*\n等待 / 面内移动 / 显式转层\n扫掠碰撞 + 台阶/坡限\n可通行视图 fail-closed", fillcolor="#dcfce7", color="#16a34a"];
+  l_term    [id="l_term",    shape=diamond, label="到达 goal？\n有真实前进？", fillcolor="#fef3c7", color="#d97706"];
+  l_fail_search[id="l_fail_search", label="E_LOCAL_NO_ROUTE\nE_LOCAL_BUDGET", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+  l_check   [id="l_check",   label="末端 hold + checker\n支撑 / 净空 / 台阶 / 坡\n碰撞 / 运动学", fillcolor="#dcfce7", color="#16a34a"];
+  l_result  [id="l_result",  label="结果：轨迹 + 绝对时间\nvalid_until + map identity\nestimated_pose / contact_pose", fillcolor="#ede9fe", color="#7c3aed"];
+
+  l_tick   [id="l_tick",   label="LocalControl.tick（20/50 ms）\nfreshness + stop latch\nclock / generation 复核", fillcolor="#dcfce7", color="#16a34a"];
+  l_track  [id="l_track",  label="track_segment\n反馈位姿 + 不确定度\n剩余段 / 停车尾段复核", fillcolor="#dcfce7", color="#16a34a"];
+  l_gate   [id="l_gate",   shape=diamond, label="fail-closed？", fillcolor="#fef3c7", color="#d97706"];
+  l_zero   [id="l_zero",   label="零速 + status\nstop latch", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+  l_pub    [id="l_pub",    label="publish\n/nav/local/cmd_vel_3d\n(+ 可选 /cmd_vel_raw)", fillcolor="#ede9fe", color="#7c3aed"];
+  l_status [id="l_status", label="/nav/local/status\nJSON 诊断", fillcolor="#f8fafc", color="#64748b"];
+  l_arrive [id="l_arrive", label="task_arrival + 支撑复核\n→ 完成 / 停止", fillcolor="#dcfce7", color="#16a34a"];
+  l_mux    [id="l_mux",    label="Safety mux\n唯一 /cmd_vel 写者", fillcolor="#fef3c7", color="#d97706"];
+
+  l_note [id="l_note", shape=note, label="局部备选 SCAN 见 planning-scan.dot\n（scan_local_graph.launch + scan_local_bridge）", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.5];
+
+  l_path -> l_pg_path [label="Path"];
+  l_pg_path -> l_pg_tick [label="index / 去重"];
+  l_pg_tick -> l_goal [label="到达 / 超时"];
+  l_goal -> l_shared [label="goal_task"];
+  l_inputs -> l_shared [label="pose / obstacles / loc / map / cancel"];
+  l_cap -> l_validate [label="limits / cells / view identity", style=dashed, color="#dc2626"];
+
+  l_shared -> l_worker [label="plan_wake\n无活动 result"];
+  l_worker -> l_plan;
+  l_plan -> l_validate;
+  l_validate -> l_fail_in [label="否"];
+  l_validate -> l_reach [label="是"];
+  l_reach -> l_fail_reach [label="否"];
+  l_reach -> l_lattice [label="是"];
+  l_lattice -> l_search -> l_term;
+  l_term -> l_fail_search [label="否"];
+  l_term -> l_check [label="是"];
+  l_check -> l_result [label="通过"];
+  l_result -> l_tick [label="result 共享"];
+
+  l_tick -> l_track [label="每控制周期"];
+  l_track -> l_gate;
+  l_gate -> l_zero [label="是"];
+  l_gate -> l_pub [label="否"];
+  l_zero -> l_pub [label="零速"];
+  l_pub -> l_status;
+  l_pub -> l_mux [label="/cmd_vel_raw"];
+  l_pub -> l_tick [label="命令历史 / 反馈预测", style=dashed];
+  l_tick -> l_arrive [label="任务到达", style=dashed];
+  l_arrive -> l_zero [label="完成 / 停止", style=dashed];
+}

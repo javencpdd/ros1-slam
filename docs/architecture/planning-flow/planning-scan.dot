@@ -1,0 +1,79 @@
+digraph planning_scan {
+  graph [rankdir=TB, nodesep=0.34, ranksep=0.45, fontname="Noto Sans CJK SC", fontsize=12,
+         bgcolor="#ffffff", pad=0.25, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=10.1,
+        margin="0.10,0.055", penwidth=1.2, color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a"];
+  edge [fontname="Noto Sans CJK SC", fontsize=8.6, color="#64748b", arrowsize=0.62, penwidth=1.1];
+
+  subgraph cluster_s_in {
+    label="平台 local 契约输入"; fontsize=10.1; fontcolor="#475569"; color="#cbd5e1"; style="rounded,dashed"; margin=12;
+    s_local_goal [id="s_local_goal", label="/nav/local/goal\n+ goal_task / route", fillcolor="#e0f2fe", color="#0284c7"];
+    s_pose       [id="s_pose",       label="/nav/local/pose", fillcolor="#e0f2fe", color="#0284c7"];
+    s_cloud      [id="s_cloud",      label="/cloud_registered", fillcolor="#e0f2fe", color="#0284c7"];
+    s_map        [id="s_map",        label="/nav_support_map", fillcolor="#e0f2fe", color="#0284c7"];
+    s_cap        [id="s_cap",        label="可选能力输入\nscan_local_graph: view/profile/policy\nrequire_live_terrain=true；默认未提供", fillcolor="#fef2f2", color="#dc2626", fontsize=9.4];
+  }
+
+  s_local_bridge [id="s_local_bridge", label="scan_local_bridge\n平台 local ↔ SCAN\n姿态/云/目标/Route/命令门控\n只翻译，不规划", fillcolor="#dcfce7", color="#16a34a"];
+
+  subgraph cluster_s_fsm {
+    label="SCAN FSM（10 ms 定时器）"; fontsize=10.1; fontcolor="#475569"; color="#fde68a";
+    style="rounded,dashed"; margin=12;
+    s_wait [id="s_wait", label="WAIT_TARGET", fillcolor="#fef3c7", color="#d97706"];
+    s_gen  [id="s_gen",  label="GEN_NEW_TRAJ\nreboundReplan(use_poly_init)", fillcolor="#fef3c7", color="#d97706"];
+    s_exec [id="s_exec", label="EXEC_TRAJ\n跟踪 + 重规划门限", fillcolor="#fef3c7", color="#d97706"];
+    s_repl [id="s_repl", label="REPLAN_TRAJ\n从当前轨迹续规划", fillcolor="#fef3c7", color="#d97706"];
+    s_stop [id="s_stop", label="EMERGENCY_STOP\n零速 / fail-safe", fillcolor="#fee2e2", color="#dc2626"];
+  }
+
+  subgraph cluster_s_plan {
+    label="SCANPlannerManager::reboundReplan"; fontsize=10.1; fontcolor="#475569"; color="#bbf7d0";
+    style="rounded,dashed"; margin=12;
+    s_init    [id="s_init",    label="STEP 1 初始化\nmin-snap 初值 / 上一段轨迹采样", fillcolor="#dcfce7", color="#16a34a"];
+    s_bspline [id="s_bspline", label="B 样条参数化\nmin-snap → ctrl points", fillcolor="#dcfce7", color="#16a34a"];
+    s_astar   [id="s_astar",   label="A* 初始化控制点\n绕开碰撞段", fillcolor="#dcfce7", color="#16a34a"];
+    s_lbfgs   [id="s_lbfgs",   label="STEP 2 L-BFGS 优化\n平滑 / 距离 / 可行性代价", fillcolor="#dcfce7", color="#16a34a"];
+    s_refine  [id="s_refine",  label="STEP 3 时间重分配 / refine\n速度/加速度可行性", fillcolor="#dcfce7", color="#16a34a"];
+    s_dyn     [id="s_dyn",     shape=diamond, label="动态可行？\n碰撞安全？", fillcolor="#fef3c7", color="#d97706"];
+    s_fail    [id="s_fail",    label="放弃本段\ncontinuous_failures++", fillcolor="#fee2e2", color="#dc2626", style="rounded,filled,dashed"];
+  }
+
+  s_bs_out [id="s_bs_out", label="/planning/bspline", fillcolor="#ede9fe", color="#7c3aed"];
+  s_ctrl   [id="s_ctrl",   label="closed_loop_controller\n位置/速度跟踪\n→ /scan_local/cmd_vel", fillcolor="#dcfce7", color="#16a34a"];
+  s_cmd    [id="s_cmd",    label="scan_local_bridge 门控\n/nav/local/cmd_vel_3d", fillcolor="#ede9fe", color="#7c3aed"];
+  s_out    [id="s_out",    label="/nav/local/trajectory\n/nav/local/status", fillcolor="#f8fafc", color="#64748b"];
+  s_mux    [id="s_mux",    label="Safety mux\n唯一 /cmd_vel 写者", fillcolor="#fef3c7", color="#d97706"];
+  s_arrive [id="s_arrive", label="scan_arrival_monitor\n/robot/scan/arrived", fillcolor="#dcfce7", color="#16a34a"];
+  s_note   [id="s_note",   shape=note, label="当前装配：scan_local_graph.launch（scan_local_bridge + 70_scan + scan_planner）\n无 BT 桥；scan_bt_nav / scan_far_sim / scan_bt_bridge / far_scan_bridge 已于 2026-12-22 退役\n上游五包原样保留；真机执行 NOT_RUN", fillcolor="#fffbeb", color="#f59e0b", fontsize=9.4];
+
+  s_local_goal -> s_local_bridge [label="goal / route"];
+  s_pose -> s_local_bridge;
+  s_cloud -> s_local_bridge;
+  s_map -> s_local_bridge [label="view 绑定", style=dashed];
+  s_cap -> s_local_bridge [label="view args", style=dashed, color="#dc2626"];
+  s_local_bridge -> s_wait [label="scan goal / initial path\nodom / cloud"];
+
+  s_wait -> s_gen [label="有目标"];
+  s_gen -> s_exec [label="成功"];
+  s_gen -> s_gen [label="失败重试", style=dashed];
+  s_exec -> s_repl [label="超过 thresh / 新目标"];
+  s_repl -> s_exec [label="成功"];
+  s_repl -> s_gen [label="连续失败"];
+  s_exec -> s_stop [label="碰撞/超时", color="#dc2626", style="dashed"];
+  s_stop -> s_gen [label="fail-safe 恢复", style=dashed];
+  s_gen -> s_init [label="reboundReplan"];
+  s_repl -> s_init [label="reboundReplan"];
+
+  s_init -> s_bspline -> s_astar -> s_lbfgs -> s_refine -> s_dyn;
+  s_dyn -> s_fail [label="否"];
+  s_dyn -> s_bs_out [label="是"];
+
+  s_bs_out -> s_ctrl [label="轨迹"];
+  s_ctrl -> s_local_bridge [label="/scan_local/cmd_vel"];
+  s_bs_out -> s_local_bridge [label="bspline 门控", style=dashed];
+  s_local_bridge -> s_cmd [label="命令/门控通过"];
+  s_cmd -> s_mux [label="优先级源"];
+  s_local_bridge -> s_out [label="轨迹/状态", style=dashed];
+  s_local_bridge -> s_arrive [label="goal / pose", style=dashed];
+  s_arrive -> s_local_bridge [label="arrived", style=dashed];
+}
