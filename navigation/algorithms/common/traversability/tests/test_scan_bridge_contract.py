@@ -1140,6 +1140,43 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertIsNone(bridge.view_path_error(
             view, projected, .2, radius=radius, view_index=index))
 
+        # A command close to the stair edge may cross a declared portal into
+        # the neighbouring passable surface even though the global route stays
+        # on ground_floor.  Projection must follow the view portal and keep the
+        # directed static/live edge checks.
+        ground_start, ground_goal = (6.57, 3.64, 0.0), (-0.16, -1.98, 0.0)
+        ground_route = support_planner.plan(
+            mapping, ground_start, ground_goal, budget=50000, robot_radius_m=.35,
+            robot_height_m=.5, min_clearance_m=.55,
+            traversability_map=view)['path']
+        pose, target = (4.045, 1.412, 0.0), (3.989, 1.312, 0.0)
+        command = bridge.project_command_path(
+            view, ground_route, pose, ground_goal, [pose, target], .2,
+            view_index=index)
+        self.assertIn('step01', {point[3] for point in command})
+        self.assertIsNone(bridge.view_path_error(
+            view, command, .2, radius=radius, view_index=index))
+        live_cells = []
+        for layer in view['layers']:
+            sid = layer['surface_id']
+            for item in layer['cells']:
+                if item.get('class') != 'passable' or not item.get('passable'):
+                    continue
+                row = cell(sid, item['ix'], item['iy'], item.get('z_mean', 0.0))
+                row.update(item.get('geometry') or {})
+                live_cells.append(row)
+        observation = {
+            'observation_id': 'live-two-floor', 'source': 'fixture', 'frame': 'map',
+            'map_id': 'two_floor_nav', 'map_version': 1, 'stamp': 1000.0,
+            'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
+            'cells': live_cells,
+        }
+        evaluation = live.evaluate_live(view, observation, now=1000.0,
+                                        validated=True)
+        self.assertIsNone(bridge.live_path_error(
+            view, evaluation, command, .2, view_index=index, now=1000.0,
+            validated=True, radius=radius))
+
     def test_publish_trajectory_uses_actual_bspline_and_keeps_reference(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)

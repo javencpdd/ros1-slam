@@ -354,11 +354,31 @@ def project_points_to_route(view, route_slice, points, resolution, view_index=No
                 nearby = [nodes[position][3]
                           for position in range(max(0, index - 1),
                                                 min(len(nodes), index + 3))]
-                for candidate_sid in nearby:
-                    if (candidate_sid != sid
-                            and view_index.cell(candidate_sid, ix, iy) is not None):
-                        sid = candidate_sid
-                        break
+                # A short predicted command or spline can cross a declared
+                # portal into a neighbouring passable surface even when the
+                # global route stays on the original layer.  Fall back to view
+                # neighbours only after the route-local surfaces, and let the
+                # caller's directed-edge and live-edge checks validate it.
+                for neighbor_sid in sorted(view_index.neighbors.get(sid, ())):
+                    if neighbor_sid not in nearby:
+                        nearby.append(neighbor_sid)
+                height = view_body_height(view) or 0.0
+                candidates = []
+                for order, candidate_sid in enumerate(nearby):
+                    if candidate_sid == sid:
+                        continue
+                    row = view_index.cell(candidate_sid, ix, iy)
+                    if row is None:
+                        continue
+                    support_z = layer_z.get(candidate_sid, float(point[2]))
+                    vertical = min(abs(float(point[2]) - support_z),
+                                   abs(float(point[2]) - (support_z + height)))
+                    passable = (row.get('class') == 'passable'
+                                and bool(row.get('passable')))
+                    candidates.append((0 if passable else 1, vertical, order,
+                                       candidate_sid))
+                if candidates:
+                    sid = min(candidates)[3]
         z_reference = layer_z.get(sid)
         if z_reference is None:
             z_reference = a[2] + (b[2] - a[2]) * t
