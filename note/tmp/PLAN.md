@@ -105,3 +105,9 @@
 - 将这两处改为 `Path.read_text(encoding='utf-8')`。`io` 保留给同文件中使用上下文管理器的 `_graph_files()` 读取逻辑。
 - 局部回归 `python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_capability_selection.py` 收集 22 项，`OK`，rc=0 且无警告；默认全量 `python3 scripts/dev/dev.py test` 收集 531 项，`OK`，rc=0 且无 `ResourceWarning`。
 - `git diff --check` rc=0。`docs --check` rc=5，仍只有既有过期索引 `note/索引/计划书代际对照.md`；`lint` rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名 5 组，与先前记录的仓库基线一致。
+
+### simulation 仓库单测入口复验
+
+- Bridge 任务 `T-20261225-11`，generation 1。按 `subprojects/simulation/Makefile` 的两个 `test` 目标，经容器入口 `python3 scripts/dev/dev.py test` 分别运行 `subprojects/simulation/ws/src/simulation/test` 与 `subprojects/simulation/ws/src/gazebo_sim/test`。
+- 第一组收集 20 项，`OK`，rc=0；第二组收集 2 项，`OK`，rc=0。两组分别启动 unittest 进程，结果只说明静态单测通过，不构成 Gazebo 运行或 Lite3 真机放行证据。
+- 该 Makefile 入口没有涵盖 `gazebo_sim/scenarios/`、`gazebo_sim/verify/` 与 `gazebo_sim/scripts/` 下的其他测试文件，需另行辨明这些入口是否为可运行测试或场景冒烟工具。
