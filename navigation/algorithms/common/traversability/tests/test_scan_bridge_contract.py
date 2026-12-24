@@ -1127,6 +1127,19 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertIsNone(bridge.view_path_error(
             view, projected, .2, radius=radius, view_index=index))
 
+        # The carrier can advance past the first samples of a still-published
+        # B-spline.  Projection must anchor at the spline start instead of
+        # slicing from the newer pose on step01.
+        moving_pose = (3.979, 1.956, .11)
+        covering = bridge.bspline_route_slice(
+            route, samples, moving_pose, goal, bridge.view_body_height(view))
+        self.assertEqual(covering[0][3], 'ground_floor')
+        projected = bridge.project_points_to_route(
+            view, covering, samples, .2, view_index=index)
+        self.assertTrue(projected)
+        self.assertIsNone(bridge.view_path_error(
+            view, projected, .2, radius=radius, view_index=index))
+
     def test_publish_trajectory_uses_actual_bspline_and_keeps_reference(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)

@@ -207,6 +207,44 @@ BSPLINE_SETTLE_MIN_PROGRESS_M = 0.2
 # Keep the raw-spline support check below one adjacent stair rise (0.11 m on
 # the two-floor maps) while still allowing spline smoothing near transitions.
 BSPLINE_SUPPORT_Z_TOL_M = 0.10
+BSPLINE_ROUTE_START_WINDOW_POINTS = 24
+
+
+def bspline_route_slice(route_points, points, pose_xyz, goal_xyz, body_height=None):
+    """Route slice covering the actual B-spline start, including points behind pose.
+
+    SCAN keeps publishing the current horizon while the carrier advances.  The
+    first spline samples can therefore sit behind the live pose; slicing from
+    the pose alone would assign them to the next stair surface.  Anchor the
+    slice to the spline start within a local route window around the pose.
+    """
+    nodes = [tuple(point) for point in (route_points or [])
+             if isinstance(point, (list, tuple)) and len(point) >= 4]
+    if len(nodes) < 2 or not points or pose_xyz is None or goal_xyz is None:
+        return []
+    try:
+        pose_index = min(range(len(nodes)),
+                         key=lambda index: _distance_xyz(nodes[index][:3], pose_xyz))
+        first = points[0]
+        bx, by, bz = float(first[0]), float(first[1]), float(first[2])
+        lift = float(body_height or 0.0)
+    except (TypeError, ValueError, IndexError):
+        return []
+    lower = max(0, pose_index - BSPLINE_ROUTE_START_WINDOW_POINTS)
+    upper = min(len(nodes), pose_index + BSPLINE_ROUTE_START_WINDOW_POINTS + 1)
+
+    def score(index):
+        node = nodes[index]
+        try:
+            xy = math.hypot(float(node[0]) - bx, float(node[1]) - by)
+            z_reference = float(node[2])
+        except (TypeError, ValueError, IndexError):
+            return (float('inf'), abs(index - pose_index))
+        vertical = min(abs(bz - z_reference), abs(bz - (z_reference + lift)))
+        return (xy * xy + vertical * vertical, abs(index - pose_index))
+
+    start_index = min(range(lower, upper), key=score)
+    return reference_route_slice(route_points, nodes[start_index][:3], goal_xyz)
 
 
 def view_sweep_radius(view):
@@ -1065,9 +1103,11 @@ def main():
             return 'E_LOCAL_ACTUAL_SUPPORT'
         p = pose_msg.pose.position
         g = goal_msg.pose.position
-        route_slice = reference_route_slice(
-            route_points, (float(p.x), float(p.y), float(p.z)),
-            (float(g.x), float(g.y), float(g.z)))
+        route_slice = bspline_route_slice(
+            route_points, points,
+            (float(p.x), float(p.y), float(p.z)),
+            (float(g.x), float(g.y), float(g.z)),
+            body_height=view_body_height(traversability_view))
         projected_points = project_points_to_route(
             traversability_view, route_slice, points, resolution,
             view_index=state.get('view_index'))
