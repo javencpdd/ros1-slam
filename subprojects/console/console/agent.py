@@ -302,6 +302,8 @@ def _read_live(run_id):
 
 
 LOCAL_REFUSAL_RE = re.compile(r'\b(?:E_TRAV_VIEW_BLOCKED|E_LOCAL_COLLISION)\b[^\r\n]*')
+LOCAL_TERMINAL_REFUSALS = frozenset((
+    'E_LOCAL_COLLISION', 'E_LOCAL_VIEW_BLOCKED', 'E_LOCAL_NO_ROUTE'))
 
 
 def _scenario_local_failure_reason(run_id, live=None):
@@ -326,7 +328,7 @@ def _scenario_local_failure_reason(run_id, live=None):
     if (isinstance(status, dict) and status.get('stop') is True
             and status.get('latched') is True):
         reason = str(status.get('reason') or '')
-        if reason.startswith(('E_LOCAL_', 'E_TRAV_VIEW_')):
+        if reason in LOCAL_TERMINAL_REFUSALS or reason.startswith('E_TRAV_VIEW_'):
             return reason[:500]
     return None
 

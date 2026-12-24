@@ -1,0 +1,42 @@
+=== global_pct ===
+----------------------------------------------------------------------
+Ran 15 tests in 0.015s
+
+OK
+=== global_planning support ===
+----------------------------------------------------------------------
+Ran 18 tests in 0.075s
+
+OK
+=== planner integration ===
+----------------------------------------------------------------------
+Ran 25 tests in 1.405s
+
+OK
+=== map_v1 ===
+----------------------------------------------------------------------
+Ran 30 tests in 0.335s
+
+OK
+{"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
+{"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
+=== two_floor view/route sweep ===
+test_artifact_rebuilds_byte_identical_and_matches_map (subprojects.simulation.ws.src.gazebo_sim.scenarios.two_floor_nav.test_traversability_view.TwoFloorViewTests.test_artifact_rebuilds_byte_identical_and_matches_map) ... ok
+test_geometry_observation_requires_explicit_clearance (subprojects.simulation.ws.src.gazebo_sim.scenarios.two_floor_nav.test_traversability_view.TwoFloorViewTests.test_geometry_observation_requires_explicit_clearance) ... ok
+test_global_planners_avoid_stair_edge_for_body_sweep (subprojects.simulation.ws.src.gazebo_sim.scenarios.two_floor_nav.test_traversability_view.TwoFloorViewTests.test_global_planners_avoid_stair_edge_for_body_sweep) ... ok
+test_static_box_blocks_direct_and_detour_sweep_passes (subprojects.simulation.ws.src.gazebo_sim.scenarios.two_floor_nav.test_traversability_view.TwoFloorViewTests.test_static_box_blocks_direct_and_detour_sweep_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.259s
+
+OK
+=== console local refusal watcher ===
+test_local_refusal_detects_log_and_live_status (test_task_stop.ScenarioCleanupTest.test_local_refusal_detects_log_and_live_status) ... ok
+test_local_watch_fails_fast_and_watcher_preserves_reason (test_task_stop.ScenarioCleanupTest.test_local_watch_fails_fast_and_watcher_preserves_reason) ... ok
+test_scenario_and_r5_watch_mark_cancelled (test_task_stop.ScenarioCleanupTest.test_scenario_and_r5_watch_mark_cancelled) ... ok
+test_signal_scenario_run_patterns_and_fallback (test_task_stop.ScenarioCleanupTest.test_signal_scenario_run_patterns_and_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK

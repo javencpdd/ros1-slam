@@ -321,6 +321,12 @@ class ScenarioCleanupTest(unittest.TestCase):
             }), encoding='utf-8')
             with mock.patch.object(agent.paths, 'DATA_DIR', data):
                 self.assertIsNone(agent._scenario_local_failure_reason(run_id))
+            (run_dir / 'live.json').write_text(json.dumps({
+                'schema': 'console_live/v1',
+                'local_status': {'reason': 'E_LOCAL_ROUTE_COMPLETE', 'stop': True, 'latched': True},
+            }), encoding='utf-8')
+            with mock.patch.object(agent.paths, 'DATA_DIR', data):
+                self.assertIsNone(agent._scenario_local_failure_reason(run_id))
 
     def test_local_watch_fails_fast_and_watcher_preserves_reason(self):
         with tempfile.TemporaryDirectory() as tmp:
