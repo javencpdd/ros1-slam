@@ -92,3 +92,9 @@
 - 失败复现：`python3 -B subprojects/console/console/test_bt_config.py` 显示 C++ 读取 39 个参数，只有 `planner_start_topic` 和 `stop_on_terminal_failure` 未由 profile 或 launch 提供。源码现有默认分别是 `/nav/3d/global/start` 与 `false`，并注释说明 `false` 保留既有 `recovery_mode=skip` 行为。
 - 处置：在 demo profile 和 real profile template 中显式添加这两个当前默认值。没有更改 C++、启动器、真实 profile 落地状态或安全数值。two_floor 的 `mission_graph()` 生成配置仍显式设置 `stop_on_terminal_failure: true`，现有测试仍断言该值。
 - 回归：profile 检查 `ALL PASS`；`make -C subprojects/console test` 通过，其中 agent contract 16 项、mission events `ALL PASS`、world registry 5 项、world scenes 2 项，且 real template 无数值物理参数。`docs --check` rc=5，只报本轮开始时已存在的计划书代际索引过期 1 项；`lint` rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名 5 组，计数与初始基线一致。
+
+### nav_platform 全量回归
+
+- Bridge 任务 `T-20261225-09`，generation 1，范围是全量回归并将结果记入本计划。
+- 在 T04–T07 修复落地后运行默认入口 `python3 scripts/dev/dev.py test`，实际执行 `navigation/platform/nav_platform` 的 unittest discover，`Ran 531 tests in 24.731s`，结果 `OK`，入口 rc=0。初始平台基线的 4 failures / 5 errors 已在对应切片清零。
+- 测试输出还报告两条来自 `navigation/platform/nav_platform/framework/tests/test_capability_selection.py` 的 `ResourceWarning`，都由测试源码直接 `io.open(...).read()` 触发。它们没有导致测试失败，作为单独测试资源清理事项跟进，不与 531 项通过结果混记。
