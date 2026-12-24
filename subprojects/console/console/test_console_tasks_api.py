@@ -57,6 +57,9 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual([param['id'] for param in upstairs['params']],
                          ['mapping', 'localization', 'global', 'local', 'initial_pose',
                           'bt_tree', 'visualize'])
+        visualize_param = next(param for param in upstairs['params']
+                               if param['id'] == 'visualize')
+        self.assertTrue(visualize_param['default'])
         self.assertIn('scan_planner', [opt['id'] for opt in upstairs['params'][3]['options']])
         self.assertEqual([opt['id'] for opt in upstairs['params'][0]['options']], ['prebuilt_map'])
         self.assertEqual([opt['id'] for opt in upstairs['params'][2]['options']], ['support', 'pct'])
@@ -86,6 +89,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertNotIn('localization', nav['algorithms'])
         self.assertEqual(nav['defaults']['algorithms'],
                          {'global': 'support', 'local': 'local_native'})
+        self.assertTrue(nav['defaults']['visualize'])
         self.assertEqual({opt['id'] for opt in nav['algorithms']['local']},
                          {'local_native', 'scan_planner'})
         self.assertEqual(nav['bt_trees'], [{'id': 'navigate_with_planner.xml',
@@ -133,6 +137,7 @@ class TestTasksApiTest(AgentServerTestCase):
         }, root=REPO)
         self.assertNotIn('initial_pose', default['scenario_request'])
         self.assertEqual(default['scenario_request']['roles']['global'], 'support')
+        self.assertTrue(default['scenario_request']['visualize'])
 
     def test_prepare_two_floor_scan_local(self):
         prepared = test_tasks.prepare_dispatch({
@@ -237,9 +242,15 @@ class TestTasksApiTest(AgentServerTestCase):
             'scene': 'two_floor_open',
             'algorithms': {'global': 'support', 'local': 'local_native'},
         }, root=REPO)
+        self.assertTrue(prepared['scenario_request']['visualize'])
         self.assertEqual(prepared['scenario_request']['roles'],
                          {'mapping': 'prebuilt_map', 'localization': 'carrier',
                           'global': 'support', 'local': 'local_native'})
+        opted_out = test_tasks.prepare_dispatch({
+            'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-free-fixed-off-01',
+            'scene': 'two_floor_open', 'visualize': False,
+        }, root=REPO)
+        self.assertFalse(opted_out['scenario_request']['visualize'])
         for role, bad in (('mapping', 'super_lio'), ('localization', 'hdl')):
             with self.assertRaises(test_tasks.TaskError):
                 test_tasks.prepare_dispatch({

@@ -123,7 +123,7 @@ def _two_floor_params(case, default_pose):
         {'id': 'bt_tree', 'label': 'BT 编排树', 'type': 'select',
          'options': TREE_OPTIONS, 'default': 'navigate_with_planner.xml'},
         {'id': 'visualize', 'label': '可视化过程（3D/Gazebo + BT 状态）', 'type': 'bool',
-         'default': False},
+         'default': True},
     ]
 
 
@@ -215,7 +215,7 @@ def free_catalog(root=None):
             'goal_pose': [-5.9, 1.1, 1.1, 0.0],
             'algorithms': {'global': 'support', 'local': 'local_native'},
             'bt_tree': 'navigate_with_planner.xml',
-            'visualize': False,
+            'visualize': True,
         },
     }
     mapping_tools = [item for item in sim_tools.tool_options() if item['id'] == 'mapping_save']
