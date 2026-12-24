@@ -1191,6 +1191,16 @@ class ScanBridgeContractTests(unittest.TestCase):
             self.assertIsNone(bridge.live_path_error(
                 view, evaluation, boundary_slice, .2, view_index=index,
                 now=1000.0, validated=True, radius=radius))
+        anticipation = bridge.reference_route_slice(
+            portal_route, (3.696, -.20, 0.0), portal_goal, view=view,
+            resolution=.2, view_index=index)
+        self.assertIsNone(bridge.bspline_support_height_error(
+            view, anticipation,
+            [(3.696, -.20, .436), (3.696, -.044, .548),
+             (3.696, -.021, .562), (3.696, .02, .55)]))
+        self.assertEqual(bridge.bspline_support_height_error(
+            view, anticipation, [(3.696, -.20, 1.0)]),
+            'E_LOCAL_ACTUAL_SUPPORT')
 
     def test_publish_trajectory_uses_actual_bspline_and_keeps_reference(self):
         ros = self._start_bridge()

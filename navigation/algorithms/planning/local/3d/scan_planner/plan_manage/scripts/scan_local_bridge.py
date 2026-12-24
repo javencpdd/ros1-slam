@@ -421,6 +421,44 @@ def project_points_to_route(view, route_slice, points, resolution, view_index=No
     return projected
 
 
+def bspline_support_height_error(view, route_slice, points):
+    """Validate raw spline z against the active route's vertical envelope.
+
+    Cubic smoothing can begin lifting toward the next stair layer before its
+    XY centreline crosses the portal.  A per-point layer window therefore
+    rejects legitimate transition anticipation.  The route slice still bounds
+    the allowed heights, so a single-layer route keeps a tight envelope and
+    unrelated high layers remain rejected.
+    """
+    layer_z = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
+               for layer in (view or {}).get('layers') or []}
+    heights = []
+    for point in route_slice or []:
+        if not isinstance(point, (list, tuple)) or len(point) < 3:
+            continue
+        sid = point[3] if len(point) >= 4 and isinstance(point[3], str) else None
+        value = layer_z.get(sid, point[2])
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(value):
+            heights.append(value)
+    if not heights:
+        return 'E_LOCAL_ACTUAL_SUPPORT'
+    body_height = view_body_height(view) or 0.0
+    lower = min(heights) - BSPLINE_SUPPORT_Z_TOL_M
+    upper = max(heights) + body_height + BSPLINE_SUPPORT_Z_TOL_M
+    for sample in points or []:
+        try:
+            raw_z = float(sample[2])
+        except (TypeError, ValueError, IndexError):
+            return 'E_LOCAL_ACTUAL_SUPPORT'
+        if raw_z < lower or raw_z > upper:
+            return 'E_LOCAL_ACTUAL_SUPPORT'
+    return None
+
+
 def project_command_path(view, route_points, pose_xyz, goal_xyz, points, resolution,
                          view_index=None):
     """Densify a short predicted command and bind each sample to the route layer."""
@@ -1169,23 +1207,10 @@ def main():
             view_index=state.get('view_index'))
         if not projected_points:
             return 'E_LOCAL_ACTUAL_SUPPORT'
-        layer_z = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
-                   for layer in (traversability_view or {}).get('layers') or []}
-        body_height = view_body_height(traversability_view)
-        for sample, projected_sample in zip(points, projected_points):
-            try:
-                raw_z = float(sample[2])
-                support_z = layer_z.get(projected_sample[3], float(projected_sample[2]))
-            except (TypeError, ValueError, IndexError):
-                return 'E_LOCAL_ACTUAL_SUPPORT'
-            # SCAN starts its B-spline at the carrier's current surface z and
-            # ramps to waypoint z + body_height; smoothing can also overshoot
-            # that reference.  Accept the whole vertical envelope, but reject a
-            # point that leaves it into another support layer.
-            upper = support_z + (body_height or 0.0) + BSPLINE_SUPPORT_Z_TOL_M
-            lower = support_z - BSPLINE_SUPPORT_Z_TOL_M
-            if raw_z < lower or raw_z > upper:
-                return 'E_LOCAL_ACTUAL_SUPPORT'
+        height_error = bspline_support_height_error(
+            traversability_view, route_slice, points)
+        if height_error:
+            return height_error
         if pose_msg is not None and duration > 0.0:
             elapsed = max(0.0, min(float(duration), float(now) - float(start)))
             ratio = elapsed / float(duration) * (len(points) - 1)
