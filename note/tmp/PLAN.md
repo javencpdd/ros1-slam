@@ -66,3 +66,9 @@
 - 五个红项以及另外四个原本绿但没有命中支撑面的例子曾引用旧踏面高度。地图在 `76f8a087` 已切成 11 cm 级差，测试仍使用旧的 16 cm 高度。测试输入现从 `open.json` 对应 surface 读取高度，并对边界两侧、上/下行 snap 和同高跨面保持原语义断言。P 级复核指出其中两例尚未改到有效支撑面，已按该意见补正并增加高度保持断言。
 - 未改载体算法、仿真场景或任何通过条件。补正后定向仿真测试 `Ran 20 tests ... OK`，`git diff --check` 通过；独立 P 级二次复核通过，确认两处起点唯一命中 `step06`，其余地图踏面相关用例无旧高度空测。此结果只证明当前仿真测试行为，不是 Lite3 真机证据。
 - 本卡将按 Bridge 单战线规程提交并记回执。
+
+### M2 LIO 图夹具标定身份修正
+
+- Bridge 任务 `T-20261225-05`，generation 1，scope 为四个 `graph_3d_m2_lio*.yaml` 组合图夹具和本计划。
+- 失败复现：`python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_execution.py` 在容器内执行 35 项，1 error。`test_calibration_profile_is_selected_from_context_and_fails_closed` 报 `E_EXTRINSIC_NO_PROFILE`，请求身份为 `simulation/lite3/mid360/faster_lio`。外参权威 `robot_extrinsics.json` 的 simulation 与 real_robot profile 均声明 `robot_model: robot`；四个图夹具仍用历史值 `lite3`，与 `fabf98a0` / `ca2fefba` 的命名迁移不一致。
+- 修复只把四个夹具声明改为 `robot`，没有增加 profile、改外参数值或放宽选择逻辑。修复后通过 `test_execution.py` 35 项、`test_graph_3d_assembly.py` 5 项、`test_graph_wiring.py` 11 项，合计 51 项。独立 P 级复核确认四个图均选择现有仿真 profile `lite3-m2-mid360-sim-zero-20261205`，生产 profile 未改。

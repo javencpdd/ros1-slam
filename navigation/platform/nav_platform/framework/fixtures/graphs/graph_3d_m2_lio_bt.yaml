@@ -176,7 +176,7 @@ instances:
       quality: converged
       # 仓库相对：render.py 会翻成 $(find nav_platform)/configs/…，换挂载点仍可解析。
       calibration:
-        robot_model: lite3
+        robot_model: robot
         sensor_set: mid360
         estimator_mode: faster_lio
         extrinsic_est_en: false
