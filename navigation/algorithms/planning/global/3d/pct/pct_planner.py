@@ -27,7 +27,8 @@ except ModuleNotFoundError:
 
 try:
     from navigation_traversability.map_v1 import (  # noqa: E402
-        horizontal_envelope, verify_view_for_map, verify_route_path, MapError)
+        horizontal_envelope, sweep_point_open, verify_view_for_map, verify_route_path,
+        MapError)
 except ModuleNotFoundError:
     _TRAV = next((p / 'navigation/algorithms/common/traversability'
                   for p in Path(__file__).resolve().parents
@@ -35,7 +36,8 @@ except ModuleNotFoundError:
     if _TRAV is not None:
         sys.path.insert(0, str(_TRAV))
     from navigation_traversability.map_v1 import (  # noqa: E402
-        horizontal_envelope, verify_view_for_map, verify_route_path, MapError)
+        horizontal_envelope, sweep_point_open, verify_view_for_map, verify_route_path,
+        MapError)
 
 try:
     import route_contract
@@ -164,7 +166,7 @@ def build_tomogram(mapping, resolution=None):
 def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
          min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
          goal_surface_id=None, start_surface_id=None, transition_cost=0.1,
-         traversability_map=None):
+         traversability_map=None, _body_sweep=False):
     """Plan on a layered tomogram.  Returns a dict with path/transitions/diagnostics."""
     if isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
         raise PlannerError('E_PLAN_INPUT', 'budget must be a positive integer')
@@ -359,10 +361,38 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
                 continue
             kept.add(cell)
         cells[sid] = kept
+    sweep_radius = 0.0
     if view_index is not None:
+        sweep_radius = horizontal_envelope(
+            traversability_map, body_radius_m=float(robot_radius_m or 0.0)).body_radius_m
+        protected = set()
+        if _body_sweep:
+            for surface, point in ((start_surface, start), (goal_surface, goal)):
+                sid = surface[1] if isinstance(surface, tuple) else surface['surface_id']
+                for cell in cells.get(sid, ()):
+                    x, y = _center(cell[0], cell[1], resolution)
+                    if (abs(x - point[0]) <= resolution + 1e-9
+                            and abs(y - point[1]) <= resolution + 1e-9):
+                        protected.add((sid, cell))
         for sid in list(cells):
-            cells[sid] = {cell for cell in cells[sid]
-                          if view_index.cell_passable(sid, cell[0], cell[1])}
+            z_reference = float(surfaces[sid]['z_reference'])
+            kept = set()
+            for cell in cells[sid]:
+                if _body_sweep:
+                    if (sid, cell) in protected:
+                        kept.add(cell)
+                        continue
+                    x, y = _center(cell[0], cell[1], resolution)
+                    if not (view_index.cell_passable(sid, cell[0], cell[1])
+                            and sweep_point_open(
+                                traversability_map, view_index, (x, y, z_reference),
+                                resolution, sweep_radius, sid=sid,
+                                exempt_cells=view_index.static_box_cells)):
+                        continue
+                elif not view_index.cell_passable(sid, cell[0], cell[1]):
+                    continue
+                kept.add(cell)
+            cells[sid] = kept
 
     def node_of(point, item):
         sid, surface = item[1], item[2]
@@ -527,6 +557,29 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
                     verify_route_path(traversability_map, result['path'], resolution)
                 except MapError as error:
                     raise PlannerError(error.code, str(error))
+                if sweep_radius > 0:
+                    try:
+                        verify_route_path(
+                            traversability_map, result['path'], resolution,
+                            radius=sweep_radius, exempt_cells=view_index.static_box_cells)
+                    except MapError as error:
+                        if not _body_sweep:
+                            try:
+                                safe = plan(
+                                    mapping, start, goal, budget=budget, cancel=cancel,
+                                    resolution=resolution, min_clearance_m=min_clearance_m,
+                                    robot_radius_m=robot_radius_m, robot_height_m=robot_height_m,
+                                    goal_surface_id=goal_surface_id,
+                                    start_surface_id=start_surface_id,
+                                    transition_cost=transition_cost,
+                                    traversability_map=traversability_map, _body_sweep=True)
+                            except PlannerError:
+                                pass
+                            else:
+                                safe['body_sweep_reroute'] = True
+                                return safe
+                        else:
+                            raise PlannerError(error.code, str(error))
                 result['traversability'] = {
                     'schema': traversability_map.get('schema'),
                     'view_id': traversability_map.get('view_id'),

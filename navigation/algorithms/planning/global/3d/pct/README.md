@@ -4,6 +4,10 @@
 > 不复用任何外部 GPLv2 源码。本包是项目自研的「多层断层（tomogram）」全局规划实现，
 > 借鉴公开 PCT 思路（同一 XY 堆叠多层、按层搜索跨层转移），接口/路径契约沿用本仓 Support 规划体系。
 
+## Traversability 机身扫掠避让
+
+传入 `traversability_map` 时，规划器先执行原最短路线搜索，再用与局部能力视图一致的机身半径复核整条路径。遇到楼梯边缘或其他扫掠不安全格时，会保留起终点连接并过滤中间不安全格后重搜；成功替代结果带 `body_sweep_reroute=true`。找不到安全替代时退回既有行为，仍由局部安全门拒绝，不能把原路线当作已通过机身扫掠。
+
 ## 接口
 
 - 纯函数：`pct_planner.plan(mapping, start, goal, budget=..., cancel=..., min_clearance_m=...,

@@ -8,6 +8,10 @@ HERE = Path(__file__).resolve().parent
 REPO = Path(__file__).resolve().parents[7]
 sys.path.insert(0, str(REPO / 'navigation/algorithms/common/traversability'))
 from navigation_traversability import builder, map_v1  # noqa: E402
+sys.path.insert(0, str(REPO / 'navigation/algorithms/planning/global/3d/support'))
+sys.path.insert(0, str(REPO / 'navigation/algorithms/planning/global/3d/pct'))
+import pct_planner  # noqa: E402
+import support_planner  # noqa: E402
 
 PROFILE = REPO / 'navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json'
 POLICY = REPO / 'navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json'
@@ -70,6 +74,33 @@ class TwoFloorViewTests(unittest.TestCase):
                   (-6.7, -2.4, 1.1, 'upper_floor'),
                   (-6.9, -2.9, 1.1, 'upper_floor')]
         self.assertTrue(map_v1.verify_route_path(loaded, detour, 0.2, radius=radius))
+
+    def test_global_planners_avoid_stair_edge_for_body_sweep(self):
+        mapping = json.loads(MAP.read_text(encoding='utf-8'))
+        loaded = map_v1.load_view(VIEW, profile_path=PROFILE, policy_path=POLICY,
+                                  scenario='two_floor_nav')
+        radius = float(loaded['capability']['limits']['circumscribed_radius_m'])
+        index = map_v1.ViewIndex(loaded)
+        self.assertFalse(map_v1.sweep_point_open(
+            loaded, index, (3.1, 1.9, 0.22), 0.2, radius, sid='step02'))
+        self.assertTrue(map_v1.sweep_point_open(
+            loaded, index, (3.1, 1.5, 0.22), 0.2, radius, sid='step02'))
+        start = (6.57, 3.64, 0.0)
+        goal = (-5.96, 2.8, 1.1)
+        for name, planner in (('support', support_planner), ('pct', pct_planner)):
+            with self.subTest(planner=name):
+                result = planner.plan(
+                    mapping, start, goal, budget=50000,
+                    robot_radius_m=0.35, robot_height_m=0.5,
+                    min_clearance_m=0.55, traversability_map=loaded)
+                map_v1.verify_route_path(
+                    loaded, result['path'], 0.2, radius=radius,
+                    exempt_cells=index.static_box_cells)
+                deep_stairs = [point for point in result['path']
+                               if 0.2 < float(point[2]) < 1.1]
+                self.assertTrue(deep_stairs, name)
+                self.assertLessEqual(
+                    max(float(point[1]) for point in deep_stairs), 1.6 + 1e-9, name)
 
     def test_geometry_observation_requires_explicit_clearance(self):
         mapping = json.loads(MAP.read_text(encoding='utf-8'))
