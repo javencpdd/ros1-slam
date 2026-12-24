@@ -1,6 +1,6 @@
 # ros1-slam · Docker 开发与仿真
 
-> 最新更新时间：2026-12-20 CST。本文维护 Docker 构建/运行入口与 v9.1 当前仿真操作口径；Dockerfile、Compose 与镜像构建参数未改。新两层场景的实现、限定验证与环境边界见[场景记录](../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
+> 最新更新时间：2026-12-24 CST。本文维护 Docker 构建/运行入口与 v9.1 当前仿真操作口径；Dockerfile、Compose 与镜像构建参数未改。新两层场景的实现、限定验证与环境边界见[场景记录](../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
 
 x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 ROS1，地图和现场配置各机独立。当前旧算法、地图准备和真机排程仍按[执行队列](../note/计划书v9.1/23_v9.1任务队列.md)保持取消；本文不授权启动硬件。架构与能力边界见[项目架构](../note/架构/项目架构与目录.md)和[进度](../note/进度/README.md)。
 
@@ -10,6 +10,7 @@ x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 
 | --- | --- |
 | [Dockerfile](Dockerfile) | `deps → livox-sdk → builder → runtime`；固定 `x86_sim`，默认 `PROFILE=sim` |
 | [docker-compose.yml](docker-compose.yml) | 开发、无头/桌面仿真、x86 host 网络联调和 extras |
+| [docker-compose.nogpu.yml](docker-compose.nogpu.yml) | 无 NVIDIA GPU 的 `sim-viz` 覆盖配置，改走 Xvfb + Mesa 软件渲染 |
 | [.env.example](.env.example) | Compose 变量模板，`.env` 属本机配置 |
 | [entrypoint.sh](entrypoint.sh)、[env.sh](env.sh) | ROS、工作区、网络和可选 Xvfb 环境 |
 | [catkin_build.sh](catkin_build.sh) | builder/纯镜像兼容入口，委托同一 x86_sim wrapper |
@@ -23,7 +24,7 @@ x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 
 | --- | --- |
 | `roscore` + `slam` | bridge 开发域，master 缺省 `http://roscore:11312`；容器名 `ros1-slam-roscore`、`ros1-slam-dev` |
 | `sim` | CPU 无头仿真、Mesa/Xvfb；11313/11345；不请求 NVIDIA GPU |
-| `sim-viz` | 宿主 X 桌面仿真；同样发布11313/11345，当前 Compose 显式请求 NVIDIA GPU |
+| `sim-viz` | Console 仿真容器；同样发布11313/11345。基础配置可走宿主 X + NVIDIA GPU，无 GPU 主机加载 `docker-compose.nogpu.yml` |
 | `slam-host` | x86 host 网络联调模板，须核本机 master/IP；非 Lite3/M20 部署入口 |
 | `web` | 纯文档站；仓库根只读挂到 `/srv`，`web/serve.py` 白名单，宿主 `127.0.0.1:80` → 容器 `:8000`；不连 ROS |
 | `rosbridge` | extras；独立 rosbridge 缺省连接开发 `roscore`，不能直接读取 sim 的 loopback ROS 图；宿主侧只绑 `127.0.0.1:9090` |
@@ -80,7 +81,7 @@ docker compose ps
 docker compose logs --tail=200 sim
 ```
 
-开发域另行选择 `docker compose up -d roscore slam web`。`slam` 与 `sim-viz` 当前都含 NVIDIA device reservation，缺相应驱动/容器工具链时可能起不来；无 GPU 无头运行使用 `sim`。
+开发域另行选择 `docker compose up -d roscore slam web`。基础 `slam` 与 `sim-viz` 含 NVIDIA device reservation；无 GPU 主机使用 `docker-compose.nogpu.yml` 清除该预留，仍可将无头任务运行在 `sim`。
 
 `docker exec/compose exec` 不重新经过 entrypoint，新 shell 显式加载环境：
 
@@ -158,6 +159,26 @@ docker compose exec sim bash /opt/ros1-slam/docker/sim.sh gazebo
 两者都会启动 Gazebo，只选一条。smoke 有效性、RTF 与 PASS/FAIL/INVALID 按原载体及当前授权判断；不为显示或提速改冻结判据、世界物理参数。本轮没有新 smoke 结果。
 
 `sim.sh clean` 按名字匹配 gzserver、rosmaster、rviz、mapping 等进程，**不只清11313域**。仅在确认整个容器相关进程均归本次窗口时使用；实验共存时按本次 PID/启动句柄停止。
+
+### 4.5.1 无 GPU 控制台与过程可视化
+
+Console 固定使用容器名 `ros1-slam-sim-viz`，但控制台任务和网页内建 3D 不需要 NVIDIA GPU。无显卡主机使用：
+
+```bash
+bash /home/jack/ysc-code/ros1-slam/scripts/migration/start_console_nogpu.sh
+```
+
+脚本会加载 `docker-compose.nogpu.yml`，移除 `slam`/`sim-viz` 的 NVIDIA device reservation，在 `ros1-slam-sim-viz` 内启用 Xvfb `:99` 和 Mesa `llvmpipe`，再启动宿主机 Console agent。完整验收可执行：
+
+```bash
+bash /home/jack/ysc-code/ros1-slam/scripts/migration/verify_no_gpu_console.sh
+# 有真实任务后，追加 run id 检查 live 遥测
+bash /home/jack/ysc-code/ros1-slam/scripts/migration/verify_no_gpu_console.sh run-YYYYMMDD-HHMMSS-xxxxxx
+```
+
+网页访问 `http://127.0.0.1:8780/console.html`。固定/自由导航任务仍在容器内启动 Gazebo 与 ROS master，过程位姿、全局路径、局部轨迹和 BT 状态由 Console 的 `live_telemetry.py` 写入任务目录，再由网页内建 3D 读取；这条链路不依赖宿主机 X、NVIDIA 或独立 rosbridge。原生 Gazebo GUI/RViz 和外部 rosbridge/Foxglove 仍属于独立显示方案，未包含在这条验收内。
+
+无 GPU 覆盖需要 Docker Compose v2.24+，因为必须用 `!reset` 清除基础文件中的 device reservation。仅有软件渲染环境变量不能替代这一步。 迁移部署与完整边界见[无 GPU 控制台部署指南](../docs/deployment/no_gpu_console.md)。
 
 ### 4.6 桌面观察
 

@@ -1,0 +1,39 @@
+# 无 NVIDIA GPU 主机的覆盖配置。
+#
+# 使用（Compose v2.24+）：
+#   cd docker
+#   docker compose -f docker-compose.yml -f docker-compose.nogpu.yml \
+#     --profile viz up -d --no-build sim-viz
+#
+# 基础配置保留 GPU 透传，供有显卡的工作站显式启用。本覆盖用 Compose 的
+# `!reset` 同时清掉 slam 与 sim-viz 的 NVIDIA device reservation；Console 仍使用
+# 固定容器名 ros1-slam-sim-viz，并把显示链路切到容器内的 Xvfb + Mesa llvmpipe。
+services:
+  slam:
+    deploy: !reset {}
+  sim-viz:
+    deploy: !reset {}
+    environment:
+      USE_XVFB: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      DISPLAY: ":99"
+      NVIDIA_DRIVER_CAPABILITIES: ""
+    volumes: !override
+      - ../navigation:/opt/ros1-slam/navigation:ro
+      - ../archive:/opt/ros1-slam/archive:ro
+      - ../scripts:/opt/ros1-slam/scripts
+      - ../subprojects/console/console:/opt/ros1-slam/scripts/console:ro
+      - ../docker:/opt/ros1-slam/docker
+      - ../data:/opt/ros1-slam/data
+      - ../opt:/opt/ros1-slam/opt
+      - ../subprojects:/opt/ros1-slam/subprojects
+      - ../note:/opt/ros1-slam/note
+      - ../.git:/opt/ros1-slam/.git:ro
+      - ../tooling:/opt/ros1-slam/tooling
+      - ../tooling:/home/ros1-slam/tooling
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/build:/opt/ros1-slam/ws/build
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/devel:/opt/ros1-slam/ws/devel
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/install:/opt/ros1-slam/ws/install
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/.profiles/x86_sim:/opt/ros1-slam/ws/.profiles/x86_sim
+      - ros1_logs:/opt/ros1-slam/logs
+      - ros1_ros_home:/opt/ros1-slam/.ros

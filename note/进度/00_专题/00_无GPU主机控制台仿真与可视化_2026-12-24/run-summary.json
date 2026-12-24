@@ -1,0 +1,89 @@
+{
+  "schema": "no_gpu_console_verification/v1",
+  "run_id": "run-20261224-155022-7326c1",
+  "state": {
+    "status": "done",
+    "success": true,
+    "returncode": 0,
+    "error": "",
+    "visualize": true,
+    "task_id": "two_floor_upstairs",
+    "algorithm": "support",
+    "roles": {
+      "mapping": "prebuilt_map",
+      "localization": "carrier",
+      "global": "support",
+      "local": "local_native"
+    }
+  },
+  "result": {
+    "ok": true,
+    "app_rc": 0,
+    "preflight_rc": 0,
+    "case": "upstairs",
+    "validation_error": null
+  },
+  "app_checks": {
+    "assembly_ready": true,
+    "map_configured": true,
+    "global_path": true,
+    "local_arrived": true,
+    "carrier_at_local_goal": true,
+    "markers_published": true
+  },
+  "live": {
+    "schema": "console_live/v1",
+    "received": {
+      "pose": true,
+      "global_path": true,
+      "local_trajectory": true,
+      "bt_status": true
+    },
+    "pose": {
+      "x": -5.732910721050576,
+      "y": 1.0999999999999988,
+      "z": 1.1,
+      "yaw": 0.0
+    },
+    "global_path_points": 57,
+    "local_trajectory_points": 3
+  },
+  "container": {
+    "name": "ros1-slam-sim-viz",
+    "running": true,
+    "device_requests": [],
+    "environment": {
+      "USE_XVFB": "1",
+      "LIBGL_ALWAYS_SOFTWARE": "1",
+      "DISPLAY": ":99",
+      "NVIDIA_DRIVER_CAPABILITIES": ""
+    },
+    "mounts_x11": [],
+    "renderer": "llvmpipe (LLVM 12.0.0, 256 bits)"
+  },
+  "artifacts": {
+    "run-state.json": "b83fb24c755984297f0304baede706e419d73e7f05065f899721aa85f0f0bf12",
+    "result.json": "e86472a757be4b80f4a4fc819598d1b3182637ace9d524c2fd5def77f0c5e24b",
+    "result.app.json": "67fdcbe18b7626a985b9dc104d82abb497e62593ec3e3f7fcea64fe345da8547",
+    "live.json": "ec2f826c2abe68d66240dacbf2c19a691b2f82e858d91f63d32204597376f67c",
+    "result.trace.json": "fc5b253cd7d1459ef944247e3baacfd34f8cdbd4af006eec7d878440853d2d36"
+  },
+  "browser_evidence": {
+    "headless_chrome": "--disable-gpu",
+    "canvas": "760x420",
+    "screenshot": "console-3d.png",
+    "bt_tree_state": "loaded/online",
+    "selected_run": "run-20261224-155022-7326c1"
+  },
+  "commands": [
+    "bash scripts/migration/start_console_nogpu.sh",
+    "bash scripts/migration/verify_no_gpu_console.sh run-20261224-155022-7326c1"
+  ],
+  "task_verification": "status=done, returncode=0, result.ok=true, live channels=4",
+  "negative_control": {
+    "run_id": "run-20261224-154504-aca42f",
+    "expected": "verify exit nonzero",
+    "observed_exit_code": 1,
+    "reason": "navigation arrived and live channels present, but task status failed with returncode=6"
+  }
+}

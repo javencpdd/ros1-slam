@@ -175,6 +175,43 @@ class BuildEntrypointTests(unittest.TestCase):
         # 健康检查必须能证明「连上了 master」，不能只看进程在。
         self.assertIn("rosnode list", " ".join(bridge["healthcheck"]["test"]))
 
+    def test_compose_nogpu_override_removes_nvidia_and_uses_software_rendering(self):
+        """无 GPU 主机不能只靠容器内 env；默认 Compose 的 device reservation 必须先清掉。"""
+        if shutil.which("docker") is None:
+            self.skipTest("Compose CLI unavailable")
+        common = ["docker", "compose", "--env-file", str(ROOT / "docker/.env.example"),
+                  "-f", str(ROOT / "docker/docker-compose.yml")]
+        env = {**os.environ, "PROFILE": "sim", "SLIM": "0"}
+        base_result = subprocess.run(
+            [*common, "--profile", "viz", "config", "--format", "json"],
+            env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(base_result.returncode, 0, base_result.stderr)
+        base_services = json.loads(base_result.stdout)["services"]
+        result = subprocess.run(
+            [*common, "-f", str(ROOT / "docker/docker-compose.nogpu.yml"),
+             "--profile", "viz", "config", "--format", "json"],
+            env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        services = json.loads(result.stdout)["services"]
+        for name in ("slam", "sim-viz"):
+            deploy = services[name].get("deploy") or {}
+            devices = (((deploy.get("resources") or {}).get("reservations") or {})
+                       .get("devices") or [])
+            self.assertEqual(devices, [], f"{name} must not request NVIDIA devices")
+        viz = services["sim-viz"]
+        self.assertEqual(viz["container_name"], "ros1-slam-sim-viz")
+        environment = viz["environment"]
+        self.assertEqual(environment["USE_XVFB"], "1")
+        self.assertEqual(environment["LIBGL_ALWAYS_SOFTWARE"], "1")
+        self.assertEqual(environment["DISPLAY"], ":99")
+        self.assertEqual(environment.get("NVIDIA_DRIVER_CAPABILITIES", ""), "")
+        # 无头主机上的 Docker 可能把缺失的 /tmp/.X11-unix 建成 root 属主目录，
+        # 导致 UID 1000 的 Xvfb 无法创建 :99 socket。无 GPU 覆盖只保留其余挂载。
+        base_mounts = base_services["sim-viz"]["volumes"]
+        expected_mounts = [item for item in base_mounts if item.get("target") != "/tmp/.X11-unix"]
+        self.assertEqual(viz["volumes"], expected_mounts)
+        self.assertNotIn("/tmp/.X11-unix", [item.get("target") for item in viz["volumes"]])
+
     def test_compose_hardening_applies_to_every_service(self):
         """回归：日志轮转 / no-new-privileges / core=0 必须落到**每一个**服务上。
 
