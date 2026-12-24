@@ -88,6 +88,11 @@
         "topic": "/nav/global/goal"
       },
       {
+        "name": "planner_start",
+        "type": "geometry_msgs/PoseStamped",
+        "topic": "/nav/3d/global/start"
+      },
+      {
         "name": "out_goal",
         "type": "geometry_msgs/PoseStamped",
         "topic": "/nav/bt/goal_request"

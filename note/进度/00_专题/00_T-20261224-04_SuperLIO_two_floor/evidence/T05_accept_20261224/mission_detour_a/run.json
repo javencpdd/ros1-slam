@@ -1,0 +1,223 @@
+{
+  "app_rc": 0,
+  "case": "upper_detour",
+  "files": {
+    "app": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/mission_detour_a/run.app.json",
+    "preflight": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/mission_detour_a/run.preflight.log",
+    "summary": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/mission_detour_a/run.json",
+    "trace": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/mission_detour_a/run.trace.json"
+  },
+  "offline_plan": {
+    "map_sha256": "9b0d45f1140ae0ff9f23139454719dc1d681eb19f7f4896b711b31d94f21738b",
+    "task": {
+      "frame": "map",
+      "goal": {
+        "arrival_timeout_s": 90,
+        "label": "upper_01",
+        "retry_max": 0,
+        "surface_disambiguation": "explicit_hint",
+        "surface_hint": "m19",
+        "tolerance": {
+          "position_m": 0.2,
+          "source": "operator",
+          "yaw_rad": 0.2
+        },
+        "xyz": [
+          -7.1,
+          1.1,
+          1.100705
+        ],
+        "yaw": 0.0
+      },
+      "goal_reference": "support_surface",
+      "goals": [
+        {
+          "arrival_timeout_s": 90,
+          "label": "upper_01",
+          "retry_max": 0,
+          "surface_disambiguation": "explicit_hint",
+          "surface_hint": "m19",
+          "tolerance": {
+            "position_m": 0.2,
+            "source": "operator",
+            "yaw_rad": 0.2
+          },
+          "xyz": [
+            -7.1,
+            1.1,
+            1.100705
+          ],
+          "yaw": 0.0
+        },
+        {
+          "arrival_timeout_s": 90,
+          "label": "upper_02",
+          "retry_max": 0,
+          "surface_disambiguation": "explicit_hint",
+          "surface_hint": "m19",
+          "tolerance": {
+            "position_m": 0.2,
+            "source": "operator",
+            "yaw_rad": 0.2
+          },
+          "xyz": [
+            -7.1,
+            -3.9,
+            1.100705
+          ],
+          "yaw": 0.0
+        },
+        {
+          "arrival_timeout_s": 90,
+          "label": "upper_03",
+          "retry_max": 0,
+          "surface_disambiguation": "explicit_hint",
+          "surface_hint": "m19",
+          "tolerance": {
+            "position_m": 0.2,
+            "source": "operator",
+            "yaw_rad": 0.2
+          },
+          "xyz": [
+            -4.7,
+            -3.9,
+            1.100705
+          ],
+          "yaw": 0.0
+        },
+        {
+          "arrival_timeout_s": 90,
+          "label": "upper_04",
+          "retry_max": 0,
+          "surface_disambiguation": "explicit_hint",
+          "surface_hint": "m19",
+          "tolerance": {
+            "position_m": 0.2,
+            "source": "operator",
+            "yaw_rad": 0.2
+          },
+          "xyz": [
+            -4.7,
+            1.1,
+            1.100705
+          ],
+          "yaw": 0.0
+        }
+      ],
+      "map": {
+        "map_id": "superlio_two_floor",
+        "map_version": 1
+      },
+      "resolved": {
+        "goal_candidates": [
+          {
+            "surface_id": "m19",
+            "z_reference": 1.100705
+          }
+        ],
+        "goal_surface": "m19",
+        "goal_surface_z": 1.100705,
+        "goals": [
+          {
+            "candidates": [
+              {
+                "surface_id": "m19",
+                "z_reference": 1.100705
+              }
+            ],
+            "index": 1,
+            "surface": "m19",
+            "surface_z": 1.100705
+          },
+          {
+            "candidates": [
+              {
+                "surface_id": "m19",
+                "z_reference": 1.100705
+              }
+            ],
+            "index": 2,
+            "surface": "m19",
+            "surface_z": 1.100705
+          },
+          {
+            "candidates": [
+              {
+                "surface_id": "m19",
+                "z_reference": 1.100705
+              }
+            ],
+            "index": 3,
+            "surface": "m19",
+            "surface_z": 1.100705
+          },
+          {
+            "candidates": [
+              {
+                "surface_id": "m11",
+                "z_reference": 0.899833
+              },
+              {
+                "surface_id": "m19",
+                "z_reference": 1.100705
+              }
+            ],
+            "index": 4,
+            "surface": "m19",
+            "surface_z": 1.100705
+          }
+        ],
+        "start_surface": "m19",
+        "start_surface_z": 1.100705
+      },
+      "schema_version": 1,
+      "start": {
+        "xyz": [
+          -5.1,
+          1.1,
+          1.100705
+        ],
+        "yaw": 0.0
+      },
+      "task_id": "superlio_two_floor_detour_a",
+      "timeout": {
+        "budget_s": 300,
+        "harness_deadline_s": 360,
+        "source": "operator"
+      }
+    }
+  },
+  "ok": true,
+  "preflight_rc": 0,
+  "schema": "two_floor_run/v1",
+  "validation": {
+    "command_integral_max_xy_error_m": 0.06580036567588317,
+    "command_integral_max_z_error_m": 0.0,
+    "command_samples": 1681,
+    "four_foot_physics": "NOT_TESTED",
+    "gazebo_samples": 1616,
+    "global_corridor_following": "ESTABLISHED: observed execution <= 0.35 m and local plan horizon <= 0.60 m from global route",
+    "global_paths": 4,
+    "local_plans": 37,
+    "max_command_gap_s": 0.11060993396677077,
+    "max_global_route_deviation_m": 0.11242128715759403,
+    "max_local_plan_route_deviation_m": 0.07736474103688859,
+    "max_model_gap_s": 0.08592619188129902,
+    "max_pose_gap_s": 0.09044670406728983,
+    "obstacle_radius_m": 0.35,
+    "ok": true,
+    "paired": 1698,
+    "pose_samples": 1698,
+    "scope": "declared-map Gazebo kinematic planning; no physical gait",
+    "trace_map_path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/nav_map.json",
+    "visited_height_levels": [
+      10
+    ]
+  },
+  "window": {
+    "content": "two_floor_nav case=upper_detour orchestrator=bt task=T-20261224-05 preflight=original_required scope=kinematic_navigation_from_pcd",
+    "directory": "note/进度/00_专题/00_T-20261224-04_SuperLIO_two_floor/windows",
+    "id": "T20261224-SUPERLIO-MULTI",
+    "kind": "sim"
+  }
+}

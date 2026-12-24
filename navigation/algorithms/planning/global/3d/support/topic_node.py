@@ -35,6 +35,122 @@ def map_from_message(text):
     return value
 
 
+def new_planner_state():
+    """Create the planner-input state used by the ROS adapter and pure tests."""
+    return {'map': None, 'map_version': None, 'start': None, 'goal': None,
+            'goal_seq': 0, 'goal_meta': None, 'goal_identity': {},
+            'reference_identity': None, 'revoked_goal_seq': -1,
+            'atomic_goal': False, 'atomic_start_seq': None}
+
+
+def _finite_xyz(values, label):
+    try:
+        point = tuple(float(value) for value in values)
+    except (TypeError, ValueError):
+        raise ValueError('%s must contain finite xyz' % label)
+    if len(point) != 3 or not all(math.isfinite(value) for value in point):
+        raise ValueError('%s must contain finite xyz' % label)
+    return point
+
+
+def parse_goal_task_message(text, frame, require_route_binding=False):
+    """Parse one atomic start+goal task without mutating planner state.
+
+    ``start`` is optional for compatibility with older publishers.  New BT
+    requests include it in this same object, so callback scheduling between
+    the historical /start and goal topics can no longer separate a new leg
+    from its new start pose.
+    """
+    value = json.loads(text)
+    if not isinstance(value, dict):
+        raise ValueError('goal task must be an object')
+    goal = _finite_xyz((value['x'], value['y'], value.get('z', 0.0)), 'goal')
+    if value.get('frame') != frame:
+        raise route_contract.RouteError('E_PLAN_FRAME', 'goal frame differs from planner frame')
+    meta = {k: int(value.get(k, 0)) for k in
+            ('mission_id', 'path_revision', 'waypoint_index', 'execution_generation')}
+    identity = {
+        'session_id': str(value.get('session_id', '') or ''),
+        'robot_id': str(value.get('robot_id', '') or ''),
+        'map_id': str(value.get('map_id', '') or ''),
+        'map_version': int(value.get('map_version', 0) or 0),
+        'capability_version': str(value.get('capability_version', '') or ''),
+        'reference_type': str(value.get('reference_type', '') or ''),
+    }
+    reference = value.get('reference_identity')
+    if require_route_binding and reference is None:
+        raise route_contract.RouteError('E_REFERENCE_IDENTITY', 'missing route identity')
+    if reference is not None:
+        reference = route_contract.reference_identity(reference, 'path')
+        if (reference['goal_seq'] != meta['mission_id']
+                or reference['execution_generation'] != meta['execution_generation']):
+            raise route_contract.RouteError('E_REFERENCE_IDENTITY', 'mismatched goal envelope')
+    start = None
+    start_seq = None
+    raw_start = value.get('start')
+    if raw_start is not None:
+        if not isinstance(raw_start, dict):
+            raise ValueError('start must be an object')
+        start_frame = str(raw_start.get('frame', frame) or frame)
+        if start_frame != frame:
+            raise route_contract.RouteError('E_PLAN_FRAME', 'start frame differs from planner frame')
+        start = _finite_xyz((raw_start['x'], raw_start['y'], raw_start.get('z', 0.0)), 'start')
+        start_seq = meta['mission_id']
+        if 'seq' in raw_start and int(raw_start['seq']) != start_seq:
+            raise route_contract.RouteError('E_REFERENCE_IDENTITY', 'start seq differs from goal seq')
+    return {'goal': goal, 'meta': meta, 'identity': identity,
+            'reference_identity': reference, 'start': start,
+            'start_seq': start_seq}
+
+
+def apply_goal_task(state, text, frame, require_route_binding=False):
+    """Atomically commit a parsed start+goal request into ``state``.
+
+    All validation runs before the dictionary update, so a bad start can
+    never leave half of a request installed in planner state.
+    """
+    parsed = parse_goal_task_message(text, frame, require_route_binding)
+    reference = parsed['reference_identity']
+    if reference is not None:
+        previous = state.get('reference_identity')
+        if reference['goal_seq'] <= state.get('revoked_goal_seq', -1) or (
+                previous is not None and (
+                    reference['execution_generation'] < previous['execution_generation']
+                    or reference['goal_seq'] < previous['goal_seq']
+                    or (reference['goal_seq'] == previous['goal_seq']
+                        and (reference != previous or parsed['goal'] != state.get('goal'))))):
+            raise route_contract.RouteError('E_REFERENCE_IDENTITY', 'stale or conflicting goal')
+    state.update(atomic_goal=True, goal=parsed['goal'], goal_meta=parsed['meta'],
+                 goal_identity=parsed['identity'], goal_seq=parsed['meta']['mission_id'],
+                 reference_identity=reference)
+    if parsed['start'] is not None:
+        # A direct singleton goal_task may race with BT's authoritative one on
+        # the shared topic.  An envelope without start must never erase a start
+        # already supplied atomically; only an envelope carrying start changes
+        # ownership.
+        state['start'] = parsed['start']
+        state['atomic_start_seq'] = parsed['start_seq']
+    return parsed
+
+
+def accept_start_pose(state, point, frame, seq, expected_frame):
+    """Apply legacy /start only while no atomic request owns the start pose.
+
+    ``seq`` is accepted for call compatibility but deliberately not trusted:
+    ROS transports overwrite std_msgs/Header.seq with their own publication
+    counter.  Once a goal_task supplied a start, all late /start callbacks are
+    ignored until another goal_task replaces or clears the atomic input.
+    """
+    del seq
+    if frame != expected_frame:
+        raise ValueError('start frame mismatch')
+    xyz = _finite_xyz(point, 'start')
+    if state.get('atomic_start_seq') is not None:
+        return False
+    state['start'] = xyz
+    return True
+
+
 def main():
     import rospy
     from geometry_msgs.msg import PoseStamped
@@ -88,16 +204,7 @@ def main():
                                Path, queue_size=1, latch=True)
     status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/global_path/status'),
                                  String, queue_size=10, latch=True)
-    state = {'map': None, 'map_version': None, 'start': None, 'goal': None,
-             # ★任务代次★：goal 的 header.seq 由 BT 盖章（每次出队新任务自增）。
-             # 必须原样带到 path 上——下游 path_goal 用它区分"同一任务的滚动重发"与"新任务"，
-             # 只看时间戳无法区分（旧任务刷新时间戳照样会来）。
-             'goal_seq': 0,
-             # ★任务身份快照★：由 /nav/bt/goal_meta 提供（mission_id/path_revision/waypoint_index/
-             # execution_generation）。**在请求时快照**，异步结果回写时只用这份快照，
-             # 绝不读"最新的"共享值给旧结果盖章。
-             'goal_meta': None, 'goal_identity': {}, 'reference_identity': None,
-             'revoked_goal_seq': -1}
+    state = new_planner_state()
     lock = threading.RLock()
     job = {'generation': 0, 'cancel': None, 'route_key': None}
 
@@ -200,6 +307,8 @@ def main():
                     return
             snapshot = (state['map'], state['start'], state['goal'], state['map_version'],
                         state['goal_seq'], state['goal_meta'], state['goal_identity'], reference)
+            rospy.loginfo('[global] replan snapshot seq=%s start=%s goal=%s route_key=%s',
+                          snapshot[4], snapshot[1], snapshot[2], route_key)
             job['generation'] += 1
             if job['cancel'] is not None:
                 job['cancel'].set()
@@ -244,6 +353,17 @@ def main():
                 publish({'ok': False, 'reason': 'E_PLAN_FRAME'})
                 return
             p = message.pose.position
+            if key == 'start':
+                try:
+                    with lock:
+                        accepted = accept_start_pose(
+                            state, (p.x, p.y, p.z), message.header.frame_id,
+                            getattr(message.header, 'seq', 0), frame)
+                        if accepted:
+                            replan()
+                except ValueError:
+                    publish({'ok': False, 'reason': 'E_PLAN_FRAME'})
+                return
             with lock:
                 state[key] = (p.x, p.y, p.z)
                 replan()
@@ -254,48 +374,17 @@ def main():
     rospy.Subscriber(rospy.get_param('~start_topic', '/nav/global/start'), PoseStamped,
                      on_pose('start'), queue_size=1)
     def on_goal_task(message):
-        """★原子任务★：身份与位姿同一条消息，直接设置 state（不依赖跨话题顺序）。"""
+        """Commit start, goal and identity in one callback invocation."""
         try:
-            value = json.loads(message.data)
-            goal = (float(value['x']), float(value['y']), float(value.get('z', 0.0)))
-            if not all(math.isfinite(component) for component in goal):
-                raise ValueError('goal must be finite')
-            meta = {k: int(value.get(k, 0)) for k in
-                    ('mission_id', 'path_revision', 'waypoint_index', 'execution_generation')}
-            # 公共 PlanRequest 身份（R3-01 L2-02）：原样留存，未给就留空，不猜。
-            identity = {
-                'session_id': str(value.get('session_id', '') or ''),
-                'robot_id': str(value.get('robot_id', '') or ''),
-                'map_id': str(value.get('map_id', '') or ''),
-                'map_version': int(value.get('map_version', 0) or 0),
-                'capability_version': str(value.get('capability_version', '') or ''),
-                'reference_type': str(value.get('reference_type', '') or ''),
-            }
-            reference = value.get('reference_identity')
-            if require_route_binding and reference is None:
-                raise route_contract.RouteError('E_REFERENCE_IDENTITY', 'missing route identity')
-            if reference is not None:
-                reference = route_contract.reference_identity(reference, 'path')
-                if (value.get('frame') != frame or reference['goal_seq'] != meta['mission_id']
-                        or reference['execution_generation'] != meta['execution_generation']):
-                    raise route_contract.RouteError('E_REFERENCE_IDENTITY', 'mismatched goal envelope')
+            with lock:
+                parsed = apply_goal_task(
+                    state, message.data, frame, require_route_binding)
+                rospy.loginfo(
+                    '[global] atomic task seq=%s start=%s goal=%s',
+                    state.get('goal_seq'), state.get('start'), state.get('goal'))
+                replan()
         except (KeyError, TypeError, ValueError, AttributeError, route_contract.RouteError):
             publish({'ok': False, 'reason': 'E_REFERENCE_IDENTITY'})
-            return
-        with lock:
-            if reference is not None:
-                previous = state['reference_identity']
-                if reference['goal_seq'] <= state['revoked_goal_seq'] or (
-                        previous is not None and (
-                            reference['execution_generation'] < previous['execution_generation']
-                            or reference['goal_seq'] < previous['goal_seq']
-                            or (reference['goal_seq'] == previous['goal_seq']
-                                and (reference != previous or goal != state['goal'])))):
-                    publish({'ok': False, 'reason': 'E_REFERENCE_IDENTITY'})
-                    return
-            state.update(atomic_goal=True, goal=goal, goal_meta=meta, goal_identity=identity,
-                         goal_seq=meta['mission_id'], reference_identity=reference)
-            replan()
 
     rospy.Subscriber(rospy.get_param('~goal_task_topic', '/nav/bt/goal_task'),
                      _String, on_goal_task, queue_size=5)

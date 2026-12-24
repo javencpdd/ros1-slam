@@ -158,6 +158,15 @@ def _write_custom_inputs(case, task, directory):
     return app_path
 
 
+def input_kind(app_path, initial_pose, goal_pose):
+    """Classify explicit-app and pose-override inputs without conflating them."""
+    external_app = app_path is not None
+    pose_override = initial_pose is not None or goal_pose is not None
+    if external_app and pose_override:
+        raise ValueError('--app-path cannot be combined with --initial-pose/--goal-pose')
+    return external_app or pose_override, pose_override, external_app
+
+
 def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_pose=None,
               app_path=None, local='local_native', traversability_view=None,
               traversability_profile=None, traversability_policy=None,
@@ -170,7 +179,8 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
     if local not in ('local_native', 'scan_planner'):
         raise ValueError('unsupported local algorithm: ' + str(local))
     bt_tree = validate_bt_tree(bt_tree)
-    custom = initial_pose is not None or goal_pose is not None
+    custom, _pose_override, _external_app = input_kind(
+        app_path, initial_pose, goal_pose)
     temp = None
     if custom and app_path is None:
         temp = tempfile.TemporaryDirectory(prefix='two-floor-inputs-')
@@ -196,17 +206,29 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
             temp.cleanup()
     task = prepared['resolved']['task_resolved']
     map_value = prepared['resolved']['map_value']
+    instances = prepared['graph'].get('instances') or {}
+    global_node = next((item for item in instances.values() if item.get('id') == 'global'), {})
+    local_node = next((item for item in instances.values() if item.get('id') == 'local'), {})
+    route_edge = any(str(edge.get('from', '')).endswith('.route')
+                     and str(edge.get('to', '')).endswith('.route')
+                     for edge in prepared['graph'].get('edges') or [])
+    route_delivery = bool(
+        (global_node.get('params') or {}).get('require_route_binding') is True
+        or (local_node.get('params') or {}).get('route_execution') is True
+        or prepared['plan'].get('traversability_view'))
+    if route_delivery and not route_edge:
+        raise ValueError('route delivery is configured without a global.route -> local.route edge')
     result = {'ok': True, 'scope': 'offline configuration/global planning only; no ROS or Gazebo started',
               'case': case, 'app': str(app_path), 'map_sha256': prepared['resolved']['map_sha256'],
               'execution_mode': prepared['plan']['execution_mode'], 'robot_id': prepared['plan']['robot_id'],
               'algorithm': algorithm, 'local': local, 'bt_tree': bt_tree,
+              'custom': custom,
               'initial_pose': list(initial_pose) if initial_pose is not None else None,
               'goal_pose': list(goal_pose) if goal_pose is not None else None,
               'task': task, 'four_foot_physics': 'NOT_TESTED',
               'global_route_delivery': (
-                  'configured: traversability view route_execution consumes global route; runtime trace validation required'
-                  if prepared['plan'].get('traversability_view') else
-                  'not configured: traversability route_execution unavailable')}
+                  'configured: global route binding and local route execution consume the route; runtime trace validation required'
+                  if route_delivery else 'not configured: local route execution is disabled')}
     planner_error = None
     if algorithm == 'pct':
         sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/3d/pct'))
@@ -228,11 +250,18 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
             view_value = load_view(traversability_view, profile_path=profile_p,
                                    policy_path=policy_p, scenario=scenario)
             verify_view_for_map(view_value, map_value)
-        route = support_planner.plan(map_value, task['start']['xyz'], task['goal']['xyz'], budget=50000,
-                    robot_radius_m=scene.RADIUS + scene.CLEARANCE, robot_height_m=scene.HEIGHT,
-                    min_clearance_m=scene.HEIGHT + scene.CLEARANCE,
-                    traversability_map=view_value)
-        result['global_route'] = route
+        goals = task.get('goals') or [task['goal']]
+        routes = []
+        route_start = task['start']['xyz']
+        for goal in goals:
+            route = support_planner.plan(map_value, route_start, goal['xyz'], budget=50000,
+                        robot_radius_m=scene.RADIUS + scene.CLEARANCE, robot_height_m=scene.HEIGHT,
+                        min_clearance_m=scene.HEIGHT + scene.CLEARANCE,
+                        traversability_map=view_value)
+            routes.append(route)
+            route_start = goal['xyz']
+        result['global_route'] = routes[0]
+        result['global_routes'] = routes
     except planner_error:
         raise
     if view_meta is not None:
@@ -259,16 +288,17 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
                  rviz=False, window_id=None, algorithm='support', bt_tree=None,
                  initial_pose=None, goal_pose=None, local='local_native',
                  traversability_view=None, traversability_profile=None,
-                 traversability_policy=None, traversability_scenario=None):
+                 traversability_policy=None, traversability_scenario=None,
+                 app_path=None):
     # All fail-closed checks precede process creation; plan is allowed anywhere.
     output = Path(output).absolute()
     if not output.parent.is_dir():
         raise ValueError('output parent directory must already exist')
-    custom = initial_pose is not None or goal_pose is not None
+    custom, pose_override, external_app = input_kind(app_path, initial_pose, goal_pose)
     paths = {'summary': output, 'app': output.with_suffix('.app.json'),
              'trace': output.with_suffix('.trace.json'), 'preflight': output.with_suffix('.preflight.log')}
     input_dir = None
-    if custom:
+    if pose_override:
         input_dir = output.parent / (output.name + '.inputs')
         paths['input_task'] = input_dir / 'task.json'
         paths['input_app'] = input_dir / 'app.yaml'
@@ -296,10 +326,14 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
         input_dir.mkdir(parents=True)
         task_obj = _custom_task(case, initial_pose, goal_pose)
         app_path = _write_custom_inputs(case, task_obj, input_dir)
-    else:
+    elif app_path is None:
         app_path = app_path_for(case)
-    plan = plan_case(case, algorithm, bt_tree, initial_pose, goal_pose,
-                     app_path=app_path if custom else None, local=local,
+    elif not Path(app_path).is_file():
+        raise ValueError('custom app config missing: ' + str(app_path))
+    # Pose overrides, when requested, are already materialized into the input
+    # app/task above; the app path must never be overwritten by plan_case.
+    plan = plan_case(case, algorithm, bt_tree, initial_pose=None, goal_pose=None,
+                     app_path=app_path, local=local,
                      traversability_view=traversability_view,
                      traversability_profile=traversability_profile,
                      traversability_policy=traversability_policy,
@@ -392,6 +426,7 @@ def main():
     parser.add_argument('--bt-tree', help='optional BT tree file name under nav_bt/trees')
     parser.add_argument('--initial-pose', metavar='x,y,z,yaw', help='initial localization/start pose override')
     parser.add_argument('--goal-pose', metavar='x,y,z,yaw', help='free-scenario goal pose override')
+    parser.add_argument('--app-path', type=Path, help='use a generated map/task application config')
     parser.add_argument('--gui', action='store_true')
     parser.add_argument('--interactive', action='store_true')
     parser.add_argument('--rviz', action='store_true', help='implies interactive')
@@ -409,11 +444,13 @@ def main():
                                   traversability_view=args.traversability_view,
                                   traversability_profile=args.traversability_profile,
                                   traversability_policy=args.traversability_policy,
-                                  traversability_scenario=args.traversability_scenario)
+                                  traversability_scenario=args.traversability_scenario,
+                                  app_path=args.app_path)
         else:
             if args.gui or args.interactive or args.rviz or args.window_id or args.timeout_s is not None:
                 raise ValueError('runtime options require --execute')
             result = plan_case(args.case, args.algorithm, args.bt_tree, initial_pose, goal_pose,
+                               app_path=args.app_path,
                                local=args.local,
                                traversability_view=args.traversability_view,
                                traversability_profile=args.traversability_profile,

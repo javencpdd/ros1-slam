@@ -9,6 +9,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 import xmlrpc.client
 from pathlib import Path
@@ -138,6 +139,84 @@ def _mission_token(value):
     return text[:64]
 
 
+ARRIVAL_Z_TOLERANCE_M = .02
+
+
+def mission_goal_arrived(state, mission_total, distance_m, z_error_m,
+                         position_tolerance_m=.20,
+                         z_tolerance_m=ARRIVAL_Z_TOLERANCE_M):
+    """Only finish after the final queued leg reaches its declared tolerance."""
+    trajectory = state.get('trajectory')
+    if not trajectory or trajectory.get('reason') != 'arrived' or state.get('pose') is None:
+        return False
+    values = (distance_m, z_error_m, position_tolerance_m, z_tolerance_m)
+    if any(isinstance(value, bool) or value is None or not math.isfinite(float(value))
+           for value in values):
+        return False
+    if (float(distance_m) > float(position_tolerance_m)
+            or float(z_error_m) > float(z_tolerance_m)):
+        return False
+    if mission_total <= 1:
+        return True
+    status = state.get('bt_status') or {}
+    try:
+        index = int(status.get('goal_index', 0))
+        total = int(status.get('goals_total', 0))
+    except (TypeError, ValueError):
+        return False
+    try:
+        outcome_seq = int(status.get('outcome_seq', 0))
+        current_seq = int(status.get('current_seq', -1))
+        queue_depth = int(status.get('queue_depth', -1))
+    except (TypeError, ValueError):
+        return False
+    return (total == mission_total and index == mission_total
+            and status.get('outcome') == 'reached'
+            and outcome_seq == current_seq and queue_depth == 0
+            and status.get('leg_active') is False)
+
+
+# Recovery owns transient planner/arrival faults.  Only terminal recovery or
+# admission failures stop the application immediately; otherwise retry/replan
+# could be killed before the BT has a chance to enqueue its retry.
+BT_MISSION_OUTCOME_FAILURE_EVENTS = frozenset((
+    'recovered_skip', 'recovered_abort', 'retry_exhausted',
+    'executor_stop_unconfirmed'))
+BT_MISSION_DIRECT_FAILURE_EVENTS = frozenset((
+    'task_reject', 'cancel_ack_fail', 'cancel_unacked'))
+BT_MISSION_FAILURE_EVENTS = (
+    BT_MISSION_OUTCOME_FAILURE_EVENTS | BT_MISSION_DIRECT_FAILURE_EVENTS)
+
+
+def bt_terminal_failure(status):
+    """Return a final failure event, excluding recoverable planner/arrival faults."""
+    if not isinstance(status, dict):
+        return None
+    persistent = status.get('terminal_failure')
+    if persistent in BT_MISSION_FAILURE_EVENTS:
+        try:
+            sequence = int(status.get('terminal_failure_seq', 0))
+        except (TypeError, ValueError):
+            sequence = 0
+        if persistent in BT_MISSION_DIRECT_FAILURE_EVENTS or sequence > 0:
+            return persistent
+    event = status.get('event')
+    if event in BT_MISSION_DIRECT_FAILURE_EVENTS:
+        return event
+    if event in BT_MISSION_OUTCOME_FAILURE_EVENTS and status.get('outcome') == 'failed':
+        return event
+    return None
+
+
+def bt_mission_failure(state):
+    """Return a terminal failure latch, ignoring transient events and retries."""
+    for event in state.get('bt_failures') or []:
+        if event in BT_MISSION_FAILURE_EVENTS:
+            return 'BT mission failed: %s' % event
+    event = bt_terminal_failure(state.get('bt_status'))
+    return ('BT mission failed: %s' % event) if event else None
+
+
 def _terminate(proc, group=False):
     if proc is None or proc.poll() is not None:
         return
@@ -196,7 +275,8 @@ def trace_observer(trace, kind, convert, ros_clock, wall_clock=time.monotonic, p
 
 
 LOCAL_FAILFAST_REASONS = frozenset((
-    'E_LOCAL_NO_ROUTE', 'E_LOCAL_SUPPORT', 'E_LOCAL_CLEARANCE', 'E_TRAV_VIEW_BLOCKED'))
+    'E_LOCAL_NO_ROUTE', 'E_LOCAL_SUPPORT', 'E_LOCAL_CLEARANCE', 'E_TRAV_VIEW_BLOCKED',
+    'E_LOCAL_OBSTACLES_STALE', 'E_LOCAL_OBSTACLES_INVALID'))
 LOCAL_FAILFAST_GRACE_S = 2.0
 
 
@@ -237,6 +317,53 @@ def local_failfast(tracker, status, now, grace_s=LOCAL_FAILFAST_GRACE_S):
         if parts:
             error += ' | live ' + ' '.join(parts)
     return error
+
+
+class FixtureInputHeartbeat:
+    """Keep explicit simulation obstacle/hold inputs alive outside the monitor loop.
+
+    High-rate trace callbacks can briefly delay the runner's monitor loop. They
+    must not starve the empty-obstacle input long enough to trip the local
+    planner's fail-closed freshness latch.
+    """
+
+    def __init__(self, obstacle_pub, hold_pub, string_type, bool_type,
+                 period_s=0.05):
+        self.obstacle_pub = obstacle_pub
+        self.hold_pub = hold_pub
+        self.string_type = string_type
+        self.bool_type = bool_type
+        self.period_s = float(period_s)
+        if not math.isfinite(self.period_s) or self.period_s <= 0:
+            raise ValueError('fixture heartbeat period must be positive finite')
+        self.stop_event = threading.Event()
+        self.thread = threading.Thread(target=self._run,
+                                       name='fixture-input-heartbeat', daemon=True)
+
+    def _run(self):
+        while not self.stop_event.is_set():
+            self.obstacle_pub.publish(self.string_type(data='[]'))
+            self.hold_pub.publish(self.bool_type(data=False))
+            self.stop_event.wait(self.period_s)
+
+    def start(self):
+        self.thread.start()
+
+    def stop(self):
+        self.stop_event.set()
+        if self.thread.is_alive():
+            self.thread.join(timeout=1.0)
+
+
+def carrier_velocity_stopped(status, tolerance_mps=.05):
+    velocity = (status or {}).get('velocity') if isinstance(status, dict) else None
+    if not isinstance(velocity, (list, tuple)) or len(velocity) != 3:
+        return False
+    try:
+        values = [float(value) for value in velocity]
+    except (TypeError, ValueError):
+        return False
+    return all(math.isfinite(value) and abs(value) <= tolerance_mps for value in values)
 
 
 def assembly_failed(assembly, result):
@@ -357,7 +484,11 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
     app = resolved['app']
     mission_goals = mission.goals(task)
     start = tuple(float(v) for v in task['start']['xyz'])
-    goal = tuple(float(v) for v in mission_goals[0]['xyz'])
+    final_goal = mission_goals[-1]
+    goal = tuple(float(v) for v in final_goal['xyz'])
+    goal_tolerance_m = float((final_goal.get('tolerance') or {}).get('position_m', .20))
+    if not math.isfinite(goal_tolerance_m) or goal_tolerance_m <= 0.0:
+        raise ValueError('final goal position tolerance must be positive finite')
     master = None
     if real:
         # 真机窗口：沿用现场已在位的 master 与传感器；不得另起 roscore。
@@ -387,6 +518,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
     pose_tf = None
     assembly = None
     hold_pub = None
+    fixture_input_heartbeat = None
     old_handlers = {}
     stop_requested = {'value': False}
     result = {'scope': 'navigation_app_execute', 'app': str(resolved['app_path']),
@@ -542,7 +674,8 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 start_new_session=True, stdout=open(log_paths['rviz'], 'ab'),
                 stderr=subprocess.STDOUT, env=dict(os.environ))
         state = {'path': None, 'trajectory': None, 'pose': None, 'markers': 0,
-                 'statuses': [], 'local_status': None, 'carrier_status': None}
+                 'statuses': [], 'local_status': None, 'carrier_status': None,
+                 'bt_status': None, 'mission_reached': [], 'bt_failures': []}
         rospy.Subscriber('/nav/3d/global/path', RosPath,
                          lambda m: state.update(path=m), queue_size=2)
         rospy.Subscriber('/nav/local/trajectory', String,
@@ -558,6 +691,26 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             state['statuses'].append(payload)
             state['local_status'] = payload
         rospy.Subscriber('/nav/local/status', String, on_local_status, queue_size=50)
+        def on_bt_status(message):
+            try:
+                payload = json.loads(message.data)
+            except (TypeError, ValueError):
+                return
+            state['bt_status'] = payload
+            event = bt_terminal_failure(payload)
+            if event and event not in state['bt_failures']:
+                state['bt_failures'].append(event)
+            if payload.get('outcome') == 'reached':
+                try:
+                    index = int(payload.get('goal_index', 0))
+                    outcome_seq = int(payload.get('outcome_seq', -1))
+                    current_seq = int(payload.get('current_seq', -2))
+                    if (index > 0 and outcome_seq == current_seq
+                            and (not state['mission_reached'] or state['mission_reached'][-1] != index)):
+                        state['mission_reached'].append(index)
+                except (TypeError, ValueError):
+                    pass
+        rospy.Subscriber('/nav/bt/status', String, on_bt_status, queue_size=50)
         rospy.Subscriber('/nav/3d/carrier/status', String,
                          lambda m: state.update(carrier_status=json.loads(m.data)), queue_size=20)
         rospy.Subscriber('/nav/3d/viz/markers', MarkerArray,
@@ -579,10 +732,16 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             rospy.Subscriber('/nav/3d/global/path', RosPath, observe('global_path', path_value), queue_size=5)
             rospy.Subscriber('/nav/3d/global/status', String,
                              observe('global_status', lambda m: json.loads(m.data)), queue_size=50)
+            rospy.Subscriber('/nav/local/goal_task', String,
+                             observe('goal_task', lambda m: json.loads(m.data)), queue_size=50)
+            rospy.Subscriber('/nav/3d/global/start', PoseStamped,
+                             observe('planner_start', pose_value), queue_size=50)
             rospy.Subscriber('/nav/local/trajectory', String,
                              observe('local_trajectory', lambda m: json.loads(m.data)), queue_size=100)
             rospy.Subscriber('/nav/local/status', String,
                              observe('local_status', lambda m: json.loads(m.data)), queue_size=100)
+            rospy.Subscriber('/nav/bt/status', String,
+                             observe('bt_status', lambda m: json.loads(m.data)), queue_size=100)
             rospy.Subscriber('/nav/local/pose', PoseStamped, observe('pose', pose_value), queue_size=200)
             rospy.Subscriber('/cmd_vel', Twist, observe('command', twist_value), queue_size=200)
             if with_gazebo and app['carrier']['backend'] == 'gazebo':
@@ -616,8 +775,11 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         # 只有 Path 而没身份时，support 规划器不会发 path_task，下游静止。
         goal_task_pub = rospy.Publisher('/nav/bt/goal_task', String, queue_size=5, latch=True)
         if fixture_inputs:
-            obstacle_pub = rospy.Publisher('/nav/local/obstacles', String, queue_size=2)
-            hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=2, latch=True)
+            obstacle_pub = rospy.Publisher('/nav/local/obstacles', String, queue_size=16)
+            hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=16, latch=True)
+            fixture_input_heartbeat = FixtureInputHeartbeat(
+                obstacle_pub, hold_pub, String, Bool)
+            fixture_input_heartbeat.start()
         live_template, live_pub, live_snapshot_pub = None, None, None
         live_protocol = None
         live_generation = None
@@ -747,25 +909,38 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                   flush=True)
             try:
                 while not rospy.is_shutdown() and not stop_requested['value']:
-                    if fixture_inputs:
-                        obstacle_pub.publish(String(data='[]'))
-                        hold_pub.publish(Bool(data=False))
                     publish_live_fixture()
                     time.sleep(.2)
             except KeyboardInterrupt:
                 result['interrupted'] = True
             if stop_requested['value']:
                 result['interrupted'] = True
+        def quiesce_before_failure_snapshot():
+            # Stop the fixture heartbeat first so its hold=false stream cannot
+            # overwrite the stop request while we wait for the carrier to report
+            # a stopped velocity.
+            if fixture_input_heartbeat is not None:
+                fixture_input_heartbeat.stop()
+            quiesce_before_stop(hold_pub, Bool, real)
+            stop_deadline = time.monotonic() + .60
+            while time.monotonic() < stop_deadline:
+                if carrier_velocity_stopped(state.get('carrier_status')):
+                    break
+                time.sleep(.05)
+
         failfast_tracker = {'reason': '', 'since': 0.0}
         while not interactive and time.monotonic() < deadline and not rospy.is_shutdown():
-            if fixture_inputs:
-                obstacle_pub.publish(String(data='[]'))
-                hold_pub.publish(Bool(data=False))
             publish_live_fixture()
             local_failure = local_failfast(failfast_tracker, state.get('local_status'),
                                            time.monotonic())
+            failure = bt_mission_failure(state)
+            if failure:
+                result['error'] = failure
+                quiesce_before_failure_snapshot()
+                break
             if local_failure:
                 result['error'] = local_failure
+                quiesce_before_failure_snapshot()
                 break
             trajectory = state['trajectory']
             pose = state['pose']
@@ -777,10 +952,13 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             if trajectory and trajectory.get('reason') == 'arrived' and pose is not None:
                 distance = ((pose[0] - local_goal_now[0]) ** 2 +
                             (pose[1] - local_goal_now[1]) ** 2) ** .5
-                if distance <= .20 and abs(pose[2] - local_goal_now[2]) <= .02:
+                z_error = abs(pose[2] - local_goal_now[2])
+                if mission_goal_arrived(state, len(mission_goals), distance, z_error,
+                                        goal_tolerance_m):
                     arrived = True
                     break
             if assembly_failed(assembly, result):
+                quiesce_before_failure_snapshot()
                 break
             time.sleep(.1)
         path = state['path']
@@ -791,6 +969,9 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             'last': (state['trajectory'].get('trajectory') or [None])[-1]}
         result['carrier_final'] = state['pose']
         result['carrier_status'] = state['carrier_status']
+        result['mission_progress'] = {'total': len(mission_goals),
+                                      'reached_indices': list(state['mission_reached']),
+                                      'bt_status': state.get('bt_status')}
         result['markers'] = state['markers']
         result['start_status'] = rospy.get_param('/nav/3d/global/status', None)
         local_goal = None if result['path'] is None else result['path']['last']
@@ -808,7 +989,8 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         result['carrier_z_error_m'] = z_error
         result['local_status_tail'] = state['statuses'][-5:]
         local_arrived = bool(state['trajectory'] and state['trajectory'].get('reason') == 'arrived')
-        at_local_goal = distance is not None and distance <= .20 and z_error is not None and z_error <= .02
+        at_local_goal = (distance is not None and distance <= goal_tolerance_m
+                         and z_error is not None and z_error <= ARRIVAL_Z_TOLERANCE_M)
         result['checks'].update({
             'map_configured': True,
             'global_path': result['path'] is not None and result['path']['poses'] > 0,
@@ -825,6 +1007,8 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         result['error'] = repr(error)
         result['traceback'] = traceback.format_exc()
     finally:
+        if fixture_input_heartbeat is not None:
+            fixture_input_heartbeat.stop()
         try:
             quiesce_before_stop(hold_pub, Bool, real)
         except Exception as error:

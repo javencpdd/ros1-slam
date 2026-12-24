@@ -146,3 +146,6 @@ T20261219-BT-upstairs	note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/win
 T20261219-BT-downstairs	note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows	sim	two_floor_nav case=downstairs orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only
 T20261219-BT-upper_detour	note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only
 T20261219-BT-blocked	note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows	sim	two_floor_nav case=blocked orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only
+T20261224-SUPERLIO-MAP	note/进度/00_专题/00_T-20261224-04_SuperLIO_two_floor/windows	sim	two_floor_nav case=mapping orchestrator=bt task=T-20261224-05 preflight=original_required scope=carried_sensor_super_lio_only
+T20261224-SUPERLIO-MULTI	note/进度/00_专题/00_T-20261224-04_SuperLIO_two_floor/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261224-05 preflight=original_required scope=kinematic_navigation_from_pcd
+T20261224-SUPERLIO-FAILFAST	note/进度/00_专题/00_T-20261224-04_SuperLIO_two_floor/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261224-05 preflight=original_required scope=controlled_second_leg_timeout_fail_immediate_stop

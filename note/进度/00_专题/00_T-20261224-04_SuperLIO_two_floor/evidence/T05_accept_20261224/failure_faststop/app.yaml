@@ -1,0 +1,39 @@
+{
+  "carrier": {
+    "backend": "gazebo",
+    "body_radius_m": 0.3,
+    "center_z": 0.3,
+    "model_name": "app_carrier",
+    "model_path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav",
+    "simulation_declaration": "/opt/ros1-slam/subprojects/simulation/ws/src/simulation/config/sim_backends.yaml",
+    "snap_m": 0.12,
+    "spawn": true,
+    "world": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
+    "world_launch": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch"
+  },
+  "execution_mode": "simulation",
+  "global": {
+    "budget": 50000,
+    "min_clearance_m": 0.55
+  },
+  "goal_topic": "/nav/bt/goal",
+  "graph": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/failure_faststop/graph.yaml",
+  "layer1_fixture_inputs": true,
+  "localization": {
+    "source": "carrier"
+  },
+  "map": {
+    "id": "superlio_two_floor",
+    "version": 1
+  },
+  "map_registry": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/map_registry.json",
+  "mission_topic": "/nav/bt/goal_mission",
+  "name": "superlio_two_floor_fail_fast_bt",
+  "robot_id": "generic_sim",
+  "schema": "navigation_app/v1",
+  "task": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/failure_faststop/task.json",
+  "visualization": {
+    "markers": true,
+    "rviz": false
+  }
+}

@@ -1,6 +1,7 @@
 // Pure-function checks for the WaitArrival progress patience
 // (MBF PAT_EXCEEDED analogue).  No ROS, plain host g++.
 #include <nav_bt/arrival_progress.hpp>
+#include <nav_bt/arrival_geometry.hpp>
 
 #include <cstdio>
 
@@ -40,5 +41,12 @@ int main()
   neg.patience_s = -1.0;
   neg.reset(0.0);
   check(!neg.stalled(10.0, 1e6), "negative patience disables the check");
+
+  check(nav_bt::arrival_reached(0.1, 0.1, 0.01, 0.2, 0.02),
+        "3D arrival accepts all three axes inside tolerance");
+  check(!nav_bt::arrival_reached(0.0, 0.0, 0.05, 0.2, 0.02),
+        "3D arrival rejects wrong height at matching XY");
+  check(!nav_bt::arrival_reached(NAN, 0.0, 0.0, 0.2, 0.02),
+        "3D arrival fails closed on non-finite pose");
   return failures ? 1 : 0;
 }

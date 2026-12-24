@@ -18,6 +18,12 @@ _PKG = _PACKAGES.get_path('local_planning')
 _SHARE = os.sep + 'share' + os.sep + 'local_planning'
 _PREFIX = os.path.dirname(os.path.dirname(_PKG)) if _PKG.endswith(_SHARE) else None
 
+# Catkin's devel/lib/local_planning directory contains relay modules named
+# ros_node.py. Prefer the implementation in the source package before those
+# relays are considered by Python's module search.
+if os.path.isfile(os.path.join(_PKG, 'ros_node.py')) and os.path.realpath(_PKG) != os.path.realpath(_HERE):
+    sys.path.insert(0, _PKG)
+
 
 def _append(candidate):
     if os.path.isdir(candidate) and candidate not in sys.path:

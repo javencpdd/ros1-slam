@@ -1,0 +1,44 @@
+{
+  "schema": "super_lio_two_floor_pipeline/v1",
+  "ok": true,
+  "out": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224",
+  "mapping_window": {
+    "id": "T20261224-SUPERLIO-MAP",
+    "directory": "note/进度/00_专题/00_T-20261224-04_SuperLIO_two_floor/windows",
+    "kind": "sim",
+    "content": "two_floor_nav case=mapping orchestrator=bt task=T-20261224-05 preflight=original_required scope=carried_sensor_super_lio_only"
+  },
+  "mission_window_id": "T20261224-SUPERLIO-MULTI",
+  "failure_window_id": "T20261224-SUPERLIO-FAILFAST",
+  "acquisition": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/acquisition.json",
+    "sha256": "9a95cd7900fe57d7f0ee54128c912a8f360c382871ba6fda3ba9ade5d52e49ab"
+  },
+  "conversion": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/conversion.json",
+    "sha256": "c6566b6d064351a725fc27b9815f8bf48d9f9499e6cb9d68302bcf1e453cb4a5",
+    "map_sha256": "9b0d45f1140ae0ff9f23139454719dc1d681eb19f7f4896b711b31d94f21738b"
+  },
+  "mission": {
+    "ok": true,
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/mission_detour_a/run.json",
+    "sha256": "d843c1d2da529015a0dfa84df73ab4c734c4c5ddd58ea7dff82933c41e0424e6"
+  },
+  "failure_probe": {
+    "ok": true,
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/failure_faststop/run.json",
+    "sha256": "91b2bbb0b97f84e4fb2b8a58e41df113159121c5d9b98e8e2b6bfb2a16ec5d89",
+    "validation": {
+      "ok": true,
+      "terminal_failure": "recovered_skip",
+      "terminal_failure_goal_index": 2,
+      "reached_indices": [
+        1
+      ],
+      "recovery_mode": "skip",
+      "post_stop_observations": 39,
+      "post_stop_motion_m": 0.0,
+      "last_command_stopped": true
+    }
+  }
+}

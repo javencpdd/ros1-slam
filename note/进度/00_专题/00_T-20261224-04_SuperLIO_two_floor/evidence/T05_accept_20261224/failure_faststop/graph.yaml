@@ -1,0 +1,252 @@
+{
+  "schema": "pipeline_graph/v1",
+  "name": "two_floor_superlio_mission_bt",
+  "execution_mode": "simulation",
+  "robot_id": "generic_sim",
+  "instances": [
+    {
+      "id": "map",
+      "component": "nav.fw.map_file",
+      "namespace": "/nav/3d/map",
+      "params": {
+        "map_json": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/nav_map.json",
+        "map_topic": "/nav_support_map",
+        "status_topic": "/nav_map_status"
+      }
+    },
+    {
+      "id": "global",
+      "component": "nav.fw.global3d_topic",
+      "namespace": "/nav/3d/global",
+      "params": {
+        "budget": 50000,
+        "goal_topic": "/nav/3d/global/goal",
+        "map_topic": "/nav_support_map",
+        "min_clearance_m": 0.55,
+        "path_topic": "/nav/3d/global/path",
+        "robot_height_m": 0.5,
+        "robot_radius_m": 0.35,
+        "start_topic": "/nav/3d/global/start",
+        "status_topic": "/nav/3d/global/status",
+        "route_topic": "/nav/local/route",
+        "goal_task_topic": "/nav/local/goal_task",
+        "require_route_binding": true,
+        "route_validity_s": 60.0
+      }
+    },
+    {
+      "id": "bt",
+      "component": "nav.fw.bt_console",
+      "namespace": "/nav/bt",
+      "params": {
+        "tree_file": "navigation/platform/nav_bt/trees/navigate_with_planner.xml",
+        "goal_topic": "/nav/bt/goal",
+        "pose_topic": "/nav/local/pose",
+        "planner_goal_topic": "/nav/3d/global/goal",
+        "planner_start_topic": "/nav/3d/global/start",
+        "path_topic": "/nav/3d/global/path",
+        "path_status_topic": "/nav/3d/global/status",
+        "out_goal_topic": "/nav/local/goal",
+        "stop_topic": "/robot/teleop/app_cmd_vel",
+        "cancel_input_topic": "/nav/bt/cancel",
+        "cancel_topic": "/nav/local/cancel",
+        "cancel_ack_topic": "/nav/local/cancel_ack",
+        "policy_topic": "/nav/bt/goal_policy",
+        "mission_topic": "/nav/bt/goal_mission",
+        "goal_meta_topic": "/nav/local/goal_meta",
+        "goal_task_topic": "/nav/local/goal_task",
+        "localization_topic": "/nav/local/localization_ok",
+        "reference_type": "path",
+        "cancel_ack_timeout": 2.0,
+        "recovery_mode": "skip",
+        "retry_max": 0,
+        "retry_delay_s": 0.0,
+        "robot_id": "robot",
+        "map_id": "superlio_two_floor",
+        "map_version": 1,
+        "capability_version": "superlio_two_floor_kinematic_v1",
+        "stop_on_terminal_failure": true
+      }
+    },
+    {
+      "id": "local",
+      "component": "nav.fw.local_native",
+      "namespace": "/nav/3d/local",
+      "config": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/configs/local.yaml",
+      "params": {
+        "cancel_topic": "/nav/local/cancel",
+        "cancel_ack_topic": "/nav/local/cancel_ack",
+        "route_execution": true,
+        "robot_id": "robot",
+        "capability_version": "superlio_two_floor_kinematic_v1",
+        "route_min_goal_m": 0.4,
+        "route_topic": "/nav/local/route"
+      }
+    },
+    {
+      "id": "mux3d",
+      "component": "nav.fw.cmd3d_mux",
+      "namespace": "/nav/3d/mux",
+      "params": {
+        "cmd_topic": "/nav/local/cmd_vel_3d",
+        "hold_topic": "/robot/supervisor/hold",
+        "output_topic": "/cmd_vel",
+        "status_topic": "/nav/3d/mux/status",
+        "timeout_s": 0.4
+      }
+    },
+    {
+      "id": "carrier",
+      "component": "nav.fw.gazebo_carrier3d",
+      "namespace": "/nav/3d/carrier",
+      "params": {
+        "center_z": 0.3,
+        "cmd_topic": "/cmd_vel",
+        "localization_topic": "/nav/local/localization_ok",
+        "map_topic": "/nav_support_map",
+        "model_name": "app_carrier",
+        "pose_topic": "/nav/local/pose",
+        "rate_hz": 50.0,
+        "snap_m": 0.12,
+        "spawn": true,
+        "start_x": 5.0,
+        "start_y": 1.0,
+        "start_z": 0.0,
+        "status_topic": "/nav/3d/carrier/status"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "map.map",
+      "to": "global.map"
+    },
+    {
+      "from": "map.map",
+      "to": "local.map"
+    },
+    {
+      "from": "map.map",
+      "to": "carrier.map"
+    },
+    {
+      "from": "global.path",
+      "to": "bt.path"
+    },
+    {
+      "from": "global.status",
+      "to": "bt.path_status"
+    },
+    {
+      "from": "carrier.pose",
+      "to": "bt.pose",
+      "feedback": true,
+      "policy": {
+        "period_s": 0.05,
+        "max_age_s": 1.0
+      }
+    },
+    {
+      "from": "bt.planner_goal",
+      "to": "global.goal",
+      "feedback": true,
+      "policy": {
+        "period_s": 0.1,
+        "max_age_s": 2.0
+      }
+    },
+    {
+      "from": "bt.out_goal",
+      "to": "local.goal"
+    },
+    {
+      "from": "carrier.pose",
+      "to": "local.pose",
+      "feedback": true,
+      "policy": {
+        "period_s": 0.05,
+        "max_age_s": 1.0
+      }
+    },
+    {
+      "from": "carrier.localization",
+      "to": "local.localization",
+      "feedback": true,
+      "policy": {
+        "period_s": 0.05,
+        "max_age_s": 1.0
+      }
+    },
+    {
+      "from": "local.cmd",
+      "to": "mux3d.cmd"
+    },
+    {
+      "from": "mux3d.cmd",
+      "to": "carrier.cmd"
+    },
+    {
+      "from": "bt.cancel_cmd",
+      "to": "local.cancel"
+    },
+    {
+      "from": "local.cancel_ack",
+      "to": "bt.cancel_ack",
+      "feedback": true,
+      "policy": {
+        "period_s": 0.0,
+        "max_age_s": 1.0
+      }
+    },
+    {
+      "from": "carrier.localization",
+      "to": "bt.localization_ok",
+      "feedback": true,
+      "policy": {
+        "period_s": 0.05,
+        "max_age_s": 1.0
+      }
+    },
+    {
+      "from": "global.route",
+      "to": "local.route"
+    }
+  ],
+  "external": [
+    {
+      "to": "global.start",
+      "type": "geometry_msgs/PoseStamped",
+      "source": "operator"
+    },
+    {
+      "to": "bt.goal",
+      "type": "geometry_msgs/PoseStamped",
+      "source": "operator"
+    },
+    {
+      "to": "local.obstacles",
+      "type": "std_msgs/String",
+      "source": "layer1_fixture"
+    },
+    {
+      "to": "mux3d.hold",
+      "type": "std_msgs/Bool",
+      "source": "layer1_fixture"
+    },
+    {
+      "to": "bt.cancel",
+      "type": "std_msgs/String",
+      "source": "operator"
+    },
+    {
+      "to": "bt.goal_policy",
+      "type": "std_msgs/String",
+      "source": "operator"
+    },
+    {
+      "to": "bt.mission_goal",
+      "type": "std_msgs/String",
+      "source": "operator"
+    }
+  ]
+}

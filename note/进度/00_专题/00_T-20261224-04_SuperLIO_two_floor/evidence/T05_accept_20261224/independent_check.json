@@ -1,0 +1,73 @@
+{
+  "schema": "t05_independent_evidence_check/v1",
+  "ok": true,
+  "checks": {
+    "pipeline_ok": true,
+    "acquisition_ok": true,
+    "truth_findings_empty": true,
+    "pcd_hash_bound": true,
+    "frame_hash_bound": true,
+    "map_hash_bound": true,
+    "mission_ok": true,
+    "routes_ordered_and_bound": true,
+    "failure_probe_ok": true,
+    "failure_stopped_after_goal_1": true,
+    "failure_gate_engaged": true
+  },
+  "pcd_sha256": "dac7cd50e16b508e9b54fb1397b09fab4c19bd87018b14bf9ae660975f6ee55f",
+  "map_sha256": "9b0d45f1140ae0ff9f23139454719dc1d681eb19f7f4896b711b31d94f21738b",
+  "route_binding": [
+    {
+      "start_match_m": 0.0,
+      "goal_match_m": 0.0
+    },
+    {
+      "start_match_m": 0.0,
+      "goal_match_m": 0.0
+    },
+    {
+      "start_match_m": 0.0,
+      "goal_match_m": 0.0
+    },
+    {
+      "start_match_m": 0.0,
+      "goal_match_m": 0.0
+    }
+  ],
+  "positive_validation": {
+    "command_integral_max_xy_error_m": 0.06580036567588317,
+    "command_integral_max_z_error_m": 0.0,
+    "command_samples": 1681,
+    "four_foot_physics": "NOT_TESTED",
+    "gazebo_samples": 1616,
+    "global_corridor_following": "ESTABLISHED: observed execution <= 0.35 m and local plan horizon <= 0.60 m from global route",
+    "global_paths": 4,
+    "local_plans": 37,
+    "max_command_gap_s": 0.11060993396677077,
+    "max_global_route_deviation_m": 0.11242128715759403,
+    "max_local_plan_route_deviation_m": 0.07736474103688859,
+    "max_model_gap_s": 0.08592619188129902,
+    "max_pose_gap_s": 0.09044670406728983,
+    "obstacle_radius_m": 0.35,
+    "ok": true,
+    "paired": 1698,
+    "pose_samples": 1698,
+    "scope": "declared-map Gazebo kinematic planning; no physical gait",
+    "trace_map_path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/nav_map.json",
+    "visited_height_levels": [
+      10
+    ]
+  },
+  "failure_validation": {
+    "ok": true,
+    "terminal_failure": "recovered_skip",
+    "terminal_failure_goal_index": 2,
+    "reached_indices": [
+      1
+    ],
+    "recovery_mode": "skip",
+    "post_stop_observations": 39,
+    "post_stop_motion_m": 0.0,
+    "last_command_stopped": true
+  }
+}

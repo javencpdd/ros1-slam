@@ -77,6 +77,77 @@ def synthetic(case='upstairs'):
     return trace.snapshot(), {'ok': True, 'checks': {'assembly_ready': True}}
 
 
+def synthetic_mission():
+    """Compact four-leg control for strict mission/route ordering checks."""
+    m = scene.scene_map(); sha = __import__('hashlib').sha256(scene.json_bytes(m)).hexdigest()
+    start = [-5.1, 1.1, 1.100754]
+    positions = [
+        [-7.1, 1.1, 1.100754],
+        [-7.1, -3.9, 1.100754],
+        [-4.7, -3.9, 1.100754],
+        [-4.7, 1.1, 1.100754],
+    ]
+    goals = [{'xyz': xyz, 'yaw': 0.0,
+              'tolerance': {'position_m': .2, 'yaw_rad': .2}} for xyz in positions]
+    task = {
+        'schema_version': 1, 'task_id': 'synthetic-four-goal',
+        'map': {'map_id': m['map_id'], 'map_version': m['map_version']},
+        'frame': 'map', 'start': {'xyz': start, 'yaw': 0.0},
+        'goals': goals, 'goal': goals[-1],
+    }
+    trace = Trace({'backend': 'gazebo', 'execution_mode': 'simulation',
+                   'model_name': 'app_carrier', 'map_id': m['map_id'],
+                   'map_sha256': sha})
+    steps, at = [], 0.0
+    route_start = start
+    for index, goal in enumerate(positions, 1):
+        planned = support_planner.plan(
+            m, route_start, goal, robot_radius_m=.35, robot_height_m=.5,
+            min_clearance_m=.55)
+        path = [list(point[:3]) for point in planned['path']]
+        trace.record('global_path', {'points': copy.deepcopy(path), 'frame': 'map',
+                                     'stamp': at}, at, at)
+        trace.record('global_status', {'ok': True, 'reason': None, 'goal': goal,
+                                      'route_id': 'synthetic-%d' % index}, at, at)
+        trace.record('local_trajectory', {
+            'trajectory': [list(point) + [.1 * i] for i, point in enumerate(path)],
+            'reason': 'tracking', 'created_at': at, 'valid_until': at + 100.0,
+            'map_id': m['map_id'], 'map_version': m['map_version']}, at, at)
+        points = path + ([goal] if math.dist(path[-1], goal) > 1e-9 else [])
+        for a, b in zip(points, points[1:]):
+            count = max(1, math.ceil(math.dist(a, b) / .08))
+            velocity = [(b[i] - a[i]) / (count * .02) for i in range(3)]
+            for j in range(count):
+                point = [a[i] + (b[i] - a[i]) * j / count for i in range(3)]
+                if j == 0 and at == 0.0:
+                    point = list(a)
+                steps.append((at, point, velocity)); at += .02
+        for _ in range(4):
+            steps.append((at, list(goal), [0.0, 0.0, 0.0])); at += .02
+        route_start = goal
+    trace.record('local_status', {'ok': True, 'reason': 'arrived'}, at, at)
+    for at, point, velocity in steps:
+        trace.record('pose', {'xyz': list(point), 'frame': 'map', 'stamp': at}, at, at)
+        trace.record('gazebo_model', {'present': True, 'model': 'app_carrier',
+                                      'xyz': [point[0], point[1], point[2] + .3]}, at, at)
+        trace.record('command', {'linear': list(velocity), 'angular': [0, 0, 0]}, at, at)
+    relative_map = (scene.HERE / 'maps/open.json').relative_to(scene.ROOT).as_posix()
+    app_result = {
+        'ok': True, 'checks': {'assembly_ready': True},
+        'map': {'id': m['map_id'], 'version': m['map_version'],
+                'path': '/opt/ros1-slam/' + relative_map, 'sha256': sha},
+        'task_resolved': {'map': {'map_id': m['map_id'],
+                                  'map_version': m['map_version']}},
+        'mission_progress': {
+            'total': len(goals), 'reached_indices': list(range(1, len(goals) + 1)),
+            'bt_status': {'goal_index': len(goals), 'goals_total': len(goals),
+                          'outcome': 'reached', 'outcome_seq': len(goals),
+                          'current_seq': len(goals), 'queue_depth': 0,
+                          'leg_active': False}},
+    }
+    return trace.snapshot(), task, app_result
+
+
 class SceneTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -164,6 +235,82 @@ class SceneTests(unittest.TestCase):
                              validation.OBSERVED_ROUTE_CORRIDOR_M)
         self.assertLessEqual(result['max_local_plan_route_deviation_m'],
                              validation.LOCAL_PLAN_ROUTE_CORRIDOR_M)
+
+    def test_multi_goal_routes_are_bound_to_order_pose_and_goal(self):
+        trace, task, app_result = synthetic_mission()
+        result = validation.validate_trace(trace, 'upstairs', app_result,
+                                           task=task, custom=True)
+        self.assertEqual(result['global_paths'], 4)
+        path_events = [event for event in trace['events']
+                       if event['kind'] == 'global_path']
+        goals = task['goals']
+
+        duplicate = copy.deepcopy(trace)
+        dup_events = [event for event in duplicate['events']
+                      if event['kind'] == 'global_path']
+        dup_events[1]['payload']['points'] = copy.deepcopy(
+            dup_events[0]['payload']['points'])
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'duplicate global route'):
+            validation.validate_trace(duplicate, 'upstairs', app_result,
+                                      task=task, custom=True)
+
+        reordered = copy.deepcopy(trace)
+        reordered_events = [event for event in reordered['events']
+                            if event['kind'] == 'global_path']
+        reordered_events[0]['payload']['points'], reordered_events[1]['payload']['points'] = (
+            copy.deepcopy(reordered_events[1]['payload']['points']),
+            copy.deepcopy(reordered_events[0]['payload']['points']))
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'global route 1 does not target ordered mission goal'):
+            validation.validate_trace(reordered, 'upstairs', app_result,
+                                      task=task, custom=True)
+
+        mismatched = copy.deepcopy(trace)
+        mismatch_events = [event for event in mismatched['events']
+                           if event['kind'] == 'global_path']
+        mismatch_events[1]['payload']['points'][-1] = list(goals[2]['xyz'])
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'global route 2 does not target ordered mission goal'):
+            validation.validate_trace(mismatched, 'upstairs', app_result,
+                                      task=task, custom=True)
+
+        wrong_start = copy.deepcopy(trace)
+        start_events = [event for event in wrong_start['events']
+                        if event['kind'] == 'global_path']
+        start_events[1]['payload']['points'][0] = list(task['start']['xyz'])
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'global route 2 start does not match contemporaneous pose'):
+            validation.validate_trace(wrong_start, 'upstairs', app_result,
+                                      task=task, custom=True)
+
+        missing = copy.deepcopy(trace)
+        # The copied trace has different event objects; remove one by stable goal endpoint.
+        last_goal = path_events[-1]['payload']['points'][-1]
+        missing['events'] = [event for event in missing['events']
+                             if not (event['kind'] == 'global_path'
+                                     and event['payload']['points'][-1] == last_goal)]
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'global route count'):
+            validation.validate_trace(missing, 'upstairs', app_result,
+                                      task=task, custom=True)
+
+    def test_trace_map_asset_identity_and_archived_path_resolution(self):
+        trace, task, app_result = synthetic_mission()
+        self.assertTrue(validation.validate_trace(
+            trace, 'upstairs', app_result, task=task, custom=True)['ok'])
+        wrong_id = copy.deepcopy(app_result)
+        wrong_id['map']['id'] = 'wrong-map'
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'loaded map identity disagrees'):
+            validation.validate_trace(trace, 'upstairs', wrong_id,
+                                      task=task, custom=True)
+        wrong_task = copy.deepcopy(task)
+        wrong_task['map']['map_id'] = 'wrong-task-map'
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'task map identity disagrees'):
+            validation.validate_trace(trace, 'upstairs', app_result,
+                                      task=wrong_task, custom=True)
 
     def test_global_corridor_rejects_safe_local_path_deviation(self):
         trace = copy.deepcopy(self.good)
@@ -371,6 +518,78 @@ class SceneTests(unittest.TestCase):
             cli._goal_surface('upstairs', 1.36)
         with self.assertRaises(ValueError):
             cli.plan_case('upstairs', bt_tree='navigate_single_goal.xml')
+        app = cli.app_path_for('upper_detour')
+        custom = cli.plan_case('upper_detour', app_path=app)
+        self.assertTrue(custom['custom'])
+        self.assertEqual(cli.input_kind(app, None, None), (True, False, True))
+        self.assertEqual(cli.input_kind(None, (-6., 1., 1., 0.), None),
+                         (True, True, False))
+        with self.assertRaisesRegex(ValueError, '--app-path cannot be combined'):
+            cli.input_kind(app, (-6.0, 1.0, scene.UPPER_Z, 0.0), None)
+        with self.assertRaisesRegex(ValueError, '--app-path cannot be combined'):
+            cli.plan_case('upper_detour', app_path=app,
+                          initial_pose=(-6.0, 1.0, scene.UPPER_Z, 0.0))
+
+    def _fake_execute_patches(self, output, seen):
+        def fake_plan(*args, **kwargs):
+            seen['plan'] = (args, kwargs)
+            return {'map_sha256': 'a' * 64, 'task': {'map': {'map_id': 'two_floor_nav',
+                                                             'map_version': 1}}}
+        class FakeProcess:
+            pid = 4242
+            def wait(self, timeout=None):
+                output.with_suffix('.app.json').write_text(json.dumps({'ok': True}))
+                output.with_suffix('.trace.json').write_text(json.dumps({'capture_ok': True}))
+                return 0
+        return [
+            mock.patch.object(cli, 'validate_window', return_value={'id': 'R-test'}),
+            mock.patch.object(cli, 'ports_idle'),
+            mock.patch.object(cli.shutil, 'which', return_value='/usr/bin/x'),
+            mock.patch.object(cli.subprocess, 'run', return_value=mock.Mock(returncode=0, stdout='')),
+            mock.patch.object(cli.subprocess, 'Popen', return_value=FakeProcess()),
+            mock.patch.object(cli, 'plan_case', side_effect=fake_plan),
+            mock.patch.object(cli.validation, 'validate_trace', return_value={'ok': True}),
+        ]
+
+    def test_execute_app_path_is_not_replaced_by_builtin_task(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'run.json'; app = cli.app_path_for('upper_detour'); seen = {}
+            patches = self._fake_execute_patches(output, seen)
+            for patch in patches:
+                patch.start()
+            try:
+                result = cli.execute_case('upper_detour', output, port=11931,
+                                          window_id='R-test', app_path=app)
+            finally:
+                for patch in reversed(patches):
+                    patch.stop()
+            self.assertTrue(result['ok'])
+            self.assertEqual(seen['plan'][1]['app_path'], app)
+            self.assertIsNone(seen['plan'][1]['initial_pose'])
+            self.assertIsNone(seen['plan'][1]['goal_pose'])
+            self.assertFalse((output.parent / (output.name + '.inputs')).exists())
+            self.assertNotIn('input_task', result['files'])
+
+    def test_execute_pose_override_uses_input_app_without_conflicting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'run.json'; seen = {}
+            patches = self._fake_execute_patches(output, seen)
+            for patch in patches:
+                patch.start()
+            try:
+                result = cli.execute_case(
+                    'upper_detour', output, port=11932, window_id='R-test',
+                    initial_pose=(-6., 1., scene.UPPER_Z, 0.))
+            finally:
+                for patch in reversed(patches):
+                    patch.stop()
+            input_app = output.parent / (output.name + '.inputs') / 'app.yaml'
+            self.assertTrue(result['ok'])
+            self.assertEqual(seen['plan'][1]['app_path'], input_app)
+            self.assertIsNone(seen['plan'][1]['initial_pose'])
+            self.assertIsNone(seen['plan'][1]['goal_pose'])
+            self.assertTrue(input_app.is_file())
+            self.assertIn('input_task', result['files'])
 
     def test_default_cli_does_not_start_runtime_or_write_files(self):
         with mock.patch.object(cli.subprocess, 'run', side_effect=AssertionError('unexpected subprocess')):

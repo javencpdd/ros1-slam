@@ -17,6 +17,11 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _PKG = rospkg.RosPack().get_path('global_planning')
 _SHARE_SUFFIX = os.sep + 'share' + os.sep
 _PREFIX = os.path.dirname(os.path.dirname(_PKG)) if _PKG.endswith(_SHARE_SUFFIX + 'global_planning') else None
+# In catkin devel space, this shim is exec'd from lib/global_planning. That
+# directory also contains generated topic_node.py relays, so it must not win
+# over the real module in the source package.
+if os.path.isfile(os.path.join(_PKG, 'topic_node.py')) and os.path.realpath(_PKG) != os.path.realpath(_HERE):
+    sys.path.insert(0, _PKG)
 _CANDS = [os.path.dirname(_PKG), _PKG, _HERE]
 if _PREFIX:
     _CANDS += [os.path.join(_PREFIX, 'lib'),

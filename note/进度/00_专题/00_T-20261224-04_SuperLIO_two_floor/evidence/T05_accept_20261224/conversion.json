@@ -1,0 +1,170 @@
+{
+  "schema": "super_lio_two_floor_conversion/v1",
+  "ok": true,
+  "map_id": "superlio_two_floor",
+  "map_version": 1,
+  "conversion_args": [
+    "--resolution",
+    ".20",
+    "--voxel",
+    ".04",
+    "--min-horizontal",
+    ".7",
+    "--min-side",
+    ".4",
+    "--min-area",
+    ".4",
+    "--xy-gap",
+    ".3",
+    "--max-z-step",
+    ".16",
+    "--z-quantize",
+    ".05",
+    "--surface-z-min",
+    "-.25",
+    "--surface-z-max",
+    "1.6",
+    "--min-cells",
+    "3",
+    "--obstacle-mode",
+    "full",
+    "--obstacle-band=-.25,2.1",
+    "--obstacle-band-m",
+    ".40",
+    "--obstacle-cell",
+    ".20",
+    "--obstacle-min-points",
+    "5",
+    "--goal-max",
+    "3.0",
+    "--start-x",
+    "-0.1",
+    "--start-y",
+    "-0.5",
+    "--goal-x",
+    "2.3",
+    "--goal-y",
+    "-3.7"
+  ],
+  "pcd": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/map.pcd",
+    "sha256": "dac7cd50e16b508e9b54fb1397b09fab4c19bd87018b14bf9ae660975f6ee55f",
+    "bytes": 5063726,
+    "points": 316471,
+    "finite_points": 316471,
+    "low_band_points": 77178,
+    "upper_band_points": 80902,
+    "z_min_m": -0.007802828224592551,
+    "z_max_m": 3.4956238332059644
+  },
+  "frame": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/frame.json",
+    "sha256": "e1289e74db054d4e04ba7ebb1d53f4f6c190212e0c04631fc2d2b53be872bd83"
+  },
+  "urdf": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/scan_rig.urdf",
+    "sha256": "e431b389c60c5766c18934dc90277cb0f858cd8963264342106aa3defb9cc590"
+  },
+  "estimator_nodes": [
+    "/super_lio_online",
+    "/super_lio_output"
+  ],
+  "truth_findings": [],
+  "truth_publisher_findings": [],
+  "counts": {
+    "imu": 35911,
+    "input_cloud": 1717,
+    "raw_odom": 1670,
+    "registered": 1669
+  },
+  "map": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/nav_map.json",
+    "sha256": "9b0d45f1140ae0ff9f23139454719dc1d681eb19f7f4896b711b31d94f21738b",
+    "surfaces": 18,
+    "obstacles": 158
+  },
+  "registry": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/map_registry.json",
+    "sha256": "88321e3696bbd0d9286d2f8a9de042857f67ff286606cd9da42de1b8be7fd042"
+  },
+  "converted_task": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/superlio_two_floor_v1_task.json",
+    "sha256": "49496236cc75ef8a9bb01740ddeb8baa3e12258e32666dd01c3043277914cd1c"
+  },
+  "converted_app": {
+    "path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/superlio_two_floor_v1_app.yaml",
+    "sha256": "efb6ff99d86b0b4ce25d09f2443b77eb533b8acbfd98587c618218a3fb4a89d9"
+  },
+  "coverage": {
+    "supported_surfaces": 18,
+    "low_surfaces": 3,
+    "upper_surfaces": 9,
+    "z_span_m": 1.100528,
+    "edge_connected_high_surfaces": [
+      "m10",
+      "m11",
+      "m12",
+      "m13",
+      "m15",
+      "m16",
+      "m17",
+      "m18",
+      "m19"
+    ],
+    "cross_floor_traversability": "NOT_VERIFIED_BY_MAP_GATE",
+    "obstacles": 158
+  },
+  "mission": {
+    "task": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/mission_detour_a/task.json",
+    "app": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/mission_detour_a/app.yaml",
+    "graph": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/mission_detour_a/graph.yaml",
+    "task_sha256": "de2c6c1fa3340fbeae79e28498852514137cdbdbea729a7046d1ee7f5f9119dc",
+    "app_sha256": "9e6d8250414062fd0e83eb21e9bb3d02464a2fbf57b64083a2b665074d34bebb",
+    "graph_sha256": "92b5b6c2d64688fcc551cc7b0dba9226fa462eb49fd1199c69149616aad09c9e",
+    "start": [
+      -5.1,
+      1.1,
+      1.100705
+    ],
+    "goals": [
+      [
+        -7.1,
+        1.1,
+        1.100705
+      ],
+      [
+        -7.1,
+        -3.9,
+        1.100705
+      ],
+      [
+        -4.7,
+        -3.9,
+        1.100705
+      ],
+      [
+        -4.7,
+        1.1,
+        1.100705
+      ]
+    ],
+    "surface_hints": [
+      "m19",
+      "m19",
+      "m19",
+      "m19"
+    ],
+    "recovery_mode": "skip",
+    "retry_max": 0
+  },
+  "failure_mission": {
+    "task": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/failure_faststop/task.json",
+    "app": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/failure_faststop/app.yaml",
+    "graph": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/failure_faststop/graph.yaml",
+    "task_sha256": "f832e851408e72a91953957c58d053e577bea7b3e64ef48ef1c2aae10f99dc58",
+    "app_sha256": "02d5dd3036f176a0a8991d40eb4b52e0d362a8454bf5c241be07e6930e75924d",
+    "graph_sha256": "92b5b6c2d64688fcc551cc7b0dba9226fa462eb49fd1199c69149616aad09c9e",
+    "failure_goal_index": 2,
+    "failure_injection": "path_timeout_s=0.001"
+  }
+}

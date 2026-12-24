@@ -9,11 +9,13 @@
 #include <std_msgs/String.h>
 
 #include <nav_bt/arrival_budget.hpp>
+#include <nav_bt/arrival_geometry.hpp>
 #include <nav_bt/arrival_progress.hpp>
 #include <nav_bt/cancel_origin.hpp>
 #include <nav_bt/goal_queue.hpp>
 #include <nav_bt/bt_policy.hpp>
 #include <nav_bt/task_identity.hpp>
+#include <nav_bt/terminal_failure.hpp>
 
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
@@ -199,10 +201,18 @@ struct SharedState
   std::string goal_outcome;
   std::uint64_t outcome_seq = 0;
   std::string failure_reason;
+  nav_bt::TerminalFailureTracker terminal_failure;
+  // Preserve historical recovery_mode=skip semantics by default.  Missions
+  // that require a terminal failure to stop the whole queue opt in explicitly.
+  bool stop_on_terminal_failure = false;
+  bool terminal_stop_latch = false;
+  bool terminal_stop_recoverable = false;
+  std::uint64_t terminal_stop_confirmation_seq = 0;
   std::map<std::string, std::string> recovery_rules;
   ros::Publisher execution_request_pub;
   ros::Publisher goal_pub;
   ros::Publisher planner_goal_pub;
+  ros::Publisher planner_start_pub;
   ros::Publisher goal_meta_pub;
   ros::Publisher goal_task_pub;   // ★原子任务：身份+位姿同一条消息（跨话题无保序）
   ros::Publisher cancel_pub;
@@ -229,6 +239,56 @@ void recordCancelOutcomeLocked(const std::string& outcome)
 {
   g_state.goal_outcome = outcome;
   g_state.outcome_seq = g_state.current_seq;
+}
+
+void dropPendingLocked(bool announce);
+
+bool recordTerminalFailureForLocked(const std::string& event, std::uint64_t seq,
+                                    int goal_index, const nav_bt::MissionScope& scope)
+{
+  // Never let a later, ordinary rejection erase an unconfirmed-stop safety
+  // latch. Only a fresh process or an explicit stopping confirmation may clear it.
+  if (g_state.terminal_stop_latch && !g_state.terminal_stop_recoverable)
+    return false;
+  g_state.terminal_failure.record(event, seq, goal_index, scope);
+  if (g_state.stop_on_terminal_failure)
+  {
+    dropPendingLocked(false);
+    g_state.ledger.release_mission();
+    g_state.execution_blocked = true;
+    g_state.terminal_stop_latch = true;
+    g_state.terminal_stop_recoverable = nav_bt::terminal_event_is_recoverable(event);
+  }
+  return true;
+}
+
+void clearConfirmedStopLockLocked(std::uint64_t confirmed_seq)
+{
+  const bool matches_confirmation =
+      confirmed_seq > 0 && confirmed_seq == g_state.terminal_stop_confirmation_seq
+      && nav_bt::terminal_event_cleared_by_stop_confirmation(
+             g_state.terminal_failure.event());
+  if (!matches_confirmation || g_state.terminal_stop_recoverable)
+    return;
+  g_state.terminal_failure.clear();
+  g_state.terminal_stop_latch = false;
+  g_state.terminal_stop_recoverable = false;
+  g_state.terminal_stop_confirmation_seq = 0;
+  g_state.execution_blocked = g_state.execution_fault;
+}
+
+void recordCurrentTerminalFailureLocked(const std::string& event,
+                                        std::uint64_t confirmation_seq = 0)
+{
+  nav_bt::MissionScope scope;
+  scope.mission_id = g_state.current_identity.mission_id;
+  scope.session_id = g_state.current_identity.session;
+  const bool safety_event =
+      !nav_bt::terminal_event_is_recoverable(event)
+      && nav_bt::terminal_event_cleared_by_stop_confirmation(event);
+  if (recordTerminalFailureForLocked(event, g_state.current_seq,
+                                     g_state.goal_index, scope))
+    g_state.terminal_stop_confirmation_seq = safety_event ? confirmation_seq : 0;
 }
 
 // Caller must hold g_state.mutex.  Bound the self-issued memory so a long
@@ -412,7 +472,9 @@ private:
       g_state.last_event = "cancel_requested";
       return BT::NodeStatus::FAILURE;
     }
-    if (g_state.execution_blocked) return BT::NodeStatus::RUNNING;
+    if (g_state.execution_blocked
+        || g_state.terminal_failure.blocks_execution(g_state.stop_on_terminal_failure))
+      return BT::NodeStatus::RUNNING;
     GoalItem next;
     if (!g_state.pending.pop(next)) return BT::NodeStatus::RUNNING;
     g_state.current_goal = next.goal;
@@ -466,7 +528,10 @@ public:
   BT::NodeStatus tick() override
   {
     geometry_msgs::PoseStamped goal;
+    geometry_msgs::PoseStamped start;
     nav_bt::TaskIdentity admitted;
+    bool refresh_start = false;
+    bool include_start = false;
     std::uint64_t goal_seq = 0;
     std::uint64_t generation = 0;
     {
@@ -478,6 +543,16 @@ public:
       }
       if (!g_state.has_current) return BT::NodeStatus::FAILURE;
       goal = g_state.current_goal;
+      refresh_start = g_state.current_policy.goals_total > 1;
+      if (refresh_start && !g_state.has_pose)
+      {
+        g_state.failure_reason = "mission_start_pose_missing";
+        g_state.last_event = "planner_fail";
+        recordOutcomeLocked(false);
+        return BT::NodeStatus::FAILURE;
+      }
+      include_start = g_state.has_pose;
+      if (include_start) start = g_state.pose;
       admitted = g_state.current_identity;
       goal_seq = g_state.current_seq;
       generation = g_state.exec_generation;
@@ -488,6 +563,13 @@ public:
       g_state.last_event = "request_path";
     }
     goal.header.stamp = ros::Time::now();
+    if (refresh_start)
+    {
+      // Backward-compatible start-topic publisher.  The atomic goal_task below
+      // is authoritative; sequencing the two callbacks is no longer required.
+      start.header.stamp = goal.header.stamp;
+      g_state.planner_start_pub.publish(start);
+    }
     const double created_at = goal.header.stamp.toSec();
     const bool route_bound = g_state.reference_type == "path" &&
         !admitted.request_id.empty() && !admitted.mission_id.empty() &&
@@ -526,6 +608,14 @@ public:
            << ",\"reference_type\":" << jsonString(g_state.reference_type)
            << ",\"x\":" << goal.pose.position.x << ",\"y\":" << goal.pose.position.y
            << ",\"z\":" << goal.pose.position.z << ",\"frame\":" << jsonString(goal.header.frame_id);
+      if (include_start)
+      {
+        json << ",\"start\":{\"x\":" << start.pose.position.x
+             << ",\"y\":" << start.pose.position.y
+             << ",\"z\":" << start.pose.position.z
+             << ",\"frame\":" << jsonString(start.header.frame_id.empty() ? "map" : start.header.frame_id)
+             << ",\"seq\":" << goal_seq << "}";
+      }
       if (route_bound)
       {
         // Each admitted request creates one goal item. Retain its identity
@@ -725,12 +815,13 @@ class WaitArrival : public BT::StatefulActionNode
 {
 public:
   WaitArrival(const std::string& name, const BT::NodeConfiguration& config)
-    : BT::StatefulActionNode(name, config), distance_(0.25), timeout_(60.0),
-      budget_(60.0), progress_timeout_(0.0), progress_epsilon_(0.05) {}
+    : BT::StatefulActionNode(name, config), distance_(0.25), z_distance_(0.02),
+      timeout_(60.0), budget_(60.0), progress_timeout_(0.0), progress_epsilon_(0.05) {}
 
   static BT::PortsList providedPorts()
   {
-    return {BT::InputPort<double>("distance", 0.25, "arrival radius (m)"),
+    return {BT::InputPort<double>("distance", 0.25, "horizontal arrival radius (m)"),
+            BT::InputPort<double>("z_distance", 0.02, "vertical arrival radius (m)"),
             BT::InputPort<double>("timeout", 60.0, "timeout (s)"),
             // MBF controller "patience" analogue: fail the leg when the
             // remaining distance stops improving.  0 keeps the old behavior.
@@ -741,6 +832,7 @@ public:
   BT::NodeStatus onStart() override
   {
     getInput("distance", distance_);
+    getInput("z_distance", z_distance_);
     getInput("timeout", timeout_);
     getInput("progress_timeout", progress_timeout_);
     getInput("progress_epsilon", progress_epsilon_);
@@ -859,8 +951,9 @@ private:
     {
       const double dx = pose.pose.position.x - goal.pose.position.x;
       const double dy = pose.pose.position.y - goal.pose.position.y;
-      const double remaining = std::hypot(dx, dy);
-      if (remaining <= distance_)
+      const double dz = pose.pose.position.z - goal.pose.position.z;
+      const double remaining = nav_bt::arrival_distance_m(dx, dy, dz);
+      if (nav_bt::arrival_reached(dx, dy, dz, distance_, z_distance_))
       {
         {
           std::lock_guard<std::mutex> lock(g_state.mutex);
@@ -876,7 +969,7 @@ private:
           std::chrono::steady_clock::now().time_since_epoch()).count();
       if (progress_.stalled(remaining, now_s))
       {
-        ROS_WARN("[bt] arrival stalled: remaining %.2f m, no progress for >%.1f s",
+        ROS_WARN("[bt] arrival stalled: remaining %.2f m in 3D, no progress for >%.1f s",
                  remaining, progress_timeout_);
         {
           std::lock_guard<std::mutex> lock(g_state.mutex);
@@ -902,6 +995,7 @@ private:
   }
 
   double distance_;
+  double z_distance_;
   double timeout_;
   double budget_;
   double progress_timeout_;
@@ -1052,11 +1146,13 @@ private:
       g_state.execution_blocked = true;
       g_state.last_event = outcome == "ack_fail" ? "cancel_ack_fail" : "cancel_unacked";
       recordCancelOutcomeLocked(g_state.last_event);
+      recordCurrentTerminalFailureLocked(g_state.last_event, seq_);
       return BT::NodeStatus::RUNNING;
     }
     {
       std::lock_guard<std::mutex> lock(g_state.mutex);
       g_state.execution_blocked = g_state.execution_fault;
+      clearConfirmedStopLockLocked(seq_);
       g_state.cancel_requested = false;
       g_state.cancel_ack_seen = false;
       g_state.last_event = outcome == "cancelled" ? "cancelled"
@@ -1109,6 +1205,7 @@ private:
     if (found != g_state.cancel_results.end() && found->second == "cancelled")
     {
       g_state.execution_blocked = g_state.execution_fault;
+      clearConfirmedStopLockLocked(seq_);
       g_state.ledger.release_mission();
       return BT::NodeStatus::SUCCESS;
     }
@@ -1119,6 +1216,7 @@ private:
       g_state.execution_blocked = true;
       g_state.last_event = "executor_stop_unconfirmed";
       recordOutcomeLocked(false);
+      recordCurrentTerminalFailureLocked(g_state.last_event, seq_);
     }
     return BT::NodeStatus::RUNNING;
   }
@@ -1252,6 +1350,7 @@ private:
     }
     if (g_state.goal_outcome.empty() || decision_.exhausted)
       recordOutcomeLocked(false);
+    recordCurrentTerminalFailureLocked(g_state.last_event);
     g_state.has_current = false;
     g_state.path_status_seen = false;
     g_state.path_ok = false;
@@ -1285,6 +1384,20 @@ void goalCallback(const geometry_msgs::PoseStamped::ConstPtr& msg)
   item.goal = *msg;
   item.goal.header.frame_id = msg->header.frame_id.empty() ? "map" : msg->header.frame_id;
   std::lock_guard<std::mutex> lock(g_state.mutex);
+  const bool recoverable_terminal_stop =
+      g_state.terminal_stop_latch && g_state.terminal_stop_recoverable;
+  if (g_state.terminal_failure.blocks_new_mission(g_state.stop_on_terminal_failure)
+      || (g_state.execution_blocked && !recoverable_terminal_stop)
+      || g_state.execution_fault)
+  {
+    g_state.last_event = "task_reject";
+    g_state.task_last_code = g_state.terminal_failure.blocks_new_mission(
+        g_state.stop_on_terminal_failure) ? "E_TASK_STOP_UNCONFIRMED"
+                                         : "E_TASK_EXECUTION_BLOCKED";
+    g_state.task_rejected += 1;
+    ROS_WARN("[bt] operator goal refused while execution is blocked");
+    return;
+  }
   item.policy = g_state.next_policy;
   // ★操作者单位姿也要有身份★：这里合成一条最小信封（request 单调、mission=operator），
   // 让"幂等/单调/隔离"对所有入口一视同仁；否则操作者口就是绕过准入的后门。
@@ -1307,6 +1420,10 @@ void goalCallback(const geometry_msgs::PoseStamped::ConstPtr& msg)
     g_state.last_event = "task_reject";
     g_state.task_last_code = decision.code;
     g_state.task_rejected += 1;
+    nav_bt::MissionScope scope;
+    scope.mission_id = item.identity.mission_id;
+    scope.session_id = item.identity.session;
+    recordTerminalFailureForLocked("task_reject", item.identity.sequence, 0, scope);
     ROS_WARN("[bt] operator goal refused (%s)", decision.code.c_str());
     return;
   }
@@ -1317,6 +1434,18 @@ void goalCallback(const geometry_msgs::PoseStamped::ConstPtr& msg)
     return;
   }
   g_state.task_accepted += 1;
+  if (!(g_state.terminal_stop_latch && !g_state.terminal_stop_recoverable))
+  {
+    g_state.terminal_failure.clear();
+    if (g_state.terminal_stop_latch && g_state.terminal_stop_recoverable
+        && !g_state.execution_fault)
+    {
+      g_state.execution_blocked = false;
+      g_state.terminal_stop_latch = false;
+      g_state.terminal_stop_recoverable = false;
+      g_state.terminal_stop_confirmation_seq = 0;
+    }
+  }
   g_state.next_policy = nav_bt::GoalPolicy();
   if (!g_state.pending.push(item))
   {
@@ -1463,6 +1592,7 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
     g_state.last_event = "task_reject";
     g_state.task_last_code = error;
     g_state.task_rejected += 1;
+    recordTerminalFailureForLocked("task_reject", 0, 0, nav_bt::MissionScope());
     ROS_WARN("[bt] task refused (%s): %s", error.c_str(), msg->data.c_str());
     return;
   }
@@ -1478,6 +1608,20 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
   item.goal.pose.orientation.w = std::cos(envelope.geometry.yaw / 2.0);
 
   std::lock_guard<std::mutex> lock(g_state.mutex);
+  const bool recoverable_terminal_stop =
+      g_state.terminal_stop_latch && g_state.terminal_stop_recoverable;
+  if (g_state.terminal_failure.blocks_new_mission(g_state.stop_on_terminal_failure)
+      || (g_state.execution_blocked && !recoverable_terminal_stop)
+      || g_state.execution_fault)
+  {
+    g_state.last_event = "task_reject";
+    g_state.task_last_code = g_state.terminal_failure.blocks_new_mission(
+        g_state.stop_on_terminal_failure) ? "E_TASK_STOP_UNCONFIRMED"
+                                         : "E_TASK_EXECUTION_BLOCKED";
+    g_state.task_rejected += 1;
+    ROS_WARN("[bt] mission refused while execution is blocked");
+    return;
+  }
   // ★引用类任务暂时一律拒★：本节点还没有 path_ref/support_ref 的解引用器，
   // 收下就只能按 (0,0,0) 下发 —— 那是 fail-open（二轮 L1 实测）。等 R2-05 把
   // 引用解析接到公共接口后再放开，判据与错误码先立好。
@@ -1486,6 +1630,11 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
     g_state.last_event = "task_reject";
     g_state.task_last_code = nav_bt::kErrReferenceUnsupported;
     g_state.task_rejected += 1;
+    nav_bt::MissionScope scope;
+    scope.mission_id = envelope.identity.mission_id;
+    scope.session_id = envelope.identity.session;
+    recordTerminalFailureForLocked("task_reject", envelope.identity.sequence,
+                                   envelope.identity.index, scope);
     ROS_WARN("[bt] task refused: reference=%s (resolver not wired)",
              envelope.identity.reference.c_str());
     return;
@@ -1496,6 +1645,11 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
     g_state.last_event = "task_reject";
     g_state.task_last_code = "E_TASK_ROBOT_MISMATCH";
     g_state.task_rejected += 1;
+    nav_bt::MissionScope scope;
+    scope.mission_id = envelope.identity.mission_id;
+    scope.session_id = envelope.identity.session;
+    recordTerminalFailureForLocked("task_reject", envelope.identity.sequence,
+                                   envelope.identity.index, scope);
     ROS_WARN("[bt] task refused: robot=%s, this node is %s",
              envelope.identity.robot_id.c_str(), g_state.robot_id.c_str());
     return;
@@ -1512,6 +1666,11 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
     g_state.last_event = "task_reject";
     g_state.task_last_code = decision.code;
     g_state.task_rejected += 1;
+    nav_bt::MissionScope scope;
+    scope.mission_id = envelope.identity.mission_id;
+    scope.session_id = envelope.identity.session;
+    recordTerminalFailureForLocked("task_reject", envelope.identity.sequence,
+                                   envelope.identity.index, scope);
     ROS_WARN("[bt] task refused (%s): req=%s mission=%s seq=%lu rev=%lu",
              decision.code.c_str(), envelope.identity.request_id.c_str(),
              envelope.identity.mission_id.c_str(),
@@ -1539,6 +1698,23 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
     ROS_WARN("[bt] mission queue full (%zu); goal refused, none dropped",
              g_state.pending.max_size());
     return;
+  }
+  nav_bt::MissionScope accepted_scope;
+  accepted_scope.mission_id = envelope.identity.mission_id;
+  accepted_scope.session_id = envelope.identity.session;
+  if (!(g_state.terminal_stop_latch && !g_state.terminal_stop_recoverable))
+  {
+    const bool had_recoverable_terminal_stop =
+        g_state.terminal_stop_latch && g_state.terminal_stop_recoverable;
+    g_state.terminal_failure.clear_if_new_mission(accepted_scope);
+    if (had_recoverable_terminal_stop && !g_state.terminal_failure.active()
+        && !g_state.execution_fault)
+    {
+      g_state.execution_blocked = false;
+      g_state.terminal_stop_latch = false;
+      g_state.terminal_stop_recoverable = false;
+      g_state.terminal_stop_confirmation_seq = 0;
+    }
   }
   g_state.last_event = "queued";
   ROS_INFO("[bt] mission goal %d/%d queued (depth=%zu, req=%s seq=%lu)",
@@ -1705,6 +1881,7 @@ int main(int argc, char** argv)
   // 遥测复用器输入，等于 BT 间接控底盘。现在只发公共停止请求，走 Safety 撤权。
   std::string stop_request_topic = "/nav/safety/stop";
   std::string planner_goal_topic = "/nav/global/goal";
+  std::string planner_start_topic = "/nav/3d/global/start";
   std::string path_status_topic = "/global_path/status";
   std::string path_topic = "/global_path";
   pnh.param<std::string>("goal_topic", goal_topic, goal_topic);
@@ -1738,6 +1915,7 @@ int main(int argc, char** argv)
   }
   pnh.param<bool>("task_enforce", g_state.task_enforce, g_state.task_enforce);
   pnh.param<std::string>("planner_goal_topic", planner_goal_topic, planner_goal_topic);
+  pnh.param<std::string>("planner_start_topic", planner_start_topic, planner_start_topic);
   pnh.param<std::string>("path_status_topic", path_status_topic, path_status_topic);
   pnh.param<std::string>("path_topic", path_topic, path_topic);
   pnh.param<double>("arrival_speed_floor_mps", g_state.arrival_speed_floor,
@@ -1749,6 +1927,8 @@ int main(int argc, char** argv)
 
   pnh.param<double>("cancel_ack_timeout", g_state.cancel_ack_timeout, g_state.cancel_ack_timeout);
   pnh.param<std::string>("recovery_mode", g_state.recovery_mode, g_state.recovery_mode);
+  pnh.param<bool>("stop_on_terminal_failure", g_state.stop_on_terminal_failure,
+                  g_state.stop_on_terminal_failure);
   pnh.param<int>("retry_max", g_state.retry_max, g_state.retry_max);
   pnh.param<double>("retry_delay_s", g_state.retry_delay, g_state.retry_delay);
   if (g_state.recovery_mode != "skip" && g_state.recovery_mode != "retry"
@@ -1805,6 +1985,7 @@ int main(int argc, char** argv)
 
   g_state.goal_pub = nh.advertise<geometry_msgs::PoseStamped>(out_goal_topic, 1);
   g_state.planner_goal_pub = nh.advertise<geometry_msgs::PoseStamped>(planner_goal_topic, 1);
+  g_state.planner_start_pub = nh.advertise<geometry_msgs::PoseStamped>(planner_start_topic, 1, true);
   // 与 goal 同序、紧邻其前发布：下游按到达顺序配对（单发布者、TCP 保序）
   // ★latched★：后加入的订阅者也能拿到最近一次任务身份；配合"goal 前后各发一次"消除配对竞态
   g_state.goal_meta_pub = nh.advertise<std_msgs::String>(
@@ -1854,7 +2035,7 @@ int main(int argc, char** argv)
   ros::Subscriber policy_sub = nh.subscribe<std_msgs::String>(
       policy_topic, 1, policyCallback);
   ros::Subscriber mission_sub = nh.subscribe<std_msgs::String>(
-      mission_topic, 1, missionCallback);
+      mission_topic, 16, missionCallback);
   ros::Subscriber localization_sub;
   if (!localization_topic.empty())
   {
@@ -1925,6 +2106,13 @@ int main(int argc, char** argv)
     {
       std_msgs::String status;
       std::string event, path_state, outcome;
+      std::string terminal_failure_event;
+      std::uint64_t terminal_failure_seq = 0;
+      int terminal_failure_index = 0;
+      bool terminal_stop_latch = false;
+      bool terminal_stop_recoverable = false;
+      std::uint64_t terminal_stop_confirmation_seq = 0;
+      bool stop_on_terminal_failure = false;
       std::size_t depth = 0;
       int path_points = 0;
       std::uint64_t goal_seq = 0, current_seq = 0, outcome_seq = 0;
@@ -1946,6 +2134,13 @@ int main(int argc, char** argv)
         event = g_state.last_event;
         outcome = g_state.goal_outcome;
         outcome_seq = g_state.outcome_seq;
+        terminal_failure_event = g_state.terminal_failure.event();
+        terminal_failure_seq = g_state.terminal_failure.seq();
+        terminal_failure_index = g_state.terminal_failure.goal_index();
+        terminal_stop_latch = g_state.terminal_stop_latch;
+        terminal_stop_recoverable = g_state.terminal_stop_recoverable;
+        terminal_stop_confirmation_seq = g_state.terminal_stop_confirmation_seq;
+        stop_on_terminal_failure = g_state.stop_on_terminal_failure;
         path_state = pathState();
         path_points = g_state.path_points;
         depth = g_state.pending.depth();
@@ -1999,6 +2194,13 @@ int main(int argc, char** argv)
                     ",\"current_seq\":" + std::to_string(current_seq) +
                     ",\"outcome\":\"" + outcome + "\"" +
                     ",\"outcome_seq\":" + std::to_string(outcome_seq) +
+                    ",\"terminal_failure\":\"" + terminal_failure_event + "\"" +
+                    ",\"terminal_failure_seq\":" + std::to_string(terminal_failure_seq) +
+                    ",\"terminal_failure_index\":" + std::to_string(terminal_failure_index) +
+                    ",\"terminal_stop_latch\":" + std::string(terminal_stop_latch ? "true" : "false") +
+                    ",\"terminal_stop_recoverable\":" + std::string(terminal_stop_recoverable ? "true" : "false") +
+                    ",\"terminal_stop_confirmation_seq\":" + std::to_string(terminal_stop_confirmation_seq) +
+                    ",\"stop_on_terminal_failure\":" + std::string(stop_on_terminal_failure ? "true" : "false") +
                     ",\"path_state\":\"" + path_state + "\"" +
                     ",\"path_points\":" + std::to_string(path_points) +
                     ",\"planner_mode\":\"" + planner_mode + "\"" +

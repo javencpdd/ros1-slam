@@ -1,6 +1,9 @@
 """Scene-specific observation checks, separate from the planner and old gates."""
 import bisect
+import hashlib
+import json
 import math
+from pathlib import Path
 
 import scene
 
@@ -196,6 +199,111 @@ def _validate_local_native_trajectory(payload):
             'local trajectory map_id missing')
 
 
+def _trace_map_path(raw_path):
+    """Resolve a trace map path both inside and outside the x86 container."""
+    text = str(raw_path or '')
+    if not text:
+        return None
+    path = Path(text)
+    candidates = [path]
+    if text.startswith('/opt/ros1-slam/'):
+        candidates.insert(0, scene.ROOT / text[len('/opt/ros1-slam/'):])
+    elif not path.is_absolute():
+        candidates.insert(0, scene.ROOT / path)
+    return next((candidate for candidate in candidates if candidate.is_file()), None)
+
+
+def _validate_map_identity(identity, declared_id, declared_version, source):
+    version = identity.get('map_version') if isinstance(identity, dict) else None
+    try:
+        version = int(version)
+    except (TypeError, ValueError):
+        version = -1
+    require(isinstance(identity, dict) and identity.get('map_id') == declared_id
+            and version == declared_version,
+            '%s map identity disagrees with trace declaration' % source)
+
+
+def validate_trace_map(metadata, app_result, task):
+    """Bind the trace to an actual map asset, resolving archived /opt paths."""
+    scene_map = scene.scene_map()
+    scene_bytes = scene.json_bytes(scene_map)
+    scene_sha = hashlib.sha256(scene_bytes).hexdigest()
+    declared = app_result.get('map')
+    require(declared is None or isinstance(declared, dict),
+            'trace map declaration malformed')
+    declared = declared or {}
+
+    if declared:
+        declared_id = declared.get('id')
+        require(isinstance(declared_id, str) and declared_id,
+                'trace map identity missing')
+        try:
+            declared_version = int(declared.get('version', -1))
+        except (TypeError, ValueError):
+            declared_version = -1
+        require(declared_version >= 0, 'trace map version invalid')
+        map_path = _trace_map_path(declared.get('path'))
+        if map_path is not None:
+            try:
+                map_bytes = map_path.read_bytes()
+                map_value = json.loads(map_bytes.decode('utf-8'))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise ValidationError('trace map asset is unreadable: %s' % error)
+        elif (declared_id == scene_map.get('map_id')
+              and declared_version == int(scene_map.get('map_version', -1))
+              and declared.get('sha256') == scene_sha
+              and metadata.get('map_sha256') == scene_sha):
+            # Historical/synthetic evidence may carry a container-only path or
+            # no path at all. Only accept that fallback when the declaration
+            # proves it names the committed scene map byte-for-byte.
+            map_bytes, map_value = scene_bytes, scene_map
+        else:
+            raise ValidationError('trace map asset path missing')
+        map_sha = hashlib.sha256(map_bytes).hexdigest()
+        require(declared.get('sha256') == map_sha and metadata.get('map_sha256') == map_sha,
+                'trace map hash does not match the loaded map asset')
+        require(isinstance(map_value, dict) and map_value.get('map_id') == declared_id
+                and str(map_value.get('map_version')) == str(declared_version),
+                'loaded map identity disagrees with trace declaration')
+        require(metadata.get('map_id') == declared_id,
+                'trace metadata map identity disagrees with declaration')
+        if task is not None:
+            _validate_map_identity(task.get('map'), declared_id,
+                                   declared_version, 'task')
+        resolved_map = (app_result.get('task_resolved') or {}).get('map')
+        if resolved_map is not None:
+            _validate_map_identity(resolved_map, declared_id,
+                                   declared_version, 'resolved task')
+        return map_value, map_path
+
+    # Synthetic fixtures predate app_result.map. Keep their explicit scene-map
+    # hash binding while still requiring the task to name the same map.
+    require(metadata.get('map_sha256') == scene_sha,
+            'trace map does not match declared scene')
+    if 'map_id' in metadata:
+        require(metadata.get('map_id') == scene_map.get('map_id'),
+                'trace metadata map identity disagrees with scene map')
+    if task is not None:
+        _validate_map_identity(task.get('map'), scene_map.get('map_id'),
+                               int(scene_map.get('map_version', -1)), 'task')
+    resolved_map = (app_result.get('task_resolved') or {}).get('map')
+    if resolved_map is not None:
+        _validate_map_identity(resolved_map, scene_map.get('map_id'),
+                               int(scene_map.get('map_version', -1)), 'resolved task')
+    return scene_map, None
+
+
+def _pose_at(times, points, at):
+    require(bool(times), 'global route start lacks contemporaneous pose')
+    index = bisect.bisect_left(times, at)
+    candidates = [i for i in (index - 1, index) if 0 <= i < len(times)]
+    nearest = min(candidates, key=lambda i: abs(times[i] - at))
+    require(abs(times[nearest] - at) <= .50,
+            'global route start lacks contemporaneous pose')
+    return points[nearest]
+
+
 def validate_trace(value, case, app_result, interactive=False, task=None, custom=False,
                    traversability_view=None):
     require(case in scene.CASES, 'unknown scene case')
@@ -206,9 +314,8 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     meta = value.get('metadata', {})
     require(meta.get('backend') == 'gazebo' and meta.get('execution_mode') == 'simulation', 'wrong execution domain')
     require(meta.get('model_name') == 'app_carrier', 'wrong carrier')
-    map_value = scene.scene_map()
-    expected_sha = __import__('hashlib').sha256(scene.json_bytes(map_value)).hexdigest()
-    require(meta.get('map_sha256') == expected_sha, 'trace map does not match declared scene')
+    map_value, map_path = validate_trace_map(meta, app_result, task)
+    task = task or scene.task(case)
     require(not app_result.get('error') and not app_result.get('stop_error') and not app_result.get('trace_error'),
             'runtime/cleanup/capture error')
     require(app_result.get('checks', {}).get('assembly_ready') is True, 'assembly was not ready')
@@ -251,8 +358,8 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
                 'pose jumped beyond velocity integration/snap allowance')
         require(abs(cur_xyz[2] - prev_xyz[2]) <= .8 * dt + scene.STEP_RISE + .02,
                 'pose jumped beyond velocity integration/snap allowance')
-    task = task or scene.task(case)
-    start, goal = (task[k]['xyz'] for k in ('start', 'goal'))
+    mission_goals = task.get('goals') or [task['goal']]
+    start, goal = task['start']['xyz'], mission_goals[-1]['xyz']
     points = [xyz(e['payload']['xyz']) for e in poses]
     require(distance(points[0], start) <= .30, 'capture missed task start')
     # Compare observations from two topics against a common wall-time neighbourhood.
@@ -332,18 +439,77 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
                 for v in xyz(commands[-1]['payload'].get(name))), 'last command was not zero')
     require(not any(abs(v) > 1e-6 for e in commands for v in xyz(e['payload']['angular'])),
             'fixed-heading carrier received unsupported angular commands')
-    require(distance(points[-1], goal) <= task['goal']['tolerance']['position_m'] + 1e-6
+    if len(mission_goals) > 1:
+        progress = app_result.get('mission_progress') or {}
+        require(progress.get('total') == len(mission_goals)
+                and progress.get('reached_indices') == list(range(1, len(mission_goals) + 1)),
+                'BT did not report every ordered mission goal reached')
+        bt_status = progress.get('bt_status') or {}
+        require(bt_status.get('goal_index') == len(mission_goals)
+                and bt_status.get('goals_total') == len(mission_goals)
+                and bt_status.get('outcome') == 'reached'
+                and bt_status.get('outcome_seq') == bt_status.get('current_seq')
+                and bt_status.get('queue_depth') == 0
+                and bt_status.get('leg_active') is False,
+                'BT terminal status is not the final mission arrival')
+        cursor = 1
+        for index, item in enumerate(mission_goals, 1):
+            target = xyz(item['xyz'])
+            tolerance = float((item.get('tolerance') or {}).get('position_m', .20))
+            nearest = min(range(cursor, len(points)), key=lambda i: distance(points[i], target))
+            require(distance(points[nearest], target) <= tolerance + 1e-6,
+                    'ordered mission goal %d was not observed within tolerance' % index)
+            cursor = nearest + 1
+    final_tolerance = float((mission_goals[-1].get('tolerance') or {}).get('position_m', .20))
+    require(distance(points[-1], goal) <= final_tolerance + 1e-6
             and abs(points[-1][2] - goal[2]) <= .03, 'actual pose did not reach task goal')
     require(grouped.get('local_trajectory') and grouped.get('local_status'), 'missing local planning process')
-    paths = [e['payload'] for e in grouped.get('global_path', []) if e['payload'].get('points')]
-    require(paths, 'missing complete global path')
+    path_events = grouped.get('global_path', [])
+    require(path_events, 'missing complete global path')
+    require(all(e['payload'].get('points') for e in path_events),
+            'global path has no points')
+    require(all(b['wall_monotonic'] >= a['wall_monotonic']
+                for a, b in zip(path_events, path_events[1:])),
+            'global routes are out of publication order')
+    paths = [e['payload'] for e in path_events]
     routes = []
     for path in paths:
         require(path.get('frame') == 'map', 'global path frame')
         route = [xyz(p) for p in path['points']]
         require(len(route) >= 2, 'global route needs at least two points')
         routes.append(route)
-        require(distance(route[0], start) <= .4 and distance(route[-1], goal) <= .4, 'global path endpoints')
+
+    if len(mission_goals) > 1:
+        require(len(routes) >= len(mission_goals),
+                'global route count does not cover ordered mission goals')
+        route_keys = [tuple(tuple(round(v, 6) for v in point) for point in route)
+                      for route in routes]
+        require(len(route_keys) == len(set(route_keys)),
+                'duplicate global route in mission trace')
+        pose_points = [xyz(e['payload']['xyz']) for e in poses]
+        pose_times = [e['wall_monotonic'] for e in poses]
+        for index, (route, path_event, mission_goal) in enumerate(
+                zip(routes, path_events, mission_goals), 1):
+            route_pose = _pose_at(pose_times, pose_points, path_event['wall_monotonic'])
+            require(distance(route[-1], xyz(mission_goal['xyz'])) <= .4,
+                    'global route %d does not target ordered mission goal' % index)
+            require(distance(route[0], route_pose) <= .4,
+                    'global route %d start does not match contemporaneous pose' % index)
+        for index, (route, path_event) in enumerate(
+                zip(routes[len(mission_goals):], path_events[len(mission_goals):]),
+                len(mission_goals) + 1):
+            route_pose = _pose_at(pose_times, pose_points, path_event['wall_monotonic'])
+            require(distance(route[0], route_pose) <= .4,
+                    'global route %d start does not match contemporaneous pose' % index)
+            require(any(distance(route[-1], xyz(item['xyz'])) <= .4
+                        for item in mission_goals),
+                    'extra global route %d does not target a mission goal' % index)
+    else:
+        for route in routes:
+            require(distance(route[0], start) <= .4 and distance(route[-1], goal) <= .4,
+                    'global path endpoints')
+
+    for route in routes:
         check_path(route)
         if not custom and case in ('upstairs', 'downstairs'):
             require(level_visits(route) == set(range(scene.STEP_COUNT + 1)), 'global path skipped a stair level')
@@ -378,6 +544,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     return {'ok': True, 'scope': 'declared-map Gazebo kinematic planning; no physical gait',
             'pose_samples': len(poses), 'gazebo_samples': len(models), 'command_samples': len(commands),
             'obstacle_radius_m': pad, 'paired': paired, 'global_paths': len(paths), 'local_plans': len(grouped['local_trajectory']),
+            'trace_map_path': str(map_path) if map_path is not None else None,
             'command_integral_max_xy_error_m': max_xy_error, 'command_integral_max_z_error_m': max_z_error,
             'max_pose_gap_s': pose_gap, 'max_command_gap_s': command_gap, 'max_model_gap_s': model_gap,
             'visited_height_levels': sorted(level_visits(points)), 'four_foot_physics': 'NOT_TESTED',

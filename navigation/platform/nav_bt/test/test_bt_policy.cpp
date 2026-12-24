@@ -1,5 +1,6 @@
 // Host-only tests for the cancel/recovery/goal-policy wire helpers.
 #include <nav_bt/bt_policy.hpp>
+#include <nav_bt/terminal_failure.hpp>
 
 #include <cassert>
 #include <cstdio>
@@ -58,6 +59,14 @@ int main()
   assert(decision.action == RecoveryAction::ABORT && !decision.exhausted);
   decision = decide_recovery("skip", 0, 2, "skip");
   assert(decision.action == RecoveryAction::SKIP && !decision.exhausted);
+
+  TerminalFailureTracker terminal;
+  MissionScope mission_scope{"mission", "session"};
+  terminal.record("recovered_skip", 3, 1, mission_scope);
+  terminal.clear_if_new_mission(mission_scope);
+  assert(terminal.active() && terminal.event() == "recovered_skip");
+  terminal.clear_if_new_mission({"mission", "new_session"});
+  assert(!terminal.active());
 
   std::printf("BT POLICY OK\n");
   return 0;

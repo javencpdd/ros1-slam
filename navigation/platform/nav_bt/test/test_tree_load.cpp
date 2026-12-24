@@ -17,6 +17,7 @@ public:
   static BT::PortsList providedPorts()
   {
     return {BT::InputPort<double>("distance", 0.25, "arrival radius"),
+            BT::InputPort<double>("z_distance", 0.02, "vertical arrival radius"),
             BT::InputPort<double>("timeout", 30.0, "timeout"),
             BT::InputPort<double>("progress_timeout", 0.0, "stall patience"),
             BT::InputPort<double>("progress_epsilon", 0.05, "progress step"),
