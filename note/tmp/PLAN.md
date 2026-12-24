@@ -85,3 +85,10 @@
 - 失败复现：`python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_runtime.py` 收集 12 项，其中 map-cache 和 semantic provider 两项失败。`runtime._resolve_node()` 在 ROS 包路径中有多个同名可执行文件时选用绝对路径，测试却只允许 `rosrun <package> <node>`。map-cache 的实际命令还暴露了原断言漏验的 `_base_version`、`_map_id`、`_ops_topic` 和 `_status_topic` 参数。
 - 处置：测试增加统一的命令断言助手，分别精确检查 `rosrun` 与绝对路径形式。绝对路径分支校验绝对性、包名/节点文件名后缀、文件存在且可执行，并按顺序核对节点名、namespace 和所有参数；未改运行时行为。现有 map2d rosrun 断言继续覆盖 rosrun 形态。
 - 回归：`test_runtime.py` 12 项、`test_execution.py` 35 项均通过，`git diff --check` 通过。独立 P 级复核通过。复核记录的剩余边界是绝对路径没有约束更前缀必须处于 catkin `lib/<package>`，但当前断言已拦截不存在或不可执行路径，且要求包名、节点类型和完整 argv 一致。
+
+### BT Console profile 参数覆盖补齐
+
+- Bridge 任务 `T-20261225-08`，generation 1，scope 为两份 BT profile 和本计划。
+- 失败复现：`python3 -B subprojects/console/console/test_bt_config.py` 显示 C++ 读取 39 个参数，只有 `planner_start_topic` 和 `stop_on_terminal_failure` 未由 profile 或 launch 提供。源码现有默认分别是 `/nav/3d/global/start` 与 `false`，并注释说明 `false` 保留既有 `recovery_mode=skip` 行为。
+- 处置：在 demo profile 和 real profile template 中显式添加这两个当前默认值。没有更改 C++、启动器、真实 profile 落地状态或安全数值。two_floor 的 `mission_graph()` 生成配置仍显式设置 `stop_on_terminal_failure: true`，现有测试仍断言该值。
+- 回归：profile 检查 `ALL PASS`；`make -C subprojects/console test` 通过，其中 agent contract 16 项、mission events `ALL PASS`、world registry 5 项、world scenes 2 项，且 real template 无数值物理参数。`docs --check` rc=5，只报本轮开始时已存在的计划书代际索引过期 1 项；`lint` rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名 5 组，计数与初始基线一致。
