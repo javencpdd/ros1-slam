@@ -238,7 +238,7 @@ def view_body_height(view):
     return height
 
 
-def project_points_to_route(view, route_slice, points, resolution):
+def project_points_to_route(view, route_slice, points, resolution, view_index=None):
     """Bind XY samples to support layers by monotonic projection onto the route.
 
     SCAN's B-spline is generated in 3D with a body-height z offset, and spline
@@ -265,6 +265,12 @@ def project_points_to_route(view, route_slice, points, resolution):
         return None
     layer_z = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
                for layer in (view or {}).get('layers') or []}
+    if view_index is None:
+        try:
+            map_v1, _live = _load_view_module()
+            view_index = map_v1.ViewIndex(view)
+        except Exception:  # noqa: BLE001
+            view_index = None
     projected = []
     previous = 0.0
     for point in points or []:
@@ -298,6 +304,23 @@ def project_points_to_route(view, route_slice, points, resolution):
             sid = a[3]
         else:
             sid = a[3] if t <= 0.5 else b[3]
+        if view_index is not None:
+            ix = int(math.floor(px / res + 1e-9))
+            iy = int(math.floor(py / res + 1e-9))
+            if view_index.cell(sid, ix, iy) is None:
+                # The route polyline crosses a portal between cell centres;
+                # original XY can sit just inside the next/previous cell while
+                # t still maps to the wrong side.  Only switch when the current
+                # layer has no cell there, so stacked passable layers keep the
+                # route-declared support and blocked/unknown cells still fail.
+                nearby = [nodes[position][3]
+                          for position in range(max(0, index - 1),
+                                                min(len(nodes), index + 3))]
+                for candidate_sid in nearby:
+                    if (candidate_sid != sid
+                            and view_index.cell(candidate_sid, ix, iy) is not None):
+                        sid = candidate_sid
+                        break
         z_reference = layer_z.get(sid)
         if z_reference is None:
             z_reference = a[2] + (b[2] - a[2]) * t
@@ -306,7 +329,8 @@ def project_points_to_route(view, route_slice, points, resolution):
     return projected
 
 
-def project_command_path(view, route_points, pose_xyz, goal_xyz, points, resolution):
+def project_command_path(view, route_points, pose_xyz, goal_xyz, points, resolution,
+                         view_index=None):
     """Densify a short predicted command and bind each sample to the route layer."""
     route_slice = reference_route_slice(route_points, pose_xyz, goal_xyz)
     if len(route_slice) < 2 or not points:
@@ -328,7 +352,7 @@ def project_command_path(view, route_points, pose_xyz, goal_xyz, points, resolut
                           float(a[1]) + (float(b[1]) - float(a[1])) * ratio,
                           float(a[2]) + (float(b[2]) - float(a[2])) * ratio))
     dense.append(tuple(float(v) for v in points[-1][:3]))
-    return project_points_to_route(view, route_slice, dense, resolution)
+    return project_points_to_route(view, route_slice, dense, resolution, view_index=view_index)
 
 
 def _de_boor_xyz(t, ctrl, knots, degree=None):
@@ -1045,7 +1069,8 @@ def main():
             route_points, (float(p.x), float(p.y), float(p.z)),
             (float(g.x), float(g.y), float(g.z)))
         projected_points = project_points_to_route(
-            traversability_view, route_slice, points, resolution)
+            traversability_view, route_slice, points, resolution,
+            view_index=state.get('view_index'))
         if not projected_points:
             return 'E_LOCAL_ACTUAL_SUPPORT'
         layer_z = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
@@ -2499,7 +2524,8 @@ def main():
                     traversability_view, route_points,
                     (float(p0.x), float(p0.y), float(p0.z)),
                     (float(g.x), float(g.y), float(g.z)),
-                    predicted, state.get('resolution'))
+                    predicted, state.get('resolution'),
+                    view_index=state.get('view_index'))
             compute_prediction = True
             with lock:
                 evaluation = state.get('live_evaluation')

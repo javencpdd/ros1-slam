@@ -1088,6 +1088,45 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertEqual(status['reason'], 'E_TRAV_VIEW_BLOCKED')
         self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
+    def test_two_floor_stair_portal_projection_uses_view_cells(self):
+        scene = ROOT / 'subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav'
+        mapping = json.loads((scene / 'maps/open.json').read_bytes())
+        view = map_v1.load_view(scene / 'maps/traversability/open.x86_sim.v1.json')
+        index = map_v1.ViewIndex(view)
+        start, goal = (6.57, 3.64, 0.0), (-5.96, 2.8, 1.1)
+        result = support_planner.plan(
+            mapping, start, goal, budget=50000, robot_radius_m=.35,
+            robot_height_m=.5, min_clearance_m=.55, traversability_map=view)
+        route = result['path']
+        radius = bridge.view_sweep_radius(view)
+
+        for pose, target in (
+                ((4.07, 2.02, 0.0), (4.0, 1.95, 0.0)),
+                ((4.03, 1.95, 0.0), (3.96, 1.88, 0.0))):
+            command = bridge.project_command_path(
+                view, route, pose, goal, [pose, target], .2, view_index=index)
+            self.assertTrue(command)
+            self.assertIsNone(bridge.view_path_error(
+                view, command, .2, radius=radius, view_index=index))
+            for first, second in zip(command, command[1:]):
+                if first[3] == second[3]:
+                    continue
+                self.assertNotEqual(
+                    (int(math.floor(first[0] / .2 + 1e-9)),
+                     int(math.floor(first[1] / .2 + 1e-9))),
+                    (int(math.floor(second[0] / .2 + 1e-9)),
+                     int(math.floor(second[1] / .2 + 1e-9))))
+
+        spline = self._bspline(points=[
+            (x, y, z + .44) for x, y, z, _sid in route])
+        samples = bridge.sample_bspline_xyz(spline)
+        route_slice = bridge.reference_route_slice(route, start, goal)
+        projected = bridge.project_points_to_route(
+            view, route_slice, samples, .2, view_index=index)
+        self.assertTrue(projected)
+        self.assertIsNone(bridge.view_path_error(
+            view, projected, .2, radius=radius, view_index=index))
+
     def test_publish_trajectory_uses_actual_bspline_and_keeps_reference(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)
