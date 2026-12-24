@@ -1,4 +1,5 @@
 """F3: assembly plan through ProcessRunner/Orchestrator with fake commands."""
+import os
 import sys as _sys
 from pathlib import Path as _Path
 
@@ -47,6 +48,19 @@ def fake(_instance, _component):
 
 
 class RuntimeTests(unittest.TestCase):
+    def assert_resolved_node_command(self, command, package, node_type,
+                                     rosrun_args, absolute_args):
+        if command[:1] == ['rosrun']:
+            self.assertEqual(command[:3], ['rosrun', package, node_type])
+            self.assertEqual(command[3:], rosrun_args)
+            return
+        executable = Path(command[0])
+        self.assertTrue(executable.is_absolute(), command)
+        self.assertEqual(executable.parts[-2:], (package, node_type), command)
+        self.assertTrue(executable.is_file(), command)
+        self.assertTrue(os.access(executable, os.X_OK), command)
+        self.assertEqual(command[1:], absolute_args)
+
     def test_start_ready_stop_order_and_cleanup(self):
         plan, catalog = plan_for(G2D)
         assembly = runtime.Assembly(plan, catalog, command_factory=fake,
@@ -199,10 +213,12 @@ class RuntimeTests(unittest.TestCase):
         sem = plan['instances'][0]
         command, marker = runtime.default_command(
             sem, catalog['components'][sem['component']])
-        self.assertEqual(command, ['rosrun', 'navigation_semantic',
-                                   'semantic_map_node.py',
-                                   '_keep_alive_s:=30',
-                                   '_semantic_files:=framework/fixtures/maps/sem_a.json'])
+        self.assert_resolved_node_command(
+            command, 'navigation_semantic', 'semantic_map_node.py',
+            ['_keep_alive_s:=30',
+             '_semantic_files:=framework/fixtures/maps/sem_a.json'],
+            ['__name:=sem', '_keep_alive_s:=30',
+             '_semantic_files:=framework/fixtures/maps/sem_a.json'])
         self.assertIsNone(marker)
         assembly = runtime.Assembly(plan, catalog, command_factory=fake,
                                     ready_timeout=5)
@@ -229,11 +245,17 @@ class RuntimeTests(unittest.TestCase):
         cache = next(item for item in plan['instances'] if item['id'] == 'cache_a')
         command, _ = runtime.default_command(
             cache, catalog['components'][cache['component']])
-        self.assertEqual(command[:3], ['rosrun', 'navigation_maps_service',
-                                       'map_cache_node.py'])
-        self.assertIn('__ns:=/nav/cache_a', command)
-        self.assertIn('_base_map_topic:=/nav/cache_a/base_map', command)
-        self.assertIn('_delta_topic:=/nav/cache_a/delta', command)
+        self.assert_resolved_node_command(
+            command, 'navigation_maps_service', 'map_cache_node.py',
+            ['__ns:=/nav/cache_a', '_base_map_topic:=/nav/cache_a/base_map',
+             '_base_version:=1', '_delta_topic:=/nav/cache_a/delta',
+             '_map_id:=svc_map', '_ops_topic:=/nav/cache_a/ops',
+             '_status_topic:=/nav/cache_a/status'],
+            ['__name:=cache_a', '__ns:=/nav/cache_a',
+             '_base_map_topic:=/nav/cache_a/base_map',
+             '_base_version:=1', '_delta_topic:=/nav/cache_a/delta',
+             '_map_id:=svc_map', '_ops_topic:=/nav/cache_a/ops',
+             '_status_topic:=/nav/cache_a/status'])
 
     def test_include_namespace_is_rejected(self):
         plan, catalog = plan_for(G2D)

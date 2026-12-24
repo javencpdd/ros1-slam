@@ -78,3 +78,10 @@
 - Bridge 任务 `T-20261225-06`，generation 1，scope 为 `assembly/paths.py`、`test_paths.py` 和本计划。
 - 失败复现：容器内 `python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_paths.py` 发现 6 项，其中 2 项失败。当前路径实现要求 `note/`、源码标记和两个 build 工具目录同时存在，拒绝了测试中的源码/worktree 与无文档运行镜像布局。`docker/Dockerfile` runtime 阶段复制 `navigation/`、`scripts/build/`、`tooling/build/`，没有复制 note 内容；把 `note/` 当必需标记会使 `allow_git=False` 的运行镜像回退到历史默认路径。
 - 处置：将仓根标记改为 `ws/src` 或 `navigation` 与（`note/` 或两个 build 工具目录齐备）的组合；运行镜像测试夹具使用实际复制的 `navigation/` 路径。`allow_git=False` 的无标记 fallback 语义保持。修复后 `test_paths.py` 6 项和 `test_execution.py` 35 项通过，合计 41 项。独立 P 级复核确认 Dockerfile runtime 布局与标记匹配、git/fallback 行为未变。
+
+### 重复 ROS 包路径下的运行命令断言
+
+- Bridge 任务 `T-20261225-07`，generation 1，scope 为 `navigation/platform/nav_platform/framework/tests/test_runtime.py` 和本计划。
+- 失败复现：`python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_runtime.py` 收集 12 项，其中 map-cache 和 semantic provider 两项失败。`runtime._resolve_node()` 在 ROS 包路径中有多个同名可执行文件时选用绝对路径，测试却只允许 `rosrun <package> <node>`。map-cache 的实际命令还暴露了原断言漏验的 `_base_version`、`_map_id`、`_ops_topic` 和 `_status_topic` 参数。
+- 处置：测试增加统一的命令断言助手，分别精确检查 `rosrun` 与绝对路径形式。绝对路径分支校验绝对性、包名/节点文件名后缀、文件存在且可执行，并按顺序核对节点名、namespace 和所有参数；未改运行时行为。现有 map2d rosrun 断言继续覆盖 rosrun 形态。
+- 回归：`test_runtime.py` 12 项、`test_execution.py` 35 项均通过，`git diff --check` 通过。独立 P 级复核通过。复核记录的剩余边界是绝对路径没有约束更前缀必须处于 catkin `lib/<package>`，但当前断言已拦截不存在或不可执行路径，且要求包名、节点类型和完整 argv 一致。
