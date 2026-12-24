@@ -174,7 +174,8 @@ def reference_points(path_points, pose_xyz, goal_xyz):
         return []
     return out
 
-def reference_route_slice(route_points, pose_xyz, goal_xyz):
+def reference_route_slice(route_points, pose_xyz, goal_xyz, view=None,
+                          resolution=None, view_index=None):
     """Clip a Route slice like reference_points while preserving route surface ids."""
     if pose_xyz is None or goal_xyz is None:
         return []
@@ -184,6 +185,39 @@ def reference_route_slice(route_points, pose_xyz, goal_xyz):
     start = min(range(len(points)), key=lambda i: _distance_xyz(points[i][:3], pose_xyz))
     goal_index = min(range(start, len(points)),
                      key=lambda i: _distance_xyz(points[i][:3], goal_xyz))
+    if view is not None and resolution:
+        try:
+            res = float(resolution)
+            if (not math.isfinite(res) or res <= 0.0) or view_index is None:
+                map_v1, _live = _load_view_module()
+                view_index = view_index if view_index is not None else map_v1.ViewIndex(view)
+            if not math.isfinite(res) or res <= 0.0:
+                raise ValueError('bad resolution')
+        except Exception:  # noqa: BLE001
+            view_index = None
+            res = 0.0
+        if view_index is not None:
+            def matching(points_index, xyz):
+                if len(points[points_index]) < 4:
+                    return True
+                ix = int(math.floor(float(xyz[0]) / res + 1e-9))
+                iy = int(math.floor(float(xyz[1]) / res + 1e-9))
+                return view_index.cell(points[points_index][3], ix, iy) is not None
+
+            if not matching(start, pose_xyz):
+                candidates = [index for index in range(max(0, start - 2),
+                                                       min(len(points), start + 3))
+                              if matching(index, pose_xyz)]
+                if candidates:
+                    start = min(candidates, key=lambda index: _distance_xy(points[index], pose_xyz))
+                    goal_index = min(range(start, len(points)),
+                                     key=lambda i: _distance_xyz(points[i][:3], goal_xyz))
+            if not matching(goal_index, goal_xyz):
+                candidates = [index for index in range(max(start, goal_index - 2),
+                                                       min(len(points), goal_index + 3))
+                              if matching(index, goal_xyz)]
+                if candidates:
+                    goal_index = min(candidates, key=lambda index: _distance_xy(points[index], goal_xyz))
     start_sid = points[start][3] if len(points[start]) >= 4 and isinstance(points[start][3], str) else None
     goal_sid = points[goal_index][3] if len(points[goal_index]) >= 4 and isinstance(points[goal_index][3], str) else None
     start_point = tuple(pose_xyz) + ((start_sid,) if start_sid is not None else ())
@@ -390,7 +424,9 @@ def project_points_to_route(view, route_slice, points, resolution, view_index=No
 def project_command_path(view, route_points, pose_xyz, goal_xyz, points, resolution,
                          view_index=None):
     """Densify a short predicted command and bind each sample to the route layer."""
-    route_slice = reference_route_slice(route_points, pose_xyz, goal_xyz)
+    route_slice = reference_route_slice(
+        route_points, pose_xyz, goal_xyz, view=view, resolution=resolution,
+        view_index=view_index)
     if len(route_slice) < 2 or not points:
         return None
     try:
@@ -1264,8 +1300,10 @@ def main():
             return []
         p = pose_msg.pose.position
         g = goal_msg.pose.position
-        clipped = reference_route_slice(route_points, (p.x, p.y, p.z),
-                                        (g.x, g.y, g.z))
+        clipped = reference_route_slice(
+            route_points, (p.x, p.y, p.z), (g.x, g.y, g.z),
+            view=traversability_view, resolution=state.get('resolution'),
+            view_index=state.get('view_index'))
         return [clipped] if clipped else []
 
     def _inputs_fresh(now_wall, now_ros=None):

@@ -1176,6 +1176,21 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertIsNone(bridge.live_path_error(
             view, evaluation, command, .2, view_index=index, now=1000.0,
             validated=True, radius=radius))
+        portal_start, portal_goal = (1.04, -2.11, 0.0), (-1.32, 3.75, 0.0)
+        portal_route = support_planner.plan(
+            mapping, portal_start, portal_goal, budget=50000,
+            robot_radius_m=.35, robot_height_m=.5, min_clearance_m=.55,
+            traversability_map=view)['path']
+        for boundary_pose in ((3.7898, .0216, 0.0), (3.7898, .0216, .11)):
+            boundary_slice = bridge.reference_route_slice(
+                portal_route, boundary_pose, portal_goal, view=view,
+                resolution=.2, view_index=index)
+            self.assertEqual(boundary_slice[0][3], 'step01')
+            self.assertIsNone(bridge.view_path_error(
+                view, boundary_slice, .2, radius=radius, view_index=index))
+            self.assertIsNone(bridge.live_path_error(
+                view, evaluation, boundary_slice, .2, view_index=index,
+                now=1000.0, validated=True, radius=radius))
 
     def test_publish_trajectory_uses_actual_bspline_and_keeps_reference(self):
         ros = self._start_bridge()
