@@ -137,6 +137,7 @@ BENCH_PROCESSES = {}
 SCENARIO_LOCK = threading.RLock()
 SCENARIO_PROCESSES = {}
 SCENARIO_KEYS = {}
+SCENARIO_ERRORS = {}
 TOOL_RUNS = {}
 TOOL_KEYS = {}
 TOOL_STOP_EVENTS = {}
@@ -300,8 +301,76 @@ def _read_live(run_id):
     return payload if isinstance(payload, dict) else None
 
 
+LOCAL_REFUSAL_RE = re.compile(r'\b(?:E_TRAV_VIEW_BLOCKED|E_LOCAL_COLLISION)\b[^\r\n]*')
+
+
+def _scenario_local_failure_reason(run_id, live=None):
+    """Return a terminal local-planner refusal from runtime logs or live status."""
+    run_dir = _scenario_runs_dir() / run_id
+    runtime = run_dir / 'result.trace.json.runtime'
+    candidates = list(runtime.glob('ros_logs/*/*.log')) + list(runtime.glob('ros_logs/*.log'))
+    for path in sorted(candidates):
+        try:
+            text = path.read_text(encoding='utf-8', errors='ignore')
+        except OSError:
+            continue
+        for line in text.splitlines():
+            match = LOCAL_REFUSAL_RE.search(line)
+            if match:
+                value = re.sub(r'\x1b\[[0-9;]*m', '', match.group(0)).strip()
+                value = re.sub(r'^(E_TRAV_VIEW_BLOCKED):\s*\1:\s*', r'\1: ', value)
+                return value[-500:]
+    if live is None:
+        live = _read_live(run_id)
+    status = live.get('local_status') if isinstance(live, dict) else None
+    if (isinstance(status, dict) and status.get('stop') is True
+            and status.get('latched') is True):
+        reason = str(status.get('reason') or '')
+        if reason.startswith(('E_LOCAL_', 'E_TRAV_VIEW_')):
+            return reason[:500]
+    return None
+
+
+def _scenario_local_watch(run_id, process, state_path, poll_s=0.25):
+    """Fail a scenario quickly when its local planner latches a refusal."""
+    while process.poll() is None:
+        detail = _scenario_local_failure_reason(run_id)
+        if not detail:
+            time.sleep(poll_s)
+            continue
+        error = 'local planner refused: ' + detail
+        state = _read_scenario_state(run_id) or {'ok': True, 'run_id': run_id}
+        with SCENARIO_LOCK:
+            if run_id in SCENARIO_PROCESSES:
+                SCENARIO_ERRORS[run_id] = error
+        ok, signal_detail = _signal_scenario_run(run_id, state, process)
+        if not ok:
+            try:
+                os.killpg(process.pid, signal.SIGINT)
+                signal_detail = 'SIGINT host process group'
+            except OSError:
+                try:
+                    process.terminate()
+                    signal_detail = 'terminate host process'
+                except OSError as exc:
+                    signal_detail = str(exc)
+        now = time.strftime('%Y-%m-%dT%H:%M:%S')
+        with SCENARIO_LOCK:
+            latest = _read_scenario_state(run_id) or state
+            if not latest.get('stop_requested'):
+                latest.update(status='failed', success=False, error=error,
+                              local_failure=detail, local_failure_signal=signal_detail,
+                              finished_at=now, updated_at=now)
+                try:
+                    capability.write_json_atomic(Path(state_path), latest)
+                except OSError:
+                    pass
+        return
+
+
 def _scenario_watch(run_id, process, state_path, output_path, relay=None):
     code = process.wait()
+    local_error = SCENARIO_ERRORS.pop(run_id, None)
     with SCENARIO_LOCK:
         state = _read_scenario_state(run_id) or {'ok': True, 'run_id': run_id}
         state['returncode'] = code
@@ -310,6 +379,11 @@ def _scenario_watch(run_id, process, state_path, output_path, relay=None):
             state['success'] = False
             state['stopped'] = True
             state['error'] = 'stopped by user'
+        elif local_error:
+            state['status'] = 'failed'
+            state['success'] = False
+            state['error'] = local_error
+            state['local_failure'] = state.get('local_failure') or local_error
         else:
             state['status'] = 'done' if code == 0 else 'failed'
             state['success'] = code == 0
@@ -419,6 +493,8 @@ def dispatch_scenario(client, body):
         threading.Thread(target=_scenario_watch,
                          args=(run_id, process, state_path, plan['output_path'], relay),
                          daemon=True).start()
+        threading.Thread(target=_scenario_local_watch,
+                         args=(run_id, process, state_path), daemon=True).start()
         audit_json(client, 'scenario_dispatch', key=key, result='ok',
                    detail='%s/%s/%s' % (request['scenario'], request['case'], request['mode']))
         return 202, {'ok': True, 'duplicate': False, 'run': state}
@@ -535,6 +611,8 @@ def dispatch_mapped_app(client, request):
         threading.Thread(target=_scenario_watch,
                          args=(run_id, process, state_path, str(output_path), relay),
                          daemon=True).start()
+        threading.Thread(target=_scenario_local_watch,
+                         args=(run_id, process, state_path), daemon=True).start()
         audit_json(client, 'task_dispatch', key=key, result='ok',
                    detail='selfbuilt/%s' % request.get('map_id', ''))
         return 202, {'ok': True, 'duplicate': False, 'run': state}

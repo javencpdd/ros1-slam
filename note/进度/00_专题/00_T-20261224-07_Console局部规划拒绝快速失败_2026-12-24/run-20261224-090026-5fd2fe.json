@@ -1,0 +1,49 @@
+{
+ "ok": true,
+ "run_id": "run-20261224-090026-5fd2fe",
+ "status": "cancelled",
+ "scenario": "two_floor",
+ "case": "upstairs",
+ "algorithm": "support",
+ "roles": {
+  "mapping": "prebuilt_map",
+  "localization": "carrier",
+  "global": "support",
+  "local": "local_native"
+ },
+ "bt_tree": "navigate_with_planner.xml",
+ "mode": "execute",
+ "window_id": "T20261219-BT-upstairs",
+ "port": 11657,
+ "timeout_s": null,
+ "install_prefix": null,
+ "task_kind": "free_nav",
+ "task_id": "free_nav_two_floor_open",
+ "task_label": "自由导航测试 / two_floor_nav / open（两层开放世界）",
+ "initial_pose": [
+  6.57,
+  3.64,
+  0.0,
+  0.0
+ ],
+ "goal_pose": [
+  -4.92,
+  4.11,
+  1.1,
+  0.0
+ ],
+ "visualize": true,
+ "command": "docker exec ros1-slam-sim-viz bash -lc 'cd /opt/ros1-slam && exec python3 /opt/ros1-slam/scripts/sim/two_floor_nav.py --case upstairs --algorithm support --local local_native --bt-tree navigate_with_planner.xml --initial-pose=6.57,3.64,0.0,0.0 --goal-pose=-4.92,4.11,1.1,0.0 --execute --window-id T20261219-BT-upstairs --out /opt/ros1-slam/data/console/scenario_runs/run-20261224-090026-5fd2fe/result.json --port 11657 --traversability-view /opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/traversability/open.x86_sim.v1.json --traversability-profile /opt/ros1-slam/navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json --traversability-policy /opt/ros1-slam/navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json --traversability-scenario two_floor_nav'",
+ "output_path": "/home/crh/ysc-code/ros1-slam/data/console/scenario_runs/run-20261224-090026-5fd2fe/result.json",
+ "log_path": "/home/crh/ysc-code/ros1-slam/data/console/scenario_runs/run-20261224-090026-5fd2fe.log",
+ "created_at": "2026-12-24T09:00:26",
+ "updated_at": "2026-12-24T09:02:02",
+ "started_at": "2026-12-24T09:00:26",
+ "finished_at": "2026-12-24T09:02:02",
+ "returncode": 2,
+ "error": "stopped by user",
+ "pid": 116778,
+ "stop_requested": true,
+ "success": false,
+ "stopped": true
+}

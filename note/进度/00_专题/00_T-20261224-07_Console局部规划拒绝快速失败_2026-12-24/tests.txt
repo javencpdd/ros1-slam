@@ -1,0 +1,50 @@
+test_local_refusal_detects_log_and_live_status (test_task_stop.ScenarioCleanupTest.test_local_refusal_detects_log_and_live_status) ... ok
+test_local_watch_fails_fast_and_watcher_preserves_reason (test_task_stop.ScenarioCleanupTest.test_local_watch_fails_fast_and_watcher_preserves_reason) ... ok
+test_scenario_and_r5_watch_mark_cancelled (test_task_stop.ScenarioCleanupTest.test_scenario_and_r5_watch_mark_cancelled) ... ok
+test_signal_scenario_run_patterns_and_fallback (test_task_stop.ScenarioCleanupTest.test_signal_scenario_run_patterns_and_fallback) ... ok
+test_manual_mapping_stop_resets_teleop (test_task_stop.TaskStopHttpTest.test_manual_mapping_stop_resets_teleop) ... [agent] "POST /api/tasks/runs/run-20261223-stop-0002/stop HTTP/1.1" 202 -
+ok
+test_r5_stop_signals_process_group (test_task_stop.TaskStopHttpTest.test_r5_stop_signals_process_group) ... [agent] "POST /api/tasks/runs/r5-20261223-stop-0001/stop HTTP/1.1" 202 -
+ok
+test_scenario_stop_signal_and_rollback (test_task_stop.TaskStopHttpTest.test_scenario_stop_signal_and_rollback) ... [agent] "POST /api/tasks/runs/run-20261223-stop-0003/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-0003/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-0004/stop HTTP/1.1" 503 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-0005/stop HTTP/1.1" 409 -
+ok
+test_sim_tool_stop_sets_event_and_is_idempotent (test_task_stop.TaskStopHttpTest.test_sim_tool_stop_sets_event_and_is_idempotent) ... [agent] "POST /api/tasks/runs/run-20261223-stop-0001/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-0001/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-0001/stop HTTP/1.1" 409 -
+ok
+test_stop_outcomes_written_to_audit (test_task_stop.TaskStopHttpTest.test_stop_outcomes_written_to_audit) ... [agent] "POST /api/tasks/runs/run-20261223-stop-audit1/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit1/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 404 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit2/stop HTTP/1.1" 409 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit3/stop HTTP/1.1" 409 -
+ok
+test_stop_unknown_and_bad_requests (test_task_stop.TaskStopHttpTest.test_stop_unknown_and_bad_requests) ... [agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 404 -
+[agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 415 -
+[agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 403 -
+ok
+test_catalog_lists_scenarios_algorithms_and_trees (test_scenarios_api.ScenariosApiTest.test_catalog_lists_scenarios_algorithms_and_trees) ... ok
+test_command_builder_p4_and_execute_are_whitelisted (test_scenarios_api.ScenariosApiTest.test_command_builder_p4_and_execute_are_whitelisted) ... ok
+test_dispatch_idempotency_and_single_active_run_conflict (test_scenarios_api.ScenariosApiTest.test_dispatch_idempotency_and_single_active_run_conflict) ... ok
+test_invalid_dispatch_rejected (test_scenarios_api.ScenariosApiTest.test_invalid_dispatch_rejected) ... ok
+test_plan_dispatch_pct_completes (test_scenarios_api.ScenariosApiTest.test_plan_dispatch_pct_completes) ... ok
+test_scenarios_json_has_no_hardcoded_role_options (test_scenarios_api.ScenariosApiTest.test_scenarios_json_has_no_hardcoded_role_options) ... ok
+test_traversability_view_exact_binding_and_fail_closed (test_scenarios_api.ScenariosApiTest.test_traversability_view_exact_binding_and_fail_closed) ... ok
+test_api_dispatch_negative_controls_and_run_detail_with_live (test_console_tasks_api.TestTasksApiTest.test_api_dispatch_negative_controls_and_run_detail_with_live) ... ok
+test_catalog_lists_flat_fixed_tasks_and_free_catalog (test_console_tasks_api.TestTasksApiTest.test_catalog_lists_flat_fixed_tasks_and_free_catalog) ... ok
+test_command_builder_adds_initial_goal_pose_and_live_metadata (test_console_tasks_api.TestTasksApiTest.test_command_builder_adds_initial_goal_pose_and_live_metadata) ... ok
+test_dispatch_test_task_delegates_scenario_and_r5 (test_console_tasks_api.TestTasksApiTest.test_dispatch_test_task_delegates_scenario_and_r5) ... ok
+test_free_navigation_mapping_localization_are_fixed_gazebo_bindings (test_console_tasks_api.TestTasksApiTest.test_free_navigation_mapping_localization_are_fixed_gazebo_bindings) ... ok
+test_prepare_fixed_and_free_simulation_tools (test_console_tasks_api.TestTasksApiTest.test_prepare_fixed_and_free_simulation_tools) ... ok
+test_prepare_fixed_r5 (test_console_tasks_api.TestTasksApiTest.test_prepare_fixed_r5) ... ok
+test_prepare_fixed_two_floor_uses_bt_and_only_declared_params (test_console_tasks_api.TestTasksApiTest.test_prepare_fixed_two_floor_uses_bt_and_only_declared_params) ... ok
+test_prepare_free_scenario_by_names_and_ids (test_console_tasks_api.TestTasksApiTest.test_prepare_free_scenario_by_names_and_ids) ... ok
+test_prepare_rejects_bad_requests (test_console_tasks_api.TestTasksApiTest.test_prepare_rejects_bad_requests) ... ok
+test_prepare_two_floor_scan_local (test_console_tasks_api.TestTasksApiTest.test_prepare_two_floor_scan_local) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 11.221s
+
+OK

@@ -43,6 +43,10 @@ python3 -m unittest docker.test_build_entrypoints.BuildEntrypointTests.test_comp
 
 原始任务文件已随证据归档。完整上楼任务的记录包括 [run-state.json](run-state.json)、[result.json](result.json)、[result.app.json](result.app.json)、[live.json](live.json) 与 [result.trace.json](result.trace.json)。自由导航短任务记录见 [free-run-summary.json](free-run-summary.json)、[verify-free-navigation.txt](verify-free-navigation.txt) 及对应的 `free-*.json` 原始文件。`verify_no_gpu_console.sh <run_id>` 同时验证任务 `status=done`、`returncode=0`、结果 `ok=true` 与 live 四通道，失败的 `run-20261224-154504-aca42f` 按预期返回非零，负控记录见 [verify-failed-run-negative.txt](verify-failed-run-negative.txt)。
 
+## 后续修复
+
+自由导航局部规划拒绝导致长时间 `running` 的问题已由 [T-20261224-07 快速失败修复](../00_T-20261224-07_Console局部规划拒绝快速失败_2026-12-24/README.md) 处理。现在检测到 `E_TRAV_VIEW_BLOCKED` 或锁存的 `E_LOCAL_COLLISION` 后会立即终止任务并返回明确原因。
+
 ## 过程观察与边界
 
 - 早于最终挂载收口的一次完整上楼试用 `run-20261224-154504-aca42f` 已到达目标，live 四通道齐全，但现有运动积分校验读到 XY 偏差 `0.176 m`，超过 `0.15 m` 阈值。随后测得的宿主 load average 为 `8.15`。最终无 GPU 配置后续完整上楼运行通过，未修改判据。软件渲染叠加高负载时仍需为仿真留出 CPU 余量。

@@ -34,6 +34,20 @@ def quat_yaw(q):
     return math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
 
 
+def local_status_payload(data):
+    try:
+        payload = json.loads(data)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    return {
+        'reason': str(payload.get('reason') or ''),
+        'stop': payload.get('stop') is True,
+        'latched': payload.get('latched') is True,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--master', required=True)
@@ -67,6 +81,7 @@ def main():
         return 1
     state = {
         'pose': None, 'global_path': None, 'local_trajectory': None, 'bt_status': '',
+        'local_status': None,
         'received': {'pose': False, 'global_path': False, 'local_trajectory': False,
                      'bt_status': False},
     }
@@ -107,10 +122,16 @@ def main():
         state['bt_status'] = str(message.data)
         state['received']['bt_status'] = True
 
+    def on_local_status(message):
+        payload = local_status_payload(message.data)
+        if payload is not None:
+            state['local_status'] = payload
+
     rospy.Subscriber('/nav/local/pose', PoseStamped, on_pose, queue_size=20)
     rospy.Subscriber('/nav/3d/global/path', RosPath, on_global, queue_size=5)
     rospy.Subscriber('/nav/local/trajectory', String, on_local, queue_size=5)
     rospy.Subscriber('/nav/bt/status', String, on_bt, queue_size=20)
+    rospy.Subscriber('/nav/local/status', String, on_local_status, queue_size=5)
 
     out_path = Path(args.out)
     tmp_path = out_path.with_name(out_path.name + '.tmp')
@@ -126,7 +147,8 @@ def main():
             'schema': 'console_live/v1', 'tag': args.tag, 'master': args.master,
             'updated_at': time.time(), 'pose': state['pose'],
             'global_path': state['global_path'], 'local_trajectory': state['local_trajectory'],
-            'bt_status': state['bt_status'], 'received': dict(state['received']),
+            'bt_status': state['bt_status'], 'local_status': state['local_status'],
+            'received': dict(state['received']),
         }
         try:
             out_path.parent.mkdir(parents=True, exist_ok=True)

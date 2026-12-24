@@ -285,6 +285,81 @@ class ScenarioCleanupTest(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn('pgrep failed', detail)
 
+    def test_local_refusal_detects_log_and_live_status(self):
+        import live_telemetry
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / 'data'
+            run_id = 'run-20261224-local-refusal-01'
+            run_dir = data / 'scenario_runs' / run_id
+            log_dir = run_dir / 'result.trace.json.runtime' / 'ros_logs' / 'uuid'
+            log_dir.mkdir(parents=True)
+            (log_dir / 'scan_local_bridge-1.log').write_text(
+                'scan_local_bridge view gate: E_TRAV_VIEW_BLOCKED: route point 18 body sweep hits blocked/unknown area\n',
+                encoding='utf-8')
+            with mock.patch.object(agent.paths, 'DATA_DIR', data):
+                reason = agent._scenario_local_failure_reason(run_id)
+            self.assertIn('E_TRAV_VIEW_BLOCKED', reason)
+            self.assertEqual(reason.count('E_TRAV_VIEW_BLOCKED'), 1)
+            self.assertIn('route point 18', reason)
+
+            (run_dir / 'live.json').write_text(json.dumps({
+                'schema': 'console_live/v1',
+                'local_status': {'reason': 'E_LOCAL_COLLISION', 'stop': True, 'latched': True},
+            }), encoding='utf-8')
+            (log_dir / 'scan_local_bridge-1.log').unlink()
+            with mock.patch.object(agent.paths, 'DATA_DIR', data):
+                self.assertEqual(agent._scenario_local_failure_reason(run_id), 'E_LOCAL_COLLISION')
+            parsed = live_telemetry.local_status_payload(json.dumps({
+                'reason': 'E_LOCAL_COLLISION', 'stop': True, 'latched': True}))
+            self.assertTrue(parsed['stop'])
+            self.assertTrue(parsed['latched'])
+            self.assertEqual(parsed['reason'], 'E_LOCAL_COLLISION')
+            # A transient startup status is not a terminal refusal.
+            (run_dir / 'live.json').write_text(json.dumps({
+                'schema': 'console_live/v1',
+                'local_status': {'reason': 'E_LOCAL_NOT_READY', 'stop': True, 'latched': False},
+            }), encoding='utf-8')
+            with mock.patch.object(agent.paths, 'DATA_DIR', data):
+                self.assertIsNone(agent._scenario_local_failure_reason(run_id))
+
+    def test_local_watch_fails_fast_and_watcher_preserves_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / 'data'
+            runs = data / 'scenario_runs'
+            run_id = 'run-20261224-local-refusal-02'
+            run_dir = runs / run_id
+            log_dir = run_dir / 'result.trace.json.runtime' / 'ros_logs' / 'uuid'
+            log_dir.mkdir(parents=True)
+            (log_dir / 'scan_local_bridge-1.log').write_text(
+                'scan_local_bridge view gate: E_TRAV_VIEW_BLOCKED: blocked body sweep\n',
+                encoding='utf-8')
+            state_path = runs / (run_id + '.json')
+            state_path.write_text(json.dumps({
+                'ok': True, 'run_id': run_id, 'status': 'running',
+                'scenario': 'two_floor',
+            }), encoding='utf-8')
+            process = FakeProcess()
+            processes = {run_id: process}
+
+            def fake_signal(_run_id, _state, proc):
+                proc._rc = 2
+                return True, 'SIGINT container pid(s) 101'
+
+            with mock.patch.object(agent.paths, 'DATA_DIR', data), \
+                    mock.patch.object(agent, 'SCENARIO_PROCESSES', processes), \
+                    mock.patch.object(agent, 'SCENARIO_ERRORS', {}), \
+                    mock.patch.object(agent, '_signal_scenario_run', side_effect=fake_signal):
+                agent._scenario_local_watch(run_id, process, state_path, poll_s=0.01)
+                state = json.loads(state_path.read_text(encoding='utf-8'))
+                self.assertEqual(state['status'], 'failed')
+                self.assertFalse(state['success'])
+                self.assertIn('E_TRAV_VIEW_BLOCKED', state['error'])
+                agent._scenario_watch(run_id, process, state_path, run_dir / 'result.json')
+                state = json.loads(state_path.read_text(encoding='utf-8'))
+                self.assertEqual(state['status'], 'failed')
+                self.assertIn('E_TRAV_VIEW_BLOCKED', state['error'])
+                self.assertNotIn(run_id, processes)
+
     def test_scenario_and_r5_watch_mark_cancelled(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp) / 'data'
