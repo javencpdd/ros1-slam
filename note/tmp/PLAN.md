@@ -111,3 +111,10 @@
 - Bridge 任务 `T-20261225-11`，generation 1。按 `subprojects/simulation/Makefile` 的两个 `test` 目标，经容器入口 `python3 scripts/dev/dev.py test` 分别运行 `subprojects/simulation/ws/src/simulation/test` 与 `subprojects/simulation/ws/src/gazebo_sim/test`。
 - 第一组收集 20 项，`OK`，rc=0；第二组收集 2 项，`OK`，rc=0。两组分别启动 unittest 进程，结果只说明静态单测通过，不构成 Gazebo 运行或 Lite3 真机放行证据。
 - 该 Makefile 入口没有涵盖 `gazebo_sim/scenarios/`、`gazebo_sim/verify/` 与 `gazebo_sim/scripts/` 下的其他测试文件，需另行辨明这些入口是否为可运行测试或场景冒烟工具。
+
+### Makefile 未覆盖的仿真测试文件复验
+
+- Bridge 任务 `T-20261225-12`，generation 1。未覆盖的 5 个文件逐项通过容器入口运行：`subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test_scene.py` 26 项、`test_traversability_view.py` 4 项、`subprojects/simulation/ws/src/gazebo_sim/verify/test_m2_relay_clock_guard.py` 13 项、`subprojects/simulation/ws/src/gazebo_sim/scripts/test_sim_pose.py` 4 项、`test_sim_scene.py` 6 项。均为 `OK`、各自 rc=0、无 skip。
+- 再按源码树实存的 9 个 `test_*.py` 文件逐文件运行完整仿真单测回归，各文件分别收集 17、2、1、2、26、4、13、4、6 项，总计 75 项，全部 `OK`，各自 rc=0，无 skip。
+- `test_scene.py` 使用合成 trace 和离线检查；其他文件为离线地图/场景/纯函数或零节点逻辑测试。以上 75 项不等价于 Gazebo 运行态场景验证，也不构成 Lite3 真机适配或上机放行。
+- `git diff --check` rc=0。`docs --check` rc=5，唯一提示仍是既有过期索引 `note/索引/计划书代际对照.md`；`lint` rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名 5 组，与此前回归记录的基线计数一致。
