@@ -162,3 +162,9 @@
 - sim-viz 容器 `test_contact_egress.py` 10 项全部通过。完整 `test_execution.py` 收集 27 项，其中双层场景地图相关用例全部通过，另有 3 项 `layers()` 合成地图用例报 `E_LOCAL_SUPPORT`：`test_continuous_feedback_replans_only_after_segment_completion`、`test_delayed_feedback_terminal_controller_settles_with_replan`、`test_jittered_transport_completes_without_crossing_contact`。它们的夹具由 `fixtures.layers()` 构造，与 `open.json` 无关，首次修复前已同样失败，故另开独立任务跟踪，不混报为本次台阶夹具回归。
 - 独立 P 复核结论 PASS，确认场景高度动态取值、错误层与约 1.34 mm 偏差断言保留，且三项 synthetic `layers()` 错误未被本次改动触碰。完整复核记录：`note/进度/00_专题/00_T-20261225-19_local_native测试台阶高度夹具同步_2026-12-25/P_T19_独立复核报告.md`。完整执行测试仍是 24 项通过、3 项合成地图错误，不作为全绿报告。
 - 正式 L1 对提交 `bc62e41a945f2014b4fa872440ff3508003a5daf` 复核 PASS、零代码 findings。独立单元 `/root/l1_vendored_review`，会话 `codex-l1-t19-bc62e41a-20261225-02`，审查源码差异、计划、P 报告、坑位条目与测试证据。L1 明确不把整文件称为全绿，也不授权修改支撑关联判据。完整记录仍为上一条所列单文件报告。
+
+### 公共 map.v3 schema 注册摘要同步（T-20261225-20）
+
+- 基线导航接口测试 66 项中 65 项通过、1 项失败。失败定位到 `v9.map/3` 注册条目的 `schema_sha256` 过期：注册表为 `8af376d...`，当前 schema 实际摘要为 `f2fa6177...`。两处 `map.v3.json` 副本字节一致。该 schema 在 2026-12-20 的历史提交只改标题文字，注册表的 map.v3 摘要未同步。
+- 仅更新 `navigation/interfaces/navigation_interfaces/type_registry.json` 对应摘要，没有改 schema 版本、类型 ID、ROS 类型、schema 内容或校验行为。
+- 宿主及 sim-viz 容器的导航接口 unittest 均为 66/66 通过；全注册表 20/20 个 schema 摘要与字节匹配。正式 L1 报告见 `note/进度/00_专题/00_T-20261225-20_mapv3注册哈希同步_2026-12-25/P_T20_独立复核报告.md`。
