@@ -45,6 +45,15 @@ DEFAULT_COLOR = [0.55, 0.60, 0.66]
 IDENTITY = [[1.0 if i == j else 0.0 for j in range(4)] for i in range(4)]
 
 
+def relative_source(path):
+    for base in (SIM, ROOT):
+        try:
+            return str(path.relative_to(base))
+        except ValueError:
+            continue
+    return str(path)
+
+
 def parse_numbers(text):
     try:
         return [float(v) for v in (text or '').split()]
@@ -345,8 +354,7 @@ def build_scene(path):
     return {
         'schema': 'v8-world-scene/v1',
         'world': world.get('name') or path.stem,
-        'source': (str(path.relative_to(SIM)) if path.is_relative_to(SIM)
-                   else str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)),
+        'source': relative_source(path),
         'generated': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
         'bounds': bounds,
         'ground': {'z': 0.0},

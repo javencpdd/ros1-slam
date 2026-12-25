@@ -28,6 +28,13 @@ sys.path.insert(0, str(CONSOLE_OPS))
 import build_maps_index as bmi  # noqa: E402
 
 
+def _relative_to_root(path):
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pcd', required=True)
@@ -77,7 +84,7 @@ def main():
     image.save(out_dir / 'preview.png', optimize=True)
     meta = {
         'name': args.name,
-        'source_pcd': str(pcd.relative_to(ROOT)) if pcd.is_relative_to(ROOT) else str(pcd),
+        'source_pcd': _relative_to_root(pcd),
         'resolution': res,
         'min_z': args.min_z,
         'max_z': args.max_z,

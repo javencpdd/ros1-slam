@@ -265,3 +265,9 @@
 
 - `navigation/interfaces/README.md` 消费者说明仍引用不存在的 flat `navigation/platform/nav_platform/contracts/validate.py`。已更新到现行薄转发入口 `navigation/platform/nav_platform/src/nav_platform/contracts/validate.py`，未改代码或 schema。
 - 旧路径不存在、新路径存在，README 本地链接缺失为 0。正式 L1 对提交 `bbee0f66fed0c98377d46dd20d3de3d60c24d847` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_interfaces_docs_review`，会话 `codex-l1-t39-bbee0f66-20261226-01`，复跑路径存在性与 0 缺失链接扫描。完整单文件报告：`note/进度/00_专题/00_T-20261226-18_interfaces-README旧路径_2026-12-26/P_T39_独立复核报告.md`。
+
+### Python 3.8 路径相对化兼容修复（T-20261226-19）
+
+- `scripts/ops/regrid_map.py` 与 `subprojects/console/console/ops/build_world_scenes.py` 直接调用 Python 3.9+ 才有的 `Path.is_relative_to()`，在仓库支持的 Noetic Python 3.8.10 容器中分别导致离线重网格工具在写出部分产物后崩溃和世界场景生成测试失败。现改为 `Path.relative_to()` 加 `ValueError` 回退，保留仓内路径转相对、仓外路径保持绝对的既有语义，并新增离线重网格回归测试与世界场景路径选择测试。
+- `sim-viz` Python 3.8 下重网格 2/2、世界场景 3/3，宿主 Python 3.13 同为 2/2 与 3/3；`scripts/ops` 32/32、Console 完整测试 136/136，无字节码编译与 `docs --check` 通过。复核记录：`note/进度/00_专题/00_T-20261226-19_Python38路径兼容_2026-12-26/P_T40_独立复核报告.md`。
+- 同轮显式运行 `subprojects/console/console/ops` 发现 `test_world_registry.py` 在容器内把仿真根退回不存在的宿主硬编码路径，导致 17 个 world 被扫描为 0；该问题不属本任务路径相对化范围，留作后续独立切片。

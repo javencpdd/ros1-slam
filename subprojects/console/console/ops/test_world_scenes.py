@@ -17,6 +17,16 @@ SPEC.loader.exec_module(SCENES)
 
 
 class WorldSceneTest(unittest.TestCase):
+    def test_source_path_uses_sim_then_console_root(self):
+        self.assertEqual(
+            SCENES.relative_source(SCENES.SIM / 'ws/demo.world'),
+            'ws/demo.world',
+        )
+        self.assertEqual(
+            SCENES.relative_source(SCENES.ROOT / 'fixtures/demo.world'),
+            'fixtures/demo.world',
+        )
+
     def test_pose_composition_yaw(self):
         matrix = SCENES.pose_matrix('0 0 0 0 0 1.5707963267948966')
         point = SCENES.transform_point(matrix, [1.0, 0.0, 0.0])
