@@ -167,4 +167,4 @@
 
 - 基线导航接口测试 66 项中 65 项通过、1 项失败。失败定位到 `v9.map/3` 注册条目的 `schema_sha256` 过期：注册表为 `8af376d...`，当前 schema 实际摘要为 `f2fa6177...`。两处 `map.v3.json` 副本字节一致。该 schema 在 2026-12-20 的历史提交只改标题文字，注册表的 map.v3 摘要未同步。
 - 仅更新 `navigation/interfaces/navigation_interfaces/type_registry.json` 对应摘要，没有改 schema 版本、类型 ID、ROS 类型、schema 内容或校验行为。
-- 宿主及 sim-viz 容器的导航接口 unittest 均为 66/66 通过；全注册表 20/20 个 schema 摘要与字节匹配。正式 L1 报告见 `note/进度/00_专题/00_T-20261225-20_mapv3注册哈希同步_2026-12-25/P_T20_独立复核报告.md`。
+- 宿主及 sim-viz 容器的导航接口 unittest 均为 66/66 通过；全注册表 20/20 个 schema 摘要与字节匹配。正式 L1 对提交 `937b824268ec0fdbc15194bf38222ef623891b75` 复核 PASS、代码 findings 为零。独立单元 `/root/l1_vendored_review`，会话 `codex-l1-t20-937b8242-20261225-01`；核对完整三文件差异、任务卡、协作契约、P-101/P-201/P-305、20 个 schema 及宿主/容器测试。完整单文件报告见 `note/进度/00_专题/00_T-20261225-20_mapv3注册哈希同步_2026-12-25/P_T20_独立复核报告.md`。
