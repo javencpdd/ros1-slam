@@ -4,12 +4,18 @@ import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ros_node
-import support_planner
-import test_support_planner as fixture
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / 'tests'))
+from repo_paths import find  # noqa: E402
+
+sys.path.insert(0, str(find('navigation/interfaces')))
+import ros_node  # noqa: E402
+import support_planner  # noqa: E402
+import test_support_planner as fixture  # noqa: E402
 
 
 class RosNodeTests(unittest.TestCase):
