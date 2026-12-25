@@ -153,7 +153,8 @@ def parse_entries(root, errors=None):
     out = []
     for p in _guide_files(root):
         name = os.path.basename(p)
-        text = open(p, encoding="utf-8", errors="ignore").read()
+        with open(p, encoding="utf-8", errors="ignore") as f:
+            text = f.read()
         ms = list(ENTRY_RE.finditer(text))
         for i, m in enumerate(ms):
             block = text[m.start(): ms[i + 1].start() if i + 1 < len(ms) else len(text)]
@@ -182,7 +183,8 @@ def validate_guide(root, today=None):
     if dup:
         errors.append("P 编号重复：%s" % ", ".join(dup))
     for p in _guide_files(root):
-        text = open(p, encoding="utf-8", errors="ignore").read()
+        with open(p, encoding="utf-8", errors="ignore") as f:
+            text = f.read()
         if not STAMP_RE.search(text):
             errors.append("%s 缺「最新更新时间」" % os.path.basename(p))
         base = os.path.dirname(p)
@@ -374,7 +376,8 @@ def main(argv=None):
             return 1
         print(msg)
         if p:
-            art = json.load(open(p, encoding="utf-8"))
+            with open(p, encoding="utf-8") as f:
+                art = json.load(f)
             for c in art["candidates"]:
                 print("  - %s %s" % (c["id"], c["title"]))
             print("请逐条填写 reviewed[].applicable / reason，然后：")

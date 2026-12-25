@@ -71,7 +71,8 @@ def test_flow():
         ok(gv["ok"], "T5 指南自检应通过", str(gv["errors"]))
         p, msg = pp.init_artifact(root, "T-1")
         ok(p and os.path.exists(p), "T6 init 应生成预检文件", msg)
-        art = json.load(open(p, encoding="utf-8"))
+        with open(p, encoding="utf-8") as f:
+            art = json.load(f)
         ok(len(art["candidates"]) == 1 and art["candidates"][0]["id"] == "P-301",
            "T7 候选应为 P-301", str(art.get("candidates")))
         valid, errs = pp.validate_artifact(root, "T-1", ["scripts"], require_reviewed=True)

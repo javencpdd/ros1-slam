@@ -235,3 +235,8 @@
 - `test_pitfall_preflight.py` 原有 12 条自检用顶层函数和自定义累加器直跑，`dev.py test scripts/agent` 只收集 23 项并漏掉该文件；现增加 `PitfallPreflightTests` 三个发现方法，统一入口变为 26/26 `OK`，直跑仍输出 12 条全绿。
 - `test_replay_jsonl.py` 原有 3 个顶层函数，使 `dev.py test subprojects/visualization/tests` 显示 `Ran 0 tests, OK`；现转换为 `ReplayJsonlTests`，统一入口与 sim-viz 直跑均为 3/3 `OK`。未改生产代码。
 - 新发现同时暴露 `pitfall_preflight.py` 两处裸读与本测试一处裸读告警，留待独立任务。正式 L1 对提交 `c4d6d61f215c0819e6e8593772b4d9a95f84841e` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_discoverable_tests_review`，会话 `codex-l1-t33-c4d6d61f-20261226-01`，复跑 12 条直检、26/26 与 3/3。完整单文件报告：`note/进度/00_专题/00_T-20261226-12_非unittest测试入口补齐_2026-12-26/P_T33_独立复核报告.md`。
+
+### pitfall_preflight 文件句柄告警清理（T-20261226-13）
+
+- 基线自检在 `-W always` 下输出 30 条 `ResourceWarning`：`pitfall_preflight.py` 的 `parse_entries()`、`validate_guide()`、CLI init 分支与测试读取各有一处裸 `open`。现全部改为 `with open(...)`，未改判据、候选、输出或退出码。
+- 修复后直接自检 12 条全绿且告警 0，`dev.py test scripts/agent` 26/26 `OK` 且告警 0；两个文件 `py_compile` 通过。复核记录：`note/进度/00_专题/00_T-20261226-13_pitfall-preflight句柄告警_2026-12-26/P_T34_独立复核报告.md`。
