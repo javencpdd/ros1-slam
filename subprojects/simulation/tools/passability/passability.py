@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""tools/passability/passability.py —— 楼梯「通道 vs 障碍」静态标注的写/校验/生成/变更摘要
+"""subprojects/simulation/tools/passability/passability.py —— 楼梯「通道 vs 障碍」静态标注的写/校验/生成/变更摘要
 
 为何存在：H 稿 C-5 实证「同几何楼梯＋中段一根立柱」在 2 传感臂 × 3 分辨率的八格里**全部不可分**
 ⇒ 几何通道原则上答不了「这级梯此刻能不能用」，需要一层语义标注（I 稿＝方向四先行子集）。
@@ -10,7 +10,7 @@
 生成的 mask 是给「我方合并代价层」的中间物，**不是** map_server 的占用栅格，也**不是** costmap 的第二个
 StaticLayer（X2 已实测：两个 StaticLayer 不能叠加）。真正读入要等 #46／B7 裁定。
 
-调用姿势自证：`python3 tools/passability/passability.py --selftest`（零 ROS 依赖，不需 env 三步）。
+调用姿势自证：`python3 subprojects/simulation/tools/passability/passability.py --selftest`（零 ROS 依赖，不需 env 三步）。
 rc：0=通过；5=校验有红（含自检里"该红的必须红"未红）。
 
 红线（写死在代码里，不靠自觉）：
@@ -22,11 +22,10 @@ import argparse
 import hashlib
 import io
 import json
-import math
 import os
-import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 import numpy as np
 import yaml
@@ -35,10 +34,10 @@ from PIL import Image, ImageDraw
 UNKNOWN, BLOCKED, PASSABLE = 0, 1, 2
 USE2VAL = {"blocked_stair": BLOCKED, "blocked": BLOCKED, "passable_stair": PASSABLE, "corridor": PASSABLE}
 USES = sorted(USE2VAL.keys()) + ["unknown"]
-ROOT = "/home/ros1-slam"
-DEF_SRC = os.path.join(ROOT, "ws/src/95_simulation/config/passability/passability.yaml")
-DEF_MAP = os.path.join(ROOT, "data/maps/lite3.yaml")
-DEF_OUT = os.path.join(ROOT, "ws/src/95_simulation/config/passability/generated")
+ROOT = str(Path(__file__).resolve().parents[4])
+DEF_SRC = os.path.join(ROOT, "subprojects/simulation/config/passability/passability.yaml")
+DEF_MAP = os.path.join(ROOT, "data/maps/legacy/lite3.yaml")
+DEF_OUT = os.path.join(ROOT, "subprojects/simulation/config/passability/generated")
 MASK_MAGIC_NOTE = ("# PASSABILITY MASK — 不是 map_server 占用栅格，勿直接加载；"
                    "值 0=unknown 1=blocked 2=passable；溯源见同目录 passability_mask.json\n")
 
@@ -50,18 +49,32 @@ def sha_of(path):
     return h.hexdigest()
 
 
+def _load_yaml(path):
+    with io.open(path, encoding="utf-8") as stream:
+        return yaml.safe_load(stream)
+
+
+def _load_json(path):
+    with io.open(path, encoding="utf-8") as stream:
+        return json.load(stream)
+
+
 def load_map(map_yaml):
-    m = yaml.safe_load(io.open(map_yaml, encoding="utf-8").read())
+    m = _load_yaml(map_yaml)
     img = m["image"]
     if not os.path.isabs(img):
         img = os.path.join(os.path.dirname(os.path.abspath(map_yaml)), img)
+    elif not os.path.isfile(img):
+        sibling = os.path.join(os.path.dirname(os.path.abspath(map_yaml)), os.path.basename(img))
+        if os.path.isfile(sibling):
+            img = sibling
     return {"resolution": float(m["resolution"]), "origin": [float(v) for v in m["origin"]],
             "image": img}
 
 
 def grid_shape(map_yaml):
-    im = Image.open(map_yaml["image"])
-    return int(im.size[0]), int(im.size[1])          # (nx, ny) 列数/行数
+    with Image.open(map_yaml["image"]) as im:
+        return int(im.size[0]), int(im.size[1])          # (nx, ny) 列数/行数
 
 
 # --- 几何 ---------------------------------------------------------------------
@@ -98,7 +111,7 @@ def raster(poly_cell, nx, ny):
 # --- 校验 ---------------------------------------------------------------------
 def check(src, map_yaml_path, verbose=True):
     errs, warns = [], []
-    doc = yaml.safe_load(io.open(src, encoding="utf-8").read()) or {}
+    doc = _load_yaml(src) or {}
     mp = load_map(map_yaml_path)
     nx, ny = grid_shape(mp)
     regions = doc.get("regions") or []
@@ -188,7 +201,7 @@ def build(src, map_yaml_path, outdir):
     with open(mask_path, "wb") as fh:
         fh.write(("P5\n%s%d %d\n255\n" % (MASK_MAGIC_NOTE, nx, ny)).encode("utf-8"))
         fh.write(acc.astype(np.uint8).tobytes())
-    doc = yaml.safe_load(io.open(src, encoding="utf-8").read()) or {}
+    doc = _load_yaml(src) or {}
     side = {"source": _disp(src), "source_sha256": sha_of(src),
             "map_ref": _disp(os.path.abspath(map_yaml_path)),
             "map_image_sha256": sha_of(mp["image"]), "resolution": mp["resolution"],
@@ -206,7 +219,8 @@ def build(src, map_yaml_path, outdir):
 
 def preview(src, map_yaml_path, outpng):
     errs, warns, acc, mp, nx, ny = check(src, map_yaml_path, verbose=False)
-    base = Image.open(mp["image"]).convert("RGB")
+    with Image.open(mp["image"]) as source:
+        base = source.convert("RGB")
     ov = Image.new("RGBA", base.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     for y, x in zip(*np.where(acc == PASSABLE)):
@@ -224,8 +238,8 @@ def diff(src, map_yaml_path, outdir):
     if not os.path.exists(side_p):
         print("无已生成物可比（先 build）：%s 不存在" % side_p)
         return 5
-    old = json.load(io.open(side_p, encoding="utf-8"))
-    new_doc = yaml.safe_load(io.open(src, encoding="utf-8").read()) or {}
+    old = _load_json(side_p)
+    new_doc = _load_yaml(src) or {}
     new = {r.get("name"): r.get("use") for r in (new_doc.get("regions") or [])}
     olds = {r["name"]: r["use"] for r in old.get("regions", [])}
     print("| 区域 | 改前 → 改后 | 影响的判据面 |")
@@ -247,21 +261,22 @@ def diff(src, map_yaml_path, outdir):
     return 0
 
 
-def verify_built(src, outdir):
+def verify_built(src, outdir, map_yaml_path=DEF_MAP):
     """红线③：生成物是否对得上当前源（防手改生成物／防过期）。"""
     side_p = os.path.join(outdir, "passability_mask.json")
     if not os.path.exists(side_p):
         print("[红] 无生成物（未 build）")
         return 5
-    side = json.load(io.open(side_p, encoding="utf-8"))
+    side = _load_json(side_p)
     bad = []
     if side.get("source_sha256") != sha_of(src):
         bad.append("源已改而生成物未重建（源 %s… ≠ 登记 %s…）" % (sha_of(src)[:12], str(side.get("source_sha256"))[:12]))
-    mp = load_map(DEF_MAP)
+    mp = load_map(map_yaml_path)
     if side.get("map_image_sha256") != sha_of(mp["image"]):
         bad.append("底图换了 ⇒ mask 坐标系可能已错位，须重 build 并目视 preview")
     mask_p = os.path.join(outdir, "passability_mask.pgm")
-    raw = open(mask_p, "rb").read()
+    with open(mask_p, "rb") as stream:
+        raw = stream.read()
     nx, ny = side.get("grid", [0, 0])
     magic, hnx, hny, maxv, off = _read_pgm_header(raw)
     body = raw[off:]
@@ -281,7 +296,7 @@ def verify_built(src, outdir):
 
 
 # --- 自检：含"该红的必须红"（05 纪律：新门必须先真红一次） -----------------------
-def selftest():
+def _selftest(tmp):
     bad = 0
 
     def ck(name, cond, detail):
@@ -290,7 +305,6 @@ def selftest():
         if not cond:
             bad += 1
 
-    tmp = tempfile.mkdtemp(prefix="passability_selftest_")
     src = os.path.join(tmp, "p.yaml")
     out = os.path.join(tmp, "gen")
 
@@ -333,17 +347,29 @@ def selftest():
     ck("S9 同输入两次 build 产物逐字节相同（确定性）",
        sha_of(os.path.join(o1, "passability_mask.pgm")) == sha_of(os.path.join(o2, "passability_mask.pgm")),
        "mask sha 全等")
-    print("PASSABILITY SELFTEST: FAIL=%d ｜ 临时件 %s" % (bad, tmp))
+    print("PASSABILITY SELFTEST: FAIL=%d ｜ 临时件由 TemporaryDirectory 自动清理" % bad)
     return 0 if bad == 0 else 5
 
 
-def main():
+def selftest():
+    with tempfile.TemporaryDirectory(prefix="passability_selftest_") as tmp:
+        return _selftest(tmp)
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser(description="楼梯可通行性静态标注工具（离线，不改门值）")
-    ap.add_argument("cmd", choices=["check", "build", "preview", "diff", "verify-built", "selftest"])
+    ap.add_argument("cmd", nargs="?", choices=["check", "build", "preview", "diff", "verify-built", "selftest"])
+    ap.add_argument("--selftest", action="store_true", help="兼容旧文档的 selftest 短入口")
     ap.add_argument("--src", default=DEF_SRC)
     ap.add_argument("--map", default=DEF_MAP)
     ap.add_argument("--out", default=DEF_OUT)
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
+    if a.selftest:
+        if a.cmd is not None:
+            ap.error("--selftest 不能与子命令同时使用")
+        a.cmd = "selftest"
+    elif a.cmd is None:
+        ap.error("a command is required")
     if a.cmd == "selftest":
         return selftest()
     if a.cmd == "check":
@@ -357,7 +383,7 @@ def main():
         return 0
     if a.cmd == "diff":
         return diff(a.src, a.map, a.out)
-    return verify_built(a.src, a.out)
+    return verify_built(a.src, a.out, a.map)
 
 
 if __name__ == "__main__":
