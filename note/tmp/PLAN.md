@@ -280,4 +280,4 @@
 ### nav_bt 迁移路径与 goal-gate 常驻检查对齐（T-20261226-21）
 
 - `navigation/platform/nav_bt/README.md` 仍有 4 处 global planning `topic_node.py` 与 2 处 Console 入口指向迁移前路径；现全部改为当前仓库相对完整路径，Markdown 本地断链为 0、旧路径引用为 0。
-- README 声明 `subprojects/console/console/check_console.sh` 会运行 `test_goal_gate_policy.py`，但脚本此前只跑 BT 配置检查。现已在 P1 integration 分支接入既有 17 项 goal-gate 测试。容器与宿主均 17/17，`navigation.bt_policy` 统一验证 1/1 PASS，宿主完整 `check_console.sh` 为 `ALL PASS`。复核记录：`note/进度/00_专题/00_T-20261226-21_nav_bt迁移路径与goal-gate检查_2026-12-26/P_T42_独立复核报告.md`。
+- README 声明 `subprojects/console/console/check_console.sh` 会运行 `test_goal_gate_policy.py`，但脚本此前只跑 BT 配置检查。现已在 P1 integration 分支接入既有 17 项 goal-gate 测试。容器与宿主均 17/17，`navigation.bt_policy` 统一验证 1/1 PASS，宿主完整 `check_console.sh` 为 `ALL PASS`。正式 L1 对提交 `e4d659f7bff3ae2be559afa9112b7d61f8bc0244` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_nav_bt_paths_review`，会话 `codex-l1-t42-e4d659f7-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-21_nav_bt迁移路径与goal-gate检查_2026-12-26/P_T42_独立复核报告.md`。
