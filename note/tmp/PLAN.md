@@ -243,5 +243,5 @@
 
 ### 跨子系统 README 本地断链修复（T-20261226-14）
 
-- support、navigation_safety 三份 README、locomotion dynamics 与 gazebo_sim 共六份 README 残留 6 条迁移/层级错误链接；已分别更新到 `src/nav_platform/assembly/surface_resolver.py`、`note/` 正确层级和 `subprojects/locomotion_lab/dynamics/README.md`，未改代码或测试。
-- 六份 README 本地 Markdown 链接扫描均为 0 缺失，目标文件均存在。复核记录：`note/进度/00_专题/00_T-20261226-14_跨子系统README断链_2026-12-26/P_T35_独立复核报告.md`。
+- support、navigation_safety 三份 README、locomotion dynamics 与 gazebo_sim 共六份 README 残留 8 条迁移/层级错误链接；已分别更新到 `src/nav_platform/assembly/surface_resolver.py`、`note/` 正确层级和 `subprojects/locomotion_lab/dynamics/README.md`，未改代码或测试。
+- 六份 README 本地 Markdown 链接扫描均为 0 缺失，目标文件均存在。正式 L1 对提交 `4903926d796e93ef516ac24f1ff76dc307615747` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_cross_links_review`，会话 `codex-l1-t35-4903926d-20261226-01`，确认实际为 8 条链接、6 份 README，并指出初稿数量口径误写为 6，已在本计划和报告更正。完整单文件报告：`note/进度/00_专题/00_T-20261226-14_跨子系统README断链_2026-12-26/P_T35_独立复核报告.md`。
