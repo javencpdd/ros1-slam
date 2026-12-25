@@ -209,3 +209,8 @@
 
 - 8 份活跃 README 中有 10 处 CLI 文件路径与 5 条 boundary 模块命令仍使用迁入 `src/nav_platform/` 之前的路径。已更新到 `src/nav_platform/assembly`、`src/nav_platform/adapters`、`src/nav_platform/contracts` 以及 `nav_platform.adapters.boundary.*` 正式模块路径；未改代码或测试。
 - 路径扫描仅剩 `configs/robot/README.md` 明确声明的机器本机 `robot_real_3d.local.app.yaml` 示例。sim-viz 容器复验 CLI check/validate/registry/io_match 均 rc=0，composer 按文档预期 rc=5；boundary 四模块可导入，三个参数入口 `--help` rc=0。正式 L1 对提交 `c12571f28b76bf06f2fc1db42a2c9f9a2f9bc604` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_cli_paths_review`，会话 `codex-l1-t28-c12571f2-20261226-01`，复跑路径扫描与全部安全 CLI 命令。完整单文件报告：`note/进度/00_专题/00_T-20261226-07_nav-platform-CLI路径修正_2026-12-26/P_T28_独立复核报告.md`。
+
+### nav_platform README 相对链接修复（T-20261226-08）
+
+- 源码迁入 `src/nav_platform/` 后，10 份 README 仍有 43 条 Markdown 相对链接指向旧路径、旧文件名或错误父目录层级。已按当前源码树逐一更新到 `src/nav_platform/...`、`nav_maps/registry.py` 及正确的仓库相对层级，未改代码或测试。
+- 对 `navigation/platform/nav_platform` 下全部 Markdown 扫描：修复前 43 条本地链接缺失，修复后 0 条缺失。复核记录：`note/进度/00_专题/00_T-20261226-08_nav-platform-README相对链接_2026-12-26/P_T29_独立复核报告.md`。

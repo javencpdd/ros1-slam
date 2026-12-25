@@ -1,6 +1,6 @@
 # contracts · 组件、地图、机器人与任务契约
 
-> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:46:47 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录提供 JSON schema、标准库校验器和正反例。校验通过表示输入满足契约，不表示后端已运行或硬件能力已验证。设计依据见[组件契约与组合架构](../../../../note/计划书v9.1/22_架构与接口契约.md)。
 
@@ -16,7 +16,7 @@
 | [map.v3.json](schema/map.v3.json) | 支撑面可携带 RLE `cells` 真实格集，并可带障碍 |
 | [task.v1.json](schema/task.v1.json) | 起终点、支撑面消歧、预算与时限；`check_pair` 校验地图身份/版本/坐标系 |
 | [map_delta.v1.json](schema/map_delta.v1.json) | 基于指定 base_version 的 upsert/remove 操作 |
-| [validate.py](validate.py) / [fixtures](fixtures) | mini JSON-Schema 子集、跨字段语义和正反例；不支持的 schema 写法显式拒绝 |
+| [validate.py](../src/nav_platform/contracts/validate.py) / [fixtures](fixtures) | mini JSON-Schema 子集、跨字段语义和正反例；不支持的 schema 写法显式拒绝 |
 
 ## 地图与任务语义
 

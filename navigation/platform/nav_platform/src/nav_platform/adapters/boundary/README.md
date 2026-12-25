@@ -1,6 +1,6 @@
 # boundary · UDP 命令与遥测适配
 
-> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:46:47 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../../note/进度/README.md)为准。
 
 本目录将 ROS 速度意图变成固定频率 UDP 命令，遥测回传 ROS。它订阅 mux 输出，不发布 `/cmd_vel`，不连接厂商 QNX 实机链；以下端点仅用于本机回环/仿真。
 
@@ -42,7 +42,7 @@ PYTHONPATH=navigation/platform/nav_platform/src python3 -B -m nav_platform.adapt
   --telemetry-target 127.0.0.1:5025 --seconds 5
 ```
 
-Gazebo 端点使用 SetModelState 运动学位姿汇，不证明接触/步态。MuJoCo 端点是策略探测载体，默认速度上限 0.25 m/s；其接口运行不能替代四足步态或真机验收。更多接触执行说明见[dynamics](../../../../../../subprojects/locomotion_lab/dynamics/README.md)。
+Gazebo 端点使用 SetModelState 运动学位姿汇，不证明接触/步态。MuJoCo 端点是策略探测载体，默认速度上限 0.25 m/s；其接口运行不能替代四足步态或真机验收。更多接触执行说明见[dynamics](../../../../../../../subprojects/locomotion_lab/dynamics/README.md)。
 
 ## 记录、汇总与回放
 

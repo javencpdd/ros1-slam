@@ -1,8 +1,8 @@
 # composer · 结构兼容检查与确定性锁
 
-> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:46:47 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
-[composer.py](composer.py) 消费[注册表](../registry/README.md)，提供 `compose(store, ids)`、`compatibility(store, entries)` 与 `lock(store, ids)`。它检查声明之间能否组合，不启动 ROS，也不凭组合通过证明运行能力。
+[composer.py](../src/nav_platform/assembly/composer.py) 消费[注册表](../registry/README.md)，提供 `compose(store, ids)`、`compatibility(store, entries)` 与 `lock(store, ids)`。它检查声明之间能否组合，不启动 ROS，也不凭组合通过证明运行能力。
 
 ## 检查范围
 
@@ -16,7 +16,7 @@
 
 ## 与其他层的关系
 
-消息级输入生产者匹配已在 [adapters/io_match.py](../adapters/io_match.py) 实现；信息损失声明在 [adapters](../adapters/README.md)。composer 返回的 `adapters` 槽仍是空列表，不能据此声称自动选择或执行了适配器。
+消息级输入生产者匹配已在 [adapters/io_match.py](../src/nav_platform/adapters/io_match.py) 实现；信息损失声明在 [adapters](../adapters/README.md)。composer 返回的 `adapters` 槽仍是空列表，不能据此声称自动选择或执行了适配器。
 
 运行预算、条件就绪、健康和停止链由 [orchestrator](../orchestrator/README.md) 实现。v2/v3 manifest 的实例/命名端口、显式连线和 Assembly 由 [framework](../framework/README.md) 管理；本组合器的角色唯一约束不替代 framework 的多实例图规则。
 

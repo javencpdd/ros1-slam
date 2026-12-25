@@ -1,8 +1,8 @@
 # orchestrator · 生命周期、条件就绪与停止链
 
-> 最新更新时间：2026-11-30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:46:47 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
-[orchestrator.py](orchestrator.py) 提供 `TaskState/Task`、`ComponentSpec/ComponentRunner` 和 `Orchestrator`。调用方提交组件、提供 runner，再执行 start、health_check、cancel 或 complete。既有可注入的 SimulatedRunner，也有[真实 ProcessRunner](process_runner.py)，本目录不再仅限模拟运行。
+[session.py](../src/nav_platform/runtime/session.py) 提供 `TaskState/Task`、`ComponentSpec/ComponentRunner` 和 `Orchestrator`。调用方提交组件、提供 runner，再执行 start、health_check、cancel 或 complete。既有可注入的 SimulatedRunner，也有[真实 ProcessRunner](../src/nav_platform/runtime/process_runner.py)，本目录不再仅限模拟运行。
 
 ## 运行语义
 

@@ -1,6 +1,6 @@
 # registry · 组件注册、检索与溯源
 
-> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:46:47 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录消费[契约层](../contracts/README.md)，加载组件 manifest、分离声明与实测证据，并挂载溯源边车。它提供注册和检索；跨组件冲突由 [composer](../composer/README.md) 检查，实际进程由 [framework](../framework/README.md) 装配。
 
@@ -8,11 +8,11 @@
 
 | 入口 | 当前作用 |
 | --- | --- |
-| [registry.py](registry.py) | `Registry.load_dir/load_file`、`get/by_role/by_tag/all`、`evidence_separation`、`load_provenance/unprovenanced` |
+| [registry.py](../src/nav_platform/assembly/registry.py) | `Registry.load_dir/load_file`、`get/by_role/by_tag/all`、`evidence_separation`、`load_provenance/unprovenanced` |
 | [data/manifests](data/manifests) | 已落盘的项目/后端登记；条目证据级别由内容决定，登记不等于已启动 |
 | [data/provenance_core.json](data/provenance_core.json) | 来源、版本、许可、构建入口；原始冲突/TODO 如实保留，不代作许可结论 |
 | [fixtures](fixtures) | 设计样例与坏输入；与 data 中登记分开 |
-| [runtime.py](runtime.py) | HTTP 只读查询和组合检查服务，不启动算法进程 |
+| [registry_service.py](../src/nav_platform/assembly/registry_service.py) | HTTP 只读查询和组合检查服务，不启动算法进程 |
 
 manifest 统一为 v3：io 由契约层从命名 ports 派生，实际运行需要显式 execution 域。注册/compose 不授予硬件运行资格。注册层没有新增第二套组件定义。v2 于 11-17 退役、v1 于 11-18 统一，schema 目录下 manifest 只剩 v3。
 
