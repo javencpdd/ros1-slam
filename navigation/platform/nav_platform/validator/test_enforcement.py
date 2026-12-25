@@ -35,8 +35,10 @@ def tested_robot():
     """把三处能力改为 tested（带 report）——判定可用面。"""
     robot = copy.deepcopy(ROBOT)
     for name in ('max_slope_deg', 'max_step_height_m', 'min_clearance_m'):
-        robot['capability'][name].update(level='tested', report='reports/kin.json')
-    robot['brake'].update(level='tested', report='reports/brake.json')
+        robot['capability'][name].update(
+            level='tested', report='reports/kin.json', composition_use='allowed')
+    robot['brake'].update(
+        level='tested', report='reports/brake.json', composition_use='allowed')
     return robot
 
 
