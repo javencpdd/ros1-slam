@@ -40,7 +40,8 @@ def load(root, name):
     if not os.path.isfile(path):
         return None
     try:
-        return json.load(open(path))
+        with open(path, encoding='utf-8') as stream:
+            return json.load(stream)
     except Exception:
         return None
 
