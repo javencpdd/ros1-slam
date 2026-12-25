@@ -11,6 +11,7 @@ import os
 import shutil
 import sys
 import tempfile
+import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -106,6 +107,26 @@ def test_stale():
             ok("自检未通过" in str(e), "T12 过期条目 init 应抛 PreflightError", str(e))
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+class PitfallPreflightTests(unittest.TestCase):
+    def setUp(self):
+        del FAILS[:]
+        CHECKS[0] = 0
+
+    def _run(self, function):
+        function()
+        self.assertEqual(FAILS, [], "\n".join(FAILS))
+        self.assertGreater(CHECKS[0], 0)
+
+    def test_requirement(self):
+        self._run(test_requirement)
+
+    def test_flow(self):
+        self._run(test_flow)
+
+    def test_stale(self):
+        self._run(test_stale)
 
 
 def main():

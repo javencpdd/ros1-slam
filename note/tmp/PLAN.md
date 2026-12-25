@@ -229,3 +229,9 @@
 
 - `lite3_task_tools` 已重命名为 `task_tools`，README 的三处链接与一处目录文字仍保留旧名。已更新到 `navigation/platform/task_tools/tools/location_record.py`、`scripts/TaskPoint.py` 与 `task_tools/data/`；未改代码或数据。
 - 链接扫描 0 缺失，正文不再含 `lite3_task_tools`。正式 L1 对提交 `76d82ce44e666f159d60b4181354431c4daf9a17` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_waypoints_docs_review`，会话 `codex-l1-t32-76d82ce4-20261226-01`，复跑目标存在性与 0 缺失链接扫描。完整单文件报告：`note/进度/00_专题/00_T-20261226-11_waypoints-README-task-tools路径_2026-12-26/P_T32_独立复核报告.md`。
+
+### 非 unittest 测试文件接入统一发现（T-20261226-12）
+
+- `test_pitfall_preflight.py` 原有 12 条自检用顶层函数和自定义累加器直跑，`dev.py test scripts/agent` 只收集 23 项并漏掉该文件；现增加 `PitfallPreflightTests` 三个发现方法，统一入口变为 26/26 `OK`，直跑仍输出 12 条全绿。
+- `test_replay_jsonl.py` 原有 3 个顶层函数，使 `dev.py test subprojects/visualization/tests` 显示 `Ran 0 tests, OK`；现转换为 `ReplayJsonlTests`，统一入口与 sim-viz 直跑均为 3/3 `OK`。未改生产代码。
+- 新发现同时暴露 `pitfall_preflight.py` 两处裸读与本测试一处裸读告警，留待独立任务。复核记录：`note/进度/00_专题/00_T-20261226-12_非unittest测试入口补齐_2026-12-26/P_T33_独立复核报告.md`。
