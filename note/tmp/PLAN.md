@@ -136,3 +136,10 @@
 - Bridge 任务 `T-20261225-15`，generation 1。逐项复核 lint 的 51 个断链，未删历史事实。两份通行能力地图评审中的 10 条旧源码路径分别绑定其记录的源码基线 `4e5fa50a…` / `480fe26c…`；两份 L1 FAIL 报告的 39 条路径与行号在被审提交 `31a32a5c…` / `ecba0739…` 中逐一存在且行号有效，改成对应 SHA 的 GitHub 固定链接。L1 复核日期、结论和检查读数未改；架构与需求复审页的维护时间更新为 2026-12-25，并注明本次只校正历史源码链接。
 - 架构目录页将 FAR 描述更新为当前仓内仅保留 Support，并把被删除的 FAR graph 指向清理提交前的固定历史版本；删除提交为 `06ad7450`。嵌套 Docker L1 报告的进度入口修正为 `../../README.md`。
 - 验收：`python3 scripts/dev/dev.py lint` 断链 0、空件 0，rc=0；剩余孤儿 100、戳失真 32、同名文件 5 组均为提示项。`python3 scripts/dev/dev.py docs --check` 一致，rc=0；`git diff --check` rc=0。
+
+### 文档时间戳巡检误报修复（T-20261225-16）
+
+- Bridge 任务 `T-20261225-16`，generation 1，作用域为 `scripts/ops/lint_notes.py`、`scripts/ops/test_lint_notes.py` 与本计划。根因是旧规则在整篇文档中搜索 `最新更新时间`，把 Docker L1 报告表格中引用的 README 时间当成本报告自有时间。
+- `lint_notes.py` 只从文档顶部解析更新时间，支持 `最新更新时间`、`文档最新更新时间`、`索引最新更新时间` 和“为”写法，并验证日期边界及日历有效性。普通文档要求标题后紧邻元数据行。10 份保留特殊旧版头部的文档以路径、固定行位和完整前言行 SHA-256 指纹识别，任一前言变动会停止提取，避免引用句扩写后继续命中。
+- 独立 P 复审前六轮发现宽泛及固定前缀前言仍可被扩写成引用。第七轮前新增精确行指纹、单一标题直读规则和负例，覆盖扩写前言、任意路径归档引用、重复 H1，以及维护入口、裁定单、批次台账和旧版归档实文件。定向测试 27 项 `OK`；全仓 954 份 Markdown 中，90 个顶端时间戳全部识别，遗漏 0。
+- 验收回归 `python3 scripts/dev/dev.py test scripts/ops/test_lint_notes.py` 27 项 `OK`；`python3 scripts/dev/dev.py lint` rc=0，断链 0、空件 0、戳失真 32，孤儿 100、跨目录同名组 5 如实保留。`python3 scripts/dev/dev.py docs --check` 一致，`python3 scripts/ops/lint_notes.py --all` rc=0（历史区断链 196、孤儿 152、戳失真 47 仅普查），`git diff --check` 与坑位预检通过。第七轮独立 P 复核 PASS，复核者独立复跑上述检查并确认 90/90 时间戳及误报负例。维护风险已登记：10 份特例文档若身份前导行合法变更，需同步更新行指纹与回归测试，否则时间戳会 fail-closed 地停止读取。
