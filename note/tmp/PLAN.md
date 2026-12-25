@@ -290,4 +290,4 @@
 ### Console ops 测试默认发现接入（T-20261226-24）
 
 - `subprojects/console/console` 的默认 unittest 发现原为 136 项且 `ops_count=0`，`ops` 目录缺少包标记使 world registry/scene 共 8 项运维测试完全漏出默认回归。新增 `subprojects/console/console/ops/__init__.py`，并在 `test_world_scenes.py` 显式把测试目录加入 `sys.path`，保持包上下文下对 `world_registry` 的既有导入方式。
-- 中间取证卡 T-20261226-23 仅授权包标记；实测发现测试导入边界后按契约置为 abandoned，未留下半成品，并转入本卡完成完整修复。默认发现现为 144 项且 `ops_count=8`、ID 全部唯一，容器完整 Console 144/144；显式 ops 目录 8/8。复核记录：`note/进度/00_专题/00_T-20261226-24_console-ops默认发现_2026-12-26/P_T45_独立复核报告.md`。
+- 中间取证卡 T-20261226-23 仅授权包标记；实测发现测试导入边界后按契约置为 abandoned，未留下半成品，并转入本卡完成完整修复。默认发现现为 144 项且 `ops_count=8`、ID 全部唯一，容器完整 Console 144/144；显式 ops 目录 8/8。正式 L1 对提交 `177e89c1c13ccccc753354b49a935b67501398f3` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_console_ops_discovery_review`，会话 `codex-l1-t45-177e89c1-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-24_console-ops默认发现_2026-12-26/P_T45_独立复核报告.md`。
