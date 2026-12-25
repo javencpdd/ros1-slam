@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Negative controls for the local planner node stop/expiry ordering."""
+from pathlib import Path
+import sys
 import unittest
 
-from ros_node import NON_LATCHING, map_from_message, stop_reason, task_arrival
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ros_node import NON_LATCHING, map_from_message, stop_reason, task_arrival  # noqa: E402
 
 import types
 

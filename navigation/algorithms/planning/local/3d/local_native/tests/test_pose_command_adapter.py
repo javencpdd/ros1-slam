@@ -10,8 +10,8 @@ import types
 import unittest
 from unittest import mock
 
-sys.path.insert(0,str(Path(__file__).resolve().parent))
-import ros_node as node
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import ros_node as node  # noqa: E402
 
 
 class Stamp:

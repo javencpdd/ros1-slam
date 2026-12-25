@@ -214,3 +214,8 @@
 
 - 源码迁入 `src/nav_platform/` 后，10 份 README 仍有 43 条 Markdown 相对链接指向旧路径、旧文件名或错误父目录层级。已按当前源码树逐一更新到 `src/nav_platform/...`、`nav_maps/registry.py` 及正确的仓库相对层级，未改代码或测试。
 - 对 `navigation/platform/nav_platform` 下全部 Markdown 扫描：修复前 43 条本地链接缺失，修复后 0 条缺失。正式 L1 对提交 `cc0344d16ead3d906b6ab3a2cc31b2cbac1db90f` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_relative_links_review`，会话 `codex-l1-t29-cc0344d1-20261226-01`，独立扫描 153 条本地链接为 0 缺失并复跑文档门禁。完整单文件报告：`note/进度/00_专题/00_T-20261226-08_nav-platform-README相对链接_2026-12-26/P_T29_独立复核报告.md`。
+
+### local_native README 直接测试入口与相对链接修复（T-20261226-09）
+
+- README 中 `test_ros_node_policy.py` 与 `test_pose_command_adapter.py` 直接入口原先无法导入父目录的 `ros_node`；两测试现加入 `local_native` 包目录，未改生产算法。宿主与 sim-viz 容器分别复跑 17/17 与 53/53 `OK`。
+- 同页 `pose_mux_node.py` 与 `pose_safety.py` 两条迁移后失效链接已修正，README 本地相对链接缺失为 0。已知 `test_execution.py` 三项 `layers()` 错误维持范围外记录。复核记录：`note/进度/00_专题/00_T-20261226-09_local-native测试入口与README路径_2026-12-26/P_T30_独立复核报告.md`。
