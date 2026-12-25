@@ -305,4 +305,4 @@
 
 ### legacy 底图说明同步（T-20261226-27）
 
-- `data/maps/README.md` 仍把 legacy `lite3.yaml` 描述为会导致 `passability` 旧路径 fail-closed；T47 后该说明已失真。现改为说明它仍是离线工具默认底图、历史 YAML 保持不改写，并仅在绝对 `image` 缺失时回退同目录 PGM。复核记录：`note/进度/00_专题/00_T-20261226-27_legacy底图说明_2026-12-26/P_T48_独立复核报告.md`。
+- `data/maps/README.md` 仍把 legacy `lite3.yaml` 描述为会导致 `passability` 旧路径 fail-closed；T47 后该说明已失真。现改为说明它仍是离线工具默认底图、历史 YAML 保持不改写，并仅在绝对 `image` 缺失时回退同目录 PGM。正式 L1 对提交 `8b8bceca45585b53cdba77a79f8931cce7d59730` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_legacy_map_docs_review`，会话 `codex-l1-t48-8b8bceca-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-27_legacy底图说明_2026-12-26/P_T48_独立复核报告.md`。
