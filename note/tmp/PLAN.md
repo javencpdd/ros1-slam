@@ -260,3 +260,8 @@
 
 - R4-04B 将 dynamics 迁至 `subprojects/locomotion_lab/dynamics` 后，两个 regression 测试与两个 runtime/smoke 脚本仍指向旧 `gazebo_sim/dynamics`，导致 2 个导入 error。另 `boundary_endpoint.py` 的 `PLATFORM_SRC` 仍用旧 `parents[5]`。
 - 已更新 4 个 DYNAMICS 路径与 `boundary_endpoint.py` 平台源码定位，未改行为算法。test_a5_v8x1_bridge 8/8、test_boundary_endpoint 4/4；完整 regression 由 146 项恢复为 156 项，仅剩既有的 `test_local_receding_stairs_arrives` `E_MAP_EDGE_Z` 基线失败。正式 L1 对提交 `ef83ee5c85c96cd6f75d3e4e61738cc13e393155` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_dynamics_paths_review`，会话 `codex-l1-t38-ef83ee5c-20261226-01`，复跑两个测试、容器导入与 156 项 regression。完整单文件报告：`note/进度/00_专题/00_T-20261226-17_dynamics迁移路径修正_2026-12-26/P_T38_独立复核报告.md`。
+
+### interfaces README 旧校验入口路径修正（T-20261226-18）
+
+- `navigation/interfaces/README.md` 消费者说明仍引用不存在的 flat `navigation/platform/nav_platform/contracts/validate.py`。已更新到现行薄转发入口 `navigation/platform/nav_platform/src/nav_platform/contracts/validate.py`，未改代码或 schema。
+- 旧路径不存在、新路径存在，README 本地链接缺失为 0。复核记录：`note/进度/00_专题/00_T-20261226-18_interfaces-README旧路径_2026-12-26/P_T39_独立复核报告.md`。
