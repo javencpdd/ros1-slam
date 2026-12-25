@@ -80,7 +80,7 @@ def main():
         header = rospy.Header()
         header.frame_id, header.stamp = 'map', rospy.Time.now()
         global_cloud = pc2.create_cloud_xyz32(header, xyz[::5])
-        base = HERE.parents[2] / '20_localization' / 'hdl_global_localization' / 'config'
+        base = HERE.parents[2] / 'algorithms' / 'localization' / 'hdl_global_localization' / 'config'
         for resolution, name in RESOLUTIONS:
             for config_name in ('general_config.yaml', 'bbs_config.yaml'):
                 values = yaml.safe_load((base / config_name).read_text())

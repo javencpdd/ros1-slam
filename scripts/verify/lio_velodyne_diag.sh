@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Diagnostic only: run Stage A with faster_lio's Velodyne handler on the installed
-# /rslidar_points layout. Production launch/yaml/vendored are not modified; a /tmp
+# /rslidar_points layout. Production launch/yaml/third-party source are not modified; a /tmp
 # launch + smoke copy is generated and its diff is kept.
 set -eu
 SRC_L=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch

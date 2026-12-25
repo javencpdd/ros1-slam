@@ -11,9 +11,13 @@ set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 cd "$ROOT" || exit 5
 TP_NAV="${ROS1_SLAM_THIRD_PARTY_ROOT:-$ROOT/navigation}"
-TP_ROOT="${TP_NAV%/}/vendored"
+TP_DRIVERS="${TP_NAV%/}/robots/drivers"
+TP_LOCALIZATION="${TP_NAV%/}/algorithms/localization"
+TP_PERCEPTION="${TP_NAV%/}/algorithms/perception"
 export ROS1_SLAM_THIRD_PARTY_ROOT="$TP_NAV"
-[ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
+for _tp_domain in "$TP_DRIVERS" "$TP_LOCALIZATION" "$TP_PERCEPTION"; do
+  [ -d "$_tp_domain" ] || { echo "[INVALID] third-party domain missing: $_tp_domain" >&2; exit 9; }
+done
 
 NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }
@@ -25,8 +29,7 @@ EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
 python3 - > "$EDGES" <<'PYEOF'
 import os, re
 pat = re.compile(r'args\s*=\s*"([^"]*)"')
-tp = os.environ["ROS1_SLAM_THIRD_PARTY_ROOT"]
-roots = ("navigation", "subprojects/simulation/ws/src", os.path.join(tp, "vendored"))
+roots = ("navigation", "subprojects/simulation/ws/src")
 for root in roots:
   for dp, dn, fn in os.walk(root):
     if "/build/" in dp or "/devel/" in dp:
@@ -149,17 +152,17 @@ rm -f "$JOUT"
 _BASE="$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256"
 _ok=$(cd "$SCAN_DIR" && LC_ALL=C sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
 set +e
-UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" --baseline "$_BASE" --registry scripts/verify/third_party_unbaselined.tsv 2>&1)
+UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --package elevation_mapping="$TP_PERCEPTION/elevation_mapping" --package message_logger="$TP_PERCEPTION/message_logger" --baseline "$_BASE" --registry scripts/verify/third_party_unbaselined.tsv 2>&1)
 UNREG_RC=$?
 set -e
 if [ "$UNREG_RC" = "0" ]; then
   if [ "$_ok" = "0" ]; then
-    mark 1 "C5 仓内 scan_planner 历史基线 49 件全等且 30_3rd 未入基线包与登记一致（非 OK=$_ok，coverage rc=$UNREG_RC）"
+    mark 1 "C5 仓内 scan_planner 历史基线 49 件全等且 perception 第三方包与登记一致（非 OK=$_ok，coverage rc=$UNREG_RC）"
   else
-    mark 1 "C5 30_3rd 未入基线包与登记一致；仓内 scan_planner 历史基线已漂移（非 OK=$_ok；2026-12-23 上游冻结取消，不作 FAIL）"
+    mark 1 "C5 perception 第三方包与登记一致；仓内 scan_planner 历史基线已漂移（非 OK=$_ok；2026-12-23 上游冻结取消，不作 FAIL）"
   fi
 else
-  mark 0 "C5 30_3rd 未入基线包/登记不过（非 OK=$_ok，coverage rc=$UNREG_RC）"
+  mark 0 "C5 perception 第三方包/登记不过（非 OK=$_ok，coverage rc=$UNREG_RC）"
 fi
 
 rm -f "$EDGES"

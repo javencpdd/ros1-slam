@@ -306,3 +306,13 @@
 ### legacy 底图说明同步（T-20261226-27）
 
 - `data/maps/README.md` 仍把 legacy `lite3.yaml` 描述为会导致 `passability` 旧路径 fail-closed；T47 后该说明已失真。现改为说明它仍是离线工具默认底图、历史 YAML 保持不改写，并仅在绝对 `image` 缺失时回退同目录 PGM。正式 L1 对提交 `8b8bceca45585b53cdba77a79f8931cce7d59730` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_legacy_map_docs_review`，会话 `codex-l1-t48-8b8bceca-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-27_legacy底图说明_2026-12-26/P_T48_独立复核报告.md`。
+
+### 取消 navigation/vendored 分类并按职责域落位第三方源码（T-20261226-28）
+
+- 2026-12-14/23 已取消第三方与上游算法冻结，允许直接适配。`navigation/vendored` 继续作为特殊来源桶，会让修改过的现役源码与普通业务源码长期分层，因此本任务把其中 15 个 ROS 包按职责域落位并删除该目录。
+- 目标映射保持包名和包内字节不变：驱动四包迁 `navigation/robots/drivers/`，定位四包迁 `navigation/algorithms/localization/`，`elevation_mapping`、`message_logger` 与 kindr 族迁 `navigation/algorithms/perception/`。各包保留许可证并在 `PROVENANCE.md` 或新迁移索引记录旧路径、来源与修改痕迹。
+- 同步 `tooling/build/profiles.json` 的 manifest override、Target Workspace 测试、第三方覆盖/pin 工具、现役验证脚本、nav_platform 配置/注册表/冒烟测试以及当前架构与开发指南。历史进度、旧 SHA 快照、旧问题登记和失败证据保持原样，不重写历史。
+- 验证以迁移前 `robot=35`、`x86_sim=48` 包闭包为基线，检查迁移后包名与数量一致、无重复包、旧 `navigation/vendored` 活动引用和物理目录清零、受影响单测与脚本通过，并走正式独立 L1。
+- 已把 15 个 ROS 包整体迁出特殊来源桶：4 个驱动包进入 `navigation/robots/drivers/`，4 个定位包进入 `navigation/algorithms/localization/`，`elevation_mapping`、`message_logger` 与 5 个 kindr 族包进入 `navigation/algorithms/perception/`；`navigation/vendored/` 物理目录已删除。Git 显示 3,520 个包文件为 100% rename，源码字节未改；仅两组已有补丁的 `PROVENANCE.md` 追加了迁移记录，并为 kindr 族补齐来源记录。
+- 迁移核对保持 `robot=35`、`x86_sim=48` 包闭包，所有旧路径清零且无重复包；`livox_ros_driver2` 仍由 manifest override 选择 `package_ROS1.xml`。在清空旧镜像内置 `ROS1_SLAM_EXTERNAL_ROOTS` 的独立临时工作区完成 48 包 `x86_sim` 全量编译，`migration_build_rc=0`。
+- 定向回归：Target Workspace 41/41、第三方覆盖面 6/6、职责域与路径默认 3/3、nav isolation 39/39、nav_platform 531/531；`v_tf_edge_conflict` 7 PASS/0 FAIL，Python/Shell 语法与文档链接通过。`v_fd_h_name_contract` 的 N6 仅因实现提交前工作树未提交而红，提交后由独立 L1 复跑确认；`test_extrinsics_repo` 的 1 条 `lio_relay.launch` 静态边和 `check_gait_contract_template` 的既有 `PLATFORM_ROOT` 路径问题均为迁移前基线，未在本卡修改。

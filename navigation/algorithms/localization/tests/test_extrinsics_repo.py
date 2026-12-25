@@ -93,8 +93,8 @@ class SingleSourceTests(unittest.TestCase):
                 if not path.is_file() or path.suffix not in self.PRODUCTION_SUFFIXES:
                     continue
                 rel = str(path.relative_to(REPO))
-                # T-20261214-06 起 vendored 在仓外（扫描根只在仓内），不再需要按 vendored 豁免。
-                # T-20261215-01 起 faster_lio/super_lio 上游树在仓内；其 config/*.yaml 是上游数据集示例，
+                # 活动第三方源码已按职责域直接位于 navigation 内；faster_lio/super_lio 的
+                # config/*.yaml 是上游数据集示例，本仓运行时不消费（生产只认 robots/*/config/mapping/*）。
                 # 本仓运行时不消费（生产只认 robots/*/config/mapping/*），不属"第二生产来源"。
                 if '/tests/' in rel or rel.startswith(self.UPSTREAM_ALGO_TREES):
                     continue
@@ -126,8 +126,8 @@ class SingleSourceTests(unittest.TestCase):
 
     # 反例 deeprobotics height_map_mini.launch 已于 R4-07I-4 退役删除（坑100）；
     # 本断言口径＝无任何反向边。
-    # vendored 已迁仓外（T-20261214-06）：扫描根只在仓内，上游已知边不再在扫描面；
-    # 白名单留空，阳性对照改用合成件（见 test_scan_catches_the_known_exception）。
+    # 活动第三方源码直接位于 navigation 内，扫描面覆盖全部现役树；
+    # 当前无既有例外，阳性对照使用合成件（见 test_scan_catches_the_known_exception）。
     ALLOWED_EDGE_FILES = set()
     # 节点自身保留旧参数名是为了拒绝它，不是使用它。
     ALLOWED_LEGACY_FILES = {

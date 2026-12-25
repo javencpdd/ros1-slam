@@ -22,9 +22,13 @@
 set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 TP_NAV="${ROS1_SLAM_THIRD_PARTY_ROOT:-$ROOT/navigation}"
-TP_ROOT="${TP_NAV%/}/vendored"
+TP_DRIVERS="${TP_NAV%/}/robots/drivers"
+TP_LOCALIZATION="${TP_NAV%/}/algorithms/localization"
+TP_PERCEPTION="${TP_NAV%/}/algorithms/perception"
 export ROS1_SLAM_THIRD_PARTY_ROOT="$TP_NAV"
-[ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
+for _tp_domain in "$TP_DRIVERS" "$TP_LOCALIZATION" "$TP_PERCEPTION"; do
+  [ -d "$_tp_domain" ] || { echo "[INVALID] third-party domain missing: $_tp_domain" >&2; exit 9; }
+done
 
 SELF=$(readlink -f "$0")
 DOC=$ROOT/note/进度/v7/S3/仿真测试台/证据/log/matrix_w3/spike3d_elevation_costmap_design.md

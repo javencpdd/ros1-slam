@@ -11,9 +11,13 @@ set -u
 # ★R606／批258 核出、批259 落裁★＝原 ROOT 写死容器面路径，宿主面恒不可达；按 L1 问三裁甲改成 git 派生＋缺根即退（与 D7 件第 45 行同形）。
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 TP_NAV="${ROS1_SLAM_THIRD_PARTY_ROOT:-$ROOT/navigation}"
-TP_ROOT="${TP_NAV%/}/vendored"
+TP_DRIVERS="${TP_NAV%/}/robots/drivers"
+TP_LOCALIZATION="${TP_NAV%/}/algorithms/localization"
+TP_PERCEPTION="${TP_NAV%/}/algorithms/perception"
 export ROS1_SLAM_THIRD_PARTY_ROOT="$TP_NAV"
-[ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
+for _tp_domain in "$TP_DRIVERS" "$TP_LOCALIZATION" "$TP_PERCEPTION"; do
+  [ -d "$_tp_domain" ] || { echo "[INVALID] third-party domain missing: $_tp_domain" >&2; exit 9; }
+done
 
 PKG=$(rospack find scan_planner)
 BASE_DIR=$ROOT/note/进度/v7/S1/SCAN集成/证据
@@ -65,7 +69,9 @@ else
 fi
 # 2026-12-14：原「文件数=49」拿树大小冒充基线覆盖面（树早已 146 件，恒红）。
 # 改为与 v_fd_h N6 同口径：未入基线包必须与登记表一致（多登记也红）。
-UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" \
+UNREG_RES=$(python3 scripts/verify/third_party_coverage.py \
+  --package elevation_mapping="$TP_PERCEPTION/elevation_mapping" \
+  --package message_logger="$TP_PERCEPTION/message_logger" \
   --baseline "$BASE_DIR/scan_src_baseline_49.sha256" \
   --registry scripts/verify/third_party_unbaselined.tsv 2>&1); URC=$?
 echo "$UNREG_RES" | grep -q "多登记=无"; UOK=$?

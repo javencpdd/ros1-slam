@@ -67,7 +67,7 @@ docker buildx build -f docker/Dockerfile -t ros1-slam:noetic-sim \
   --build-arg PROFILE=sim --build-arg WITH_RVIZ=1 .
 ```
 
-`PROFILE` 默认 `sim`，`dev` 与它使用同一仿真依赖。活动第三方 ROS 包跟踪在仓内 `navigation/vendored/`，由 `COPY navigation` 一并进入镜像，构建不需要额外 third-party context。`core` 或未知值在首次 apt/SDK 工作前拒绝，不能用不含 Gazebo 的镜像去构建 x86 仿真目标。Lite3 真机使用原生 Noetic 与 `target_workspace.py --target robot`，M20 尚未实现真实适配；本 Docker 入口不承担机器人部署或训练器能力验收。
+`PROFILE` 默认 `sim`，`dev` 与它使用同一仿真依赖。活动第三方 ROS 包按职责域跟踪在 `navigation/algorithms/` 与 `navigation/robots/`，由 `COPY navigation` 一并进入镜像，构建不需要额外 third-party context。旧镜像曾内置 `ROS1_SLAM_EXTERNAL_ROOTS=/opt/ros1-slam/thirdparty/navigation`，升级到 2026-12-26 目录布局后必须重建并重建容器，或临时以空值覆盖该环境变量，否则会把旧外部树与新职责域树识别成重复包。`core` 或未知值在首次 apt/SDK 工作前拒绝，不能用不含 Gazebo 的镜像去构建 x86 仿真目标。Lite3 真机使用原生 Noetic 与 `target_workspace.py --target robot`，M20 尚未实现真实适配；本 Docker 入口不承担机器人部署或训练器能力验收。
 
 ## 三、启动、环境和日志
 

@@ -171,9 +171,13 @@ sec_scan() {
 
 sec_gate() {
 TP_NAV="${ROS1_SLAM_THIRD_PARTY_ROOT:-$ROOT/navigation}"
-TP_ROOT="${TP_NAV%/}/vendored"
+TP_DRIVERS="${TP_NAV%/}/robots/drivers"
+TP_LOCALIZATION="${TP_NAV%/}/algorithms/localization"
+TP_PERCEPTION="${TP_NAV%/}/algorithms/perception"
 export ROS1_SLAM_THIRD_PARTY_ROOT="$TP_NAV"
-[ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
+for _tp_domain in "$TP_DRIVERS" "$TP_LOCALIZATION" "$TP_PERCEPTION"; do
+  [ -d "$_tp_domain" ] || { echo "[INVALID] third-party domain missing: $_tp_domain" >&2; exit 9; }
+done
 
   log "===== 5) 共同门禁＋基线双条件＋样张＋退净 $(now) ====="
   bash "$ROOT/scripts/verify/v3_isolation.sh" > "$OUT/gate.log" 2>&1; log "  门禁 EXIT=$?"; tail -2 "$OUT/gate.log" | sed 's/^/    /'

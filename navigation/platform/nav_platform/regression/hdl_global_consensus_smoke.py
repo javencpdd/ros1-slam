@@ -78,7 +78,7 @@ def main():
         global_cloud = pc2.create_cloud_xyz32(header, xyz[::5])
         scan = list(pc2.read_points(cloud, field_names=('x', 'y', 'z'), skip_nans=True))
         query_cloud = pc2.create_cloud_xyz32(cloud.header, scan)
-        base = HERE.parents[2] / '20_localization' / 'hdl_global_localization' / 'config'
+        base = HERE.parents[2] / 'algorithms' / 'localization' / 'hdl_global_localization' / 'config'
         samples = []
         per_node = []
         for resolution, name in RESOLUTIONS:

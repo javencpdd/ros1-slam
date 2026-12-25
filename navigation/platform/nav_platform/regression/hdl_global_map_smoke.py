@@ -45,7 +45,7 @@ def main():
     try:
         time.sleep(3)
         rospy.init_node('hdl_global_map_smoke', anonymous=True, disable_signals=True)
-        base = HERE.parents[2] / '20_localization' / 'hdl_global_localization' / 'config'
+        base = HERE.parents[2] / 'algorithms' / 'localization' / 'hdl_global_localization' / 'config'
         for name in ('general_config.yaml', 'bbs_config.yaml'):
             values = yaml.safe_load((base / name).read_text())
             for key, value in values.items():

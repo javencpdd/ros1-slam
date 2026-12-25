@@ -9,3 +9,4 @@
 - 数据：`data/map.pcd` 为相对符号链接，实物 `data/maps/hdl_localization_map.pcd`（R4-07I-2 迁出）。
 - 既有缺口（登记，不改）：本包上游无 `install()` 规则，nodelet/launch/data 不进入安装态；当前运行签名沿用源码/devel 路径。
 - 迁移：R4-07I-2 自 `ws/src/20_localization/hdl_localization` 迁入。
+- 2026-12-26：随活动第三方源码去特殊分类迁入 `navigation/algorithms/localization/hdl_localization`；源码字节未改。

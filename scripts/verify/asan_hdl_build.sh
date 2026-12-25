@@ -15,9 +15,10 @@
 #   2) devel/lib/libhdl_localization_nodelet.so 的 sha256 前后不变
 set -euo pipefail
 
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WS=${WS:-/opt/ros1-slam/ws}
-B="$WS/build/20_localization/hdl_localization/CMakeFiles/hdl_localization_nodelet.dir"
-SRC="$WS/src/20_localization/hdl_localization"
+B="$WS/build/hdl_localization/CMakeFiles/hdl_localization_nodelet.dir"
+SRC="$ROOT/navigation/algorithms/localization/hdl_localization"
 # MODE=asan：-O1 -g -fsanitize=address，产物 devel/.asan/
 # MODE=dbg ：-O1 -g 不带 sanitizer，产物 devel/.dbg/
 #   dbg 是主线：把 libasan 预加载进「未用 ASAN 编译」的 nodelet manager 会让它单线程自旋、

@@ -127,7 +127,7 @@ RUN set -eu; \
 # libyaml-cpp-dev   : faster_lio find_package(yaml-cpp REQUIRED)
 # libtbb-dev        : faster_lio 并行稀疏体素（ivox）需要 TBB
 # libapr1-dev       : livox_ros_driver2 pkg_check_modules(APR apr-1)
-# libpcap-dev       : 00_drivers/lslidar_driver 的 include/lslidar_driver/input.h 要 pcap.h
+# libpcap-dev       : navigation/robots/drivers/lslidar_driver 的 include/lslidar_driver/input.h 要 pcap.h
 #                     （2026-10-17 实测：漏了它，编译推进到 lslidar_driver 才报出来）
 # libnlopt-dev      : 仓内 scan_planner 的 bspline_opt 需要 NLopt
 # libboost-all-dev  : livox_ros_driver2 find_package(Boost COMPONENTS system thread chrono)

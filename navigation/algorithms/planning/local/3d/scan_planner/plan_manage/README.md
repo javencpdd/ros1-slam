@@ -10,9 +10,9 @@
 
 - 上游项目：SCAN-Planner <https://github.com/wuyi2121/SCAN-Planner>
 - 本仓上游核心：`navigation/algorithms/planning/local/3d/scan_planner/`（T-20261217-05 自
-  `external://third_party/navigation/vendored/30_3rd/` 整体内迁；各包 `PROVENANCE.md` 登记）的
+  `navigation/algorithms/planning/local/3d/scan_planner/` 整体内迁；各包 `PROVENANCE.md` 登记）的
   `plan_manage`（ROS 包名 `scan_planner`，`version 0.0.0`）、`plan_env`、`bspline_opt`、
-  `path_searching`、`traj_utils`；仓外 `30_3rd/` 仅剩可选依赖 `elevation_mapping`、`message_logger`。
+  `path_searching`、`traj_utils`；其余第三方依赖按职责位于 `algorithms/perception/`。
 - 上游源码允许为适配项目直接修改（冻结已取消）；改动在 `PROVENANCE.md` 最小登记，本包承载项目侧 launch、参数、桥接与验证入口。
 
 | 入口 | 实际职责 |

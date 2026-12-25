@@ -1,9 +1,9 @@
-﻿# 未纳入第三方完整性基线的顶层包（每行 目录<TAB>入库提交<TAB>日期<TAB>定性）
+# 未纳入第三方完整性基线的顶层包（每行 目录<TAB>入库提交<TAB>日期<TAB>定性）
 #
 # 为什么要这张表：`note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256` 是
 # 2026-10-08 建 SCAN 五包时留的逐字节基线，只覆盖 bspline_opt／plan_env／path_searching／
 # plan_manage／traj_utils 共 49 件（2026-12-17 T-20261217-05 起五包已内迁
-# navigation/algorithms/planning/local/3d/scan_planner/，基线在仓内校验；仓外 30_3rd 仅余下表两项）。
+# navigation/algorithms/planning/local/3d/scan_planner/，基线在仓内校验；下表两项现位于 perception 职责域）。
 # 之后整包接入的第三方件不在其内。
 #
 # ★登记≠免检★：本表只回答"这个包为什么没有基线、从哪里来"，不提供任何哈希背书。

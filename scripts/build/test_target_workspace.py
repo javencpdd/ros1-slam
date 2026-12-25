@@ -50,7 +50,7 @@ class TargetWorkspaceTests(unittest.TestCase):
         return runner
 
     def _external_isomorphic_package(self, root, name="fake_pkg"):
-        directory = root / "navigation" / "vendored" / name
+        directory = root / "navigation" / "robots" / "drivers" / name
         directory.mkdir(parents=True)
         body = ('<package format="3"><name>%s</name><version>0.1.0</version></package>' % name)
         (directory / "package.xml").write_text(body)
@@ -61,7 +61,7 @@ class TargetWorkspaceTests(unittest.TestCase):
         external = self.root / "thirdparty"
         navigation = self._external_isomorphic_package(external)
         self.config["manifest_overrides"] = {
-            "navigation/vendored/fake_pkg": "package_ROS1.xml"}
+            "navigation/robots/drivers/fake_pkg": "package_ROS1.xml"}
         self.config["external_roots"] = [str(navigation)]
         self.config["targets"]["robot"]["roots"] = ["fake_pkg"]
         result = self.plan(navigation_source=self.root / "navigation")
@@ -77,15 +77,15 @@ class TargetWorkspaceTests(unittest.TestCase):
         self.assertIn(str(alt_navigation.resolve()), result["extra_sources"])
         self.assertNotIn("/nonexistent/profile/root", result["extra_sources"])
 
-    def test_vendored_package_is_discovered_from_navigation_without_external_root(self):
+    def test_localization_package_is_discovered_from_navigation_without_external_root(self):
         navigation = self.root / "navigation"
-        package = navigation / "vendored" / "20_localization" / "fake_pkg"
+        package = navigation / "algorithms" / "localization" / "fake_pkg"
         package.mkdir(parents=True)
         body = '<package format="3"><name>fake_pkg</name><version>0.1.0</version></package>'
         (package / "package.xml").write_text(body)
         (package / "package_ROS1.xml").write_text(body)
         self.config["manifest_overrides"] = {
-            "navigation/vendored/20_localization/fake_pkg": "package_ROS1.xml"}
+            "navigation/algorithms/localization/fake_pkg": "package_ROS1.xml"}
         self.config["targets"]["robot"]["roots"] = ["app", "fake_pkg"]
         result = self.plan(navigation_source=navigation)
         entry = next(item for item in result["packages"] if item["name"] == "fake_pkg")

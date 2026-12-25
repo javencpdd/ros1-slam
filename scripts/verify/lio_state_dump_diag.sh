@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 卡 B 诊断：Stage A 同场景启用 faster_lio 只读状态 dump。
-# 生产 launch/yaml/vendored 不改；/tmp launch + smoke 副本，diff 与 sha 入证据。
+# 生产 launch/yaml/third-party source 不改；/tmp launch + smoke 副本，diff 与 sha 入证据。
 set -eu
 SRC_L=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch
 SRC_S=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh

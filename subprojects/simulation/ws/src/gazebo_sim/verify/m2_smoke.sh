@@ -693,7 +693,7 @@ PYEOF
   wait_topic /rslidar_points 480 || { echo "FAIL C: /rslidar_points 未出（relocalization 段，已挂常驻订阅）"; return 1; }
   timeout 60 rostopic echo -n 1 /hdl_odom >/dev/null 2>&1 || true
   # ★GMS 地图参数必须按**实际命名空间**取★（2026-11-27 真人指出并已核实）：
-  # 正式件 `ws/src/20_localization/localization/launch/hdl_localization.launch:77-79`
+  # 正式件 `navigation/algorithms/localization/localization/launch/hdl_localization.launch:77-79`
   # 的节点名是 `globalmap_server_nodelet`，其 `<param name="globalmap_pcd">` 落在**节点私有命名空间**
   # ⇒ 键是 `/globalmap_server_nodelet/globalmap_pcd`。本 launch 下**不存在** `/gms/globalmap_pcd`
   # （`/gms/*` 只出现在 asan_hdl_repro.sh 里，且那份 nodelet 读 private_nh，根本绑不上）。

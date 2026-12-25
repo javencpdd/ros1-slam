@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
-"""第三方完整性基线的**覆盖面**审计：哪些顶层包没进基线、登记件是否与其一一对应。
+"""第三方完整性基线的**覆盖面**审计：哪些包未进历史基线、登记件是否与其一一对应。
 
-为什么要单独一件：原判据把「30_3rd 全部文件数 = 49」当成完整性条件，那是拿树大小冒充
-覆盖面。基线只覆盖 2026-10-08 的 SCAN 五包 49 件；之后整包接入 elevation_mapping 与
-message_logger（0fb03fa9），树长到 139 件，该条件恒红且不构成任何完整性结论。
-2026-12-17（T-20261217-05）SCAN 五包已内迁 navigation/algorithms/planning/local/3d/scan_planner/
-并在仓内校验 49 件历史基线；当前 `navigation/vendored/30_3rd` 保留 elevation_mapping 与 message_logger。
-
-本件的判据只有一条：**未纳入基线的顶层包集合 == 登记件里的集合**（双向，多登记也算错）。
-完整性（基线 49 件逐字节全等）仍由调用方用 sha256sum -c 单独判，不经本件。
+历史判据曾把一组树的文件总数当完整条件，但该数会随新增可选包变化。现在只核对
+未纳入历史基线的包集合是否与登记表双向一致；兼容共同父目录扫描，也可显式传多个
+NAME=PATH 包路径。
 
 用法：
-  third_party_coverage.py --tree navigation/vendored/30_3rd \\
-      --baseline note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256 \\
+  third_party_coverage.py \
+      --package elevation_mapping=navigation/algorithms/perception/elevation_mapping \
+      --package message_logger=navigation/algorithms/perception/message_logger \
+      --baseline note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256 \
       --registry scripts/verify/third_party_unbaselined.tsv
   rc=0 对表一致；rc=5 不一致；rc=9 前置缺失
 """
@@ -24,7 +21,7 @@ HEADER_FIRST = '目录'
 
 
 def covered_dirs(baseline_path):
-    """基线里出现的顶层目录集合（sha256 文件第 2 列相对 SCAN 包组根；与 30_3rd 顶层包名同集合）。"""
+    """基线里出现的顶层目录集合（sha256 文件第 2 列相对 SCAN 包组根；与当时包组顶层包名同集合）。"""
     out = set()
     with open(baseline_path, encoding='utf-8-sig', errors='ignore') as fh:
         for line in fh:
@@ -36,6 +33,13 @@ def covered_dirs(baseline_path):
 
 def present_dirs(tree):
     return {d for d in os.listdir(tree) if os.path.isdir(os.path.join(tree, d))}
+
+
+def present_packages(packages):
+    missing = sorted(name for name, path in packages.items() if not os.path.isdir(path))
+    if missing:
+        raise FileNotFoundError(packages[missing[0]])
+    return set(packages)
 
 
 def registered_dirs(registry_path):
@@ -55,14 +59,14 @@ def registered_dirs(registry_path):
     return out
 
 
-def audit(tree, baseline, registry):
+def audit(tree, baseline, registry, packages=None):
     """返回 (ok, 明细 dict)。ok 只在"双向相等"时为真。"""
-    if not os.path.isdir(tree):
+    if packages is None and not os.path.isdir(tree):
         raise FileNotFoundError(tree)
     if not os.path.isfile(baseline):
         raise FileNotFoundError(baseline)
     covered = covered_dirs(baseline)
-    present = present_dirs(tree)
+    present = present_dirs(tree) if packages is None else present_packages(packages)
     unreg = sorted(present - covered)
     registered = registered_dirs(registry)
     extra = sorted(registered - set(unreg))
@@ -73,13 +77,25 @@ def audit(tree, baseline, registry):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tree', required=True)
+    source = ap.add_mutually_exclusive_group(required=True)
+    source.add_argument('--tree', help='包含未入基线包的共同父目录')
+    source.add_argument('--package', action='append', default=[], metavar='NAME=PATH',
+                        help='显式登记一个包名和路径，可重复')
     ap.add_argument('--baseline', required=True)
     ap.add_argument('--registry', required=True)
     ap.add_argument('--quiet', action='store_true')
     a = ap.parse_args()
+    packages = None
+    if a.package:
+        packages = {}
+        for item in a.package:
+            name, sep, path = item.partition('=')
+            if not sep or not name or not path:
+                print('BAD  --package 需要 NAME=PATH：%s' % item)
+                return 2
+            packages[name] = path
     try:
-        ok, d = audit(a.tree, a.baseline, a.registry)
+        ok, d = audit(a.tree, a.baseline, a.registry, packages=packages)
     except FileNotFoundError as exc:
         print('前置缺失：%s' % exc)
         return 9

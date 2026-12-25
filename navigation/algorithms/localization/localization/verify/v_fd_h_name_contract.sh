@@ -11,12 +11,16 @@ set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 cd "$ROOT" || exit 9
 TP_NAV="${ROS1_SLAM_THIRD_PARTY_ROOT:-$ROOT/navigation}"
-TP_ROOT="${TP_NAV%/}/vendored"
+TP_DRIVERS="${TP_NAV%/}/robots/drivers"
+TP_LOCALIZATION="${TP_NAV%/}/algorithms/localization"
+TP_PERCEPTION="${TP_NAV%/}/algorithms/perception"
 export ROS1_SLAM_THIRD_PARTY_ROOT="$TP_NAV"
-[ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
+for _tp_domain in "$TP_DRIVERS" "$TP_LOCALIZATION" "$TP_PERCEPTION"; do
+  [ -d "$_tp_domain" ] || { echo "[INVALID] third-party domain missing: $_tp_domain" >&2; exit 9; }
+done
 
 HDL=navigation/algorithms/localization/localization/launch/hdl_localization.launch
-NODE="$TP_ROOT/20_localization/hdl_localization/apps/hdl_localization_nodelet.cpp"
+NODE="$TP_LOCALIZATION/hdl_localization/apps/hdl_localization_nodelet.cpp"
 MH=subprojects/simulation/ws/src/gazebo_sim/launch/m2_hdl.launch
 SM=subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh
 BASE=note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256
@@ -62,43 +66,44 @@ ABS=$(awk '/name="hdl_localization_nodelet"/{p=1} p{print} p&&/<\/node>/{exit}' 
 
 # N6 第三方零越界：①git 面上主仓 scan_planner 与仓外归档各第三方树零改动 ②SCAN 仓内 scan_planner 基线内容全等 ③未入基线的顶层包必须登记
 #
-# ★2026-11-24 改（原判据＝「30_3rd 全部文件数 = 49」）★：那是拿**树大小**冒充**基线覆盖面**。
+# ★2026-11-24 改（原判据＝「旧包组全部文件数 = 49」）★：那是拿**树大小**冒充**基线覆盖面**。
 #   基线 `scan_src_baseline_49.sha256` 是 2026-10-08 建 SCAN 五包时留的，只覆盖 49 件；
 #   2026-11-21（0fb03fa9）整包接入 elevation_mapping 与 message_logger 后树长到 139 件，
 #   该条件恒红，而它并不构成任何完整性结论。现在：
 #     ① 完整性判据**不变**：基线 49 件逐字节全等（NB=49），基线文件一个字不改；
 #     ② 新增"未纳入基线的顶层包"与登记件对表——新包不进基线就必须登记出处，否则红。
 #   这样新第三方件仍然拦得住，只是拦在"有没有登记"而不是"文件数等不等于 49"。
-GITDIRS="$SCAN_DIR"
-CHG=$(git status --porcelain -- $GITDIRS 2>/dev/null | wc -l)
-# 仓外归档是独立 git 仓：直接在主仓里对它跑 git status 会 rc=128 被 2>/dev/null 吞掉而恒报 0；
-# 必须用 git -C 进它自己的仓看这五棵第三方树是否干净（T-20261217-05 同步 SCAN 内迁时修正）。
-ARCHIVE_TOP=$(git -C "$TP_ROOT" rev-parse --show-toplevel 2>/dev/null) || ARCHIVE_TOP=""
-if [ -n "$ARCHIVE_TOP" ]; then
-  CHG_EXT=$(git -C "$ARCHIVE_TOP" status --porcelain -- \
-    "$TP_ROOT/20_localization/hdl_localization" \
-    "$TP_ROOT/20_localization/hdl_global_localization" \
-    "$TP_ROOT/20_localization/fast_gicp" \
-    "$TP_ROOT/20_localization/ndt_omp" \
-    "$TP_ROOT/30_3rd" \
-    "$TP_ROOT/10_slam/faster_lio" 2>/dev/null | wc -l)
-  CHG_EXT_RC=0
-else
-  CHG_EXT="NA"; CHG_EXT_RC=1
-fi
+THIRD_PARTY_DIRS=(
+  "$TP_DRIVERS/livox_ros_driver2"
+  "$TP_DRIVERS/lslidar_driver"
+  "$TP_DRIVERS/lslidar_msgs"
+  "$TP_DRIVERS/message_transformer"
+  "$TP_LOCALIZATION/fast_gicp"
+  "$TP_LOCALIZATION/hdl_global_localization"
+  "$TP_LOCALIZATION/hdl_localization"
+  "$TP_LOCALIZATION/ndt_omp"
+  "$TP_PERCEPTION/elevation_mapping"
+  "$TP_PERCEPTION/message_logger"
+  "$TP_PERCEPTION/libraries/kindr"
+  "$TP_PERCEPTION/libraries/kindr_ros"
+)
+GITDIRS=("$SCAN_DIR" "${THIRD_PARTY_DIRS[@]}")
+CHG=$(git status --porcelain -- "${GITDIRS[@]}" 2>/dev/null | wc -l)
 NB=$( ( cd "$SCAN_DIR" && LC_ALL=C sha256sum -c "$ROOT/$BASE" 2>/dev/null | grep -c ': OK$' ) )
 UNREG=scripts/verify/third_party_unbaselined.tsv
 set +e
-UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" \
+UNREG_RES=$(python3 scripts/verify/third_party_coverage.py \
+              --package elevation_mapping="$TP_PERCEPTION/elevation_mapping" \
+              --package message_logger="$TP_PERCEPTION/message_logger" \
               --baseline "$BASE" --registry "$UNREG" 2>&1)
 UNREG_RC=$?
 set -e
 UNREG_LINE=$(printf '%s' "$UNREG_RES" | head -1)
 UNREG_OK=$(printf '%s' "$UNREG_RES" | tail -1)
-if [ "$CHG_EXT" = "0" ] && [ "$CHG_EXT_RC" = "0" ] && [ "$UNREG_RC" = "0" ]; then
-  mark 0 "N6 仓外归档未越界、未入基线包与登记件一致；主仓 scan_planner 改动=$CHG、历史基线可验=$NB/49（2026-12-23 上游冻结取消，主仓/基线漂移不作 FAIL）（$UNREG_LINE）"
+if [ "$CHG" = "0" ] && [ "$UNREG_RC" = "0" ]; then
+  mark 0 "N6 现役第三方树与 scan_planner 工作树干净、未入基线包与登记件一致；历史基线可验=$NB/49（2026-12-23 上游冻结取消，基线漂移不作 FAIL）（$UNREG_LINE）"
 else
-  mark 1 "N6 越界或基线不符（主仓改动=$CHG、归档改动=$CHG_EXT/rc=$CHG_EXT_RC、可验=$NB/49、未入基线对表 rc=$UNREG_RC｜$UNREG_LINE）"
+  mark 1 "N6 现役第三方树有未提交改动或基线与登记不符（受影响树改动=$CHG、可验=$NB/49、未入基线对表 rc=$UNREG_RC｜$UNREG_LINE）"
 fi
 
 # N7 帧名走 param 不受话题名影响（FD-G 双父那族坑的边界条件，钉住它别和名字混改）
