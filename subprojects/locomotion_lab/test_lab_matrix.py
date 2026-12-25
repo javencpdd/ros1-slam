@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -12,7 +13,7 @@ import lab_matrix  # noqa: E402
 
 
 def sha(path):
-    return hashlib.sha256(open(path, 'rb').read()).hexdigest()
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 class LabMatrixTest(unittest.TestCase):
@@ -34,8 +35,8 @@ class LabMatrixTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             xml = os.path.join(tmp, 'Lite3.xml')
             policy = os.path.join(tmp, 'walk.onnx')
-            open(xml, 'wb').write(b'<mujoco/>')
-            open(policy, 'wb').write(b'onnx-fixture')
+            Path(xml).write_bytes(b'<mujoco/>')
+            Path(policy).write_bytes(b'onnx-fixture')
             assets = {'dreamwaq270': {'xml': xml, 'xml_sha256': sha(xml),
                                       'policy': policy, 'policy_sha256': sha(policy)}}
             report = lab_matrix.ledger(assets)
