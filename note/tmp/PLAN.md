@@ -183,4 +183,4 @@
 ### SCAN 桥 6000 格测试输入刷新时序（T-20261226-02）
 
 - 基线单用例 `test_6000_cells_100_heartbeats_do_not_rescan_route_or_bspline` 报 `E_LOCAL_LOCALIZATION`，traversability 目录 132 项仅此 1 项失败。探针测得 6000 格快照、地图、路线与 live 初始化累计约 1.03 s，超过既有 `input_max_age_s=1.0`，live 回调按设计锁存陈旧输入。
-- 仅在可能耗时的 `_send_live_protocol()` 前增加一次 `_fresh_inputs(ros)`；未改 `input_max_age_s`、`scan_local_bridge.py` 或任何断言。单用例 `OK`，目录 132/132 `OK`，缓存计数仍为 `evaluate_calls=0 route_live_calls=0 view_path_calls=0`。复核记录：`note/进度/00_专题/00_T-20261226-02_scan桥6000格测试输入刷新_2026-12-26/P_T23_独立复核报告.md`。
+- 仅在可能耗时的 `_send_live_protocol()` 前增加一次 `_fresh_inputs(ros)`；未改 `input_max_age_s`、`scan_local_bridge.py` 或任何断言。单用例 `OK`，目录 132/132 `OK`，缓存计数仍为 `evaluate_calls=0 route_live_calls=0 view_path_calls=0`。正式 L1 对提交 `47178e01009cec74326ee4ed5eee660bd67023a6` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_scan_bridge_review`，会话 `codex-l1-t23-47178e01-20261226-01`，实际复跑 1/1 与 132/132 并核对三项缓存计数为零。L1 记录了墙钟 1 秒敏感性残余风险；完整单文件报告：`note/进度/00_专题/00_T-20261226-02_scan桥6000格测试输入刷新_2026-12-26/P_T23_独立复核报告.md`。
