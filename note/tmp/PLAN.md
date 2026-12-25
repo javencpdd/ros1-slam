@@ -188,4 +188,4 @@
 ### 项目标准自检覆盖总数同步（T-20261226-03）
 
 - 基线 `v_project_standards.py --selftest` 77 项中 1 项失败，期望总数仍为 25，而现行标准目录已因 `ws/README.md` 清退变为 24（12 skill + 5 entry + 2 reference + 2 scoped_rules + 3 个单例）。
-- 仅将 `test_project_standards.py` 的期望总数更新为 24 并增加 `entry=5` 断言；未改检查器或标准配置。自检 77/77 `OK`，实际 `--json` 扫描 rc=0 且覆盖 24 项。复核记录：`note/进度/00_专题/00_T-20261226-03_项目标准自检覆盖总数_2026-12-26/P_T24_独立复核报告.md`。
+- 仅将 `test_project_standards.py` 的期望总数更新为 24 并增加 `entry=5` 断言；未改检查器或标准配置。自检 77/77 `OK`，实际 `--json` 扫描 rc=0 且覆盖 24 项。正式 L1 对提交 `2db7b4aea79bac88e429849197f8920dcf31e935` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_project_standards_review`，会话 `codex-l1-t24-2db7b4ae-20261226-01`，实际复跑 77 项与 24 项覆盖核对。完整单文件报告：`note/进度/00_专题/00_T-20261226-03_项目标准自检覆盖总数_2026-12-26/P_T24_独立复核报告.md`。
