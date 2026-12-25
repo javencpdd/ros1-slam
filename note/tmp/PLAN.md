@@ -228,4 +228,4 @@
 ### data/waypoints README 的 task_tools 迁移路径修正（T-20261226-11）
 
 - `lite3_task_tools` 已重命名为 `task_tools`，README 的三处链接与一处目录文字仍保留旧名。已更新到 `navigation/platform/task_tools/tools/location_record.py`、`scripts/TaskPoint.py` 与 `task_tools/data/`；未改代码或数据。
-- 链接扫描 0 缺失，正文不再含 `lite3_task_tools`。复核记录：`note/进度/00_专题/00_T-20261226-11_waypoints-README-task-tools路径_2026-12-26/P_T32_独立复核报告.md`。
+- 链接扫描 0 缺失，正文不再含 `lite3_task_tools`。正式 L1 对提交 `76d82ce44e666f159d60b4181354431c4daf9a17` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_waypoints_docs_review`，会话 `codex-l1-t32-76d82ce4-20261226-01`，复跑目标存在性与 0 缺失链接扫描。完整单文件报告：`note/进度/00_专题/00_T-20261226-11_waypoints-README-task-tools路径_2026-12-26/P_T32_独立复核报告.md`。
