@@ -98,8 +98,13 @@ class DecouplingTests(unittest.TestCase):
                 self.assertNotIn(token, text, '%s: %s' % (path, token))
 
     def test_console_agent_is_read_only(self):
+        # task_executor.py is the separately launched ROS bridge. Tests may
+        # create publishers to observe it. The agent production sources must
+        # remain read-only.
         for path in Path(CONSOLE).rglob('*.py'):
             if '__pycache__' in path.parts:
+                continue
+            if path.name.startswith('test_') or path.name == 'task_executor.py':
                 continue
             text = path.read_text(encoding='utf-8')
             for token in ('rospy.Publisher', 'advertise(', 'rostopic pub'):
