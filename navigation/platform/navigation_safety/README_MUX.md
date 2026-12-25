@@ -1,6 +1,6 @@
 # navigation_safety · 传统 Twist 仲裁（R3-06C 并入）
 
-> 最新更新时间：2026-11-30 CST。现行规划见仓库[计划书 v9.1](../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../note/进度/README.md)。
+> 最新更新时间：2026-12-26 01:11:47 CST。现行规划见仓库[计划书 v9.1](../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../note/进度/README.md)。
 
 本包的 `safe_cmd_vel_mux.py` 是传统 ROS 链的 `/cmd_vel` 仲裁输出。
 启动入口为 `launch/60_safety.launch`，全部源表与限速规则在 `config/cmd_vel_mux.yaml`。

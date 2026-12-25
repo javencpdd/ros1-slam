@@ -240,3 +240,8 @@
 
 - 基线自检在 `-W always` 下输出 30 条 `ResourceWarning`：`pitfall_preflight.py` 的 `parse_entries()`、`validate_guide()`、CLI init 分支与测试读取各有一处裸 `open`。现全部改为 `with open(...)`，未改判据、候选、输出或退出码。
 - 修复后直接自检 12 条全绿且告警 0，`dev.py test scripts/agent` 26/26 `OK` 且告警 0；两个文件 `py_compile` 通过。正式 L1 对提交 `9afc70b6d3d182e808c02bf93fa2a4d50fc3d43f` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_pitfall_handles_review`，会话 `codex-l1-t34-9afc70b6-20261226-01`，复跑自检、26 项、CLI init 与告警检查。完整单文件报告：`note/进度/00_专题/00_T-20261226-13_pitfall-preflight句柄告警_2026-12-26/P_T34_独立复核报告.md`。
+
+### 跨子系统 README 本地断链修复（T-20261226-14）
+
+- support、navigation_safety 三份 README、locomotion dynamics 与 gazebo_sim 共六份 README 残留 6 条迁移/层级错误链接；已分别更新到 `src/nav_platform/assembly/surface_resolver.py`、`note/` 正确层级和 `subprojects/locomotion_lab/dynamics/README.md`，未改代码或测试。
+- 六份 README 本地 Markdown 链接扫描均为 0 缺失，目标文件均存在。复核记录：`note/进度/00_专题/00_T-20261226-14_跨子系统README断链_2026-12-26/P_T35_独立复核报告.md`。

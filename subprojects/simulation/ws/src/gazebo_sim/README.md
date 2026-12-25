@@ -1,6 +1,6 @@
 # gazebo_sim（SIM 仿真域·测试台本体）
 
-> 最新更新时间：2026-12-23 CST。现行规划见仓库[v9.1 正式计划书](../../../../../note/计划书v9.1/README.md)；本次补写统一测试场 `test_yard.world`（8 件单资产同场，`stairstudy.launch` 默认）与 NIST 单夹具口径（原 `nist_stairs_120` 降 legacy 按需对照），历史指标仍只适用于各原记录。
+> 最新更新时间：2026-12-26 01:11:47 CST。现行规划见仓库[v9.1 正式计划书](../../../../../note/计划书v9.1/README.md)；本次补写统一测试场 `test_yard.world`（8 件单资产同场，`stairstudy.launch` 默认）与 NIST 单夹具口径（原 `nist_stairs_120` 降 legacy 按需对照），历史指标仍只适用于各原记录。
 
 **统一索引头**（模块导航；职责以本轮源码核对与原运行范围为准）
 层 `gazebo_sim`（仿真域，自 2026-11-14 起在 `subprojects/simulation/ws/src/`）｜ 角色 `SIM 仿真域（测试台本体）` ｜ Gazebo 世界、机体仿真描述、推进插件、M2 判据载体与全部仿真侧验收件都在这里；另含楼梯可行性离线预检旁路。
@@ -31,7 +31,7 @@
 | 离线预检夹具（不作 Console 页面选项） | `stairstudy/{fixtures,precheck,sweep,bandstudy}.py` ＋ `assets/maps/fixtures/stair_lab_*.world`（九件单变量/空控 Gazebo 夹具，含 blank 对照，仍可用 `world_file:=` 单件启动） |
 | 探针小件 | `scripts/m2_tf_fresh.py`、`m2_cmd_relay.py`、`m2_pose_source_audit.py`、`wait_sim_clock.sh` |
 
-**载体边界**：当前 M1/M2 xacro 默认 `driveMode=dynamic`，使用 `SetLinearVel`/`SetAngularVel` 的动态平面方盒；不是四足步态。`gazebo_carrier3d` 是另一种运动学载体，MuJoCo 接触执行见 [dynamics]( ../../../locomotion_lab/dynamics/README.md)。三者的执行和验收证据不能互代。传感器外参/扫描覆盖应取实际装配，不沿用早期 gen0 数字代表现态。
+**载体边界**：当前 M1/M2 xacro 默认 `driveMode=dynamic`，使用 `SetLinearVel`/`SetAngularVel` 的动态平面方盒；不是四足步态。`gazebo_carrier3d` 是另一种运动学载体，MuJoCo 接触执行见 [dynamics](../../../../locomotion_lab/dynamics/README.md)。三者的执行和验收证据不能互代。传感器外参/扫描覆盖应取实际装配，不沿用早期 gen0 数字代表现态。
 
 **当前驱动口径（R1109/R1113）**：URDF 实际 `driveMode=dynamic`；插件 beat 实测
 cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态平面方盒＋Gazebo 接触**，

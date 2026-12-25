@@ -1,6 +1,6 @@
 # global_planning · 支撑图全局规划与 ROS 接口
 
-> 最新更新时间：2026-12-24 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 01:11:47 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../note/进度/README.md)为准。
 
 [support_planner.py](support_planner.py) 在“支撑面 × XY 栅格”上做有界 A*；面内走八邻域，跨面只走显式 edges，遵守单向性。它生成路线与分段/转层/展开数/长度诊断，不输出底盘命令。
 
@@ -14,7 +14,7 @@ route = plan(mapping, start_xyz, goal_xyz, budget=20000, cancel=None,
 
 数值仅展示调用形状，机器人包络须由调用方给依据。budget 是最大展开数，不是秒数；耗尽报 `E_PLAN_BUDGET_EXCEEDED`，不能记为几何无路。cancel 为轮询谓词，触发报 `E_PLAN_CANCELLED`。输入先过[地图契约](../../../../../../navigation/platform/nav_platform/contracts/README.md)，坏图报 `E_PLAN_MAP_INVALID`。
 
-起终点必须是有限 xyz，z 为支撑高度。可用 surface_id 指定支撑面；未指定时在包含 XY 的面中按 z 消歧。上层交互遇到同 XY 多面可由[选面器](../../../../../../navigation/platform/nav_platform/framework/surface_resolver.py)显式拒绝歧义，不能据底层最近 z 策略代替用户选面。
+起终点必须是有限 xyz，z 为支撑高度。可用 surface_id 指定支撑面；未指定时在包含 XY 的面中按 z 消歧。上层交互遇到同 XY 多面可由[选面器](../../../../../../navigation/platform/nav_platform/src/nav_platform/assembly/surface_resolver.py)显式拒绝歧义，不能据底层最近 z 策略代替用户选面。
 
 min_clearance_m 可筛除低顶格和面内连接段；起终点低顶报 `E_PLAN_CLEARANCE`，无安全连接报 `E_PLAN_NO_ROUTE`。未知不能当自由，地图合法性/连通性与规划可达性分别判断。
 
