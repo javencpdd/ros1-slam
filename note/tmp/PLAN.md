@@ -249,4 +249,4 @@
 ### validator 测试运动学夹具可用标记同步（T-20261226-15）
 
 - 直接运行 `validator/test_enforcement.py` 出现 1 failure / 4 errors；夹具把能力改为 `tested` 却保留 `composition_use=prohibited`，被现行铁则拒绝。现将三项能力与 brake 同步为 `composition_use=allowed`，原 `ROBOT` 的 declared+prohibited 负控保持不变。
-- `test_enforcement.py` 14/14 `OK`，validator 目录 32/32 `OK`，未改生产代码。另确认默认 `dev.py test nav_platform` 未递归发现无 `__init__.py` 的 validator 等目录，留作后续统一入口覆盖任务。复核记录：`note/进度/00_专题/00_T-20261226-15_validator测试夹具可用标记_2026-12-26/P_T36_独立复核报告.md`。
+- `test_enforcement.py` 14/14 `OK`，validator 目录 32/32 `OK`，未改生产代码。另确认默认 `dev.py test nav_platform` 未递归发现无 `__init__.py` 的 validator 等目录，留作后续统一入口覆盖任务。正式 L1 对提交 `e98daa427ee7def56813d4d31aa5c071ea266102` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_validator_fixture_review`，会话 `codex-l1-t36-e98daa42-20261226-01`，复跑 14/14、32/32 与原铁则负控。完整单文件报告：`note/进度/00_专题/00_T-20261226-15_validator测试夹具可用标记_2026-12-26/P_T36_独立复核报告.md`。
