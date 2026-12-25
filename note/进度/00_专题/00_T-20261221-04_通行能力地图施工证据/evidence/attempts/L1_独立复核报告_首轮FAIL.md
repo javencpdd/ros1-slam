@@ -24,7 +24,7 @@
 
 1. **F1｜P1，高：Support 和 PCT 未独立校验反向视图边。**
 
-   [support_planner.py:411](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/support/support_planner.py:411)检查正向视图边后，在第 425—426 行依原图 `bidirectional` 直接加入反向连接；[pct_planner.py:387](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/pct/pct_planner.py:387)及第 405—407 行存在同样逻辑。
+   [support_planner.py:411](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/global/spatial/support/support_planner.py#L411)检查正向视图边后，在第 425—426 行依原图 `bidirectional` 直接加入反向连接；[pct_planner.py:387](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/global/spatial/pct/pct_planner.py#L387)及第 405—407 行存在同样逻辑。
 
    **复现：**两层夹具保留 `low→high` 可通行，将所有 `high→low` 评价边设为 blocked。两个规划器仍均返回：
 
@@ -36,7 +36,7 @@
 
 2. **F2｜P1，高：local_native 能跨过静态 unknown，包围盒匹配也不能证明经过合法入口。**
 
-   [planner_core.py:364](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py:364)主要检查候选落点，末端 checker 未接收评价视图。[view_edge_ok:52](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py:52)则允许用包围盒内任意开放边证明跨面过渡。
+   [planner_core.py:364](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/local/spatial/local_native/planner_core.py#L364)主要检查候选落点，末端 checker 未接收评价视图。[view_edge_ok:52](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/local/spatial/local_native/planner_core.py#L52)则允许用包围盒内任意开放边证明跨面过渡。
 
    **复现一：**地图分辨率 `0.1 m`，将整列 `x∈[0.1,0.2)` 设为 unknown。默认局部配置仍返回 `ok=True`，轨迹直接从 `x=0.0` 到 `x=0.2`，穿越该列。
 
@@ -48,7 +48,7 @@
 
 3. **F3｜P1，高：SCAN 执行端仍使用裸 Path，缺少 Route 身份、版本、有效期与撤销约束。**
 
-   [scan_local_bridge.py:465](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:465)直接缓存 `nav_msgs/Path`；第 568—569 行订阅裸 Path 和 PoseStamped。桥没有订阅完整 Route 或原子任务身份。第 473—477 行收到目标时直接清除 cancelled 状态。
+   [scan_local_bridge.py:465](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L465)直接缓存 `nav_msgs/Path`；第 568—569 行订阅裸 Path 和 PoseStamped。桥没有订阅完整 Route 或原子任务身份。第 473—477 行收到目标时直接清除 cancelled 状态。
 
    **使用模拟 ROS 消息接口调用实际回调得到：**
 
@@ -66,7 +66,7 @@
 
 4. **F4｜P1，高：SCAN 校验参考点，未闭合实际轨迹扫掠与实际速度制动门。**
 
-   [scan_local_bridge.py:303](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:303)检查位姿、目标及保存的参考路径点；[verify_path_points:639](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/navigation_traversability/map_v1.py:639)不检查点间经过的格及静态有向边。桥也没有以实际重规划 B 样条作为此处门控输入。
+   [scan_local_bridge.py:303](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L303)检查位姿、目标及保存的参考路径点；[verify_path_points:639](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/common/traversability/navigation_traversability/map_v1.py#L639)不检查点间经过的格及静态有向边。桥也没有以实际重规划 B 样条作为此处门控输入。
 
    **复现：**
 
@@ -74,13 +74,13 @@
    - 两端格可通行、中间格 unknown：`view_path_error()` 返回 None。
    - 配置 `max_vel=0.4`，向实际 `on_scan_cmd` 回调输入 `1.0 m/s`：两路速度出口仍输出 `1.0 m/s`。
 
-   第 235 行的制动检查只核启动参数；[on_scan_cmd:512](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:512)未对收到的实际速度再次调用。按当前 profile，`v=1.0` 的停车距离为 `0.6 m`，超过策略 `brake_margin_m=0.3`；独立调用制动检查会报 `E_TRAV_BRAKE_BOUNDARY`，实际出口却未拒绝。
+   第 235 行的制动检查只核启动参数；[on_scan_cmd:512](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L512)未对收到的实际速度再次调用。按当前 profile，`v=1.0` 的停车距离为 `0.6 m`，超过策略 `brake_margin_m=0.3`；独立调用制动检查会报 `E_TRAV_BRAKE_BOUNDARY`，实际出口却未拒绝。
 
    **必须修复：**实际执行轨迹、机体扫掠及两路速度出口均受同一视图和实时门约束；在输出前检查实际速度、源时间、身份及停止距离。当前包络参数派生正确，不能替代这些检查。
 
 5. **F5｜P1，高：启用视图没有同时启用必需实时门，gait 严格模式也未随策略装配。**
 
-   [app_runner_prepare.py:305](/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py:305)设置 `require_traversability_view=True`，没有设置 `require_live_terrain=True`。[native ros_node.py:541](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/ros_node.py:541)及 SCAN 桥均默认关闭实时地形检查。
+   [app_runner_prepare.py:305](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py#L305)设置 `require_traversability_view=True`，没有设置 `require_live_terrain=True`。[native ros_node.py:541](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/local/spatial/local_native/ros_node.py#L541)及 SCAN 桥均默认关闭实时地形检查。
 
    最终矩阵的 SCAN 实际启动日志明确包含：
 
@@ -91,13 +91,13 @@
 
    源码中查到实时观测订阅与离线构建器，没有查到为这条执行链发布所需实时评价观测的生产接线。
 
-   此外，[stair_gait_guard_node.py:92](/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/stair_gait_guard_node.py:92)的 `strict_gate_source` 默认 False；生产装配未查到设置该参数的调用，严格模式目前主要由单元测试覆盖。
+   此外，[stair_gait_guard_node.py:92](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/platform/nav_platform/framework/nodes/stair_gait_guard_node.py#L92)的 `strict_gate_source` 默认 False；生产装配未查到设置该参数的调用，严格模式目前主要由单元测试覆盖。
 
    **必须修复：**要求新策略的执行组合必须具备并启用实时观测门；缺少生产者或接线时 preflight 拒绝。涉及 gait_guard 的装配必须禁止 declared 回退。不能仅因新增了可选参数就判消费点完成。
 
 6. **F6｜P1，高：实时评价缓存不会自然过期，跨面几何没有实时复判，SCAN hold 也未形成许可锁存。**
 
-   [live.py:40](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/navigation_traversability/live.py:40)仅在评价时判断新鲜度；第 221 行 `live_route_check()` 没有当前时间输入。[route_execution.py:91](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/route_execution.py:91)持续复用该评价。
+   [live.py:40](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/common/traversability/navigation_traversability/live.py#L40)仅在评价时判断新鲜度；第 221 行 `live_route_check()` 没有当前时间输入。[route_execution.py:91](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/local/spatial/local_native/route_execution.py#L91)持续复用该评价。
 
    **实际 Route 执行函数复现：**
 
@@ -108,7 +108,7 @@
    返回 None，reference.state 仍为 running，没有停止锁存
    ```
 
-   [live.py:157](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/navigation_traversability/live.py:157)对边主要检查静态边和实时端点是否 passable，没有重新计算跨面高差。将两端实时 `z_mean` 差改为 `0.30 m`、两格自身保持平整时，`live_route_check()` 仍返回 `ok=True`。
+   [live.py:157](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/common/traversability/navigation_traversability/live.py#L157)对边主要检查静态边和实时端点是否 passable，没有重新计算跨面高差。将两端实时 `z_mean` 差改为 `0.30 m`、两格自身保持平整时，`live_route_check()` 仍返回 `ok=True`。
 
    静态视图有效期也只检查 `valid_until`，忽略 `max_age_s`；具有 10 秒有效期的视图在 `now=2000` 仍可通过校验。SCAN 的动态错误主要影响当次速度输出，后续新鲜数据可恢复旧任务，没有所要求的新许可解除流程。
 
@@ -116,7 +116,7 @@
 
 7. **F7｜P1，高：PCD 与运动学校验以高差阈值代替地形分型，16° 连续坡可被放行。**
 
-   [pcd_geometry.py:219](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/navigation_traversability/pcd_geometry.py:219)使用 `step_split_m=0.06` 判断相邻高差；超过阈值的变化不再计入连续坡度。[kinematics.py:48](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/trajectory_validation/trajectory_validation/kinematics.py:48)也对 `|dz|>0.06` 跳过坡度检查。
+   [pcd_geometry.py:219](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/common/traversability/navigation_traversability/pcd_geometry.py#L219)使用 `step_split_m=0.06` 判断相邻高差；超过阈值的变化不再计入连续坡度。[kinematics.py:48](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/common/trajectory_validation/trajectory_validation/kinematics.py#L48)也对 `|dz|>0.06` 跳过坡度检查。
 
    **复现：**构造 3×3 连续平面采样，分辨率 `0.4 m`，真实坡度 16°，相邻高差约 `0.114698 m`。提取器输出 `step_height_m=0.114698、slope_deg=0`，编译结果为 **9 格全部 passable**。同坡度轨迹调用 `check_kinematics_limits(..., max_step=.12, max_slope=15)` 返回空违例列表。
 
@@ -126,7 +126,7 @@
 
 8. **F8｜P1，高：`traversability_map/v1` 校验不足以落实适用域和静态 passable 语义。**
 
-   [map_v1.py:524](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/navigation_traversability/map_v1.py:524)未完整核对视图自身的域、目标、场景及模型绑定；对格状态主要检查“非 passable 类不能置 passable=True”，没有验证 passable 所需几何。
+   [map_v1.py:524](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/common/traversability/navigation_traversability/map_v1.py#L524)未完整核对视图自身的域、目标、场景及模型绑定；对格状态主要检查“非 passable 类不能置 passable=True”，没有验证 passable 所需几何。
 
    **内存负控结果：**
 
@@ -141,13 +141,13 @@
        合法重算摘要后仍返回 True
    ```
 
-   另外，[Support 直启入口:64](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/support/topic_node.py:64)等允许 profile/policy 同时缺省，从而跳过重新解析能力策略的校验。
+   另外，[Support 直启入口:64](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/navigation/algorithms/planning/global/spatial/support/topic_node.py#L64)等允许 profile/policy 同时缺省，从而跳过重新解析能力策略的校验。
 
    **必须修复：**运行消费统一执行完整结构、域、场景、模型绑定及能力语义校验；必需 profile/policy 不得缺省。passable 必须具备可核验的必要几何，并满足所绑定的能力及条件。
 
 9. **F9｜P2，中：文档“完成”表述超出当前实现和运行证据。**
 
-   [证据 README:10](/home/jack/ysc-code/ros1-slam/note/进度/00_专题/00_T-20261221-04_通行能力地图施工证据/README.md:10)、第 16 行和第 35 行，以及[P8 补丁稿:13](/home/jack/ysc-code/ros1-slam/note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md:13)，把实时复判、失效锁存和消费点处理写成已完成；F1—F8 已证明这些表述不成立。
+   [证据 README:10](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/note/进度/00_专题/00_T-20261221-04_通行能力地图施工证据/README.md#L10)、第 16 行和第 35 行，以及[P8 补丁稿:13](https://github.com/javencpdd/ros1-slam/blob/31a32a5c774e3c7fe6f8c04744b25ee2976aaf16/note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md#L13)，把实时复判、失效锁存和消费点处理写成已完成；F1—F8 已证明这些表述不成立。
 
    还有两处证据口径需要纠正：
 

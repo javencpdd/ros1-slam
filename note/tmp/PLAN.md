@@ -130,3 +130,9 @@
 - Bridge 任务 `T-20261225-14`，generation 1。运行 `python3 scripts/dev/dev.py docs`，确定性生成器只更新 `note/索引/计划书代际对照.md` 的 1 行过期数据。
 - `python3 scripts/dev/dev.py docs --check` rc=0，一致；`git diff --check` rc=0。该任务解决先前唯一 docs check 红项。
 - `python3 scripts/dev/dev.py lint` 仍 rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名文件 5 组，与索引刷新前统计一致。
+
+### 文档断链修复（T-20261225-15）
+
+- Bridge 任务 `T-20261225-15`，generation 1。逐项复核 lint 的 51 个断链，未删历史事实。两份通行能力地图评审中的 10 条旧源码路径分别绑定其记录的源码基线 `4e5fa50a…` / `480fe26c…`；两份 L1 FAIL 报告的 39 条路径与行号在被审提交 `31a32a5c…` / `ecba0739…` 中逐一存在且行号有效，改成对应 SHA 的 GitHub 固定链接。L1 复核日期、结论和检查读数未改；架构与需求复审页的维护时间更新为 2026-12-25，并注明本次只校正历史源码链接。
+- 架构目录页将 FAR 描述更新为当前仓内仅保留 Support，并把被删除的 FAR graph 指向清理提交前的固定历史版本；删除提交为 `06ad7450`。嵌套 Docker L1 报告的进度入口修正为 `../../README.md`。
+- 验收：`python3 scripts/dev/dev.py lint` 断链 0、空件 0，rc=0；剩余孤儿 100、戳失真 32、同名文件 5 组均为提示项。`python3 scripts/dev/dev.py docs --check` 一致，rc=0；`git diff --check` rc=0。

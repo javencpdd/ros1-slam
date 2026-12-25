@@ -22,13 +22,13 @@
 | F8：域、场景、模型、几何、策略绑定 | **FAIL，部分修复** | 域、场景、模型及缺 profile/policy 拒绝已补；passable 校验遗漏策略净空和侧向余量。 |
 | F9：README、证据与 P8 | **FAIL，部分闭合** | 到达边界、z 口径、夹具性质和 NOT_RUN 披露已修正；完整实现表述仍超出代码，必要进程日志未入 Git。 |
 
-F1 的修复位置见 [Support:425](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/support/support_planner.py:425)、[PCT:405](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/pct/pct_planner.py:405)。机体扫掠与实时执行问题分别列入 F2、F4、F6，未因 F1 的回归通过而忽略。
+F1 的修复位置见 [Support:425](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/global/spatial/support/support_planner.py#L425)、[PCT:405](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/global/spatial/pct/pct_planner.py#L405)。机体扫掠与实时执行问题分别列入 F2、F4、F6，未因 F1 的回归通过而忽略。
 
 **问题清单与必须修复项**
 
 1. **F2｜P1，高：local_native 扫掠范围内的 RLE 缺格仍被放过。**
 
-   [planner_core.py:218](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py:218)仅在 `row is not None` 时拒绝不可通行格；缺格直接跳过。第 209、213 行还跳过 footprint 外的采样。跨面分支第 227 行只检查入口及目标处扫掠，没有检查整个跨面线段。末端 [checker 调用:563](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py:563)仍只接收原图。
+   [planner_core.py:218](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/local_native/planner_core.py#L218)仅在 `row is not None` 时拒绝不可通行格；缺格直接跳过。第 209、213 行还跳过 footprint 外的采样。跨面分支第 227 行只检查入口及目标处扫掠，没有检查整个跨面线段。末端 [checker 调用:563](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/local_native/planner_core.py#L563)仍只接收原图。
 
    **内存复现：**构造分辨率 0.1 m、2×2 m 的平面，RLE 实格中删除 `(10,10)`，其余格观测完整。调用实际 `native.plan()`，从 `(0.55,0.85,0)` 到 `(1.45,0.85,0)`，返回 `ok=True`，轨迹包含：
 
@@ -42,7 +42,7 @@ F1 的修复位置见 [Support:425](/home/jack/ysc-code/ros1-slam/navigation/alg
 
 2. **F3｜P1，高：SCAN 尚未形成原子任务绑定和单调 Route 防重放。**
 
-   [scan_local_bridge.py:907](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:907)检查撤销线及 generation，但只有 `goal_seq` 相等时才比较完整 identity 和 revision，没有拒绝较小的未撤销序号。
+   [scan_local_bridge.py:907](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L907)检查撤销线及 generation，但只有 `goal_seq` 相等时才比较完整 identity 和 revision，没有拒绝较小的未撤销序号。
 
    同文件第 829—859 行对 goal_task 主要使用 `goal_seq`，未核对完整任务身份；第 927—938 行接受新 Route 后直接清除停止状态，并沿用 `pending_task_goal`。
 
@@ -63,9 +63,9 @@ F1 的修复位置见 [Support:425](/home/jack/ysc-code/ros1-slam/navigation/alg
 
 3. **F4｜P1，高：SCAN 未检查实际 B 样条及完整实时扫掠。**
 
-   [scan_local_bridge.py:499](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:499)检查的是裁剪参考切片；第 1052 行起的订阅没有实际 B 样条输入。控制器则在 [scan_local_graph.launch:94](/home/jack/ysc-code/ros1-slam/navigation/robots/bringup/launch/scan_local_graph.launch:94)消费 `/planning/bspline`。
+   [scan_local_bridge.py:499](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L499)检查的是裁剪参考切片；第 1052 行起的订阅没有实际 B 样条输入。控制器则在 [scan_local_graph.launch:94](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/robots/bringup/launch/scan_local_graph.launch#L94)消费 `/planning/bspline`。
 
-   同时，[`_point_cells`:187](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:187)只转换传入路径点，没有生成点间及机体扫掠格。
+   同时，[`_point_cells`:187](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L187)只转换传入路径点，没有生成点间及机体扫掠格。
 
    **内存复现：**静态平面全部允许，实时观测将 `ix=10` 整列标为 unknown；参考点为 `(0.45,0.85,0)` 和 `(1.45,0.85,0)`：
 
@@ -81,9 +81,9 @@ F1 的修复位置见 [Support:425](/home/jack/ysc-code/ros1-slam/navigation/alg
 
 4. **F5｜P1，高：启用评价视图后，直接启动仍可绕过必需实时门。**
 
-   runner 的 [装配参数:310](/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py:310)现已设置 gait 严格源及 `require_live_terrain=true`，这一修复成立。
+   runner 的 [装配参数:310](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py#L310)现已设置 gait 严格源及 `require_live_terrain=true`，这一修复成立。
 
-   但 [SCAN 桥:273](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:273)及 [native 节点:541](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/ros_node.py:541)仍允许视图启用而实时门关闭。
+   但 [SCAN 桥:273](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L273)及 [native 节点:541](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/local_native/ros_node.py#L541)仍允许视图启用而实时门关闭。
 
    **内存复现：**SCAN 配置 `require_traversability_view=True`、`require_live_terrain=False`，不提供任何实时观测，合法 Route/目标到达后仍输出 `0.2 m/s`。
 
@@ -91,17 +91,17 @@ F1 的修复位置见 [Support:425](/home/jack/ysc-code/ros1-slam/navigation/alg
 
    **必须修复：**在运行消费入口强制新策略所需实时门，覆盖直接启动路径；缺生产者或接线时落实预检拒绝。
 
-   [app_runner_execute.py:482](/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_execute.py:482)的生产者确为 `simulation_fixture_static_geometry_heartbeat`：复制静态 passable 几何并更新时间戳。**它证明夹具接线，不能证明传感器观测有效。**README 对这一边界的修正正确。
+   [app_runner_execute.py:482](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/platform/nav_platform/framework/nodes/app_runner_execute.py#L482)的生产者确为 `simulation_fixture_static_geometry_heartbeat`：复制静态 passable 几何并更新时间戳。**它证明夹具接线，不能证明传感器观测有效。**README 对这一边界的修正正确。
 
 5. **F6｜P1，高：源时间、TF、停钟丢包和取消并发仍未闭合。**
 
-   **源时间与 TF：**[SCAN 桥:611](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:611)将 pose 接收时刻记录为新鲜度依据；第 672 行对 cloud 同样处理，且发生在异步 TF 转换成功之前。第 639 行使用最新 TF，转换失败不会使已记录的新鲜度失效。
+   **源时间与 TF：**[SCAN 桥:611](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L611)将 pose 接收时刻记录为新鲜度依据；第 672 行对 cloud 同样处理，且发生在异步 TF 转换成功之前。第 639 行使用最新 TF，转换失败不会使已记录的新鲜度失效。
 
    实际回调收到 `stamp=1`、错误 frame 的 pose/cloud 后，当前时钟为 1000，仍输出 `reason=track`、双出口 `0.2 m/s`。
 
-   **停钟与丢包：**[`live_route_check`:253](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/navigation_traversability/live.py:253)仍仅使用 ROS 时间计算观测年龄，没有实时观测的墙钟接收期限。内存中将单调墙钟推进 30 秒、ROS 时钟保持不变，持续刷新 pose/cloud/localization，但不再提供 live，SCAN 仍输出 `0.2 m/s`。
+   **停钟与丢包：**[`live_route_check`:253](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/common/traversability/navigation_traversability/live.py#L253)仍仅使用 ROS 时间计算观测年龄，没有实时观测的墙钟接收期限。内存中将单调墙钟推进 30 秒、ROS 时钟保持不变，持续刷新 pose/cloud/localization，但不再提供 live，SCAN 仍输出 `0.2 m/s`。
 
-   **取消并发：**[SCAN 桥:981](/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py:981)在门控后释放锁，第 1024 行才发布速度。于这两个合法执行点之间注入取消回调，实际结果为：
+   **取消并发：**[SCAN 桥:981](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/planning/local/spatial/scan/scripts/scan_local_bridge.py#L981)在门控后释放锁，第 1024 行才发布速度。于这两个合法执行点之间注入取消回调，实际结果为：
 
    ```text
    3D 出口尾两条：0.0 → 0.2
@@ -119,7 +119,7 @@ F1 的修复位置见 [Support:425](/home/jack/ysc-code/ros1-slam/navigation/alg
 
    原 3×3、0.4 m 分辨率的理想 16° 平面回归现已通过；原运动学反例也已拒绝。
 
-   但 [pcd_geometry.py:275](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/navigation_traversability/pcd_geometry.py:275)在局部平面拟合失败后，仍按 `step_split_m` 分类，大于阈值的纵向坡度没有进入坡度判断。
+   但 [pcd_geometry.py:275](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/common/traversability/navigation_traversability/pcd_geometry.py#L275)在局部平面拟合失败后，仍按 `step_split_m` 分类，大于阈值的纵向坡度没有进入坡度判断。
 
    **内存复现：**3×3 格、分辨率 0.4 m，沿 x 方向连续坡度始终为 16°，横向中间一行增加 0.05 m 的连续曲面起伏，提供完整上方观测。中间三格被提取为：
 
@@ -136,7 +136,7 @@ F1 的修复位置见 [Support:425](/home/jack/ysc-code/ros1-slam/navigation/alg
 
 7. **F8｜P1，高：视图验证器与编译器采用不同的 passable 几何条件。**
 
-   [map_v1.py:585](/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/navigation_traversability/map_v1.py:585)只要求净空不小于机身高度、宽度不小于 footprint 最小宽度；编译器 `evaluate_cell()` 则要求加上 `min_clearance_m` 和两侧 `lateral_margin_m`。
+   [map_v1.py:585](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/navigation/algorithms/common/traversability/navigation_traversability/map_v1.py#L585)只要求净空不小于机身高度、宽度不小于 footprint 最小宽度；编译器 `evaluate_cell()` 则要求加上 `min_clearance_m` 和两侧 `lateral_margin_m`。
 
    **内存复现：**将合法视图的 passable 格改为 `overhead_clearance_m=0.5`、`support_width_m=0.39`，合法重算内容摘要后：
 
@@ -150,7 +150,7 @@ F1 的修复位置见 [Support:425](/home/jack/ysc-code/ros1-slam/navigation/alg
 
 8. **F9｜P2，中：文档仍提前宣称完整实现，进程证据未完成版本化归档。**
 
-   [README:9](/home/jack/ysc-code/ros1-slam/note/进度/00_专题/00_T-20261221-04_通行能力地图施工证据/README.md:9)、第 11、17—18 行，以及 [P8 补丁稿:16](/home/jack/ysc-code/ros1-slam/note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md:16)，仍将原子身份、完整扫掠、源时间、失效锁存等写为已完成；上述负控不支持这些表述。
+   [README:9](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/note/进度/00_专题/00_T-20261221-04_通行能力地图施工证据/README.md#L9)、第 11、17—18 行，以及 [P8 补丁稿:16](https://github.com/javencpdd/ros1-slam/blob/ecba0739fce6d03908cacdc09f7142689596ff08/note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md#L16)，仍将原子身份、完整扫掠、源时间、失效锁存等写为已完成；上述负控不支持这些表述。
 
    README 第 53 行声称各 run 的 `.runtime/ros_logs` 原样归档。实际八跑日志共 **108 个**，本机均可读取，但 **Git 跟踪数为 0**，命中 `.gitignore:95` 的 `*.runtime/`。已提交的 `process_archive_summary.txt` 主要记录数量和 flags，没有保存足以重查全部进程参数的摘录及文件摘要。
 
