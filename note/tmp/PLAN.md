@@ -172,4 +172,4 @@
 ### tracking gait-switch 单测导入路径修复（T-20261225-21）
 
 - 基线直接运行 `navigation/algorithms/tracking/tracking/tests/test_gait_switch.py` 在宿主和 sim-viz 均因只把 `tests/` 自身加入 `sys.path` 而无法导入父目录的 `gait_switch.py`。完整 tracking `test_*.py` discovery 当时为 6 项通过、1 项模块导入错误。
-- 将测试搜索目录改为测试文件的父目录的父目录，未改被测模块和状态机逻辑。修复后 gait-switch 测试宿主 12/12，tracking 完整测试集宿主与 sim-viz 均 18/18 通过；`py_compile`、docs/lint、diff 和预检通过。独立复核记录：`note/进度/00_专题/00_T-20261225-21_gait-switch测试导入路径_2026-12-25/P_T21_独立复核报告.md`。
+- 将测试搜索目录改为测试文件的父目录的父目录，未改被测模块和状态机逻辑。修复后 gait-switch 测试宿主 12/12，tracking 完整测试集宿主与 sim-viz 均 18/18 通过；`py_compile`、docs/lint、diff 和预检通过。正式 L1 对提交 `7938eeb92a9113233d61296d9dd8525389be334d` 复核实现 PASS、零代码 findings。独立单元 `/root/l1_vendored_review`，会话 `codex-l1-t21-7938eeb9-20261225-final01`；审完整三文件差异、任务卡、P-101/P-201/P-305、测试定义与已记录结果。L1 未重跑测试，核对本任务此前实际宿主和容器运行记录。完整单文件报告：`note/进度/00_专题/00_T-20261225-21_gait-switch测试导入路径_2026-12-25/P_T21_独立复核报告.md`。
