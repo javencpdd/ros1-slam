@@ -295,4 +295,4 @@
 ### nav isolation 容器夹具自替换修正（T-20261226-25）
 
 - `scripts/verify/test_nav_isolation.py` 的 `full_fixture()` 原先生成使用 `iso.HERE/nav_isolation.py` 的 derived 脚本，再整体把 `/opt/ros1-slam` 替换为临时根。容器中 checker 路径也被替换成不存在的临时路径，导致 3 项 baseline 测试失败；宿主路径不命中替换所以一直通过。现先把 `nav_isolation.py` 与 `v3_isolation.sh` 复制到临时仓的 `scripts/verify`。
-- 容器内原 3 failures 的 `test_nav_isolation.py` 恢复为 39/39，宿主同为 39/39；未改隔离脚本、哈希冻结值或判定逻辑。复核记录：`note/进度/00_专题/00_T-20261226-25_nav-isolation容器夹具_2026-12-26/P_T46_独立复核报告.md`。
+- 容器内原 3 failures 的 `test_nav_isolation.py` 恢复为 39/39，宿主同为 39/39；未改隔离脚本、哈希冻结值或判定逻辑。正式 L1 对提交 `b9ec61e673f0a1b8cc9d86abcb4108415154ef64` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_nav_isolation_fixture_review`，会话 `codex-l1-t46-b9ec61e6-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-25_nav-isolation容器夹具_2026-12-26/P_T46_独立复核报告.md`。
