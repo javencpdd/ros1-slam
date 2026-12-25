@@ -223,4 +223,4 @@
 ### locomotion_lab lab_matrix 测试文件句柄告警清理（T-20261226-10）
 
 - 基线 `test_lab_matrix.py` 在 `-W always` 下 4 项通过但产生 4 条 `ResourceWarning`：`sha()` 两次裸读、夹具两次裸写均未关闭句柄。
-- 改用 `Path.read_bytes()` 与 `Path.write_bytes()`；未改 `lab_matrix.py` 或断言。宿主与 sim-viz 容器均 4/4 `OK` 且无告警；`py_compile` 通过（为避免写 root 属主 `__pycache__`，使用临时 PYTHONPYCACHEPREFIX）。复核记录：`note/进度/00_专题/00_T-20261226-10_lab-matrix测试句柄告警_2026-12-26/P_T31_独立复核报告.md`。
+- 改用 `Path.read_bytes()` 与 `Path.write_bytes()`；未改 `lab_matrix.py` 或断言。宿主与 sim-viz 容器均 4/4 `OK` 且无告警；`py_compile` 通过（为避免写 root 属主 `__pycache__`，使用临时 PYTHONPYCACHEPREFIX）。正式 L1 对提交 `9f034225e213472da020724065c31487ad335dbc` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_lab_matrix_review`，会话 `codex-l1-t31-9f034225-20261226-01`，复跑宿主/容器 4 项与告警检查。完整单文件报告：`note/进度/00_专题/00_T-20261226-10_lab-matrix测试句柄告警_2026-12-26/P_T31_独立复核报告.md`。
