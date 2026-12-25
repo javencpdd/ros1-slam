@@ -193,4 +193,4 @@
 ### support ros_node 测试直接入口导入修复（T-20261226-04）
 
 - 基线按 support README 从仓根直跑 `test_ros_node.py` 报 `ModuleNotFoundError: No module named 'ros_node'`。测试只把 `tests/` 加入 `sys.path`，缺少 support 包父目录及 `navigation/interfaces`；仅用 `from tests` 也会与 geometry 的 `tests` 包碰撞。
-- 测试顶部现同时加入 support 包目录、其 `tests/` 目录与公共接口目录，未改 `ros_node.py` 或 `support_planner.py`。README 直跑在宿主与 sim-viz 容器均 6/6 `OK`，support 统一入口 76/76 `OK`，`py_compile` 通过。复核记录：`note/进度/00_专题/00_T-20261226-04_support测试直接入口导入_2026-12-26/P_T25_独立复核报告.md`。
+- 测试顶部现同时加入 support 包目录、其 `tests/` 目录与公共接口目录，未改 `ros_node.py` 或 `support_planner.py`。README 直跑在宿主与 sim-viz 容器均 6/6 `OK`，support 统一入口 76/76 `OK`，`py_compile` 通过。正式 L1 对提交 `aa89263c49ff7380bc676747c1c49dad8c16264f` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_support_import_review`，会话 `codex-l1-t25-aa89263c-20261226-01`，实际复跑宿主/容器直跑与 76 项全量。L1 同时记录 support 全量仍存在 `scene_map.py` 未关闭文件告警。完整单文件报告：`note/进度/00_专题/00_T-20261226-04_support测试直接入口导入_2026-12-26/P_T25_独立复核报告.md`。
