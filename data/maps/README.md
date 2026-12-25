@@ -63,7 +63,7 @@
 
 | 文件 | 死因 |
 | --- | --- |
-| `lite3.pgm`、`lite3.yaml` | 2D 栅格（2D 栈 R3-06F 已退役）；`passability` 默认底图旧路径 fail-closed；console 索引存在性判空自动跳过 |
+| `lite3.pgm`、`lite3.yaml` | 2D 栅格（2D 栈 R3-06F 已退役）；保留为 `passability` 离线工具默认底图，历史 YAML 不改写，绝对 `image` 缺失时仅回退同目录同名 PGM；console 索引存在性判空自动跳过 |
 | `mapped_m1.json` | 旧 M1 地图残留，零引用 |
 | `legacy_deleted_manifest.csv` | 台账：2026-12-11 首轮删 5 张旧仿真运行图 |
 | `legacy_deleted_manifest2.csv` | 台账：第二轮 PCD 面清空 21 项 |

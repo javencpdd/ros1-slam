@@ -302,3 +302,7 @@
 - `subprojects/simulation/tools/passability/passability.py` 迁入后仍写死 `/home/ros1-slam` 的旧配置、旧 `data/maps/lite3.yaml` 与旧产物目录，且文档化 `--selftest` 被 argparse 拒绝；现从 `__file__` 推导仓根并解析迁仓后默认路径，兼容位置参数 `selftest` 与 `--selftest`，同时把 `verify-built` 的自定义 `--map` 真正传入底图校验。
 - `data/maps/legacy/lite3.yaml` 历史 SHA 明确不可改写，本次保持字节不变；`load_map()` 仅在绝对 `image` 缺失且 YAML 同目录存在同名图片时回退。文件句柄改为显式上下文管理，自检临时目录由 `TemporaryDirectory` 自动清理。
 - 新增 `test_passability.py` 5 项覆盖默认路径、legacy 图片回退、自定义 map 正反控、双 CLI 入口与完整自检。宿主和 `sim-viz` 均 5/5，从 `/tmp` 执行默认 `check` 均为红 0／警 0，legacy YAML sha 保持 `f788851a…`。正式 L1 对提交 `d7fa80e0e99a0d83f9aacd4fbde199c9d80879da` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_passability_migration_review`，会话 `codex-l1-t47-d7fa80e0-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-26_passability迁仓路径_2026-12-26/P_T47_独立复核报告.md`。
+
+### legacy 底图说明同步（T-20261226-27）
+
+- `data/maps/README.md` 仍把 legacy `lite3.yaml` 描述为会导致 `passability` 旧路径 fail-closed；T47 后该说明已失真。现改为说明它仍是离线工具默认底图、历史 YAML 保持不改写，并仅在绝对 `image` 缺失时回退同目录 PGM。复核记录：`note/进度/00_专题/00_T-20261226-27_legacy底图说明_2026-12-26/P_T48_独立复核报告.md`。
