@@ -67,6 +67,8 @@ PY
 if [[ -d "$REPO_ROOT/navigation/platform/nav_bt" ]]; then
   python3 "$ROOT/console/test_bt_config.py" >/dev/null 2>&1 \
     && ok 'BT config profile keys' || bad 'BT config profile keys'
+  python3 -B "$REPO_ROOT/navigation/platform/nav_bt/scripts/test_goal_gate_policy.py" >/dev/null 2>&1 \
+    && ok 'BT goal gate policy' || bad 'BT goal gate policy'
   python3 - "$REPO_ROOT" <<'PY'
 import json, os, sys
 root = sys.argv[1]

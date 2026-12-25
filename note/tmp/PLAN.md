@@ -276,3 +276,8 @@
 
 - `subprojects/console/console/ops/test_world_registry.py` 原先把仿真根写成 Console 内层的 `HERE.parent / 'simulation'`，失败后又退回宿主绝对路径 `/home/jack/ysc-code/ros1-slam/subprojects/simulation`。容器内两条路径均不可用，导致 17 个 world 被扫描为 0，而宿主兜底掩盖了根路径计算错误。现已直接复用 `world_registry.py` 的 canonical `SIM_ROOT` 并先断言目录存在。
 - `sim-viz` Python 3.8 直接运行 5/5、显式运维测试目录 8/8，宿主同为 5/5；测试文件已无宿主绝对路径。正式 L1 对提交 `2c87c235b9c003e28fe8b8316b7da54712c2891e` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_console_world_registry_review`，会话 `codex-l1-t41-2c87c235-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-20_console-world-registry容器路径_2026-12-26/P_T41_独立复核报告.md`。
+
+### nav_bt 迁移路径与 goal-gate 常驻检查对齐（T-20261226-21）
+
+- `navigation/platform/nav_bt/README.md` 仍有 4 处 global planning `topic_node.py` 与 2 处 Console 入口指向迁移前路径；现全部改为当前仓库相对完整路径，Markdown 本地断链为 0、旧路径引用为 0。
+- README 声明 `subprojects/console/console/check_console.sh` 会运行 `test_goal_gate_policy.py`，但脚本此前只跑 BT 配置检查。现已在 P1 integration 分支接入既有 17 项 goal-gate 测试。容器与宿主均 17/17，`navigation.bt_policy` 统一验证 1/1 PASS，宿主完整 `check_console.sh` 为 `ALL PASS`。复核记录：`note/进度/00_专题/00_T-20261226-21_nav_bt迁移路径与goal-gate检查_2026-12-26/P_T42_独立复核报告.md`。

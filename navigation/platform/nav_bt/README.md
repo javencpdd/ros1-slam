@@ -101,7 +101,7 @@ roslaunch nav_bt bt_console.launch
 Topics:
 
 - input goal: `/nav/bt/goal` (`geometry_msgs/PoseStamped`, FIFO queue)
-- planner input: `/nav/global/goal` (BT `RequestPath` publishes; `global_planning/topic_node.py` subscribes)
+- planner input: `/nav/global/goal` (BT `RequestPath` publishes; `navigation/algorithms/planning/global/3d/support/topic_node.py` subscribes)
 - planner status: `/global_path/status` (`std_msgs/String`, JSON `ok`/`points`/`reason`)
 - planner geometry: `/global_path` (`nav_msgs/Path`, latched; the polyline
   length sizes the arrival budget — see below)
@@ -122,7 +122,7 @@ signed work order (`note/10:4`, `note/11`).
 
 `config/bt_console_real.yaml.template` is a skeleton and is **not** loadable:
 `profile:=real` fails closed unless you copy it to `bt_console_real.yaml` after
-confirming the wiring.  `scripts/console/test_bt_config.py` enforces that
+confirming the wiring.  `subprojects/console/console/test_bt_config.py` enforces that
 profile keys + launch `<param>` names cover exactly the keys the node reads, and
 that the real profile contains no numeric physical value.
 
@@ -139,7 +139,7 @@ explicitly empty `~allowed_callers` refuses everything: it is fail closed,
 not a wildcard.  The decision lives in `goal_gate_policy.py` (pure stdlib, no
 ROS import) so it can be tested on a host without a sourced environment;
 `test_goal_gate_policy.py` also asserts the wiring, i.e. that `on_request`
-calls the policy before publishing.  `scripts/console/check_console.sh` runs
+calls the policy before publishing.  `subprojects/console/console/check_console.sh` runs
 those tests as a standing check.
 
 BOUNDARY — read before treating this as security:
@@ -183,7 +183,7 @@ by `dwell` / `stop` inside a single tick, so a 2 Hz subscriber never observed
 browser + rosbridge + BT run (see `note/进度/v8/M5/26-11-10/BT回执活体实测.md`).
 The console prefers `outcome` and falls back to `event` for older builds.
 
-Path status protocol: `global_planning/topic_node.py` publishes JSON built with
+Path status protocol: `navigation/algorithms/planning/global/3d/support/topic_node.py` publishes JSON built with
 `json.dumps`, e.g. `{"ok": true, "points": 12}` or
 `{"ok": false, "reason": "E_PLAN_RUNNING"}`.  Only `ok=true` with `points>0`
 releases `FollowPath`.  `E_PLAN_RUNNING` / `E_PLAN_NOT_READY` /
@@ -210,7 +210,7 @@ gets ~502 s at the default floor 0.02 m/s instead of failing at 60 s while
 0.157 m from the goal.  The budget is frozen per arrival on purpose: the
 planner replans from the moving start, so a per-tick recompute would shrink
 the budget below the elapsed time mid-leg.  An empty `Path`
-(`global_planning/topic_node.py` refusal/cancel marker) does not lend its length to
+(`navigation/algorithms/planning/global/3d/support/topic_node.py` refusal/cancel marker) does not lend its length to
 the next arrival.  Set `~arrival_speed_floor_mps:=0` to disable scaling and
 keep the pure tree timeout.
 
@@ -228,7 +228,7 @@ roslaunch nav_bt bt_console.launch \
 
 BOUNDARY — integration of the **hand-off contract**, not of the planner:
 
-- Global path computation stays in `global_planning/topic_node.py`; local trajectory,
+- Global path computation stays in `navigation/algorithms/planning/global/3d/support/topic_node.py`; local trajectory,
   velocity and replanning cadence stay downstream.  The BT only sequences the
   calls.  Formal / EVT / real-robot paths are unchanged and stay on the work order.
 - No downstream executor in this repo publishes the ack topic yet.  With the
