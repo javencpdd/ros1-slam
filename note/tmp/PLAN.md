@@ -124,3 +124,9 @@
 - Bridge 任务 `T-20261225-13`，generation 1。根据 T11/T12 复验，在 `subprojects/simulation/Makefile` 的 `test` 目标中增加 `gazebo_sim/scenarios/two_floor_nav`、`gazebo_sim/verify`、`gazebo_sim/scripts` 三个独立 unittest discover 调用，保留每目录独立 Python 进程。
 - 在 sim-viz 容器内执行 `make -C subprojects/simulation test`，五个测试目录分别收集 20、2、30、13、10 项，总计 75 项，全部 `OK`，make rc=0，无 skip。该命令仅为静态/离线测试，不代表 Gazebo 运行态场景验证或 Lite3 真机放行。
 - `git diff --check` rc=0。`docs --check` rc=5，唯一提示为既有过期索引 `note/索引/计划书代际对照.md`；`lint` rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名 5 组，与本轮前既有记录一致。
+
+### 计划书代际索引刷新
+
+- Bridge 任务 `T-20261225-14`，generation 1。运行 `python3 scripts/dev/dev.py docs`，确定性生成器只更新 `note/索引/计划书代际对照.md` 的 1 行过期数据。
+- `python3 scripts/dev/dev.py docs --check` rc=0，一致；`git diff --check` rc=0。该任务解决先前唯一 docs check 红项。
+- `python3 scripts/dev/dev.py lint` 仍 rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名文件 5 组，与索引刷新前统计一致。
