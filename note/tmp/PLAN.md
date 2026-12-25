@@ -143,3 +143,9 @@
 - `lint_notes.py` 只从文档顶部解析更新时间，支持 `最新更新时间`、`文档最新更新时间`、`索引最新更新时间` 和“为”写法，并验证日期边界及日历有效性。普通文档要求标题后紧邻元数据行。10 份保留特殊旧版头部的文档以路径、固定行位和完整前言行 SHA-256 指纹识别，任一前言变动会停止提取，避免引用句扩写后继续命中。
 - 独立 P 复审前六轮发现宽泛及固定前缀前言仍可被扩写成引用。第七轮前新增精确行指纹、单一标题直读规则和负例，覆盖扩写前言、任意路径归档引用、重复 H1，以及维护入口、裁定单、批次台账和旧版归档实文件。定向测试 27 项 `OK`；全仓 954 份 Markdown 中，90 个顶端时间戳全部识别，遗漏 0。
 - 验收回归 `python3 scripts/dev/dev.py test scripts/ops/test_lint_notes.py` 27 项 `OK`；`python3 scripts/dev/dev.py lint` rc=0，断链 0、空件 0、戳失真 32，孤儿 100、跨目录同名组 5 如实保留。`python3 scripts/dev/dev.py docs --check` 一致，`python3 scripts/ops/lint_notes.py --all` rc=0（历史区断链 196、孤儿 152、戳失真 47 仅普查），`git diff --check` 与坑位预检通过。第七轮独立 P 复核 PASS，复核者独立复跑上述检查并确认 90/90 时间戳及误报负例。维护风险已登记：10 份特例文档若身份前导行合法变更，需同步更新行指纹与回归测试，否则时间戳会 fail-closed 地停止读取。
+
+### 地图查询探针语法与 CLI 回归（T-20261225-17）
+
+- Bridge 任务 `T-20261225-17`，generation 1。全仓 Python AST 扫描 1029 个 tracked `.py` 发现三处语法错误，其中两个一方脚本 `scripts/verify/multi_layer_probe.py` 与 `scripts/verify/same_xy_query_probe.py` 的导入路径 tuple 被删掉起始 `for entry in (`，导致脚本无法解析。第三处是 vendored Eigen Python 2 工具 `navigation/vendored/20_localization/fast_gicp/thirdparty/Eigen/scripts/relicense.py`，保留其上游 Python 2 语法，不在本次修复范围。
+- 两个地图探针恢复基于仓库根的依赖路径插入。新增 `scripts/verify/test_map_query_probes.py`，以 ROS-free 契约夹具走真实子进程 CLI，覆盖同 XY 两层结果、多层自选高度、合法 JSON 和 `--out` 文件一致性。
+- `PYTHONPYCACHEPREFIX=/tmp/ros1-slam-pycache python3 -m py_compile` 三个脚本通过；`python3 scripts/dev/dev.py test scripts/verify/test_map_query_probes.py` 3 项 `OK`。补充全量平台回归 `python3 scripts/dev/dev.py test` 收集 531 项，`OK`、rc=0。`docs --check` 一致、现行 lint 断链 0 / 空件 0 / 戳失真 32、坑位预检通过。T16 与 T17 P 复核报告已落入同任务专题目录。T17 首轮复核提出 tracked `.py` 数量误写为 1028，已按 git 两种计数复核修正为 1029，最终独立 P 复核 PASS。

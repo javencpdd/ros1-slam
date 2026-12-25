@@ -10,9 +10,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-              'navigation/maps/navigation_maps_service',
-              'navigation/algorithms/common/geometry',
-              'navigation/interfaces'):
+for entry in (
+        'navigation/maps/navigation_maps_service',
+        'navigation/algorithms/common/geometry',
+        'navigation/interfaces'):
     sys.path.insert(0, str(ROOT / entry))
 
 import map_service as svc  # noqa: E402
