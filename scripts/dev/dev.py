@@ -144,6 +144,10 @@ def _test_cmd(target: str) -> str:
     if target.endswith('.py'):
         p = Path(target)
         return f'( cd {p.parent} && python3 -m unittest {p.stem} )'
+    p = Path(target)
+    if p.name == 'tests' and (p / '__init__.py').is_file():
+        # tests/__init__.py 依赖包根作为导入上下文；从 tests/ 内部 discover 会跳过它。
+        return f'( cd {p.parent} && python3 -m unittest discover -s {p.name} -t . -p "test_*.py" )'
     return f'( cd {target} && python3 -m unittest discover -p "test_*.py" )'
 
 
