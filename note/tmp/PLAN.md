@@ -271,3 +271,8 @@
 - `scripts/ops/regrid_map.py` 与 `subprojects/console/console/ops/build_world_scenes.py` 直接调用 Python 3.9+ 才有的 `Path.is_relative_to()`，在仓库支持的 Noetic Python 3.8.10 容器中分别导致离线重网格工具在写出部分产物后崩溃和世界场景生成测试失败。现改为 `Path.relative_to()` 加 `ValueError` 回退，保留仓内路径转相对、仓外路径保持绝对的既有语义，并新增离线重网格回归测试与世界场景路径选择测试。
 - `sim-viz` Python 3.8 下重网格 2/2、世界场景 3/3，宿主 Python 3.13 同为 2/2 与 3/3；`scripts/ops` 32/32、Console 完整测试 136/136，无字节码编译与 `docs --check` 通过。正式 L1 对提交 `ef7543bd4756cf708e17f7ba0a322ae56439e82c` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_python38_compat_review`，会话 `codex-l1-t40-ef7543bd-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-19_Python38路径兼容_2026-12-26/P_T40_独立复核报告.md`。
 - 同轮显式运行 `subprojects/console/console/ops` 发现 `test_world_registry.py` 在容器内把仿真根退回不存在的宿主硬编码路径，导致 17 个 world 被扫描为 0；该问题不属本任务路径相对化范围，留作后续独立切片。
+
+### Console world registry 测试容器路径修正（T-20261226-20）
+
+- `subprojects/console/console/ops/test_world_registry.py` 原先把仿真根写成 Console 内层的 `HERE.parent / 'simulation'`，失败后又退回宿主绝对路径 `/home/jack/ysc-code/ros1-slam/subprojects/simulation`。容器内两条路径均不可用，导致 17 个 world 被扫描为 0，而宿主兜底掩盖了根路径计算错误。现已直接复用 `world_registry.py` 的 canonical `SIM_ROOT` 并先断言目录存在。
+- `sim-viz` Python 3.8 直接运行 5/5、显式运维测试目录 8/8，宿主同为 5/5；测试文件已无宿主绝对路径。复核记录：`note/进度/00_专题/00_T-20261226-20_console-world-registry容器路径_2026-12-26/P_T41_独立复核报告.md`。

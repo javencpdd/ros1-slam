@@ -48,9 +48,8 @@ class WorldRegistryTest(unittest.TestCase):
         self.assertEqual(REG.map_bindings(self.registry)['two_floor_nav']['world_id'], 'open')
 
     def test_all_world_files_classified(self):
-        sim = HERE.parent / 'simulation'
-        if not sim.is_dir():
-            sim = Path('/home/jack/ysc-code/ros1-slam/subprojects/simulation')
+        sim = REG.SIM_ROOT
+        self.assertTrue(sim.is_dir(), sim)
         base = sim / 'ws/src/gazebo_sim'
         files = sorted(str(p.relative_to(sim)) for p in base.rglob('*.world'))
         registered = {w['path'] for w in self.registry['worlds']}
