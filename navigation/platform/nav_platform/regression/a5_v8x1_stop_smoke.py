@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOCAL = (Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/3d/local_native')
-DYNAMICS = HERE.parents[3] / 'subprojects/simulation/ws/src/gazebo_sim' / 'dynamics'
+DYNAMICS = HERE.parents[3] / 'subprojects/locomotion_lab' / 'dynamics'
 sys.path.insert(0, str(DYNAMICS))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/3d/support').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/3d/local_native').resolve()))

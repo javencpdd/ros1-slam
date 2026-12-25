@@ -18,7 +18,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 # v9.1：boundary 已迁入 nav_platform.adapters；按仓根定位正式包源码（安装态由 dist-packages 提供）
-PLATFORM_SRC = HERE.parents[5] / 'navigation' / 'nav_platform' / 'src'
+PLATFORM_SRC = HERE.parents[2] / 'navigation' / 'platform' / 'nav_platform' / 'src'
 if str(PLATFORM_SRC) not in sys.path:
     sys.path.insert(0, str(PLATFORM_SRC))
 

@@ -255,3 +255,8 @@
 
 - `test_console_agent_is_read_only` 原先把独立 ROS 执行器 `task_executor.py` 与 `test_executor_ros.py` 一并扫描，误把允许的发布接口判为 agent 违规。现已排除测试文件与独立 executor，保留 agent 生产源的 `rospy.Publisher`/`advertise(`/`rostopic pub` 禁令，未改生产代码。
 - 该守卫在宿主与 sim-viz 容器均 1/1 `OK`；`verify` 其余 `scripts/console` 旧目录断言与 `port_truth.json` 快照仍未处理，属于既有基线。正式 L1 对提交 `308cc0281fe7921269122d1743bbd290ddc77154` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_console_guard_review`，会话 `codex-l1-t37-308cc028-20261226-01`，复跑宿主/容器守卫并做正向对照。完整单文件报告：`note/进度/00_专题/00_T-20261226-16_console只读守卫范围_2026-12-26/P_T37_独立复核报告.md`。
+
+### R4-04B dynamics 迁移路径修正（T-20261226-17）
+
+- R4-04B 将 dynamics 迁至 `subprojects/locomotion_lab/dynamics` 后，两个 regression 测试与两个 runtime/smoke 脚本仍指向旧 `gazebo_sim/dynamics`，导致 2 个导入 error。另 `boundary_endpoint.py` 的 `PLATFORM_SRC` 仍用旧 `parents[5]`。
+- 已更新 4 个 DYNAMICS 路径与 `boundary_endpoint.py` 平台源码定位，未改行为算法。test_a5_v8x1_bridge 8/8、test_boundary_endpoint 4/4；完整 regression 由 146 项恢复为 156 项，仅剩既有的 `test_local_receding_stairs_arrives` `E_MAP_EDGE_Z` 基线失败。复核记录：`note/进度/00_专题/00_T-20261226-17_dynamics迁移路径修正_2026-12-26/P_T38_独立复核报告.md`。
