@@ -16,6 +16,9 @@ build:
 test:
 	python3 -B -m unittest discover -s $(WS)/src/simulation/test -p 'test_*.py' -v
 	python3 -B -m unittest discover -s $(WS)/src/gazebo_sim/test -p 'test_*.py' -v
+	python3 -B -m unittest discover -s $(WS)/src/gazebo_sim/scenarios/two_floor_nav -p 'test_*.py' -v
+	python3 -B -m unittest discover -s $(WS)/src/gazebo_sim/verify -p 'test_*.py' -v
+	python3 -B -m unittest discover -s $(WS)/src/gazebo_sim/scripts -p 'test_*.py' -v
 
 install:
 	$(ROS_SETUP) && cd $(WS) && catkin_make install -DCMAKE_BUILD_TYPE=Release -j$(JOBS)

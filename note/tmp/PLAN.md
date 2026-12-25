@@ -118,3 +118,9 @@
 - 再按源码树实存的 9 个 `test_*.py` 文件逐文件运行完整仿真单测回归，各文件分别收集 17、2、1、2、26、4、13、4、6 项，总计 75 项，全部 `OK`，各自 rc=0，无 skip。
 - `test_scene.py` 使用合成 trace 和离线检查；其他文件为离线地图/场景/纯函数或零节点逻辑测试。以上 75 项不等价于 Gazebo 运行态场景验证，也不构成 Lite3 真机适配或上机放行。
 - `git diff --check` rc=0。`docs --check` rc=5，唯一提示仍是既有过期索引 `note/索引/计划书代际对照.md`；`lint` rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名 5 组，与此前回归记录的基线计数一致。
+
+### simulation Makefile 单测覆盖补齐
+
+- Bridge 任务 `T-20261225-13`，generation 1。根据 T11/T12 复验，在 `subprojects/simulation/Makefile` 的 `test` 目标中增加 `gazebo_sim/scenarios/two_floor_nav`、`gazebo_sim/verify`、`gazebo_sim/scripts` 三个独立 unittest discover 调用，保留每目录独立 Python 进程。
+- 在 sim-viz 容器内执行 `make -C subprojects/simulation test`，五个测试目录分别收集 20、2、30、13、10 项，总计 75 项，全部 `OK`，make rc=0，无 skip。该命令仅为静态/离线测试，不代表 Gazebo 运行态场景验证或 Lite3 真机放行。
+- `git diff --check` rc=0。`docs --check` rc=5，唯一提示为既有过期索引 `note/索引/计划书代际对照.md`；`lint` rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名 5 组，与本轮前既有记录一致。
