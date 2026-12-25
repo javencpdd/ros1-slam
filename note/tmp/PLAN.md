@@ -199,3 +199,8 @@
 
 - 基线 `test_scene_map.py` 在 `-W always` 下每次 `scene_map.build()` 都产生 world 与 scene 两条 `ResourceWarning`，原因是裸 `open()` 返回值未关闭。
 - 将两处读取改为 `with open(...)` 上下文管理器，未改编码、解析和输出结构。修复后 3 项单测在 `-W always` 下无告警，support 全量 76/76 `OK` 且无告警；`scene_map.build()` 输出 SHA256 前后均为 `07984341...`，逐字节一致。正式 L1 对提交 `56a7bf350b4cf812b6e595b201a44f0eb159b1dc` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_scene_map_warning_review`，会话 `codex-l1-t26-56a7bf35-20261226-01`，实际复跑 3 项、76 项与输出摘要。完整单文件报告：`note/进度/00_专题/00_T-20261226-05_scene-map文件句柄告警_2026-12-26/P_T26_独立复核报告.md`。
+
+### nav_platform README 测试路径修正（T-20261226-06）
+
+- adapters、registry 与 boundary 三份活跃 README 共 7 条测试路径已过期：实际测试分别迁入 `adapters/tests/`、对应入口为 `registry/test_registry_service.py`、boundary 测试位于 `src/nav_platform/adapters/boundary/`。
+- 仅更新三份 README 的路径与顶部更新时间，未改代码或测试。修正后的 11 条 README 命令在 sim-viz 容器合计 79 项测试全部 `OK`（adapters 36、registry 29、boundary 14）。复核记录：`note/进度/00_专题/00_T-20261226-06_nav-platform测试路径修正_2026-12-26/P_T27_独立复核报告.md`。

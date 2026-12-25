@@ -1,6 +1,6 @@
 # adapters · 接线、损失声明与定位恢复
 
-> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:39:30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录兼有不依赖 ROS 的契约/状态机与 ROS 包装，不再整体标为“不 import ROS”。声明级接线和运行恢复是两种证据范围。
 
@@ -45,11 +45,11 @@ R1114 记录了超出局部搜索范围仍恢复租约的 NDT-only fail-open；R
 ```bash
 python3 -B navigation/platform/nav_platform/adapters/tests/test_io_match.py
 python3 -B navigation/platform/nav_platform/adapters/tests/test_declarations.py
-python3 -B navigation/platform/nav_platform/adapters/test_localization_state.py
-python3 -B navigation/platform/nav_platform/adapters/test_recovery_supervisor.py
-python3 -B navigation/platform/nav_platform/adapters/test_ndt_recovery_bridge.py
-python3 -B navigation/platform/nav_platform/adapters/test_consensus_gate.py
-python3 -B navigation/platform/nav_platform/adapters/test_tracking_monitor.py
+python3 -B navigation/platform/nav_platform/adapters/tests/test_localization_state.py
+python3 -B navigation/platform/nav_platform/adapters/tests/test_recovery_supervisor.py
+python3 -B navigation/platform/nav_platform/adapters/tests/test_ndt_recovery_bridge.py
+python3 -B navigation/platform/nav_platform/adapters/tests/test_consensus_gate.py
+python3 -B navigation/platform/nav_platform/adapters/tests/test_tracking_monitor.py
 ```
 
 `a6_native_recovery_live_smoke.py` / `a6_ndt_recovery_live_smoke.py` 会操作 Gazebo/ROS 活体，需使用隔离作业窗。此 README 未重新运行这些实验。

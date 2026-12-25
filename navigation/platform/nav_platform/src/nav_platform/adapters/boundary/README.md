@@ -1,6 +1,6 @@
 # boundary · UDP 命令与遥测适配
 
-> 最新更新时间：2026-11-06 04:34:56 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:39:30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../../note/进度/README.md)为准。
 
 本目录将 ROS 速度意图变成固定频率 UDP 命令，遥测回传 ROS。它订阅 mux 输出，不发布 `/cmd_vel`，不连接厂商 QNX 实机链；以下端点仅用于本机回环/仿真。
 
@@ -58,4 +58,4 @@ PYTHONPATH=navigation/platform/nav_platform python3 -B -m boundary.recording rep
 
 回环接收端口须与端点 telemetry target 配对，不能同时与桥占用同一端口。报告含频率、间隔分位数、序号丢包和应用到达延迟；时延从端点单调时刻到应用接收，含线程调度，不是纯网络时延。报告中的临时目标没有因此冻结为正式判据。
 
-离线测试：`python3 -B navigation/platform/nav_platform/boundary/test_boundary.py`。运行和批准范围见[进度](../../../../../../../note/进度/README.md)；真实 QNX/机器人参数与运动仍须单项授权。
+离线测试：`python3 -B navigation/platform/nav_platform/src/nav_platform/adapters/boundary/test_boundary.py`。运行和批准范围见[进度](../../../../../../../note/进度/README.md)；真实 QNX/机器人参数与运动仍须单项授权。

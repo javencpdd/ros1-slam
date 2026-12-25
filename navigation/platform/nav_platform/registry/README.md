@@ -1,6 +1,6 @@
 # registry · 组件注册、检索与溯源
 
-> 最新更新时间：2026-11-06 04:34:56 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:39:30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录消费[契约层](../contracts/README.md)，加载组件 manifest、分离声明与实测证据，并挂载溯源边车。它提供注册和检索；跨组件冲突由 [composer](../composer/README.md) 检查，实际进程由 [framework](../framework/README.md) 装配。
 
@@ -44,7 +44,7 @@ CLI 支持 `--tag`、`--role`、`--id`、`--provenance`。HTTP 缺省监听 127.
 ```bash
 python3 -B navigation/platform/nav_platform/registry/test_registry.py
 python3 -B navigation/platform/nav_platform/registry/test_manifest_versions.py
-python3 -B navigation/platform/nav_platform/registry/test_runtime.py
+python3 -B navigation/platform/nav_platform/registry/test_registry_service.py
 ```
 
 这些测试覆盖加载/检索/证据/HTTP/拒绝语义；真实后端能力查[进度入口](../../../../note/进度/README.md)。
