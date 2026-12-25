@@ -6,7 +6,7 @@ oracle 是各历史调用点表达式的**字面拷贝**（注明出处），永
 
 对抗值集覆盖：
   - res ∈ {0.05, 0.1, 0.2, 0.25, 0.5}（0.05 是二进制不可精确表示的典型，0.25 精确）
-  - k ∈ [-50, 50] 的 k*res 与 math.nextafter(k*res, ±inf) 双侧邻值
+  - k ∈ [-50, 50] 的 k*res 及其朝 ±inf 方向的 IEEE 双侧相邻浮点数
   - 命名用例：x=0.3, res=0.1（用户实证的 2 vs 3 分歧点）
   - 负零、|x| ≥ 1e7（大数边缘）
   - 固定种子 fuzz 1e5 点
@@ -60,14 +60,14 @@ RESOLUTIONS = (0.05, 0.1, 0.2, 0.25, 0.5)
 
 
 def adversarial_scalars():
-    """标量对抗集：k*res 与其 nextafter 双侧邻值 + 边界命名用例。"""
+    """标量对抗集：k*res 与其 IEEE 双侧相邻浮点数 + 边界命名用例。"""
     values = []
     for res in RESOLUTIONS:
         for k in range(-50, 51):
             base = k * res
             values.append(base)
-            values.append(math.nextafter(base, -math.inf))
-            values.append(math.nextafter(base, math.inf))
+            values.append(float(np.nextafter(base, -math.inf)))
+            values.append(float(np.nextafter(base, math.inf)))
     values += [0.3, 0.7, 2.9, -0.1, 0.0, -0.0, 1e7, -1e7, 123456.7]
     return values
 

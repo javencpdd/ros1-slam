@@ -149,3 +149,9 @@
 - Bridge 任务 `T-20261225-17`，generation 1。全仓 Python AST 扫描 1029 个 tracked `.py` 发现三处语法错误，其中两个一方脚本 `scripts/verify/multi_layer_probe.py` 与 `scripts/verify/same_xy_query_probe.py` 的导入路径 tuple 被删掉起始 `for entry in (`，导致脚本无法解析。第三处是 vendored Eigen Python 2 工具 `navigation/vendored/20_localization/fast_gicp/thirdparty/Eigen/scripts/relicense.py`，保留其上游 Python 2 语法，不在本次修复范围。
 - 两个地图探针恢复基于仓库根的依赖路径插入。新增 `scripts/verify/test_map_query_probes.py`，以 ROS-free 契约夹具走真实子进程 CLI，覆盖同 XY 两层结果、多层自选高度、合法 JSON 和 `--out` 文件一致性。
 - `PYTHONPYCACHEPREFIX=/tmp/ros1-slam-pycache python3 -m py_compile` 三个脚本通过；`python3 scripts/dev/dev.py test scripts/verify/test_map_query_probes.py` 3 项 `OK`。补充全量平台回归 `python3 scripts/dev/dev.py test` 收集 531 项，`OK`、rc=0。`docs --check` 一致、现行 lint 断链 0 / 空件 0 / 戳失真 32、坑位预检通过。T16 与 T17 P 复核报告已落入同任务专题目录。T17 首轮复核提出 tracked `.py` 数量误写为 1028，已按 git 两种计数复核修正为 1029，最终独立 P 复核 PASS。
+
+### 几何差分测试兼容 Python 3.8（T-20261225-18）
+
+- Bridge 任务 `T-20261225-18`，generation 1，范围为 `navigation/algorithms/common/geometry/tests/test_differential.py` 与本计划。该包 `pyproject.toml` 声明 `requires-python >=3.8`，Noetic 仿真容器实测 Python 3.8.10、NumPy 1.19.4。基线几何差分测试中 4 项报 `AttributeError: module 'math' has no attribute 'nextafter'`，原因是 Python 3.8 不提供该接口。
+- 测试样本改由 `float(np.nextafter(base, ±inf))` 生成，NumPy 1.19.4 与当前宿主 NumPy 均支持。此处仍逐项产生一个 IEEE 可表示数邻值，历史 oracle 和断言口径不变。
+- 修复后经统一容器入口运行 `test_differential.py` 为 11 项 `OK`、rc=0；宿主 Python 3.13.13 同文件 11 项 `OK`。独立 P 复核对 505 个 `k * res` 基值逐项验证双侧邻值均能反向一步精确回到基值。之后几何包测试目录 35 项全通过，`py_compile`、`docs --check`、`lint`、`git diff --check` 与坑位预检均通过。P 报告见 `note/进度/00_专题/00_T-20261225-18_几何差分测试Python38兼容_2026-12-25/P_T18_独立复核报告.md`，结论 PASS。
