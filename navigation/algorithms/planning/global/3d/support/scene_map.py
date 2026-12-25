@@ -29,9 +29,11 @@ def world_boxes(text):
 
 
 def build(world_path, scene_path):
-    raw = open(world_path, 'rb').read()
+    with open(world_path, 'rb') as stream:
+        raw = stream.read()
     boxes = world_boxes(raw.decode('utf-8'))
-    scene = json.load(open(scene_path, encoding='utf-8'))
+    with open(scene_path, encoding='utf-8') as stream:
+        scene = json.load(stream)
     surfaces, seen = [], set()
     for spec in scene['surfaces']:
         name = spec['world_model']
