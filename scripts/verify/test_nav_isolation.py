@@ -234,6 +234,10 @@ class IsolationTests(unittest.TestCase):
         df = bindir / 'df'
         df.write_text('#!/bin/bash\nprintf "Filesystem 1G-blocks Used Available Use%% Mounted\\nfixture 100G 1G 99G 1%% /\\n"\n')
         df.chmod(0o700)
+        verify = self.root / 'scripts/verify'
+        verify.mkdir(parents=True, exist_ok=True)
+        for name in ('nav_isolation.py', 'v3_isolation.sh'):
+            shutil.copy2(iso.HERE / name, verify / name)
         (self.root / 'iso_fake.py').write_text('')
         (home / '.bashrc').write_text('')
         script = self.root / 'derived.sh'
