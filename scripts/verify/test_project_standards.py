@@ -74,7 +74,10 @@ class ProjectStandardsTests(unittest.TestCase):
         self.assertIn('不能用“状态不等于已验收”', (self.root / QUEUE).read_text())
         result = self.scan()
         self.assertEqual(0, result['rc'], result)
-        self.assertEqual(25, sum(result['coverage'].values()))
+        # 当前目录为 12 skill + 5 entry + 2 reference + 2 scoped_rules
+        # + pointer_index/standard/release_notes 各 1，共 24 项。
+        self.assertEqual(24, sum(result['coverage'].values()))
+        self.assertEqual(5, result['coverage']['entry'])
         self.assertEqual(12, result['coverage']['skill'])
 
     def write_release_notes(self, headings):
