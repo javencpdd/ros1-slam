@@ -11,6 +11,8 @@ import unittest
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SCRIPT = HERE / 'build_world_scenes.py'
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 SPEC = importlib.util.spec_from_file_location('build_world_scenes', SCRIPT)
 SCENES = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SCENES)
