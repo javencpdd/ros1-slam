@@ -218,4 +218,4 @@
 ### local_native README 直接测试入口与相对链接修复（T-20261226-09）
 
 - README 中 `test_ros_node_policy.py` 与 `test_pose_command_adapter.py` 直接入口原先无法导入父目录的 `ros_node`；两测试现加入 `local_native` 包目录，未改生产算法。宿主与 sim-viz 容器分别复跑 17/17 与 53/53 `OK`。
-- 同页 `pose_mux_node.py` 与 `pose_safety.py` 两条迁移后失效链接已修正，README 本地相对链接缺失为 0。已知 `test_execution.py` 三项 `layers()` 错误维持范围外记录。复核记录：`note/进度/00_专题/00_T-20261226-09_local-native测试入口与README路径_2026-12-26/P_T30_独立复核报告.md`。
+- 同页 `pose_mux_node.py` 与 `pose_safety.py` 两条迁移后失效链接已修正，README 本地相对链接缺失为 0。已知 `test_execution.py` 三项 `layers()` 错误维持范围外记录。正式 L1 对提交 `a2ea2164a7b002b9565cf414978add83d290c15c` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_local_native_entry_review`，会话 `codex-l1-t30-a2ea2164-20261226-01`，宿主/容器复跑 17/17、53/53 及包根 70/70。完整单文件报告：`note/进度/00_专题/00_T-20261226-09_local-native测试入口与README路径_2026-12-26/P_T30_独立复核报告.md`。
