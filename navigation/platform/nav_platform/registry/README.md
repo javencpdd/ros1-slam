@@ -1,6 +1,6 @@
 # registry · 组件注册、检索与溯源
 
-> 最新更新时间：2026-12-26 00:39:30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录消费[契约层](../contracts/README.md)，加载组件 manifest、分离声明与实测证据，并挂载溯源边车。它提供注册和检索；跨组件冲突由 [composer](../composer/README.md) 检查，实际进程由 [framework](../framework/README.md) 装配。
 
@@ -29,12 +29,12 @@ manifest 统一为 v3：io 由契约层从命名 ports 派生，实际运行需�
 从仓根执行：
 
 ```bash
-python3 -B navigation/platform/nav_platform/registry/registry.py \
+python3 -B navigation/platform/nav_platform/src/nav_platform/assembly/registry.py \
   navigation/platform/nav_platform/registry/data/manifests \
   --provenance navigation/platform/nav_platform/registry/data/provenance_core.json
-python3 -B navigation/platform/nav_platform/registry/registry.py \
+python3 -B navigation/platform/nav_platform/src/nav_platform/assembly/registry.py \
   navigation/platform/nav_platform/registry/fixtures --tag indoor
-python3 -B navigation/platform/nav_platform/registry/registry_service.py --port 8088
+python3 -B navigation/platform/nav_platform/src/nav_platform/assembly/registry_service.py --port 8088
 ```
 
 CLI 支持 `--tag`、`--role`、`--id`、`--provenance`。HTTP 缺省监听 127.0.0.1：`GET /components?tag=...&role=...&id=...` 交集筛选；`POST /compose` 请求体为 `{"components":["id1","id2"]}`，返回组合报告或冲突理由；响应携 registry_digest。服务使用启动时加载的目录，不热重载或执行组件。

@@ -1,6 +1,6 @@
 # nav_platform · 配置装配、规划与运行适配
 
-> 最新更新时间：2026-11-30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../note/进度/README.md)为准。
 
 本包保存导航平台自研代码：组件契约、注册与组合、进程编排、地图表征、全局/局部规划、ROS 适配和回归工具。计划与设计文档在[计划书 v9.1](../../../note/计划书v9.1/README.md)，历史运行记录见[进度入口](../../../note/进度/README.md)。
 
@@ -30,7 +30,7 @@
 在仓根执行（Python 工具按源码路径导入；本包 CMake 只声明 catkin 包，不安装 Python 模块）：
 
 ```bash
-python3 -B navigation/platform/nav_platform/framework/cli.py check \
+python3 -B navigation/platform/nav_platform/src/nav_platform/assembly/cli.py check \
   navigation/platform/nav_platform/framework/fixtures/manifests \
   navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_cache.yaml
 python3 -B navigation/platform/nav_platform/framework/nodes/app_runner.py \

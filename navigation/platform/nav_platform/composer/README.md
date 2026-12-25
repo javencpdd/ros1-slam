@@ -1,6 +1,6 @@
 # composer · 结构兼容检查与确定性锁
 
-> 最新更新时间：2026-11-06 04:34:56 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
 
 [composer.py](composer.py) 消费[注册表](../registry/README.md)，提供 `compose(store, ids)`、`compatibility(store, entries)` 与 `lock(store, ids)`。它检查声明之间能否组合，不启动 ROS，也不凭组合通过证明运行能力。
 
@@ -29,7 +29,7 @@
 从仓根执行；下面故意缺依赖角色，应返回 rc 5 和拒绝报告：
 
 ```bash
-python3 -B navigation/platform/nav_platform/composer/composer.py \
+python3 -B navigation/platform/nav_platform/src/nav_platform/assembly/composer.py \
   navigation/platform/nav_platform/registry/data/manifests \
   --select nav.fw.global3d_topic
 python3 -B navigation/platform/nav_platform/composer/test_composer.py

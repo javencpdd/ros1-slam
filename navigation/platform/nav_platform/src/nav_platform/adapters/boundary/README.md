@@ -1,6 +1,6 @@
 # boundary · UDP 命令与遥测适配
 
-> 最新更新时间：2026-12-26 00:39:30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../../note/进度/README.md)为准。
 
 本目录将 ROS 速度意图变成固定频率 UDP 命令，遥测回传 ROS。它订阅 mux 输出，不发布 `/cmd_vel`，不连接厂商 QNX 实机链；以下端点仅用于本机回环/仿真。
 
@@ -21,7 +21,7 @@ ROS 桥 `~rate_hz` 缺省 500，可设 50—500。遥测发布与命令环分离
 以下从仓根、已加载本机 Noetic/工作区环境的终端运行。先启动需要的仿真端点，再启动桥；端口只作本机示例。
 
 ```bash
-PYTHONPATH=navigation/platform/nav_platform python3 -B -m boundary.ros_bridge \
+PYTHONPATH=navigation/platform/nav_platform/src python3 -B -m nav_platform.adapters.boundary.ros_bridge \
   _target:=127.0.0.1:5006 _bind:=127.0.0.1:5015 \
   _rate_hz:=200 _command_topic:=/cmd_vel
 ```
@@ -37,7 +37,7 @@ python3 -B subprojects/locomotion_lab/dynamics/boundary_endpoint.py \
 Gazebo 端点需要已存在的模型和隔离 Gazebo 服务：
 
 ```bash
-PYTHONPATH=navigation/platform/nav_platform python3 -B -m boundary.gazebo_endpoint \
+PYTHONPATH=navigation/platform/nav_platform/src python3 -B -m nav_platform.adapters.boundary.gazebo_endpoint \
   --model s3_box --bind 127.0.0.1:5026 \
   --telemetry-target 127.0.0.1:5025 --seconds 5
 ```
@@ -47,12 +47,12 @@ Gazebo 端点使用 SetModelState 运动学位姿汇，不证明接触/步态。
 ## 记录、汇总与回放
 
 ```bash
-PYTHONPATH=navigation/platform/nav_platform python3 -B -m boundary.s2_loopback \
+PYTHONPATH=navigation/platform/nav_platform/src python3 -B -m nav_platform.adapters.boundary.s2_loopback \
   --target 127.0.0.1:5006 --bind 127.0.0.1:5005 \
   --seconds 7 --command 0.2,0,0 --record /tmp/frames.jsonl
-PYTHONPATH=navigation/platform/nav_platform python3 -B -m boundary.recording summarize \
+PYTHONPATH=navigation/platform/nav_platform/src python3 -B -m nav_platform.adapters.boundary.recording summarize \
   --file /tmp/frames.jsonl --out /tmp/report.json
-PYTHONPATH=navigation/platform/nav_platform python3 -B -m boundary.recording replay \
+PYTHONPATH=navigation/platform/nav_platform/src python3 -B -m nav_platform.adapters.boundary.recording replay \
   --file /tmp/frames.jsonl --kind command --target 127.0.0.1:5017 --rate-hz 500
 ```
 

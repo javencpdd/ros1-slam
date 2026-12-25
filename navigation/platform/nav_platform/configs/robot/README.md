@@ -1,6 +1,6 @@
 # Lite3 3D app · 配置模板与现场边界
 
-> 最新更新时间：2026-11-30 CST。本次补「接近台阶先停车、确认步态切换后再走」的停车握手与底盘状态接线；文档与源码核对，验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:43:40 CST。本次补「接近台阶先停车、确认步态切换后再走」的停车握手与底盘状态接线；文档与源码核对，验收状态以[项目进度](../../../../../note/进度/README.md)为准。
 
 本目录保存 Lite3 现场装配模板。它说明当前仓内配置，不表示机器人此刻开/关机，也不新增真机运动许可或验收。既有静态/容器冒烟和现场记录见[进度入口](../../../../../note/进度/README.md)。
 
@@ -74,7 +74,7 @@ python3 -B navigation/platform/nav_platform/framework/tools/map_from_pcd.py \
 ## 预检与运行入口
 
 ```bash
-python3 -B navigation/platform/nav_platform/framework/cli.py check \
+python3 -B navigation/platform/nav_platform/src/nav_platform/assembly/cli.py check \
   navigation/platform/nav_platform/framework/fixtures/manifests \
   navigation/platform/nav_platform/configs/robot/graph_3d_robot.yaml
 python3 -B navigation/platform/nav_platform/framework/nodes/app_runner.py \

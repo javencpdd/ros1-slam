@@ -1,6 +1,6 @@
 # framework · YAML 组件图与导航应用
 
-> 最新更新时间：2026-11-30 CST。本次把单层入口/冒烟/测试拆入 `nodes/`、`tools/`、`smokes/`、`tests/`，公共模块仍在根；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:43:40 CST。本次把单层入口/冒烟/测试拆入 `nodes/`、`tools/`、`smokes/`、`tests/`，公共模块仍在根；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 framework 用 manifest、graph 和 app 配置装配 ROS1 进程。它负责配置检查、启动/健康/停止与应用入口；算法数据走 ROS 话题，规划控制与边界发送不经过 Python 编排循环。装配成功不等于算法或机器人能力通过验收。
 
@@ -37,11 +37,11 @@ framework 用 manifest、graph 和 app 配置装配 ROS1 进程。它负责配�
 以下从仓根执行，check/plan 不启动 ROS：
 
 ```bash
-python3 -B navigation/platform/nav_platform/framework/cli.py check \
+python3 -B navigation/platform/nav_platform/src/nav_platform/assembly/cli.py check \
   navigation/platform/nav_platform/framework/fixtures/manifests \
   navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_cache.yaml \
   --package-index navigation/platform/nav_platform/framework/fixtures/package_index.json
-python3 -B navigation/platform/nav_platform/framework/cli.py plan \
+python3 -B navigation/platform/nav_platform/src/nav_platform/assembly/cli.py plan \
   navigation/platform/nav_platform/framework/fixtures/manifests \
   navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_cache_sim.yaml \
   --out-plan /tmp/plan.json --out-launch /tmp/graph.launch

@@ -204,3 +204,8 @@
 
 - adapters、registry 与 boundary 三份活跃 README 共 7 条测试路径已过期：实际测试分别迁入 `adapters/tests/`、对应入口为 `registry/test_registry_service.py`、boundary 测试位于 `src/nav_platform/adapters/boundary/`。
 - 仅更新三份 README 的路径与顶部更新时间，未改代码或测试。修正后的 11 条 README 命令在 sim-viz 容器合计 79 项测试全部 `OK`（adapters 36、registry 29、boundary 14）。正式 L1 对提交 `11b1d8a35743ad79b8d4c9a42d65c2418a816416` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_docs_paths_review`，会话 `codex-l1-t27-11b1d8a3-20261226-01`，实际逐条复跑 11 条命令。L1 另发现非测试 CLI 示例仍指向迁移前路径，留待单开卡。完整单文件报告：`note/进度/00_专题/00_T-20261226-06_nav-platform测试路径修正_2026-12-26/P_T27_独立复核报告.md`。
+
+### nav_platform README 迁移后 CLI 与 boundary 模块路径修正（T-20261226-07）
+
+- 8 份活跃 README 中有 10 处 CLI 文件路径与 5 条 boundary 模块命令仍使用迁入 `src/nav_platform/` 之前的路径。已更新到 `src/nav_platform/assembly`、`src/nav_platform/adapters`、`src/nav_platform/contracts` 以及 `nav_platform.adapters.boundary.*` 正式模块路径；未改代码或测试。
+- 路径扫描仅剩 `configs/robot/README.md` 明确声明的机器本机 `robot_real_3d.local.app.yaml` 示例。sim-viz 容器复验 CLI check/validate/registry/io_match 均 rc=0，composer 按文档预期 rc=5；boundary 四模块可导入，三个参数入口 `--help` rc=0。复核记录：`note/进度/00_专题/00_T-20261226-07_nav-platform-CLI路径修正_2026-12-26/P_T28_独立复核报告.md`。

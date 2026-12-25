@@ -1,6 +1,6 @@
 # contracts · 组件、地图、机器人与任务契约
 
-> 最新更新时间：2026-11-30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录提供 JSON schema、标准库校验器和正反例。校验通过表示输入满足契约，不表示后端已运行或硬件能力已验证。设计依据见[组件契约与组合架构](../../../../note/计划书v9.1/22_架构与接口契约.md)。
 
@@ -54,7 +54,7 @@ robot 能力/制动值为 declared 时必须 `composition_use=prohibited`；test
 从仓根执行：
 
 ```bash
-python3 -B navigation/platform/nav_platform/contracts/validate.py map \
+python3 -B navigation/platform/nav_platform/src/nav_platform/contracts/validate.py map \
   navigation/platform/nav_platform/contracts/fixtures/map_ml_two_surfaces.json
 python3 -B navigation/platform/nav_platform/contracts/test_contracts.py
 python3 -B navigation/platform/nav_platform/contracts/test_manifest_v3.py

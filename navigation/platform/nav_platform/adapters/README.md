@@ -1,6 +1,6 @@
 # adapters · 接线、损失声明与定位恢复
 
-> 最新更新时间：2026-12-26 00:39:30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-26 00:43:40 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录兼有不依赖 ROS 的契约/状态机与 ROS 包装，不再整体标为“不 import ROS”。声明级接线和运行恢复是两种证据范围。
 
@@ -13,7 +13,7 @@
 从仓根运行一个完整登记组合的接线检查：
 
 ```bash
-python3 -B navigation/platform/nav_platform/adapters/io_match.py wiring \
+python3 -B navigation/platform/nav_platform/src/nav_platform/adapters/io_match.py wiring \
   navigation/platform/nav_platform/registry/data/manifests \
   --select=nav.odometry.faster_lio,nav.global_localization,nav.fw.map_file,nav.fw.global3d_topic,nav.fw.local_native,nav.safety_arbiter
 ```
