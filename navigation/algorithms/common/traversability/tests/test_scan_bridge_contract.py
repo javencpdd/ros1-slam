@@ -1719,6 +1719,10 @@ class ScanBridgeContractTests(unittest.TestCase):
         path_xyz = [(p['xyz'][0], p['xyz'][1], p['xyz'][2]) for p in route['path']]
         bspline_points = [path_xyz[0], path_xyz[len(path_xyz) // 2], path_xyz[-1]]
         ros.subs['/planning/bspline'](self._bspline(seq=1, points=bspline_points))
+        # Building 6000 cells and routing can outlast the 1 s wall freshness
+        # lease. Refresh real inputs before live evaluation so this test
+        # measures cache reuse, not an expiry latch during fixture setup.
+        self._fresh_inputs(ros)
         self._send_live_protocol(ros, snapshot, stamp, 1)
         self._fresh_inputs(ros)
         ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
