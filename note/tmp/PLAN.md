@@ -285,4 +285,4 @@
 ### P4 judge 文件资源与测试临时目录清理（T-20261226-22）
 
 - `scripts/verify/p4_judge.py` 的 `load()` 原先 `json.load(open(path))`，默认 `ResourceWarning` 下会报告未关闭文件；测试夹具还存在未读取关闭的 JSON 文件句柄与未清理的 `mkdtemp()` 目录。现改为显式 UTF-8 上下文读取，文件异常时仍关闭句柄，测试夹具自动清理临时目录。
-- 新增合法 JSON 无 `ResourceWarning`、缺失/非法 JSON 返回 `None` 且无告警的资源测试。容器与宿主均为 12/12，`TMPDIR` 残留 0；未改任何 P4 阈值或判定语义。复核记录：`note/进度/00_专题/00_T-20261226-22_P4-judge文件资源_2026-12-26/P_T43_独立复核报告.md`。
+- 新增合法 JSON 无 `ResourceWarning`、缺失/非法 JSON 返回 `None` 且无告警的资源测试。容器与宿主均为 12/12，`TMPDIR` 残留 0；未改任何 P4 阈值或判定语义。正式 L1 对提交 `3e407d3bb82f290e69177919d2e0c5696a737c66` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_p4_resource_review`，会话 `codex-l1-t43-3e407d3b-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-22_P4-judge文件资源_2026-12-26/P_T43_独立复核报告.md`。
