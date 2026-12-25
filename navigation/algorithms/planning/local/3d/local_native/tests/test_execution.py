@@ -29,6 +29,11 @@ def record(value, points, config=None, execution=None):
     return result
 
 
+def scene_z(value, surface_id):
+    return next(surface['z_reference'] for surface in value['surfaces']
+                if surface['surface_id'] == surface_id)
+
+
 def two_floor_boundary():
     """Committed segment and raw samples preserved from R1127 upstairs-r3.
 
@@ -43,7 +48,7 @@ def two_floor_boundary():
                   goal_tolerance_m=.2)
     points = [(4.399998579381297, 1.2000004735395717, 0., 7.233),
               (4., 1.2000000000000002, 0., 8.433),
-              (3.6000000000000005, 1.2000000000000002, .16, 9.633)]
+              (3.6000000000000005, 1.2000000000000002, scene_z(value, 'step01'), 9.633)]
     result = dict(ok=True, reason='horizon', trajectory=points,
                   surfaces=['ground_floor', 'ground_floor', 'step01'],
                   map_id=value['map_id'], map_version=value['map_version'],
@@ -57,7 +62,7 @@ class ExecutionTests(unittest.TestCase):
         raw = (3.9999990071222777, 1.1999999999988245, 0.)
         self.assertLess(native._distance(raw, result['trajectory'][1]), 1e-6)
         with self.assertRaises(native.LocalError) as caught:
-            native.plan(value, raw, (-5.9, 1.1, 1.6), now=8., config=cfg)
+            native.plan(value, raw, (-5.9, 1.1, scene_z(value, 'upper_floor')), now=8., config=cfg)
         self.assertEqual(caught.exception.code, 'E_LOCAL_SUPPORT')
         for estimate in (raw, result['trajectory'][1][:3], (4. + 1e-6, raw[1], 0.)):
             out = native.track_segment(value, result, estimate, 8., [], cfg,
@@ -103,7 +108,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(out['reason'], 'E_LOCAL_SUPPORT')
         hold = dict(result, trajectory=[result['trajectory'][1], (4., 1.2, 0., 9.633)],
                     surfaces=['ground_floor', 'ground_floor'])
-        wrong_layer = (4., 1.2, .16)
+        wrong_layer = (4., 1.2, scene_z(value, 'step01'))
         out = native.track_segment(value, hold, wrong_layer, 10., [], cfg,
                                    feedback_pose=wrong_layer)
         self.assertFalse(out['complete'])
@@ -181,16 +186,18 @@ class ExecutionTests(unittest.TestCase):
             self.assertIsNotNone(support, (initial_gap, actual))
             self.assertEqual(support['surface_id'], 'ground_floor')
             self.assertLessEqual(native._distance(actual, result['trajectory'][1]), 1e-6)
-            next_plan = native.plan(value, actual, (-5.9, 1.1, 1.6), now=now, config=cfg)
+            next_plan = native.plan(value, actual, (-5.9, 1.1, scene_z(value, 'upper_floor')),
+                                    now=now, config=cfg)
             self.assertTrue(next_plan['ok'], next_plan)
             self.assertEqual(next_plan['surfaces'][0], 'ground_floor')
             self.assertIn('step01', next_plan['surfaces'])
 
     def r4_step07_boundary(self):
         value, _, cfg = two_floor_boundary()
-        points = [(-1.1999993871081196, 1.2000000000000002, 1.12, 35.95),
-                  (-1.5999999999999992, 1.2000000000000002, 1.12, 37.150000000000006),
-                  (-1.9999999999999993, 1.2000000000000002, 1.28, 38.35)]
+        step07_z, step08_z = scene_z(value, 'step07'), scene_z(value, 'step08')
+        points = [(-1.1999993871081196, 1.2000000000000002, step07_z, 35.95),
+                  (-1.5999999999999992, 1.2000000000000002, step07_z, 37.150000000000006),
+                  (-1.9999999999999993, 1.2000000000000002, step08_z, 38.35)]
         result = dict(ok=True, reason='horizon', trajectory=points,
                       surfaces=['step07', 'step07', 'step08'],
                       map_id=value['map_id'], map_version=value['map_version'],
@@ -199,8 +206,9 @@ class ExecutionTests(unittest.TestCase):
 
     def test_r4_uncertain_boundary_command_waits_for_transport_to_settle(self):
         value, result, cfg = self.r4_step07_boundary()
-        raw = (-1.5941907245137572, 1.2000000000000002, 1.12)
-        estimate = (-1.5961842589083763, 1.2000000000000002, 1.12)
+        step07_z = scene_z(value, 'step07')
+        raw = (-1.5941907245137572, 1.2000000000000002, step07_z)
+        estimate = (-1.5961842589083763, 1.2000000000000002, step07_z)
         previous = (-.16612786621826311, 0., 0.)
         uncertainty = .0016612786621826312
         out = native.track_segment(value, result, estimate, 37.187, [], cfg,
@@ -220,14 +228,16 @@ class ExecutionTests(unittest.TestCase):
 
     def test_r6_transfer_overshoot_continues_without_certifying_completion(self):
         value, _, cfg = two_floor_boundary()
-        points = [(3.200000581520538, 1.2000000000000004, .16, 26.331),
-                  (2.800000000000001, 1.2000000000000002, .32, 27.531),
-                  (2.4000000000000012, 1.2000000000000002, .32, 28.730999999999998)]
+        step01_z, step02_z = scene_z(value, 'step01'), scene_z(value, 'step02')
+        points = [(3.200000581520538, 1.2000000000000004, step01_z, 26.331),
+                  (2.800000000000001, 1.2000000000000002, step02_z, 27.531),
+                  (2.4000000000000012, 1.2000000000000002, step02_z, 28.730999999999998)]
         result = dict(ok=True, reason='horizon', trajectory=points,
                       surfaces=['step01', 'step02', 'step02'],
                       map_id=value['map_id'], map_version=value['map_version'],
                       created_at=26.331, valid_until=34.730999)
-        raw = (2.798944544270814, 1.2000000000000004, .3213405496344323)
+        raw = (2.798944544270814, 1.2000000000000004,
+               step02_z + (.3213405496344323 - .32))
         out = native.track_segment(value, result, raw, 28.253, [], cfg,
                                    feedback_pose=raw,
                                    previous_velocity=(-.005203299868033577, 0., .06632328429074345))
@@ -238,8 +248,9 @@ class ExecutionTests(unittest.TestCase):
 
     def test_extreme_uncertainty_fails_closed_before_collision_expansion(self):
         value, result, cfg = self.r4_step07_boundary()
-        raw = (-1.5941907245137572, 1.2000000000000002, 1.12)
-        estimate = (-1.5961842589083763, 1.2000000000000002, 1.12)
+        step07_z = scene_z(value, 'step07')
+        raw = (-1.5941907245137572, 1.2000000000000002, step07_z)
+        estimate = (-1.5961842589083763, 1.2000000000000002, step07_z)
         previous = (-.16612786621826311, 0., 0.)
         for uncertainty in (float('nan'), float('inf'), -float('inf'), -.1):
             out = native.track_segment(value, result, estimate, 37.187, [], cfg,
@@ -253,8 +264,8 @@ class ExecutionTests(unittest.TestCase):
                                        previous_velocity=previous)
             self.assertEqual(out['reason'], 'hold', out)
             self.assertEqual(out['velocity'], [0., 0., 0.])
-        raw = (-1.6002, 1.2000000000000002, 1.12)
-        estimate = (-1.60015, 1.2000000000000002, 1.12)
+        raw = (-1.6002, 1.2000000000000002, step07_z)
+        estimate = (-1.60015, 1.2000000000000002, step07_z)
         baseline = native.track_segment(value, result, estimate, 37.187, [], cfg,
                                         feedback_pose=raw, uncertainty_m=0.)
         corrected = native.track_segment(value, result, estimate, 37.187, [], cfg,
@@ -263,7 +274,8 @@ class ExecutionTests(unittest.TestCase):
 
     def test_r4_delayed_boundary_approach_settles_without_leaving_step07(self):
         value, result, cfg = self.r4_step07_boundary()
-        actual = (-1.5607932351004374, 1.2000000000000002, 1.12)
+        step07_z = scene_z(value, 'step07')
+        actual = (-1.5607932351004374, 1.2000000000000002, step07_z)
         feedback, feedback_stamp = actual, 37.
         velocity = previous = (-.6, 0., 0.)
         history = [(36.9, velocity)]
@@ -301,7 +313,8 @@ class ExecutionTests(unittest.TestCase):
                 break
         self.assertTrue(done, (actual, now))
         self.assertLessEqual(native._distance(actual, result['trajectory'][1]), 1e-6)
-        next_plan = native.plan(value, actual, (-5.9, 1.1, 1.6), now=now, config=cfg)
+        next_plan = native.plan(value, actual, (-5.9, 1.1, scene_z(value, 'upper_floor')),
+                                now=now, config=cfg)
         self.assertTrue(next_plan['ok'], next_plan)
         self.assertIn('step08', next_plan['surfaces'])
 

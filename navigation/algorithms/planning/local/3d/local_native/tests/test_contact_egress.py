@@ -22,6 +22,11 @@ def scene_map():
     return json.loads(path.read_text())
 
 
+def scene_z(value, surface_id):
+    return next(surface['z_reference'] for surface in value['surfaces']
+                if surface['surface_id'] == surface_id)
+
+
 def config():
     return native.Config(resolution=.4, tick_s=1.2, horizon_s=8.4, validity_s=20.,
                          radius_m=.3, height_m=.5, clearance_m=.05, goal_tolerance_m=.2)
@@ -29,9 +34,9 @@ def config():
 
 def descending_result(value):
     return dict(ok=True, reason='horizon',
-                trajectory=[(-3.199999, 1.2, 1.6, 10.),
-                            (-3.199999, 1.2, 1.44, 11.),
-                            (-2.8, 1.2, 1.44, 12.)],
+                trajectory=[(-3.199999, 1.2, scene_z(value, 'step10'), 10.),
+                            (-3.199999, 1.2, scene_z(value, 'step09'), 11.),
+                            (-2.8, 1.2, scene_z(value, 'step09'), 12.)],
                 surfaces=['step10', 'step09', 'step09'],
                 map_id=value['map_id'], map_version=value['map_version'],
                 created_at=10., valid_until=18.)
@@ -61,16 +66,17 @@ class ContactEgressGeometryTests(unittest.TestCase):
         self.assertEqual((geometry.axis, geometry.side), (0, 1))
         self.assertAlmostEqual(geometry.plane, -3.2)
         self.assertTrue(geometry.outward(self.result['trajectory'][1], self.result['trajectory'][2], 0.))
-        self.assertFalse(geometry.outward(self.result['trajectory'][1], (-3.5, 1.2, 1.44), 0.))
+        self.assertFalse(geometry.outward(
+            self.result['trajectory'][1], (-3.5, 1.2, scene_z(self.value, 'step09')), 0.))
         self.assertTrue(geometry.valid_for(self.value, self.result, self.config))
         changed = dict(self.result, created_at=10.01)
         self.assertFalse(geometry.valid_for(self.value, changed, self.config))
 
     def test_non_descending_wrong_next_or_missing_step_contract_is_rejected(self):
         ascending = dict(self.result, surfaces=['step09', 'step10', 'step10'],
-                         trajectory=[(-3.199999, 1.2, 1.44, 10.),
-                                     (-3.199999, 1.2, 1.6, 11.),
-                                     (-3.6, 1.2, 1.6, 12.)])
+                         trajectory=[(-3.199999, 1.2, scene_z(self.value, 'step09'), 10.),
+                                     (-3.199999, 1.2, scene_z(self.value, 'step10'), 11.),
+                                     (-3.6, 1.2, scene_z(self.value, 'step10'), 12.)])
         self.assertIsNone(self.geometry(result=ascending))
         wrong_next = dict(self.result, surfaces=['step10', 'step09', 'step08'])
         self.assertIsNone(self.geometry(result=wrong_next))
@@ -81,8 +87,9 @@ class ContactEgressGeometryTests(unittest.TestCase):
 
     def test_open_permission_allows_only_outward_old_contact_until_full_clear(self):
         geometry = self.geometry()
-        raw = (-3.19, 1.2, 1.44)
-        predicted = (-3.18, 1.2, 1.44)
+        z = scene_z(self.value, 'step09')
+        raw = (-3.19, 1.2, z)
+        predicted = (-3.18, 1.2, z)
         previous = (.1, 0., 0.)
         window = geometry.window(raw, predicted, previous, .005, native._support_contains_segment)
         self.assertIsNotNone(window)
@@ -90,13 +97,13 @@ class ContactEgressGeometryTests(unittest.TestCase):
         old = next(s for s in self.value['surfaces'] if s['surface_id'] == 'step10')
         collision_config = native.replace(self.config, radius_m=self.config.radius_m + .005)
         self.assertTrue(window.permits(self.value, old, raw, predicted, collision_config))
-        boundary_window = geometry.window((-3.199999, 1.2, 1.44), (-3.19, 1.2, 1.44),
+        boundary_window = geometry.window((-3.199999, 1.2, z), (-3.19, 1.2, z),
                                           previous, .005, native._support_contains_segment)
         self.assertIsNotNone(boundary_window)
         self.assertTrue(boundary_window.allow_old)
 
-        clear_raw = (-2.7, 1.2, 1.44)
-        clear_predicted = (-2.69, 1.2, 1.44)
+        clear_raw = (-2.7, 1.2, z)
+        clear_predicted = (-2.69, 1.2, z)
         clear_window = geometry.window(clear_raw, clear_predicted, (.01, 0., 0.), .005,
                                        native._support_contains_segment)
         self.assertIsNotNone(clear_window)
@@ -114,10 +121,10 @@ class ContactEgressGeometryTests(unittest.TestCase):
         # 2.4000000000000004 while the landed trajectory point is 2.4.
         value, cfg = self.value, self.config
         result = dict(ok=True, reason='horizon',
-                      trajectory=[(2.000001328833513, 1.2, .48, 31.82),
-                                  (2.4, 1.2, .32, 33.02),
-                                  (2.8, 1.2, .32, 34.22),
-                                  (3.2, 1.2, .16, 35.42)],
+                      trajectory=[(2.000001328833513, 1.2, scene_z(value, 'step03'), 31.82),
+                                  (2.4, 1.2, scene_z(value, 'step02'), 33.02),
+                                  (2.8, 1.2, scene_z(value, 'step02'), 34.22),
+                                  (3.2, 1.2, scene_z(value, 'step01'), 35.42)],
                       surfaces=['step03', 'step02', 'step02', 'step01'],
                       map_id=value['map_id'], map_version=value['map_version'],
                       created_at=31.82, valid_until=40.22)
@@ -126,32 +133,33 @@ class ContactEgressGeometryTests(unittest.TestCase):
         self.assertEqual((geometry.source, geometry.landed, geometry.index),
                          ('step03', 'step02', 1))
         self.assertAlmostEqual(geometry.plane, 2.4, places=12)
-        raw = (2.4000000000000004, 1.2, .32)
-        predicted = (2.4, 1.2, .32)
+        z = scene_z(value, 'step02')
+        raw = (2.4000000000000004, 1.2, z)
+        predicted = (2.4, 1.2, z)
         window = geometry.window(raw, predicted, (.6, 0., 0.), .005,
                                  native._support_contains_segment)
         self.assertIsNotNone(window)
         self.assertTrue(window.allow_old)
         old = next(s for s in value['surfaces'] if s['surface_id'] == 'step03')
         collision_config = native.replace(cfg, radius_m=cfg.radius_m + .005)
-        self.assertTrue(window.permits(value, old, raw, (2.8, 1.2, .32), collision_config))
+        self.assertTrue(window.permits(value, old, raw, (2.8, 1.2, z), collision_config))
         tracked = native.track_segment(value, result, raw, 33.9, [], cfg,
                                        feedback_pose=predicted, uncertainty_m=.005,
                                        previous_velocity=(.6, 0., 0.), contact_egress=geometry)
         self.assertEqual(tracked['reason'], 'track', tracked)
         self.assertGreater(tracked['velocity'][0], 0.)
 
-        inward = geometry.window(raw, (2.3995, 1.2, .32), (.6, 0., 0.), .005,
+        inward = geometry.window(raw, (2.3995, 1.2, z), (.6, 0., 0.), .005,
                                  native._support_contains_segment)
         self.assertIsNone(inward)
-        self.assertFalse(window.permits(value, old, (2.399, 1.2, .32),
-                                        (2.8, 1.2, .32), collision_config))
+        self.assertFalse(window.permits(value, old, (2.399, 1.2, z),
+                                        (2.8, 1.2, z), collision_config))
 
     def test_enclosing_lower_support_uses_old_tread_face(self):
         # Ground encloses the step01 block; the landed leg still proves the face.
         value, cfg = self.value, self.config
         result = dict(ok=True, reason='horizon',
-                      trajectory=[(3.6, 1.2, .16, 50.),
+                      trajectory=[(3.6, 1.2, scene_z(value, 'step01'), 50.),
                                   (4.0, 1.2, 0., 51.2),
                                   (4.4, 1.2, 0., 52.4),
                                   (4.8, 1.2, 0., 53.6)],
@@ -184,20 +192,21 @@ class ContactEgressGeometryTests(unittest.TestCase):
                                         collision_config))
 
     def test_terminal_creep_back_keeps_the_landing_window(self):
-        # R1127 diagnostic: the carrier overshot 1.6, backed up, then completed.
+        # R1127 diagnostic: the carrier overshot step03, backed up, then completed.
         value, cfg = self.value, self.config
         result = dict(ok=True, reason='horizon',
-                      trajectory=[(1.203099014802093, 1.2, .64, 27.36),
-                                  (1.6, 1.2, .48, 28.56),
-                                  (2.0, 1.2, .48, 29.76),
-                                  (2.4, 1.2, .32, 30.96)],
+                      trajectory=[(1.203099014802093, 1.2, scene_z(value, 'step04'), 27.36),
+                                  (1.6, 1.2, scene_z(value, 'step03'), 28.56),
+                                  (2.0, 1.2, scene_z(value, 'step03'), 29.76),
+                                  (2.4, 1.2, scene_z(value, 'step02'), 30.96)],
                       surfaces=['step04', 'step03', 'step03', 'step02'],
                       map_id=value['map_id'], map_version=value['map_version'],
                       created_at=27.36, valid_until=35.)
         geometry = contact_egress.ContactEgress.create(value, result, cfg)
         self.assertIsNotNone(geometry)
-        raw = (1.600001078, 1.2, .48)
-        predicted = (1.60000005, 1.2, .48)
+        z = scene_z(value, 'step03')
+        raw = (1.600001078, 1.2, z)
+        predicted = (1.60000005, 1.2, z)
         window = geometry.window(raw, predicted, (0., 0., 0.), .005,
                                  native._support_contains_segment)
         self.assertIsNotNone(window)
@@ -214,7 +223,7 @@ class ContactEgressGeometryTests(unittest.TestCase):
 
     def test_tracking_uses_one_checked_window_and_never_reuses_retired_context(self):
         value, result, cfg = self.value, self.result, self.config
-        raw = predicted = (-3.19, 1.2, 1.44)
+        raw = predicted = (-3.19, 1.2, scene_z(value, 'step09'))
         previous = (.05, 0., 0.)
         landed_leg = dict(result,
                           trajectory=[result['trajectory'][1], result['trajectory'][2],
@@ -244,11 +253,11 @@ class ContactEgressControllerTests(unittest.TestCase):
         self.map_value = scene_map()
         self.cfg = config()
         self.result = descending_result(self.map_value)
-        self.result['trajectory'] = [(-3.199999, 1.2, 1.6, 99.8),
-                                     (-3.199999, 1.2, 1.44, 100.8),
-                                     (-2.8, 1.2, 1.44, 101.8)]
+        self.result['trajectory'] = [(-3.199999, 1.2, scene_z(self.map_value, 'step10'), 99.8),
+                                     (-3.199999, 1.2, scene_z(self.map_value, 'step09'), 100.8),
+                                     (-2.8, 1.2, scene_z(self.map_value, 'step09'), 101.8)]
         self.result['created_at'], self.result['valid_until'] = 99.8, 108.
-        self.shared = dict(pose=None, goal=(-2.8, 1.2, 1.44), pose_at=-1e100,
+        self.shared = dict(pose=None, goal=(-2.8, 1.2, scene_z(self.map_value, 'step09')), pose_at=-1e100,
                            pose_ros_stamp=0., obstacles=[], obstacles_at=10.,
                            localization_at=10., localization_ok=True, result=self.result,
                            result_at=9.9, map=self.map_value, generation=0, result_generation=0,
@@ -256,7 +265,7 @@ class ContactEgressControllerTests(unittest.TestCase):
                            plan_ms=None, plan_ms_max=0., map_version=self.map_value['map_version'])
         self.lock = threading.Lock()
         self.input = node.LocalPoseInput(self.shared, 1., False)
-        self.assertIsNone(self.input.accept(pose_at(-3.3, 1.2, 1.6, 100.), 100., 10.))
+        self.assertIsNone(self.input.accept(pose_at(-3.3, 1.2, scene_z(self.map_value, 'step10'), 100.), 100., 10.))
         self.command, self.twist, self.status = Publisher(), None, Publisher()
         self.control = node.LocalControl(self.shared, self.input, self.lock, self.cfg, 1., 7.5,
                                          self.command, self.twist, self.status,
@@ -271,7 +280,7 @@ class ContactEgressControllerTests(unittest.TestCase):
         first = self.control.tick(lambda: self.clock['ros'], lambda: self.clock['wall'], Stamp)
         self.assertEqual(first['reason'], 'track', first)
         self.assertIsNotNone(self.control._transfer_witness)
-        self.move(-3.199999, 1.2, 1.44, 100.1, 10.1)
+        self.move(-3.199999, 1.2, scene_z(self.map_value, 'step09'), 100.1, 10.1)
         self.control.history[:] = []
         self.control.previous_command = (0., 0., 0.)
         held = self.control.tick(lambda: self.clock['ros'], lambda: self.clock['wall'], Stamp)
@@ -288,7 +297,7 @@ class ContactEgressControllerTests(unittest.TestCase):
         self.fixture(False)
         first = self.control.tick(lambda: self.clock['ros'], lambda: self.clock['wall'], Stamp)
         self.assertEqual(first['reason'], 'track')
-        self.move(-3.199999, 1.2, 1.44, 100.1, 10.1)
+        self.move(-3.199999, 1.2, scene_z(self.map_value, 'step09'), 100.1, 10.1)
         self.control.history[:] = []
         self.control.previous_command = (0., 0., 0.)
         second = self.control.tick(lambda: self.clock['ros'], lambda: self.clock['wall'], Stamp)
@@ -298,7 +307,7 @@ class ContactEgressControllerTests(unittest.TestCase):
     def test_egress_cannot_survive_map_identity_change(self):
         self.fixture(True)
         self.control.tick(lambda: self.clock['ros'], lambda: self.clock['wall'], Stamp)
-        self.move(-3.199999, 1.2, 1.44, 100.1, 10.1)
+        self.move(-3.199999, 1.2, scene_z(self.map_value, 'step09'), 100.1, 10.1)
         self.control.history[:] = []
         self.control.previous_command = (0., 0., 0.)
         self.control.tick(lambda: self.clock['ros'], lambda: self.clock['wall'], Stamp)

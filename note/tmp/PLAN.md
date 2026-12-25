@@ -155,3 +155,9 @@
 - Bridge 任务 `T-20261225-18`，generation 1，范围为 `navigation/algorithms/common/geometry/tests/test_differential.py` 与本计划。该包 `pyproject.toml` 声明 `requires-python >=3.8`，Noetic 仿真容器实测 Python 3.8.10、NumPy 1.19.4。基线几何差分测试中 4 项报 `AttributeError: module 'math' has no attribute 'nextafter'`，原因是 Python 3.8 不提供该接口。
 - 测试样本改由 `float(np.nextafter(base, ±inf))` 生成，NumPy 1.19.4 与当前宿主 NumPy 均支持。此处仍逐项产生一个 IEEE 可表示数邻值，历史 oracle 和断言口径不变。
 - 修复后经统一容器入口运行 `test_differential.py` 为 11 项 `OK`、rc=0；宿主 Python 3.13.13 同文件 11 项 `OK`。独立 P 复核对 505 个 `k * res` 基值逐项验证双侧邻值均能反向一步精确回到基值。之后几何包测试目录 35 项全通过，`py_compile`、`docs --check`、`lint`、`git diff --check` 与坑位预检均通过。P 报告见 `note/进度/00_专题/00_T-20261225-18_几何差分测试Python38兼容_2026-12-25/P_T18_独立复核报告.md`，结论 PASS。
+
+### local_native 台阶测试夹具同步两层地图（T-20261225-19）
+
+- 扩展回归确认场景地图 `open.json` 已按 T-20261220-03 改成每级 11 cm，`local_native/tests/test_contact_egress.py` 与 `test_execution.py` 的双层地图样本仍使用旧的 16 cm 高度。两份测试增加 `scene_z(value, surface_id)`，从被测的 `open.json` 查找表面高程并构造台阶轨迹、反馈位姿及目标，保留原有 XY、时间、误差量和错误层反例；没有改 planner 算法。
+- sim-viz 容器 `test_contact_egress.py` 10 项全部通过。完整 `test_execution.py` 收集 27 项，其中双层场景地图相关用例全部通过，另有 3 项 `layers()` 合成地图用例报 `E_LOCAL_SUPPORT`：`test_continuous_feedback_replans_only_after_segment_completion`、`test_delayed_feedback_terminal_controller_settles_with_replan`、`test_jittered_transport_completes_without_crossing_contact`。它们的夹具由 `fixtures.layers()` 构造，与 `open.json` 无关，首次修复前已同样失败，故另开独立任务跟踪，不混报为本次台阶夹具回归。
+- 独立 P 复核结论 PASS，确认场景高度动态取值、错误层与约 1.34 mm 偏差断言保留，且三项 synthetic `layers()` 错误未被本次改动触碰。完整复核记录：`note/进度/00_专题/00_T-20261225-19_local_native测试台阶高度夹具同步_2026-12-25/P_T19_独立复核报告.md`。完整执行测试仍是 24 项通过、3 项合成地图错误，不作为全绿报告。
