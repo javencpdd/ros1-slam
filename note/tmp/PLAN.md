@@ -264,4 +264,4 @@
 ### interfaces README 旧校验入口路径修正（T-20261226-18）
 
 - `navigation/interfaces/README.md` 消费者说明仍引用不存在的 flat `navigation/platform/nav_platform/contracts/validate.py`。已更新到现行薄转发入口 `navigation/platform/nav_platform/src/nav_platform/contracts/validate.py`，未改代码或 schema。
-- 旧路径不存在、新路径存在，README 本地链接缺失为 0。复核记录：`note/进度/00_专题/00_T-20261226-18_interfaces-README旧路径_2026-12-26/P_T39_独立复核报告.md`。
+- 旧路径不存在、新路径存在，README 本地链接缺失为 0。正式 L1 对提交 `bbee0f66fed0c98377d46dd20d3de3d60c24d847` 复核实现 PASS、零代码 findings；独立单元 `/root/l1_interfaces_docs_review`，会话 `codex-l1-t39-bbee0f66-20261226-01`，复跑路径存在性与 0 缺失链接扫描。完整单文件报告：`note/进度/00_专题/00_T-20261226-18_interfaces-README旧路径_2026-12-26/P_T39_独立复核报告.md`。
