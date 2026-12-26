@@ -21,7 +21,7 @@ boundary:
 
 # 步态名全集＝仓内现读常量，不是待填数值。
 # 来源：navigation/robots/drivers/message_transformer/src/ros2qnx.cpp:40-46 与 :206-212
-# in_scope 依据：configs/robot/graph_3d_robot.yaml:95-96 当前只配 flat_mid 与 high_step。
+# in_scope 依据：navigation/platform/nav_platform/configs/robot/graph_3d_robot.yaml:95-96 当前只配 flat_mid 与 high_step。
 gait_registry:
   flat_low:   {code: '0x21010300', in_scope: false}
   flat_mid:   {code: '0x21010307', in_scope: true}

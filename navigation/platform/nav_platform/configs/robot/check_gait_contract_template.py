@@ -10,6 +10,7 @@ Self-test triad: main check, injection validity (a fake value must be
 rejected), and reverse control (removing it must pass again). An empty
 parameter region is refused outright rather than reported as green.
 """
+import ast
 import io
 import re
 import sys
@@ -147,7 +148,7 @@ def scan_files(root, suffixes):
         for path in base.rglob('*'):
             if not path.is_file() or path.suffix not in suffixes:
                 continue
-            if any(part in EXCLUDED_DIRS for part in path.parts):
+            if any(part in EXCLUDED_DIRS for part in path.relative_to(root).parts):
                 continue
             files.append(path)
     return files
@@ -160,35 +161,79 @@ for p in config_files:
         ('模板已被配置加载', str(p.relative_to(ROOT)))
 
 
-def py_wiring_refs(root, needle='gait_param_contract'):
-    """Detect real code references to the template, ignoring comments.
+def byte_column_to_character(line_text, byte_column):
+    """Convert AST's UTF-8 byte column offset to tokenize's character offset."""
+    return len(line_text.encode('utf-8')[:byte_column].decode('utf-8'))
 
-    Scope = token stream, not raw text. A comment or docstring that merely
-    names the schema source is NOT a load site: gait_gates.py documents where
-    its field paths come from, but the node reads a rosparam dict instead.
-    Scanning raw file text used to turn such a comment into a false red
-    (pit 88 family: the verdict watched a proxy that never takes effect).
-    Only NAME/STRING/... tokens outside comments are in scope, so an actual
-    open()/import of the template is still caught. Empty-set refusal: callers
-    must assert on a non-empty result before treating an empty scan as green.
-    """
-    refs = []
-    for p in scan_files(root, ('.py',)):
-        if p.name == SELF:
+
+def docstring_ranges(src, tree):
+    """Return exact (start, end) token positions for module/class/function docstrings."""
+    source_lines = src.splitlines(keepends=True)
+    ranges = []
+    scopes = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+    for node in ast.walk(tree):
+        if not isinstance(node, scopes) or not node.body:
             continue
+        first = node.body[0]
+        value = getattr(first, 'value', None)
+        if (isinstance(first, ast.Expr)
+                and isinstance(value, ast.Constant)
+                and isinstance(value.value, str)):
+            start_line = first.lineno
+            end_line = getattr(first, 'end_lineno', start_line)
+            start_col = byte_column_to_character(
+                source_lines[start_line - 1], first.col_offset)
+            end_col = byte_column_to_character(
+                source_lines[end_line - 1], getattr(first, 'end_col_offset', first.col_offset))
+            ranges.append(((start_line, start_col), (end_line, end_col)))
+    return ranges
+
+
+def in_ranges(span, ranges):
+    return any(start <= span[0] and span[1] <= end for start, end in ranges)
+
+
+def py_wiring_refs(root, needle='gait_param_contract'):
+    """Detect real code references to the template, ignoring comments/docstrings.
+
+    Scope = token stream after parsing candidate files to identify the exact
+    module, class and function docstring spans. A comment or docstring that
+    merely names the schema source is NOT a load site: gait_gates.py documents
+    where its field paths come from, but the node reads a rosparam dict instead.
+    Scanning raw file text used to turn such a mention into a false red (pit 88
+    family: the verdict watched a proxy that never takes effect). Actual
+    open()/import calls and other string expressions outside docstrings remain
+    in scope. Comments are removed before AST parsing so legacy Python-2 files
+    with comment-only mentions stay non-candidates; a non-comment candidate
+    that cannot be parsed fails closed. Empty scan sets are refused.
+    """
+    files = [p for p in scan_files(root, ('.py',)) if p.name != SELF]
+    assert files, '接线扫描面为空：当前源码根下未找到可扫描的 Python 文件'
+    refs = []
+    for p in files:
         src = p.read_text(encoding='utf-8', errors='ignore')
+        # A literal needle can only be a token in a file whose raw text has it.
+        if needle not in src:
+            continue
         try:
+            candidates = []
             for tok in tokenize.generate_tokens(io.StringIO(src).readline):
                 if tok.type in (tokenize.COMMENT, tokenize.ENCODING,
                                 tokenize.NL, tokenize.NEWLINE,
                                 tokenize.INDENT, tokenize.DEDENT,
                                 tokenize.ENDMARKER):
                     continue
-                # STRING covers docstrings too; strip them by refusing the
-                # whole-string case only when it is a bare module docstring.
                 if needle in tok.string:
-                    refs.append((str(p.relative_to(root)), tok.start[0], tok.string))
-        except (tokenize.TokenError, IndentationError) as exc:
+                    candidates.append(tok)
+            if not candidates:
+                continue
+            tree = ast.parse(src, filename=str(p))
+            doc_ranges = docstring_ranges(src, tree)
+            for tok in candidates:
+                if in_ranges((tok.start, tok.end), doc_ranges):
+                    continue
+                refs.append((str(p.relative_to(root)), tok.start[0], tok.string))
+        except (SyntaxError, tokenize.TokenError, IndentationError) as exc:
             raise AssertionError('scannable-python check failed: %s: %s' % (p, exc))
     return refs
 
@@ -204,6 +249,45 @@ with tempfile.TemporaryDirectory(prefix='gwiring-') as td:
     src_dir = probe_root / 'navigation'
     src_dir.mkdir(parents=True)
     probe = src_dir / 'probe.py'
+
+    empty_root = probe_root / 'empty'
+    empty_root.mkdir()
+    try:
+        py_wiring_refs(empty_root)
+    except AssertionError as exc:
+        assert 'Python' in str(exc), ('空根反控 FAIL：报错原因不符', str(exc))
+    else:
+        raise AssertionError('空根反控 FAIL：没有 Python 文件却未报错')
+    print('接线判据空根拒判 OK：无 Python 文件直接失败')
+
+    nested_root = probe_root / 'build' / 'repo'
+    nested_src = nested_root / 'navigation'
+    nested_src.mkdir(parents=True)
+    (nested_src / 'nested_probe.py').write_text(
+        "p = open('gait_param_contract.yaml.template')\n", encoding='utf-8')
+    assert py_wiring_refs(nested_root), '路径过滤反控 FAIL：父路径含 build 时扫描被误清空'
+    print('接线判据路径过滤反控 OK：父路径含 build 时仍能扫描')
+
+    probe.write_text(
+        '"""模块说明提及 gait_param_contract.yaml.template。"""\n'
+        'def documented():\n'
+        '    """函数说明也提及 gait_param_contract.yaml.template。"""\n'
+        '    return 1\n', encoding='utf-8')
+    assert not py_wiring_refs(probe_root), '文档串反控 FAIL：docstring 提及被误判为接线'
+    print('接线判据文档串反控 OK：docstring 提及不算接线')
+
+    probe.write_text("# 仅注释提及 gait_param_contract.yaml.template\n"
+                     "print 'legacy python2 syntax'\n", encoding='utf-8')
+    assert not py_wiring_refs(probe_root), '旧语法注释反控 FAIL：注释被误判为接线'
+    print('接线判据旧语法注释反控 OK：注释候选不触发 AST 解析')
+
+    probe.write_text(
+        '"""文档提及 gait_param_contract.yaml.template。"""; '
+        "p = open('gait_param_contract.yaml.template')\n", encoding='utf-8')
+    same_line_hit = py_wiring_refs(probe_root)
+    assert same_line_hit, '同一行阳性对照 FAIL：docstring 后的真实 open 被整行跳过'
+    print('接线判据同一行阳性对照 OK：docstring 后的真实 open 仍被拦下')
+
     probe.write_text("p = open('gait_param_contract.yaml.template')\n",
                      encoding='utf-8')
     hit = py_wiring_refs(probe_root)

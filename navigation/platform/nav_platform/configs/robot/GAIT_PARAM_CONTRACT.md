@@ -27,7 +27,7 @@
 | `general` | `0x21010401` | 否 | 通用 |
 | `high_step` | `0x21010407` | **是** | `gait_guard` 的阶面步态 |
 
-`in_scope` 依据 `graph_3d_robot.yaml:95-96`：当前配置只配 `flat_gait: flat_mid`、`step_gait: high_step`，`stair_gait_guard_node.py:38-39` 也只会发出这两个名字。因此骨架**只展开这两个步态的完整字段块**；其余 5 个纳入回填时，复制 `gaits.flat_mid` 的四组字段块，并同步把 `gait_registry` 中对应的 `in_scope` 改为 `true`。不预先展开，是为了避免 5 份从未测过的空表被误读成「已覆盖」。
+`in_scope` 依据 `navigation/platform/nav_platform/configs/robot/graph_3d_robot.yaml:95-96`：当前配置只配 `flat_gait: flat_mid`、`step_gait: high_step`，`navigation/platform/nav_platform/framework/nodes/stair_gait_guard_node.py:38-39` 也只会发出这两个名字。因此骨架**只展开这两个步态的完整字段块**；其余 5 个纳入回填时，复制 `gaits.flat_mid` 的四组字段块，并同步把 `gait_registry` 中对应的 `in_scope` 改为 `true`。不预先展开，是为了避免 5 份从未测过的空表被误读成「已覆盖」。
 
 ## 3. 字段字典
 
@@ -47,7 +47,7 @@
 | `duty_max_s` | s | 连续运行不降额时长 |
 | `width_clearance_min_m` | m | 最小通过净宽 |
 
-注入去向：`cmd3d_mux_node.py:2-6`（唯一 `/cmd_vel` 写者，按步态名动态限速）、`graph_3d_robot.yaml:85-100`（`gait_guard` 门限）。
+注入去向：`navigation/algorithms/common/local_motion/scripts/cmd3d_mux_node.py:2-6`（唯一 `/cmd_vel` 写者，按步态名动态限速）、`navigation/platform/nav_platform/configs/robot/graph_3d_robot.yaml:85-100`（`gait_guard` 门限）。
 
 ### 3.2 `tracking` 跟踪误差（里程计先验）
 
@@ -62,7 +62,7 @@
 | `lateral_drift_m_per_m` | m/m | 每米前进的横向漂移 |
 | `yaw_drift_rad_per_m` | rad/m | 每米前进的航向漂移 |
 
-注入去向：`kinematic3d_node.py:15-19`（`integrate()` 误差注入）、`gazebo_endpoint.py:24-30`（平面运动学积分）。这组决定定位先验与点云配准初值，是全套回填里对建图 / 定位结果影响最大的一组。
+注入去向：`navigation/algorithms/tracking/tracking/kinematic3d_node.py:15-19`（`integrate()` 误差注入）、`navigation/platform/nav_platform/src/nav_platform/adapters/boundary/gazebo_endpoint.py:24-30`（平面运动学积分）。这组决定定位先验与点云配准初值，是全套回填里对建图 / 定位结果影响最大的一组。
 
 ### 3.3 `latency_jitter` 时延与抖动（传感器与控制裕度）
 
@@ -77,7 +77,7 @@
 | `body_roll_amp_rad` | rad | 横滚周期振动幅值 |
 | `imu_noise_scale` | — | 相对静置状态的 IMU 噪声倍率 |
 
-注入去向：`kinematic3d_node.py:89-90`（stale 超时）、`gazebo_endpoint.py:108-115`（`SetModelState` 抖动注入）。机体振动三元组直接决定点云运动畸变与地图毛刺，是建图测试能否反映真机工况的关键。
+注入去向：`navigation/algorithms/tracking/tracking/kinematic3d_node.py:89-90`（stale 超时）、`navigation/platform/nav_platform/src/nav_platform/adapters/boundary/gazebo_endpoint.py:108-115`（`SetModelState` 抖动注入）。机体振动三元组直接决定点云运动畸变与地图毛刺，是建图测试能否反映真机工况的关键。
 
 ### 3.4 `failure` 失效与降级
 
@@ -89,7 +89,7 @@
 | `refusal_codes` | map | 拒绝码 → 语义映射，须与 `ros2qnx` 实际返回一致 |
 | `unusable_conditions` | list | 该步态不可用的工况组合，元素为第 4 节的五元组 |
 
-注入去向：`stair_gait_guard_node.py:38-39`（步态名与降级路径）。此组**只描述外部可观测行为**，不含支撑相完整性、落脚可行性、支撑多边形裕度等接触层量。
+注入去向：`navigation/platform/nav_platform/framework/nodes/stair_gait_guard_node.py:38-39`（步态名与降级路径）。此组**只描述外部可观测行为**，不含支撑相完整性、落脚可行性、支撑多边形裕度等接触层量。
 
 ## 4. 工况、元信息与统计量口径
 
@@ -121,14 +121,14 @@
 
 本模板**不生效**，也不自行接线。要真正投入使用，须依次：
 
-1. 取得 L2 授权——契约 §9.3 把「真机及其参数」列为停手四类，`boundary/protocol.py:3-4` 写明真机链路 `stays untouched until an L2 authorization`。
+1. 取得 L2 授权——契约 §9.3 把「真机及其参数」列为停手四类，`navigation/platform/nav_platform/src/nav_platform/adapters/boundary/protocol.py:3-4` 写明真机链路 `stays untouched until an L2 authorization`。
 2. 由现场作业单给出数值；`Runbook:230` 明确「现场不得自行填值，需单项作业单给值」。
 3. 复制模板到生效件并改 `status` / `effective`，补进本目录 `README.md` 的文件清单；**在此之前不应被任何 launch / graph 引用**。
 4. 按 `injection_map` 接线，且只做扰动注入，不改 `/cmd_vel` 唯一写者归属、不绕过 mux、不动真机链路。
 5. 建 `note/10_真机上机Runbook.md:230` 所缺的「仿真→真机」对照件，把本表纳入对照；另补外参 / TF / 速度上限 / 地图版本。
 6. 按第 6 节双轨验收，仿真结论只写「感知—规划链路」，不得外推运控或真机可用性。
 
-另需注意：传感器外参目前仍是 `hdl_localization.launch:31` 的 0 占位「现场量」，`kinematic3d_node.py:22-35` 的 `snap_support` 把 z 钳到**声明支持面**而非感知结果。这两项不解决，回填数值也救不了仿真与真机的域差。MuJoCo 侧 `ONNX → 关节 PD → 力矩 → 接触` 链（`dynamics/README.md:47-49`）是另一条线，可作对照，不可替代本表用途。
+另需注意：传感器外参的唯一定义已收口到 `navigation/robots/calibration/calibration/robot_extrinsics.json`（schema v2 单源多 Profile）。`navigation/algorithms/localization/localization/launch/hdl_localization.launch:31-42` 的四个 `tf_*` 参数已取消 0.0 缺省，直接用该 launch 发布 TF 时须显式传值；若 TF 由别处提供，可传 `publish_extrinsic:=false`。生产 Profile 的 `estimator.t2_status` 仍为 `nominal_pending_field_freeze`，需现场固化。`navigation/algorithms/tracking/tracking/kinematic3d_node.py:22-35` 的 `snap_support` 把 z 钳到**声明支持面**而非感知结果。这些边界不解决，回填数值也救不了仿真与真机的域差。MuJoCo 侧 `ONNX → 关节 PD → 力矩 → 接触` 链（`subprojects/locomotion_lab/dynamics/README.md:47-49`）是另一条线，可作对照，不可替代本表用途。
 
 ## 8. 自检式（三连）
 
@@ -145,9 +145,9 @@ python3 -B navigation/platform/nav_platform/configs/robot/check_gait_contract_te
 | 主测 | 状态 `TEMPLATE_ONLY` / `effective: false`、步态名在册、72 个叶子全为 `null` |
 | 注入有效性 | 把 `v_max_mps` 伪填成 1.2，判据必须报红；若印绿即为空控 |
 | 反控 | 撤掉伪填值后必须恢复通过 |
-| 空集拒判 | 参数叶子数不等于 60 直接报红，不允许「没扫到就算通过」 |
+| 空集拒判 | 参数叶子数不等于 60，或 YAML/launch 与待扫 Python 文件集合为空，均直接报红 |
 
-另附三条静态断言：模板字段与本文档第 3 节字段字典零漂移、`injection_map` 的 7 条路径全部命中真实文件、现役源码根（`navigation/`、`scripts/`、`subprojects/simulation/ws/src/`）下 `*.yaml` / `*.launch` 零引用且 `*.py` 除本自检件外零引用（自检件自身提及模板名属预期，显式排除）。
+另附静态断言：模板字段与本文档第 3 节字段字典零漂移、`injection_map` 的 7 条路径全部命中真实文件、现役源码根（`navigation/`、`scripts/`、`subprojects/simulation/ws/src/`）下 `*.yaml` / `*.launch` 零引用，以及 `*.py` 除本自检件外零引用。Python 扫描先用 AST 标记模块、类与函数的首条 docstring，只跳过注释和这些 docstring；其余 token 中的真实字符串接线仍会报红，空扫描面与父路径含 `build` 的夹具均有正反控。
 
 预期输出：
 
@@ -157,7 +157,14 @@ python3 -B navigation/platform/nav_platform/configs/robot/check_gait_contract_te
 反控 OK：撤掉假值后恢复通过
 字段一致性 OK：30 个字段，模板与文档零漂移
 注入点存在性 OK：7 条引用全部命中真实文件
-未生效性 OK：yaml/launch 零引用，py 除本自检件外零引用
+未生效性 OK：yaml/launch 零引用，py 生效层零接线（注释/文档提及不算）
+接线判据空根拒判 OK：无 Python 文件直接失败
+接线判据路径过滤反控 OK：父路径含 build 时仍能扫描
+接线判据文档串反控 OK：docstring 提及不算接线
+接线判据旧语法注释反控 OK：注释候选不触发 AST 解析
+接线判据同一行阳性对照 OK：docstring 后的真实 open 仍被拦下
+接线判据注入有效性 OK：真 open 被拦下
+接线判据反控 OK：撤掉真实接线后恢复放行
 ```
 
 **填数后这份脚本会按设计报红**——那是「模板已不再是空白模板」的正确信号，不是缺陷；此时应回到第 7 节走启用流程，而不是放宽断言让它变绿。
