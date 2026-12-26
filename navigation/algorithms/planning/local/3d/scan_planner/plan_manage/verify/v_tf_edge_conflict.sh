@@ -3,8 +3,8 @@
 # 为何存在：小美 R31 把「同两端点、反方向的两条静态边一旦同窗 ⇒ TF 成环＋base_link 双父」写成升阻断条件，
 #   但只靠活体窗发现就太晚（M2R4/U1 那次已吃了 7 跑全 HIT）。本件在零节点态复核：谁在发以 base_link 为子的
 #   静态边、反向边是否为零（R4-07I-4 起口径＝无任何 base_link→body）、仓内 scan_planner 基线是否被动。
-# C1 是**阳性对照**（05 B2／C4b）：扫描面必须先认出在册已知的 body→base_link 那条边，才有资格说「名册外零命中」。
-#   首版没有这条，实测在 sed 括号写错致边表为空的情况下 C1 直接绿——空集真命题，正是成员对账被否证过的那一型。
+# C1 是**阳性对照**（05 B2／C4b）：扫描器先在临时合成 launch 上认出旧 body→base_link 形态，才有资格对真实扫描面报零。
+#   2026-12-26 T-20261226-29 起上游与壳包 relay 都移除了该静态边，真实扫描面应恒为 0。
 # 边界：本件不进门禁 v3_isolation.sh（把新判据塞进共同门禁属判据面变更，依 05 A3／A3b 需验收先落笔）。
 # 性质：零 ROS 节点、零 roslaunch、零活体、零 ws 写、无 sudo。三态 rc（0 全过／5 有 FAIL／9 仓外根缺失前置）。
 set -u
@@ -25,11 +25,22 @@ RELAY_SIM=navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launc
 SCAN_DIR=navigation/algorithms/planning/local/3d/scan_planner
 RELAY_3R="$SCAN_DIR/plan_manage/launch/lio_relay.launch"
 EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
+SELF_EDGES=$(mktemp /tmp/tf_edges_selftest.XXXXXX)
+SELF_DIR=$(mktemp -d /tmp/tf_edge_fixture.XXXXXX)
+trap 'rm -rf "$EDGES" "$SELF_EDGES" "$SELF_DIR"' EXIT
+cat > "$SELF_DIR/synthetic.launch" <<'XMLEOF'
+<launch>
+  <node pkg="tf2_ros" type="static_transform_publisher"
+        name="body_to_base_link"
+        args="0 0 0 0 0 0 body base_link"/>
+</launch>
+XMLEOF
 
-python3 - > "$EDGES" <<'PYEOF'
+scan_static_edges() {
+python3 - "$@" <<'PYEOF'
 import os, re
-pat = re.compile(r'args\s*=\s*"([^"]*)"')
-roots = ("navigation", "subprojects/simulation/ws/src")
+roots_env = os.environ.get("TF_EDGE_ROOTS")
+roots = tuple(x for x in roots_env.split(os.pathsep) if x) if roots_env else ("navigation", "subprojects/simulation/ws/src")
 for root in roots:
   for dp, dn, fn in os.walk(root):
     if "/build/" in dp or "/devel/" in dp:
@@ -39,11 +50,11 @@ for root in roots:
             continue
         p = os.path.join(dp, f)
         try:
-            txt = open(p, encoding="utf-8", errors="ignore").read()
+            with open(p, encoding="utf-8", errors="ignore") as fh:
+                txt = fh.read()
         except Exception:
             continue
-        # node 标签常跨行（上游件的 body_to_base_link 就是 args 在第二行），按整元素匹配而非逐行；
-        # 首版逐行扫正因这条把在册已知边扫漏，被本件 C1 阳性对照当场判废（05 B2 的效力实证）。
+        # node 标签常跨行（旧上游件的 body_to_base_link 就是 args 在第二行），按整元素匹配而非逐行。
         for m in re.finditer(r"<node[^>]*?args\s*=\s*\"([^\"]*)\"[^>]*?>", txt, re.S):
             tag = m.group(0)
             if "static_transform_publisher" not in tag:
@@ -55,22 +66,24 @@ for root in roots:
             lineno = txt[:m.start()].count("\n") + 1
             print("\t".join([parent, child, p, str(lineno)]))
 PYEOF
-[ -s "$EDGES" ] || { echo "扫描面为空 ⇒ 扫描器无分辨力"; rm -f "$EDGES"; exit 5; }
+}
+TF_EDGE_ROOTS="$SELF_DIR" scan_static_edges > "$SELF_EDGES"
+scan_static_edges > "$EDGES"
+[ -s "$EDGES" ] || { echo "扫描面为空 ⇒ 扫描器无分辨力"; exit 5; }
 _norm() { sed 's|^/||'; }   # TF frame_id 的 /foo 与 foo 同义
 
-# ---- C1 阳性对照：必须认出在册已知的 body→base_link ----
-_hit=$(awk -F'\t' '{p=$1; c=$2; gsub(/^\//,"",p); gsub(/^\//,"",c); if (p=="body" && c=="base_link" && $3=="'"$RELAY_3R"'") print}' "$EDGES" | wc -l)
-[ "$_hit" -ge 1 ] && mark 1 "C1 阳性对照：扫描面认出仓内 scan_planner/lio_relay.launch 的 body→base_link（实测 $_hit 条）⇒ 后续「零命中」类结论有资格成立" \
-                  || mark 0 "C1 阳性对照不过：扫描面认不出在册已知边 ⇒ 本件所有零命中结论作废（扫描器无分辨力）"
+# ---- C1 阳性对照：用合成 launch 证明扫描器识别 body→base_link ----
+_hit=$(awk -F'\t' '{p=$1; c=$2; gsub(/^\//,"",p); gsub(/^\//,"",c); if (p=="body" && c=="base_link" && $3 ~ /synthetic[.]launch$/) print}' "$SELF_EDGES" | wc -l)
+[ "$_hit" -ge 1 ] && mark 1 "C1 阳性对照：扫描器识别合成 body→base_link（实测 $_hit 条）⇒ 后续「零命中」类结论有资格成立" \
+                  || mark 0 "C1 阳性对照不过：扫描器认不出合成边 ⇒ 本件所有零命中结论作废（扫描器无分辨力）"
 
-# ---- C2 名册：以 base_link 为子的静态边只允许在册那一条 ----
+# ---- C2 单父不变式：真实扫描面不得存在以 base_link 为子的静态边 ----
 BLIN=$(awk -F'\t' '{c=$2; gsub(/^\//,"",c); if (c=="base_link") print $3":"$4" "$1"->"$2}' "$EDGES")
 echo "-- 以 base_link 为子的静态边（本件扫得）--"
 printf '%s\n' "$BLIN" | sed 's/^/  /'
-_bad=$(printf '%s\n' "$BLIN" | grep -v '^$' | grep -vc "^$RELAY_3R" )
 _cnt=$(printf '%s\n' "$BLIN" | grep -c . )
-if [ "$_cnt" -ge 1 ] && [ "$_bad" = "0" ]; then mark 1 "C2 名册内：base_link 为子的静态边共 $_cnt 条，全属仓内 scan_planner/lio_relay.launch（批2 用壳包 relay 绕开的那条）"
-else mark 0 "C2 名册外或空集：扫得 $_cnt 条，其中名册外 $_bad 条 ⇒ 双父新源，按 R31 升阻断条件停手上报"; fi
+if [ "$_cnt" = "0" ]; then mark 1 "C2 单父不变式：真实扫描面以 base_link 为子的静态边 0 条"
+else mark 0 "C2 双父新源：真实扫描面以 base_link 为子的静态边 $_cnt 条，按 R31 升阻断条件停手上报"; fi
 
 # ---- C3 反向对：存在 base_link→body 时，该侧必须缺省关闭且带互斥注记 ----
 REV=$(awk -F'\t' '{p=$1; c=$2; gsub(/^\//,"",p); gsub(/^\//,"",c); if (p=="base_link" && c=="body") print $3}' "$EDGES" | sort -u)
@@ -85,7 +98,7 @@ fi
 if [ -f "$RELAY_SIM" ]; then
   _bad2=$(awk -F'\t' -v r="$RELAY_SIM" '{c=$2; gsub(/^\//,"",c); if ($3==r && c=="base_link") print}' "$EDGES" | wc -l)
   _tot=$(grep -c 'static_transform_publisher' "$RELAY_SIM")
-  [ "$_bad2" = "0" ] && mark 1 "C4 壳包 relay 零条 base_link 为子的静态边（该件静态边共 $_tot 条，全为可视化用途）" \
+  [ "$_bad2" = "0" ] && mark 1 "C4 壳包 relay 零条 base_link 为子的静态边（静态边仅剩 world→camera_init，共 $_tot 条）" \
                     || mark 0 "C4 壳包 relay 出现 $_bad2 条 base_link 为子的静态边 ⇒ FD-G 双父复发"
 else
   mark 0 "C4 壳包 relay 件不在位（$RELAY_SIM）⇒ 批2 前置件缺失"

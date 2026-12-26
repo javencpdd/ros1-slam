@@ -2,7 +2,7 @@
 # v_scan_relay_equiv.sh —— 壳包自持 relay 与上游 lio_relay 的**零节点静态对账**（批2 前置，小明 2026-10-08）
 # 判据（小张 fd 矩阵 §10.4 批2、设计件表 FD）：
 #   ① 输出话题集与 arg 默认值与上游逐字相同（前馈通道不得被顺手改掉）
-#   ② 唯一允许的差异 = 少掉静态边 body->base_link（FD-G 双父源）；多删或改动其余节点即 FAIL
+#   ② 两份 relay 的节点集合与 arg 默认值必须一致；双父静态边已从两份文件同时移除
 #   ③ 壳包件内不得存在任何以 base_link 为**子帧**的静态边（U1 单父不变式）
 #   ④ scan_planner 历史基线快照漂移不阻断（2026-12-23 上游冻结取消；本件核心仍是 relay 等价）
 # 零节点、零 roslaunch：纯 XML 解析与集合比对，可在任何窗执行（含真机采集时）。
@@ -29,19 +29,20 @@ if ua != sa:
 else:
     print('[PASS] arg 默认值逐字一致（%d 项）' % len(ua))
 only_up = sorted(set(un) - set(sn)); only_sh = sorted(set(sn) - set(un))
-if only_up == ['body_to_base_link'] and not only_sh:
-    print('[PASS] 唯一差异 = 去掉静态边 body_to_base_link（共同节点 %d 个逐一比对）' % len(set(un) & set(sn)))
+if not only_up and not only_sh:
+    print('[PASS] 两份 relay 节点集合一致（%d 项逐一比对；双父静态边均已移除）' % len(set(un) & set(sn)))
 else:
-    print('[FAIL] 差异面越界：仅上游有=%s 仅壳包有=%s' % (only_up, only_sh)); bad = 1
+    print('[FAIL] 节点集合仍有差异：仅上游有=%s 仅壳包有=%s' % (only_up, only_sh)); bad = 1
 for k in sorted(set(un) & set(sn)):
     if un[k] != sn[k]:
         print('[FAIL] 共同节点被改动 %s: %s vs %s' % (k, un[k], sn[k])); bad = 1
 if not bad:
     print('[PASS] 共同节点 pkg/type/args 全部逐字相同')
-for k, v in sn.items():
-    if v[1] == 'static_transform_publisher' and v[2].split()[-1] == 'base_link':
-        print('[FAIL] 壳包件仍发以 base_link 为子帧的静态边：%s %s' % (k, v[2])); bad = 1
-print('[PASS] U1 单父不变式：壳包件无以 base_link 为子帧的静态边' if not bad else '')
+for label, nodes in (('上游件', un), ('壳包件', sn)):
+    for k, v in nodes.items():
+        if v[1] == 'static_transform_publisher' and v[2].split()[-1] == 'base_link':
+            print('[FAIL] %s仍发以 base_link 为子帧的静态边：%s %s' % (label, k, v[2])); bad = 1
+print('[PASS] U1 单父不变式：两份 relay 均无以 base_link 为子帧的静态边' if not bad else '')
 raise SystemExit(bad)
 PYEOF
 chk $? "relay 等价与单父静态断言（上列四项）"

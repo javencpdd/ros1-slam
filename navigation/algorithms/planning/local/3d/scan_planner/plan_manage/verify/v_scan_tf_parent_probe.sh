@@ -16,9 +16,9 @@
 #   ③ **就绪信号不用 grep 日志**（02 坑53／坑54：重定向日志全缓冲会造假否定）⇒ 本件等的是话题／TF 数据本身。
 #
 # 两相序（由调用方驱动，见 设计/r_批2复取承接对账.md §3；本件只负责"在一个已起的窗里取一次"）：
-#   对照相：只读地另起一次上游基线件（roslaunch plan_manage lio_relay.launch），期望父集合 **两元素** {odom, body}
-#           ⇒ 先证明这探针抓得到 FD-G，才有资格谈实照相的零命中。
-#   实照相：恢复在册 70_scan.launch（include 指壳包 lio_relay_sim.launch），期望父集合 **恰 ['odom']**
+#   阳性对照：T-1 合成双父夹具固定证明探针识别 {odom, body}；
+#   活体相：在册 70_scan.launch（include 指壳包 lio_relay_sim.launch）与上游 lio_relay.launch
+#           都已移除 body→base_link 静态边，期望父集合 **恰 ['odom']**
 #           且 /tf_static 里以 base_link 为子的边数 = 0（FD-6 表 :212 第二句）。
 #   停手条（照 fd :212 原文，不新设）：实照相若见 {odom, body} ⇒ **立即停手上报、判 TF 结构回归**，
 #           不走 INVALID 通道、不静默继续 ⇒ 本件打 rc=7 并打印 STOP-FLAG 行。
@@ -117,7 +117,7 @@ def fixtures_selftest():
 
     dbl = [('odom', 'base_link', 10.0, False), ('body', 'base_link', 0.0, True),
            ('base_link', 'rslidar', 0.0, True)]
-    t('T-1 阳性对照·上游 relay 在位（真实发作形态，须被认出双父并打 7）',
+    t('T-1 阳性对照·合成旧上游形态（须被认出双父并打 7）',
       dbl, ['body', 'odom'], 7, 1)
     t('T-2 实照相·壳包 relay（批2 期望态：恰 odom 单父、静态入边 0）',
       [('odom', 'base_link', 10.0, False), ('base_link', 'rslidar', 0.0, True),

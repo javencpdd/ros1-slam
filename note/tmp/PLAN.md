@@ -317,3 +317,9 @@
 - 迁移核对保持 `robot=35`、`x86_sim=48` 包闭包，所有旧路径清零且无重复包；`livox_ros_driver2` 仍由 manifest override 选择 `package_ROS1.xml`。在清空旧镜像内置 `ROS1_SLAM_EXTERNAL_ROOTS` 的独立临时工作区完成 48 包 `x86_sim` 全量编译，`migration_build_rc=0`。
 - 定向回归：Target Workspace 41/41、第三方覆盖面 6/6、职责域与路径默认 3/3、nav isolation 39/39、nav_platform 531/531；`v_fd_h_name_contract` 8 PASS/0 FAIL/1 按设计 ABSENT，`v_tf_edge_conflict` 7 PASS/0 FAIL，Python/Shell 语法与文档链接通过。`test_extrinsics_repo` 的 1 条 `lio_relay.launch` 静态边和 `check_gait_contract_template` 的既有 `PLATFORM_ROOT` 路径问题均为迁移前基线，未在本卡修改。
 - 正式 L1 首轮对提交 `098f67d8a9456b40fd861079d717de08af0742e6` 发现 4 份被编辑文档顶部时间戳未刷新并判 FAIL。增量提交 `3660ff76f1eb20dad3612bb2df913f37cb9b57c9` 仅修正这 4 行后，独立单元 `/root/l1_vendored_migration_review` 复核确认非文档差异为零、戳失真 32→31，整体结论转为 PASS、代码 findings 为零；会话 `codex-l1-t49-098f67d8-delta-3660ff76-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-28_取消navigation-vendored分类_2026-12-26/P_T49_独立复核报告.md`。
+
+### 移除 lio_relay 静态 body 到 base_link 双父边（T-20261226-29）
+
+- `test_extrinsics_repo.py` 的既有失败不是测试误报：`lio_relay.launch` 中的恒等 `body→base_link` 静态边会与车辆 `odom→base_link` 动态边形成双父。项目已有 `lio_relay_sim.launch` 按同一理由去掉该边；本次把上游副本同步为同一安全边界。
+- 删除 `navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/lio_relay.launch` 的 `body_to_base_link` 节点，保留 `world→camera_init`，同步 `lio_relay_sim.launch`、`70_scan.launch` 说明和 relay/TF 验证器。`v_tf_edge_conflict.sh` 改用临时合成夹具做阳性对照，真实扫描面要求 `base_link` 静态入边为 0。
+- 回归确认 `test_extrinsics_repo.py` 从 1 failure 恢复为 9/9，`v_scan_relay_equiv.sh` PASS、`v_tf_edge_conflict.sh` 7 PASS/0 FAIL、`v_scan_tf_parent_probe.sh --selftest` 8/8。未改任何外参数值、安全阈值或真机运动许可。复核记录：`note/进度/00_专题/00_T-20261226-29_移除lio-relay静态双父边_2026-12-26/P_T50_独立复核报告.md`。

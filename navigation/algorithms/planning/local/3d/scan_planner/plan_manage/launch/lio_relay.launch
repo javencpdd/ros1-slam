@@ -43,19 +43,18 @@
         args="$(arg cloud_in) $(arg cloud_out)" output="screen"/>
 
 
-  <!-- ============ 静态 TF: 把 SCAN-Planner 的 "world" 接进 TF 树 ============
+  <!-- ============ 静态 TF: 只发布 world -> camera_init ============
        背景: /grid_map/occupancy、/planning/bspline 的 frame_id 是 "world",
              而 faster-lio 广播的 TF 是 camera_init -> body, "world" 是孤立帧,
              Foxglove/RViz 里会报 "缺少从 world 到 body 的变换"。
        数值依据: SCAN-Planner 直接把 /LIO/odom_imu(camera_init 系)当世界系用,
              所以 world 与 camera_init 原点重合, 用恒等变换。
-       body -> base_link: 仅为可视化连通(robot 模型/栅格同框),
-             恒等近似, 忽略了 IMU 在机体内的安装偏移。规划器不消费 TF, 无影响。
+       不发布 body -> base_link: 该恒等静态边会与车辆的 odom -> base_link 动态边
+             争同一子帧，形成双父并污染时间戳。2026-12-26 已从本文件移除，
+             与 lio_relay_sim.launch 保持同一安全边界。
        (注释里不能出现连续两个短横) -->
   <node pkg="tf2_ros" type="static_transform_publisher" name="world_to_camera_init"
         args="0 0 0 0 0 0 world camera_init"/>
-  <node pkg="tf2_ros" type="static_transform_publisher" name="body_to_base_link"
-        args="0 0 0 0 0 0 body base_link"/>
 
 </launch>
 
