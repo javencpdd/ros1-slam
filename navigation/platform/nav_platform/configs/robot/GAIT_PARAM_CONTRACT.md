@@ -2,7 +2,7 @@
 
 > 状态：**TEMPLATE_ONLY / effective: false**。配套机器可读骨架为同目录 `gait_param_contract.yaml.template`。
 > 本件是工程模板草案，不构成在册进度登记，不产生任何 PASS / FAIL 结论，也不新增真机运动许可。
-> 最新更新时间：2026-11-13 22:45:17 CST。
+> 最新更新时间：2026-12-26 CST。
 
 ## 1. 这份模板解决什么
 
@@ -147,7 +147,7 @@ python3 -B navigation/platform/nav_platform/configs/robot/check_gait_contract_te
 | 反控 | 撤掉伪填值后必须恢复通过 |
 | 空集拒判 | 参数叶子数不等于 60 直接报红，不允许「没扫到就算通过」 |
 
-另附三条静态断言：模板字段与本文档第 3 节字段字典零漂移、`injection_map` 的 7 条路径全部命中真实文件、`ws/src` 下 `*.yaml` / `*.launch` 零引用且 `*.py` 除本自检件外零引用（自检件自身提及模板名属预期，显式排除）。
+另附三条静态断言：模板字段与本文档第 3 节字段字典零漂移、`injection_map` 的 7 条路径全部命中真实文件、现役源码根（`navigation/`、`scripts/`、`subprojects/simulation/ws/src/`）下 `*.yaml` / `*.launch` 零引用且 `*.py` 除本自检件外零引用（自检件自身提及模板名属预期，显式排除）。
 
 预期输出：
 
@@ -167,11 +167,11 @@ python3 -B navigation/platform/nav_platform/configs/robot/check_gait_contract_te
 | 事实 | 位置 |
 | --- | --- |
 | 步态名与指令码全集 | `navigation/robots/drivers/message_transformer/src/ros2qnx.cpp:40-46, 206-212` |
-| 当前在用的两个步态名 | `configs/robot/graph_3d_robot.yaml:95-96`、`framework/nodes/stair_gait_guard_node.py:38-39` |
+| 当前在用的两个步态名 | `navigation/platform/nav_platform/configs/robot/graph_3d_robot.yaml:95-96`、`navigation/platform/nav_platform/framework/nodes/stair_gait_guard_node.py:38-39` |
 | 运动学载体积分器 | `navigation/algorithms/tracking/tracking/kinematic3d_node.py:15-19, 22-35, 89-90` |
-| Gazebo 位姿注入 | `boundary/gazebo_endpoint.py:24-30, 108-115` |
+| Gazebo 位姿注入 | `navigation/platform/nav_platform/src/nav_platform/adapters/boundary/gazebo_endpoint.py:24-30, 108-115` |
 | 唯一 `/cmd_vel` 写者 | `navigation/algorithms/common/local_motion/scripts/cmd3d_mux_node.py:2-6` |
-| 位姿汇不证明接触 / 步态 | `boundary/README.md:45` |
+| 位姿汇不证明接触 / 步态 | `navigation/platform/nav_platform/src/nav_platform/adapters/boundary/README.md:45` |
 | 参数迁移表缺口、禁止事项 | `note/10_真机上机Runbook.md:230-236` |
 | MuJoCo 接触动力学链 | `subprojects/locomotion_lab/dynamics/README.md:47-49` |
-| 真机链路 L2 边界 | `boundary/protocol.py:3-4`、`note/09_跨工具协作契约.md §9.3` |
+| 真机链路 L2 边界 | `navigation/platform/nav_platform/src/nav_platform/adapters/boundary/protocol.py:3-4`、`note/09_跨工具协作契约.md §9.3` |

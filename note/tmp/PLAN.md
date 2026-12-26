@@ -323,3 +323,9 @@
 - `test_extrinsics_repo.py` 的既有失败不是测试误报：`lio_relay.launch` 中的恒等 `body→base_link` 静态边会与车辆 `odom→base_link` 动态边形成双父。项目已有 `lio_relay_sim.launch` 按同一理由去掉该边；本次把上游副本同步为同一安全边界。
 - 删除 `navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/lio_relay.launch` 的 `body_to_base_link` 节点，保留 `world→camera_init`，同步 `lio_relay_sim.launch`、`70_scan.launch` 说明和 relay/TF 验证器。`v_tf_edge_conflict.sh` 改用临时合成夹具做阳性对照，真实扫描面要求 `base_link` 静态入边为 0。
 - 回归确认 `test_extrinsics_repo.py` 从 1 failure 恢复为 9/9，`v_scan_relay_equiv.sh` PASS、`v_tf_edge_conflict.sh` 7 PASS/0 FAIL、`v_scan_tf_parent_probe.sh --selftest` 8/8。未改任何外参数值、安全阈值或真机运动许可。正式 L1 对实现提交 `9a45b524a35b53938528beccfc9933853c3bb2bf`、PROVENANCE 提交 `fcb9d2a7bf24dc47375de3981e7d19a3401ecd9a` 与注释清理后的 `c49035500fae1f6837c373764aa7b0261a9683c4` 复核 PASS；独立单元 `/root/l1_scan_tf_edge_review`，会话 `codex-l1-t50-c4903550-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-29_移除lio-relay静态双父边_2026-12-26/P_T50_独立复核报告.md`。
+
+### 步态参数契约自检仓库根与接线扫描修复（T-20261226-30）
+
+- `check_gait_contract_template.py` 原先把 `PLATFORM_ROOT` 写成 `nav_platform`，却拿仓库相对的 `navigation/...` 等 7 条注入路径去拼接，导致自检在注入点存在性处失败；同时“模板未接线”扫描仍只查已退役的 `ws/src`，会形成空集假绿。
+- 现从脚本位置稳定推导仓库根，模板 `injection_map` 和文档引用改用完整仓库相对路径；接线扫描覆盖 `navigation/`、`scripts/`、`subprojects/simulation/ws/src/`，并在扫描面为空时直接失败。未改模板数值、状态或任何运行门值。
+- 修复后自检在宿主、容器与 `/tmp` 任意工作目录均通过：7 条注入路径命中，伪值注入被拦下，空值反控恢复，当前源码面未接线，接线判据自身正反控通过；`test_gait_guard_wiring.py` 11/11、gait 目录 14/14、nav_platform 531/531。复核记录：`note/进度/00_专题/00_T-20261226-30_gait契约自检路径_2026-12-26/P_T51_独立复核报告.md`。

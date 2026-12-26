@@ -149,15 +149,15 @@ gaits:
 injection_map:
   envelope:
     - 'navigation/algorithms/common/local_motion/scripts/cmd3d_mux_node.py:2-6，唯一 /cmd_vel 写者，按步态名动态限速'
-    - 'configs/robot/graph_3d_robot.yaml:85-100，gait_guard 门限'
+    - 'navigation/platform/nav_platform/configs/robot/graph_3d_robot.yaml:85-100，gait_guard 门限'
   tracking:
     - 'navigation/algorithms/tracking/tracking/kinematic3d_node.py:15-19，integrate 误差注入'
-    - 'boundary/gazebo_endpoint.py:24-30，平面运动学积分'
+    - 'navigation/platform/nav_platform/src/nav_platform/adapters/boundary/gazebo_endpoint.py:24-30，平面运动学积分'
   latency_jitter:
     - 'navigation/algorithms/tracking/tracking/kinematic3d_node.py:89-90，stale 超时'
-    - 'boundary/gazebo_endpoint.py:108-115，SetModelState 抖动注入'
+    - 'navigation/platform/nav_platform/src/nav_platform/adapters/boundary/gazebo_endpoint.py:108-115，SetModelState 抖动注入'
   failure:
-    - 'framework/nodes/stair_gait_guard_node.py:53-55，步态名与降级'
+    - 'navigation/platform/nav_platform/framework/nodes/stair_gait_guard_node.py:53-55，步态名与降级'
 
 acceptance:
   no_self_evidence: '回填值只作扰动输入；判据不得复用同一批 run 或同一组参数'

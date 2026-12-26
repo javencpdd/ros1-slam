@@ -21,8 +21,9 @@ HERE = Path(__file__).resolve().parent
 TPL = HERE / 'gait_param_contract.yaml.template'
 MD = HERE / 'GAIT_PARAM_CONTRACT.md'
 SELF = Path(__file__).name
-ROOT = next(p for p in (HERE, *HERE.parents) if (p / '.git').exists())
-PLATFORM_ROOT = HERE.parents[1]
+ROOT = next((p for p in (HERE, *HERE.parents) if (p / '.git').exists()), HERE.parents[4])
+SCAN_ROOTS = ('navigation', 'scripts', 'subprojects/simulation/ws/src')
+EXCLUDED_DIRS = {'build', 'devel', 'install', '__pycache__', '.git'}
 GROUPS = ('envelope', 'tracking', 'latency_jitter', 'failure')
 LEAF = re.compile(r'^\s+([a-z][a-z0-9_]*):\s*(.*)$')
 
@@ -132,15 +133,33 @@ for raw in block(text.splitlines(), 'injection_map', 'acceptance'):
     m = re.match(r"^\s+- '([^']+)'", raw)
     if m:
         rel = m.group(1).split(',')[0].split(':')[0]
-        assert (PLATFORM_ROOT / rel).exists(), ('注入点文件不存在', rel)
+        assert (ROOT / rel).exists(), ('注入点文件不存在', rel)
         inj.append(rel)
 assert len(inj) == 7, ('注入点条数异常', len(inj))
 print('注入点存在性 OK：%d 条引用全部命中真实文件' % len(inj))
 
-for ext in ('*.yaml', '*.launch'):
-    for p in (ROOT / 'ws/src').rglob(ext):
-        assert 'gait_param_contract' not in p.read_text(encoding='utf-8', errors='ignore'), \
-            ('模板已被配置加载', str(p.relative_to(ROOT)))
+def scan_files(root, suffixes):
+    files = []
+    for rel in SCAN_ROOTS:
+        base = root / rel
+        if not base.is_dir():
+            continue
+        for path in base.rglob('*'):
+            if not path.is_file() or path.suffix not in suffixes:
+                continue
+            if any(part in EXCLUDED_DIRS for part in path.parts):
+                continue
+            files.append(path)
+    return files
+
+
+config_files = scan_files(ROOT, ('.yaml', '.launch'))
+assert config_files, '接线扫描面为空：当前源码根下未找到 YAML/launch'
+for p in config_files:
+    assert 'gait_param_contract' not in p.read_text(encoding='utf-8', errors='ignore'), \
+        ('模板已被配置加载', str(p.relative_to(ROOT)))
+
+
 def py_wiring_refs(root, needle='gait_param_contract'):
     """Detect real code references to the template, ignoring comments.
 
@@ -154,7 +173,7 @@ def py_wiring_refs(root, needle='gait_param_contract'):
     must assert on a non-empty result before treating an empty scan as green.
     """
     refs = []
-    for p in (root / 'ws/src').rglob('*.py'):
+    for p in scan_files(root, ('.py',)):
         if p.name == SELF:
             continue
         src = p.read_text(encoding='utf-8', errors='ignore')
@@ -182,7 +201,7 @@ print('未生效性 OK：yaml/launch 零引用，py 生效层零接线（注释/
 # 造变体而非动本体，且空集拒判：扫描文件数必须 >0 才允许断言。
 with tempfile.TemporaryDirectory(prefix='gwiring-') as td:
     probe_root = Path(td)
-    src_dir = probe_root / 'ws' / 'src'
+    src_dir = probe_root / 'navigation'
     src_dir.mkdir(parents=True)
     probe = src_dir / 'probe.py'
     probe.write_text("p = open('gait_param_contract.yaml.template')\n",
