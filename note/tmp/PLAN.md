@@ -328,4 +328,5 @@
 
 - `check_gait_contract_template.py` 原先把 `PLATFORM_ROOT` 写成 `nav_platform`，却拿仓库相对的 `navigation/...` 等 7 条注入路径去拼接，导致自检在注入点存在性处失败；同时“模板未接线”扫描仍只查已退役的 `ws/src`，会形成空集假绿。
 - 现从脚本位置稳定推导仓库根，模板 `injection_map` 和文档引用改用完整仓库相对路径；接线扫描覆盖 `navigation/`、`scripts/`、`subprojects/simulation/ws/src/`，并在扫描面为空时直接失败。未改模板数值、状态或任何运行门值。
-- 修复后自检在宿主、容器与 `/tmp` 任意工作目录均通过：7 条注入路径命中，伪值注入被拦下，空值反控恢复，当前源码面未接线，接线判据自身正反控通过；`test_gait_guard_wiring.py` 11/11、gait 目录 14/14、nav_platform 531/531。复核记录：`note/进度/00_专题/00_T-20261226-30_gait契约自检路径_2026-12-26/P_T51_独立复核报告.md`。
+- 首轮独立复核后补齐 14 处完整仓库相对路径、`.py` 空集拒判、仓库相对目录过滤、AST docstring 精确区间及文档预期输出；扫描先排除注释，候选文件才解析 AST，旧 Python 2 注释不触发误报而无法解析的非注释候选 fail-closed。新增 docstring 同行真实 `open()`、父路径含 `build`、空根与旧语法反控。未改模板数值、状态或运行门值。
+- 最终提交 `d36cd16236c8d013f7761faa6f6651c658428b7a`；修复后自检在宿主、`sim-viz` Python 3.8.10、`/tmp`、无 `.git` 全量归档和 `/tmp/build` 父路径均通过，13 行输出与文档逐字一致；`test_gait_guard_wiring.py` 11/11、gait 目录 14/14、nav_platform 531/531、`test_extrinsics.py` 20/20，`docs --check` 通过。正式 L1 复核 PASS、阻断 findings 为零；独立单元 `/root/l1_gait_contract_review`，会话 `codex-l1-t51-delta-d36cd162-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-30_gait契约自检路径_2026-12-26/P_T51_独立复核报告.md`。
