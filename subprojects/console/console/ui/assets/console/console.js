@@ -1762,8 +1762,10 @@
     const names = Array.isArray(scene.pcd_map_names) ? scene.pcd_map_names : [];
     if (scene.selfbuilt) {
       el.freePriorHint.className = 'map-meta';
+      const capture = scene.capture;
+      const source = capture ? capture.algorithm + ' / ' + capture.id : '旧版登记，来源待核';
       el.freePriorHint.textContent = '先验地图：自建 PCD 地图 ' + scene.map_id +
-        '（来源：归档 PCD 转换登记；已登记自建 PCD 地图可用）';
+        '（来源：' + source + '）';
       return;
     }
     if (!scene.pcd_map_count) {
@@ -1925,6 +1927,9 @@
     const status = (run && run.status) || '—';
     if (status === 'cancelled') return '已停止';
     if ((status === 'starting' || status === 'running') && run.stop_requested) return '停止中';
+    if (status === 'done' && run.acceptance_status === 'not_evaluated') {
+      return run.execution_ok === true ? '已到达，未独立验收' : '运行已结束，未独立验收';
+    }
     return status;
   }
   function syncRunStop(button, run) {
@@ -1979,7 +1984,7 @@
       }
       if (ui.log) {
         ui.log.textContent = '[' + (run.run_id || '') + '] ' +
-          (run.task_id || run.task || run.scenario || '') + ' ' + (run.status || '') +
+          (run.task_id || run.task || run.scenario || '') + ' ' + runStatusLabel(run) +
           (run.returncode == null ? '' : ' rc=' + run.returncode) +
           (run.workspace ? ' ws=' + run.workspace : '') +
           (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');

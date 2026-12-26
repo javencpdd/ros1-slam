@@ -170,7 +170,14 @@ def _read_scenario_state(run_id):
         payload = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return None
-    return payload if isinstance(payload, dict) else None
+    if not isinstance(payload, dict):
+        return None
+    if payload.get('scenario') == 'selfbuilt' and 'acceptance_status' not in payload:
+        # Older records only reported the process exit status.
+        execution_ok = False if payload.get('status') in ('failed', 'cancelled') else None
+        payload.update(acceptance_status='not_evaluated', execution_ok=execution_ok,
+                       success=execution_ok)
+    return payload
 
 
 def active_manual_mapping_run(run_id=None):
@@ -363,6 +370,8 @@ def _scenario_local_watch(run_id, process, state_path, poll_s=0.25):
                 latest.update(status='failed', success=False, error=error,
                               local_failure=detail, local_failure_signal=signal_detail,
                               finished_at=now, updated_at=now)
+                if latest.get('scenario') == 'selfbuilt':
+                    latest['execution_ok'] = False
                 try:
                     capability.write_json_atomic(Path(state_path), latest)
                 except OSError:
@@ -370,13 +379,17 @@ def _scenario_local_watch(run_id, process, state_path, poll_s=0.25):
         return
 
 
-def _scenario_watch(run_id, process, state_path, output_path, relay=None):
+def _scenario_watch(run_id, process, state_path, output_path, *, expected_scenario):
     code = process.wait()
-    local_error = SCENARIO_ERRORS.pop(run_id, None)
     with SCENARIO_LOCK:
-        state = _read_scenario_state(run_id) or {'ok': True, 'run_id': run_id}
-        state['returncode'] = code
-        if state.get('stop_requested'):
+        local_error = SCENARIO_ERRORS.pop(run_id, None)
+        state = _read_scenario_state(run_id)
+        if (not state or state.get('run_id') != run_id
+                or state.get('scenario') != expected_scenario):
+            state = {'ok': True, 'run_id': run_id, 'scenario': expected_scenario,
+                     'status': 'failed', 'success': False,
+                     'error': 'run state unavailable at runner exit'}
+        elif state.get('stop_requested'):
             state['status'] = 'cancelled'
             state['success'] = False
             state['stopped'] = True
@@ -391,6 +404,20 @@ def _scenario_watch(run_id, process, state_path, output_path, relay=None):
             state['success'] = code == 0
             if code != 0:
                 state['error'] = 'runner exited with code %s' % code
+        if expected_scenario == 'selfbuilt':
+            if state['status'] == 'done':
+                try:
+                    result = json.loads(Path(output_path).read_text(encoding='utf-8'))
+                except (OSError, ValueError):
+                    result = None
+                if isinstance(result, dict) and result.get('ok') is True:
+                    state['success'] = None
+                else:
+                    state.update(status='failed', success=False,
+                                 error='app runner did not write a successful result')
+            state['execution_ok'] = state['status'] == 'done'
+            state['acceptance_status'] = 'not_evaluated'
+        state['returncode'] = code
         state['finished_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
         state['updated_at'] = state['finished_at']
         if output_path and Path(output_path).is_file():
@@ -491,9 +518,10 @@ def dispatch_scenario(client, body):
         capability.write_json_atomic(state_path, state)
         SCENARIO_PROCESSES[run_id] = process
         SCENARIO_KEYS[key] = (signature, run_id)
-        relay = _start_live_relay(run_id, plan)
+        _start_live_relay(run_id, plan)
         threading.Thread(target=_scenario_watch,
-                         args=(run_id, process, state_path, plan['output_path'], relay),
+                         args=(run_id, process, state_path, plan['output_path']),
+                         kwargs={'expected_scenario': request['scenario']},
                          daemon=True).start()
         threading.Thread(target=_scenario_local_watch,
                          args=(run_id, process, state_path), daemon=True).start()
@@ -504,6 +532,7 @@ def dispatch_scenario(client, body):
 
 def dispatch_mapped_app(client, request):
     key = request.get('idempotency_key')
+    roles = request['roles']
     signature = canonical({k: v for k, v in request.items() if k != 'idempotency_key'})
     with SCENARIO_LOCK:
         previous = SCENARIO_KEYS.get(key)
@@ -546,6 +575,8 @@ def dispatch_mapped_app(client, request):
             'python3', '-B',
             container_root + '/navigation/platform/nav_platform/framework/nodes/app_runner.py',
             '--app', container_root + '/' + app_rel,
+            '--algorithm', roles['global'], '--local', roles['local'],
+            '--bt-tree', request['bt_tree'],
             '--execute', '--out', container_root + '/' + out_rel,
             '--trace-out', container_root + '/' + trace_rel,
             '--port', str(port), '--timeout-s', '120',
@@ -574,10 +605,9 @@ def dispatch_mapped_app(client, request):
         state = {
             'ok': True, 'run_id': run_id, 'status': 'starting',
             'scenario': 'selfbuilt', 'case': request['scene'],
-            'algorithm': 'support',
-            'roles': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                      'global': 'support', 'local': 'local_native'},
-            'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',
+            'execution_ok': None, 'success': None, 'acceptance_status': 'not_evaluated',
+            'algorithm': roles['global'], 'roles': roles,
+            'bt_tree': request['bt_tree'], 'mode': 'execute',
             'window_id': None, 'port': port, 'timeout_s': 120,
             'install_prefix': os.environ.get('NAV_INSTALL_PREFIX') or None,
             'task_kind': 'free_nav', 'task_id': request['task_id'],
@@ -585,6 +615,7 @@ def dispatch_mapped_app(client, request):
             'initial_pose': request['initial_pose'], 'goal_pose': request['goal_pose'],
             'visualize': bool(request.get('visualize')),
             'map_id': request.get('map_id'), 'map_version': request.get('map_version'),
+            'map_capture': request.get('map_capture'),
             'command': plan['preview'], 'output_path': str(output_path),
             'log_path': str(log_path), 'created_at': now, 'updated_at': now,
             'started_at': now, 'finished_at': None, 'returncode': None, 'error': '',
@@ -596,7 +627,8 @@ def dispatch_mapped_app(client, request):
                     argv, cwd=str(ROOT), stdout=log_handle, stderr=subprocess.STDOUT,
                     start_new_session=True)
         except OSError as error:
-            state.update(status='failed', error='cannot start mapped app runner: %s' % error,
+            state.update(status='failed', execution_ok=False, success=False,
+                         error='cannot start mapped app runner: %s' % error,
                          finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
             try:
                 capability.write_json_atomic(state_path, state)
@@ -609,9 +641,10 @@ def dispatch_mapped_app(client, request):
         capability.write_json_atomic(state_path, state)
         SCENARIO_PROCESSES[run_id] = process
         SCENARIO_KEYS[key] = (signature, run_id)
-        relay = _start_live_relay(run_id, plan)
+        _start_live_relay(run_id, plan)
         threading.Thread(target=_scenario_watch,
-                         args=(run_id, process, state_path, str(output_path), relay),
+                         args=(run_id, process, state_path, str(output_path)),
+                         kwargs={'expected_scenario': 'selfbuilt'},
                          daemon=True).start()
         threading.Thread(target=_scenario_local_watch,
                          args=(run_id, process, state_path), daemon=True).start()

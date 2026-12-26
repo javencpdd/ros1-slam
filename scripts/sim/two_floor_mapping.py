@@ -43,7 +43,7 @@ MISSION_TARGET_Z = 1.1
 CONVERSION_ARGS = [
     '--resolution', '.20', '--voxel', '.04', '--min-horizontal', '.7',
     '--min-side', '.4', '--min-area', '.4', '--xy-gap', '.3',
-    '--max-z-step', '.16', '--z-quantize', '.05',
+    '--max-z-step', '.16', '--z-quantize', '.05', '--resolve-step-overlap',
     '--surface-z-min', '-.25', '--surface-z-max', '1.6', '--min-cells', '3',
     '--obstacle-mode', 'full', '--obstacle-band=-.25,2.1',
     '--obstacle-band-m', '.40', '--obstacle-cell', '.20',

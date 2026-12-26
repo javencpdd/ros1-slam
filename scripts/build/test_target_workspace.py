@@ -77,6 +77,21 @@ class TargetWorkspaceTests(unittest.TestCase):
         self.assertIn(str(alt_navigation.resolve()), result["extra_sources"])
         self.assertNotIn("/nonexistent/profile/root", result["extra_sources"])
 
+    def test_retired_image_root_does_not_hide_explicit_sources_or_duplicates(self):
+        retired = "/opt/ros1-slam/thirdparty/navigation/"
+        self.config["manifest_overrides"] = {
+            "navigation/robots/drivers/livox_ros_driver2": "package_ROS1.xml"}
+        external = self._external_isomorphic_package(self.root / "extra")
+        self.config["external_roots"] = [str(external)]
+        with mock.patch.dict(os.environ, {"ROS1_SLAM_EXTERNAL_ROOTS": retired}):
+            self.assertEqual(self.plan()["extra_sources"], [str(external)])
+        self.config.pop("external_roots")
+        with mock.patch.dict(os.environ, {"ROS1_SLAM_EXTERNAL_ROOTS": retired + ":" + str(external)}):
+            self.assertEqual(self.plan()["extra_sources"], [str(external)])
+            self.pkg("fake_pkg")
+            with self.assertRaisesRegex(tw.PlanError, "duplicate package fake_pkg"):
+                self.plan()
+
     def test_localization_package_is_discovered_from_navigation_without_external_root(self):
         navigation = self.root / "navigation"
         package = navigation / "algorithms" / "localization" / "fake_pkg"

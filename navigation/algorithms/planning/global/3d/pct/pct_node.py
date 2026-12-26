@@ -12,6 +12,7 @@ from nav_msgs.msg import Path
 from std_msgs.msg import String
 
 import pct_planner
+from topic_node import parse_goal_task_message
 
 
 def map_from_message(message):
@@ -86,6 +87,8 @@ def main():
     robot_height = rospy.get_param('~robot_height_m', None)
     plan_period = float(rospy.get_param('~plan_period_s', 0.5))
     route_validity_s = float(rospy.get_param('~route_validity_s', 30.0))
+    require_route = (traversability_view is not None
+                     or _bool_param(rospy.get_param('~require_route_binding', False)))
     if not math.isfinite(route_validity_s) or route_validity_s <= 0:
         raise ValueError('route_validity_s must be positive finite')
     map_topic = rospy.get_param('~map_topic', '/nav_support_map')
@@ -105,7 +108,8 @@ def main():
     route_pub = rospy.Publisher(route_topic, String, queue_size=1, latch=True)
     lock = threading.Lock()
     state = {'map': None, 'frame': frame, 'start': None, 'goal': None,
-             'identity': None, 'route_identity': None, 'request': None, 'revision': 0}
+             'identity': None, 'route_identity': None, 'request': None, 'revision': 0,
+             'atomic_start': False, 'atomic_goal': False, 'revoked_goal_seq': 0}
     cancellation = [threading.Event()]
     in_flight = [False]
     active_goal = [None]
@@ -226,34 +230,31 @@ def main():
 
     def on_start(message):
         with lock:
+            if state['atomic_start']:
+                return
             state['start'] = (message.pose.position.x, message.pose.position.y,
                               message.pose.position.z)
         trigger()
 
     def on_goal(message):
         with lock:
+            if require_route or state['atomic_goal']:
+                return
             state['goal'] = (message.pose.position.x, message.pose.position.y,
                              message.pose.position.z)
         trigger()
 
     def on_request(message):
-        try:
-            request = json.loads(message.data)
-        except Exception as error:  # noqa: BLE001
-            status_pub.publish(String(status_payload(False, code='E_PLAN_INPUT',
-                                                     detail=str(error))))
-            return
         with lock:
+            if state['atomic_goal']:
+                return
+            try:
+                request = json.loads(message.data)
+            except Exception as error:  # noqa: BLE001
+                status_pub.publish(String(status_payload(False, code='E_PLAN_INPUT',
+                                                         detail=str(error))))
+                return
             if isinstance(request, dict) and 'map' in request:
-                if traversability_view is not None:
-                    from navigation_traversability.map_v1 import verify_view_for_map
-                    try:
-                        verify_view_for_map(traversability_view, request['map'])
-                    except Exception as error:  # noqa: BLE001
-                        status_pub.publish(String(status_payload(
-                            False, code=getattr(error, 'code', 'E_TRAV_MAP_MISMATCH'),
-                            detail=str(error))))
-                        return
                 state['map'] = request['map']
             if isinstance(request, dict) and 'start' in request:
                 state['start'] = tuple(request['start'])
@@ -274,6 +275,8 @@ def main():
                                                      detail=str(error))))
             return
         with lock:
+            if require_route or state['atomic_goal']:
+                return
             if isinstance(payload, dict) and 'reference_identity' in payload:
                 state['identity'] = payload['reference_identity']
             elif isinstance(payload, dict):
@@ -282,36 +285,47 @@ def main():
 
     def on_goal_task(message):
         try:
-            payload = json.loads(message.data)
-            goal = (float(payload['x']), float(payload['y']), float(payload['z']))
-            meta = {key: int(payload.get(key, 0) or 0) for key in
-                    ('mission_id', 'path_revision', 'waypoint_index',
-                     'execution_generation')}
-            reference = payload.get('reference_identity')
-        except (KeyError, TypeError, ValueError, AttributeError):
+            parsed = parse_goal_task_message(message.data, frame)
+        except (KeyError, TypeError, ValueError, AttributeError, pct_planner.route_contract.RouteError):
             status_pub.publish(String(status_payload(False, code='E_PLAN_INPUT',
                                                      detail='malformed goal task')))
             return
-        if not isinstance(reference, dict):
+        reference = parsed['reference_identity']
+        if reference is None and require_route:
             return
         with lock:
-            state['goal'] = goal
-            state['identity'] = dict(meta, reference_type='path')
+            previous = state['route_identity']
+            if reference is not None and (reference['goal_seq'] <= state['revoked_goal_seq']
+                    or (previous is not None
+                        and (reference['goal_seq'] < previous['goal_seq']
+                             or (reference['goal_seq'] == previous['goal_seq']
+                                 and (reference != previous or parsed['goal'] != state['goal']))))):
+                return
+            state['atomic_goal'] = True
+            state['goal'] = parsed['goal']
+            if parsed['start'] is not None:
+                state['start'] = parsed['start']
+                state['atomic_start'] = True
+            state['identity'] = dict(parsed['meta'], reference_type='path')
             state['route_identity'] = reference
-            state['request'] = {'map': state['map'], 'start': state['start'],
-                                'goal': goal,
-                                'revision': max(1, meta.get('path_revision', 0))}
+            state['request'] = ({'revision': max(1, parsed['meta']['path_revision'])}
+                                if reference is not None else None)
         trigger()
 
     def on_cancel(_message):
         with lock:
             cancellation[0].set()
             pending[0] = False
+            if state['route_identity'] is not None:
+                state['revoked_goal_seq'] = state['route_identity']['goal_seq']
+            state.update(goal=None, request=None, identity=None, route_identity=None,
+                         atomic_start=False, atomic_goal=False)
 
     rospy.Subscriber(map_topic, String, on_map, queue_size=1)
     rospy.Subscriber(start_topic, PoseStamped, on_start, queue_size=1)
     rospy.Subscriber(goal_topic, PoseStamped, on_goal, queue_size=1)
-    rospy.Subscriber(plan_request_topic, String, on_request, queue_size=1)
+    if not require_route:
+        rospy.Subscriber(plan_request_topic, String, on_request, queue_size=1)
     rospy.Subscriber(goal_identity_topic, String, on_identity, queue_size=1)
     rospy.Subscriber(goal_task_topic, String, on_goal_task, queue_size=5)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=1)

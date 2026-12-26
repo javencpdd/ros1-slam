@@ -81,7 +81,11 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertFalse(free['test_types'][2]['enabled'])
         self.assertIn('暂无适配器', free['test_types'][2]['reason'])
         nav = free['navigation']
-        self.assertEqual([scene['id'] for scene in nav['scenes']], ['two_floor_open'])
+        declared = [scene for scene in nav['scenes'] if not scene.get('selfbuilt')]
+        self.assertEqual([scene['id'] for scene in declared], ['two_floor_open'])
+        for scene in nav['scenes']:
+            if scene.get('selfbuilt'):
+                self.assertEqual(scene['prior_map_source'], 'selfbuilt_pcd')
         self.assertEqual(set(nav['algorithms']), {'global', 'local'})
         self.assertIn('support', {opt['id'] for opt in nav['algorithms']['global']})
         self.assertIn('scan_planner', {opt['id'] for opt in nav['algorithms']['local']})
@@ -96,9 +100,10 @@ class TestTasksApiTest(AgentServerTestCase):
                                             'name': 'navigate_with_planner.xml',
                                             'label': 'navigate_with_planner.xml'}])
         self.assertTrue(nav['initial_points'] and nav['goal_points'])
-        self.assertEqual(nav['scenes'][0]['envelope']['robot_radius_m'], 0.35)
-        self.assertEqual(nav['scenes'][0]['pcd_map_count'], 0)
-        self.assertEqual(nav['scenes'][0]['prior_map_source'], 'declared_geometry')
+        default_scene = declared[0]
+        self.assertEqual(default_scene['envelope']['robot_radius_m'], 0.35)
+        self.assertEqual(default_scene['pcd_map_count'], len(default_scene['pcd_map_names']))
+        self.assertEqual(default_scene['prior_map_source'], 'declared_geometry')
         self.assertNotIn('tools', nav)
         self.assertEqual([item['id'] for item in free['mapping']['tools']], ['mapping_save'])
         self.assertEqual(free['mapping']['defaults']['tool'], 'mapping_save')

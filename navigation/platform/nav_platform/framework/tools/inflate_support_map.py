@@ -58,14 +58,14 @@ def main():
     value = json.loads(source_path.read_text(encoding='utf-8'))
     inflated = inflate_map(value, args.map_id, args.version, args.margin)
     out = Path(args.out).resolve()
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(inflated, ensure_ascii=False, indent=1) + '\n',
-                   encoding='utf-8')
-    sha = hashlib.sha256(out.read_bytes()).hexdigest()
-    if args.register:
-        map_from_pcd.update_registry(args.map_id, args.version, out, sha,
-                                     len(inflated['surfaces']),
-                                     'inflated %.2f m from %s' % (args.margin, source_path.name))
+    register_key = (args.map_id, args.version) if args.register else None
+    with map_from_pcd.checked_map_outputs((out,), register_key) as registry:
+        map_from_pcd.write_json_atomic(out, inflated)
+        sha = hashlib.sha256(out.read_bytes()).hexdigest()
+        if args.register:
+            map_from_pcd.update_registry(registry, args.map_id, args.version, out, sha,
+                                         len(inflated['surfaces']),
+                                         'inflated %.2f m from %s' % (args.margin, source_path.name))
     print(json.dumps({'ok': True, 'map': str(out), 'sha256': sha,
                       'surfaces': len(inflated['surfaces']),
                       'margin_m': args.margin}, ensure_ascii=False, indent=1))

@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shlex
 import shutil
 import sys
 import tempfile
@@ -223,6 +224,24 @@ def prepare_convert_root(root, world_dir='m1_world', world_file='m1_world.world'
     return root, ref
 
 
+def fake_conversion(root, argv, bad_digest=False):
+    args = shlex.split(argv[-1])
+    container = selfbuilt_maps.CONTAINER_ROOT
+    staged_map = root / Path(args[args.index('--out') + 1]).relative_to(container)
+    pcd = root / Path(args[args.index('--pcd') + 1]).relative_to(container)
+    info = root / Path(args[args.index('--frame-declaration') + 1]).relative_to(container)
+    map_id = args[args.index('--map-id') + 1]
+    value = map_payload(map_id)
+    value['source'] = {
+        'sha256': 'a' * 64 if bad_digest else selfbuilt_maps.file_sha256(pcd),
+        'uri': 'pcd://map.pcd?decl=' + selfbuilt_maps.file_sha256(info),
+    }
+    write_json(staged_map, value)
+    write_json(staged_map.with_name(map_id + '_v1_task.json'), task_payload(map_id))
+    write_json(staged_map.with_name(map_id + '_v1_app.yaml'), app_payload(map_id))
+    return type('Result', (), {'returncode': 0, 'stdout': 'converted ok', 'stderr': ''})()
+
+
 class ConvertPcdTests(unittest.TestCase):
     def test_convert_registers_selfbuilt_map_and_bt_app(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -234,27 +253,15 @@ class ConvertPcdTests(unittest.TestCase):
                 commands.append((argv, kwargs))
                 joined = argv[-1]
                 self.assertIn('map_from_pcd.py', joined)
-                self.assertIn('/data/maps/collections/m1_world/map2026122201/map.pcd', joined)
+                self.assertIn('/data/maps/generated/.convert-', joined)
                 for flag in ('--pcd-frame', 'camera_init', '--frame-transform',
                              '0,0,0.45,0,15.0', '--fill-gap-radius', '0.25',
                              '--absorb-near-floor', '0.30', '--start-x', '0',
                              '--start-y', '0', '--fill-start', '0,0',
-                             '--obstacle-mode', 'full', '--register'):
+                             '--obstacle-mode', 'full'):
                     self.assertIn(flag, joined)
-                map_rel = '%s/%s_v1.json' % (selfbuilt_maps.GENERATED_REL, map_id)
-                task_rel = '%s/%s_v1_task.json' % (selfbuilt_maps.GENERATED_REL, map_id)
-                app_rel = '%s/%s_v1_app.yaml' % (selfbuilt_maps.GENERATED_REL, map_id)
-                write_json(root / map_rel, map_payload(map_id))
-                write_json(root / task_rel, task_payload(map_id))
-                (root / app_rel).write_text('{}\n', encoding='utf-8')
-                write_json(root / selfbuilt_maps.REGISTRY_REL, {
-                    'schema': 'map_registry/v1',
-                    'maps': [{'map_id': map_id, 'version': 1, 'path': map_rel,
-                              'frame': 'map', 'surfaces': 1, 'sha256': 'b' * 64,
-                              'label': 'mapped from map.pcd'}],
-                })
-                return type('Result', (), {'returncode': 0, 'stdout': 'converted ok',
-                                           'stderr': ''})()
+                self.assertNotIn('--register', joined)
+                return fake_conversion(root, argv)
 
             result = selfbuilt_maps.convert_pcd(
                 root, ref, map_id=map_id, runner=fake_runner)
@@ -277,6 +284,10 @@ class ConvertPcdTests(unittest.TestCase):
             self.assertEqual(entry['world'], 'm1_world.world')
             self.assertEqual(entry['task'], result['task'])
             self.assertEqual(entry['bt_app'], result['app'])
+            self.assertEqual(entry['sha256'], selfbuilt_maps.file_sha256(root / entry['path']))
+            self.assertEqual(entry['capture']['sha256'],
+                             selfbuilt_maps.file_sha256(selfbuilt_maps.pcd_path(root, ref)))
+            self.assertEqual(entry['capture']['algorithm'], 'super_lio')
             with self.assertRaises(selfbuilt_maps.SelfbuiltMapError):
                 selfbuilt_maps.convert_pcd(root, ref, map_id=map_id, runner=fake_runner)
             with self.assertRaises(selfbuilt_maps.SelfbuiltMapError) as caught:
@@ -284,7 +295,7 @@ class ConvertPcdTests(unittest.TestCase):
                                            map_id='selfbuilt_mismatch', runner=fake_runner)
             self.assertIn('belongs to', str(caught.exception))
 
-    def test_open_world_keeps_step_height_absorb(self):
+    def test_open_world_preserves_both_levels_and_uses_measured_cells(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, ref = prepare_convert_root(
                 tmp, world_dir='open', world_file='open.world', map_name='map2026122201')
@@ -294,18 +305,32 @@ class ConvertPcdTests(unittest.TestCase):
             def fake_runner(argv, **kwargs):
                 joined = argv[-1]
                 seen['joined'] = joined
-                map_rel = '%s/%s_v1.json' % (selfbuilt_maps.GENERATED_REL, map_id)
-                task_rel = '%s/%s_v1_task.json' % (selfbuilt_maps.GENERATED_REL, map_id)
-                write_json(root / map_rel, map_payload(map_id))
-                write_json(root / task_rel, task_payload(map_id))
-                write_json(root / selfbuilt_maps.REGISTRY_REL, {
-                    'maps': [{'map_id': map_id, 'version': 1, 'path': map_rel,
-                              'frame': 'map', 'surfaces': 1, 'sha256': 'c' * 64}]})
-                return type('Result', (), {'returncode': 0, 'stdout': '', 'stderr': ''})()
+                return fake_conversion(root, argv)
 
             selfbuilt_maps.convert_pcd(root, ref, map_id=map_id, runner=fake_runner)
-            self.assertIn('--absorb-near-floor 0.10', seen['joined'])
-            self.assertIn('--fill-gap-radius 0.25', seen['joined'])
+            self.assertIn('--surface-z-max 1.60', seen['joined'])
+            self.assertIn('--max-z-step 0.16', seen['joined'])
+            self.assertIn('--resolve-step-overlap', seen['joined'])
+            self.assertNotIn('--fill-start', seen['joined'])
+            self.assertNotIn('--fill-gap-radius', seen['joined'])
+
+    def test_rejects_wrong_map_source_and_tampered_capture_without_registering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, ref = prepare_convert_root(tmp)
+            registry = root / selfbuilt_maps.REGISTRY_REL
+            write_json(registry, {'schema': 'map_registry/v1', 'maps': []})
+            before = registry.read_bytes()
+            with self.assertRaisesRegex(selfbuilt_maps.SelfbuiltMapError, 'identity'):
+                selfbuilt_maps.convert_pcd(
+                    root, ref, map_id='selfbuilt_bad',
+                    runner=lambda argv, **kwargs: fake_conversion(root, argv, bad_digest=True))
+            pcd = selfbuilt_maps.pcd_path(root, ref)
+            pcd.write_bytes(pcd.read_bytes()[:-1] + b'x')
+            with self.assertRaisesRegex(selfbuilt_maps.SelfbuiltMapError, 'SHA-256'):
+                selfbuilt_maps.convert_pcd(root, ref, map_id='selfbuilt_bad',
+                                           runner=lambda *args, **kwargs: self.fail('converter called'))
+            self.assertEqual(registry.read_bytes(), before)
+            self.assertEqual(list((root / selfbuilt_maps.GENERATED_REL).iterdir()), [])
 
 
 class SceneAndRunTests(unittest.TestCase):
@@ -383,14 +408,19 @@ class SceneAndRunTests(unittest.TestCase):
             self.assertEqual(mapped['app'], 'data/maps/generated/selfbuilt_unit_v1_bt_app.yaml')
             self.assertEqual(mapped['initial_pose'], [0.5, 0.5, 0.0, 0.0])
             self.assertEqual(mapped['goal_pose'], [0.6, 0.6, 0.0, 0.0])
-            with self.assertRaises(test_tasks.TaskError):
-                test_tasks.prepare_dispatch({
-                    'flow': 'free', 'test_type': 'navigation',
-                    'idempotency_key': 'key-selfbuilt-nav-02',
-                    'scene': 'selfbuilt_unit_v1',
-                    'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                                   'global': 'support', 'local': 'scan_planner'},
-                }, root=root)
+            selection = {'flow': 'free', 'test_type': 'navigation',
+                         'idempotency_key': 'key-selfbuilt-nav-02', 'scene': 'selfbuilt_unit_v1'}
+            for global_planner in ('support', 'pct'):
+                for local_planner in ('local_native', 'scan_planner'):
+                    selection['algorithms'] = {'global': global_planner, 'local': local_planner}
+                    request = test_tasks.prepare_dispatch(selection, root=root)['mapped_request']
+                    self.assertEqual(request['roles'], {
+                        'mapping': 'prebuilt_map', 'localization': 'carrier',
+                        'global': global_planner, 'local': local_planner})
+                    self.assertEqual(request['bt_tree'], 'navigate_with_planner.xml')
+            for algorithms in ({'localization': 'faster_lio'}, {'global': 'far'}):
+                with self.assertRaises(test_tasks.TaskError):
+                    test_tasks.prepare_dispatch(dict(selection, algorithms=algorithms), root=root)
 
     def test_repo_catalog_does_not_hardcode_selfbuilt_maps(self):
         # Generated self-built maps live outside git; the repo catalog must stay

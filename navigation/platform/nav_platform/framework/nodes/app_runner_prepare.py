@@ -162,6 +162,32 @@ def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None, local=None)
     return graph
 
 
+def bind_selfbuilt_planners(graph, map_entry, task):
+    """Route through BT before a local planner can receive a motion reference."""
+    instances = graph['instances']
+    bt = instances['bt']['params']
+    bt['goal_task_topic'] = '/nav/bt/goal_task'
+    planner = instances['global']['params']
+    planner['goal_task_topic'] = bt['goal_task_topic']
+    local = instances['local']
+    if local['component'] != 'nav.fw.local_native':
+        return
+    # A self-built map has no declared Lite3 capability view. The binding
+    # identifies the existing Gazebo kinematic configuration used in this run.
+    identity = {'robot_id': graph['robot_id'], 'capability_version': 'selfbuilt_gazebo_kinematic_v1'}
+    bt.update(identity, map_id=map_entry['map_id'], map_version=int(map_entry['version']))
+    planner.update(require_route_binding=True, route_validity_s=60.0)
+    local['params'].update(identity, route_execution=True, route_min_goal_m=0.4)
+    # The controller must satisfy the task tolerance before it latches arrival.
+    local['params']['experimental_config/goal_tolerance_m'] = min(
+        [0.20] + [float((goal.get('tolerance') or {}).get('position_m', 0.20))
+                  for goal in mission.goals(task)])
+    edges = graph['edges']
+    if not any(edge['from'] == 'global.route' and edge['to'] == 'local.route' for edge in edges):
+        edges.append({'from': 'global.route', 'to': 'local.route',
+                      'feedback': False, 'policy': {}, 'index': len(edges)})
+
+
 TRAVERSABILITY_PARAMS = ('traversability_view_json', 'traversability_profile_json',
                         'traversability_policy_json', 'traversability_scenario',
                         'traversability_target', 'execution_domain')
@@ -459,6 +485,8 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         if instance['component'] == 'nav.fw.bt_console' and instance['params'].get('tree_file'):
             instance['params']['tree_file'] = str(app_config._path(instance['params']['tree_file'], root))
     apply_graph_overrides(graph, root, bt_tree=bt_tree, algorithm=algorithm, local=local)
+    if fixture_inputs and resolved['map_entry'].get('selfbuilt') and not traversability_view:
+        bind_selfbuilt_planners(graph, resolved['map_entry'], task)
     view_meta = None
     if traversability_view:
         if real:

@@ -10,12 +10,16 @@ flush the PCD, then runs this script and starts app_runner.
 """
 from nav_platform import resources
 import argparse
+import fcntl
 import hashlib
 import math
 import io
 import json
 import re
+import stat
 import sys
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -323,8 +327,29 @@ def choose_start_goal(surface, start_xy=None, obstacles=None, margin=0.55,
     return start, goal
 
 
-def write_app(map_id, version, map_path, task_path, app_path, world, model_path,
-              world_launch='', simulation_declaration=''):
+def reachable_demo_goal(mapping, start, goal, surface_id):
+    """Pick a reachable default at the self-built simulator's planning envelope."""
+    sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/3d/support'))
+    import support_planner
+
+    for step in range(10, 0, -1):
+        candidate = tuple(a + (b - a) * step / 10.0 for a, b in zip(start, goal))
+        if math.dist(start, candidate) < 0.4:
+            break
+        try:
+            support_planner.plan(mapping, start, candidate, budget=50000,
+                                 min_clearance_m=0.55, robot_radius_m=0.35, robot_height_m=0.50,
+                                 goal_surface_id=surface_id)
+            return candidate
+        except support_planner.PlannerError as error:
+            if error.code not in ('E_PLAN_NO_ROUTE', 'E_PLAN_GOAL_INVALID',
+                                  'E_PLAN_CLEARANCE', 'E_PLAN_OBSTACLE'):
+                raise SystemExit(str(error)) from error
+    raise SystemExit('E_PLAN_NO_ROUTE: no reachable default goal along the captured support surface')
+
+
+def navigation_app(map_id, version, task_path, world, model_path,
+                   world_launch='', simulation_declaration=''):
     app = {
         'schema': 'navigation_app/v1',
         'execution_mode': 'simulation', 'robot_id': 'generic_sim',
@@ -345,12 +370,45 @@ def write_app(map_id, version, map_path, task_path, app_path, world, model_path,
         app['carrier']['world_launch'] = world_launch
     if simulation_declaration:
         app['carrier']['simulation_declaration'] = simulation_declaration
-    app_path.write_text(json.dumps(app, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return app
 
 
-def update_registry(map_id, version, map_path, sha, surfaces, label):
+@contextmanager
+def checked_map_outputs(paths, register_key=None):
+    """Share Console's registry lock before writing any CLI map asset."""
     registry_path = ROOT / 'data/maps/registry.json'
-    registry = json.loads(registry_path.read_text(encoding='utf-8'))
+    lock_path = registry_path.with_suffix('.lock')
+    destinations = {path.resolve() for path in paths}
+    if len(destinations) != len(paths) or destinations & {registry_path.resolve(), lock_path.resolve()}:
+        raise SystemExit('E_MAP_OUTPUT: conflicting map output paths')
+    with lock_path.open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        registry = (json.loads(registry_path.read_text(encoding='utf-8'))
+                    if registry_path.exists() or register_key else {'maps': []})
+        for entry in registry['maps']:
+            if not entry.get('selfbuilt'):
+                continue
+            map_path = ROOT / entry['path']
+            legacy_app = map_path.with_name(map_path.stem + '_app.yaml')
+            assets = {map_path.resolve(), legacy_app.resolve()}
+            assets.update((ROOT / entry[key]).resolve() for key in ('task', 'bt_app') if entry.get(key))
+            if register_key == (entry['map_id'], int(entry['version'])) or destinations & assets:
+                raise SystemExit('E_MAP_ASSET_PROTECTED: Console map %s@%s' %
+                                 (entry['map_id'], entry['version']))
+        yield registry
+
+
+def write_json_atomic(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.pcd-output-', dir=path.parent) as temp:
+        staged = Path(temp) / path.name
+        staged.write_text(json.dumps(value, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        if path.is_file():
+            staged.chmod(stat.S_IMODE(path.stat().st_mode))
+        staged.replace(path)
+
+
+def update_registry(registry, map_id, version, map_path, sha, surfaces, label):
     entries = [entry for entry in registry['maps']
                if not (entry['map_id'] == map_id and int(entry['version']) == version)]
     entries.append({
@@ -359,8 +417,42 @@ def update_registry(map_id, version, map_path, sha, surfaces, label):
         'surfaces': surfaces, 'sha256': sha, 'label': label,
     })
     registry['maps'] = entries
-    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=1) + '\n',
-                             encoding='utf-8')
+    write_json_atomic(ROOT / 'data/maps/registry.json', registry)
+
+
+def resolve_step_cell_overlap(mapping, max_rise):
+    """Keep the upper observation where adjacent measured step masks overlap."""
+    resolution = float(mapping['resolution'])
+    surfaces = {surface['surface_id']: surface for surface in mapping['surfaces']}
+    cells = {sid: rep.surface_cells(surface) for sid, surface in surfaces.items()}
+    removed = 0
+    for sid, surface in surfaces.items():
+        if not cells[sid] or surface.get('traversability') != 'supported':
+            continue
+        retained = cells[sid].copy()
+        overlapping_steps = []
+        for edge in surface['edges']:
+            other_id = edge['to']
+            other = surfaces[other_id]
+            rise = other['z_reference'] - surface['z_reference']
+            if (edge['kind'] == 'step' and 0.0 < rise <= max_rise + 1e-9
+                    and other.get('traversability') == 'supported' and cells[other_id]
+                    and cells[sid].intersection(cells[other_id])):
+                retained.difference_update(cells[other_id])
+                overlapping_steps.append(cells[other_id])
+        if not retained or retained == cells[sid]:
+            continue
+        # Cropping the common cells must leave a shared border at the step.
+        neighbors = {(x + dx, y + dy) for x, y in retained
+                     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+        if any(neighbors.isdisjoint(step) for step in overlapping_steps):
+            continue
+        removed += len(cells[sid]) - len(retained)
+        xs, ys = zip(*retained)
+        surface['cells'] = {'encoding': 'rle', 'runs': rep.encode_cells(retained)}
+        surface['footprint'] = {'min_x': min(xs) * resolution, 'max_x': (max(xs) + 1) * resolution,
+                                'min_y': min(ys) * resolution, 'max_y': (max(ys) + 1) * resolution}
+    return removed
 
 
 def fill_start_platform(value, x, y, radius, resolution):
@@ -469,6 +561,8 @@ def main():
     parser.add_argument('--min-area', type=float, default=0.30)
     parser.add_argument('--xy-gap', type=float, default=0.10)
     parser.add_argument('--max-z-step', type=float, default=0.25)
+    parser.add_argument('--resolve-step-overlap', action='store_true',
+                        help='resolve overlapping measured cells on declared step transitions')
     parser.add_argument('--z-quantize', type=float, default=0.0,
                         help='quantize z to this step before surface extraction; '
                              'real lidar z noise needs it, synthetic clouds do not')
@@ -482,6 +576,8 @@ def main():
                         help='clearance from obstacle boxes when picking start/goal')
     parser.add_argument('--goal-max', type=float, default=4.0,
                         help='maximum straight-line start->goal distance for the generated task')
+    parser.add_argument('--require-routable-task', action='store_true',
+                        help='validate the generated goal using the x86 self-built app envelope')
     parser.add_argument('--obstacle-min-z', type=float, default=None,
                         help='turn rejected surfaces at or above this z into obstacle boxes '
                              '(real scenes: furniture tops must not become ceilings)')
@@ -554,8 +650,8 @@ def main():
                      'surface_disambiguation': 'explicit_hint'},
             'timeout': {'budget_s': 120, 'harness_deadline_s': 180, 'source': 'operator'},
         }
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(task, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        with checked_map_outputs((out,)):
+            write_json_atomic(out, task)
         print(json.dumps({'ok': True, 'task': str(out), 'start': start, 'goal': goal},
                          ensure_ascii=False, indent=1))
         return
@@ -599,10 +695,17 @@ def main():
                          ('&fill_gap=%.3f' % args.fill_gap_radius)
                          if args.fill_gap_radius > 0 else '')),
               'sha256': hashlib.sha256(pcd_path.read_bytes()).hexdigest()}
+    if args.resolve_step_overlap:
+        if not math.isfinite(args.max_z_step) or args.max_z_step <= 0:
+            raise SystemExit('--resolve-step-overlap requires a positive finite --max-z-step')
+        if args.fill_start or args.fill_gap_radius > 0:
+            raise SystemExit('--resolve-step-overlap requires measured cells without fill')
+        source['uri'] += '&step_overlap=resolved'
     value, build = g3d.build_map_from_points(
         horizontal, resolution=args.resolution, map_id=args.map_id,
         map_version=args.version, source=source, min_side=args.min_side,
         min_area=args.min_area, min_cells=args.min_cells,
+        z_merge=0.05 + (1e-9 if args.resolve_step_overlap else 0.0),
         xy_gap=args.xy_gap, max_z_step=args.max_z_step,
         surface_z_min=args.surface_z_min, surface_z_max=args.surface_z_max,
         obstacle_min_z=args.obstacle_min_z,
@@ -610,6 +713,8 @@ def main():
         obstacle_cell=args.obstacle_cell, obstacle_min_points=args.obstacle_min_points,
         obstacle_band=band, obstacle_band_m=args.obstacle_band_m,
         z_align=args.z_align, absorb_near_floor_m=args.absorb_near_floor)
+    if args.resolve_step_overlap:
+        build['overlapping_step_cells_removed'] = resolve_step_cell_overlap(value, args.max_z_step)
     out = Path(args.out) if args.out else (
         ROOT / 'data/maps/generated' / ('%s_v%d.json' % (args.map_id, args.version)))
     out = out.resolve()
@@ -625,9 +730,6 @@ def main():
         gap_added = fill_surface_gaps(value, args.fill_gap_radius)
         print('[fill-gaps] radius=%s added_cells=%s' % (args.fill_gap_radius, gap_added),
               file=sys.stderr)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(value, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    sha = hashlib.sha256(out.read_bytes()).hexdigest()
     largest = max(value['surfaces'],
                   key=lambda surface: (surface['footprint']['max_x'] - surface['footprint']['min_x'])
                   * (surface['footprint']['max_y'] - surface['footprint']['min_y']))
@@ -635,6 +737,8 @@ def main():
     start, goal = choose_start_goal(largest, start_xy, obstacles=value.get('obstacles'),
                                      margin=args.goal_margin, resolution=args.resolution,
                                      max_goal_m=args.goal_max)
+    if args.require_routable_task:
+        goal = reachable_demo_goal(value, start, goal, largest['surface_id'])
     task_path = out.with_name('%s_v%d_task.json' % (args.map_id, args.version))
     task = {
         'schema_version': 1, 'task_id': '%s_v%d' % (args.map_id, args.version),
@@ -647,13 +751,18 @@ def main():
                  'surface_disambiguation': 'explicit_hint'},
         'timeout': {'budget_s': 120, 'harness_deadline_s': 180, 'source': 'operator'},
     }
-    task_path.write_text(json.dumps(task, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     app_path = out.with_name('%s_v%d_app.yaml' % (args.map_id, args.version))
-    write_app(args.map_id, args.version, out, task_path, app_path, args.world, args.model_path,
-              args.world_launch, args.simulation_declaration)
-    if args.register:
-        update_registry(args.map_id, args.version, out, sha, len(value['surfaces']),
-                        'mapped from %s' % pcd_path.name)
+    app = navigation_app(args.map_id, args.version, task_path, args.world, args.model_path,
+                         args.world_launch, args.simulation_declaration)
+    register_key = (args.map_id, args.version) if args.register else None
+    with checked_map_outputs((out, task_path, app_path), register_key) as registry:
+        write_json_atomic(out, value)
+        sha = hashlib.sha256(out.read_bytes()).hexdigest()
+        write_json_atomic(task_path, task)
+        write_json_atomic(app_path, app)
+        if args.register:
+            update_registry(registry, args.map_id, args.version, out, sha, len(value['surfaces']),
+                            'mapped from %s' % pcd_path.name)
     print(json.dumps({
         'ok': True, 'map': str(out), 'sha256': sha, 'surfaces': len(value['surfaces']),
         'start': start, 'goal': goal, 'app': str(app_path), 'task': str(task_path),

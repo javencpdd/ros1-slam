@@ -108,7 +108,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'teleopLastError', 'updateTeleopSession', 'Date.now() * 1000',
             'payload.ignored', '遥控序号过期',
             'stopFixedTask', 'stopFreeScenario', 'stopTaskRun', 'runStatusLabel',
-            'syncRunStop', '已停止', '停止中',
+            'syncRunStop', '已停止', '停止中', '已到达，未独立验收', '运行已结束，未独立验收',
             "el.fixedTaskStop.addEventListener('click', stopFixedTask);",
             "el.freeStop.addEventListener('click', stopFreeScenario);",
             "el.freeMappingStop.addEventListener('click', stopFreeMapping);",

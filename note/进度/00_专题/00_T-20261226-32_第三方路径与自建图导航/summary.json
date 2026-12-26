@@ -1,0 +1,294 @@
+{
+  "task": "T-20261226-32",
+  "baseline": "dede6cbd",
+  "services": {
+    "ros1-slam-dev": {
+      "image": "sha256:d41049d9a2355fea87eed415415e258179f21b895c3238e543af7b241c9807bc",
+      "running": true
+    },
+    "ros1-slam-sim": {
+      "image": "sha256:d41049d9a2355fea87eed415415e258179f21b895c3238e543af7b241c9807bc",
+      "running": true
+    },
+    "ros1-slam-sim-viz": {
+      "image": "sha256:d41049d9a2355fea87eed415415e258179f21b895c3238e543af7b241c9807bc",
+      "running": true
+    },
+    "ros1-slam-roscore": {
+      "image": "sha256:d41049d9a2355fea87eed415415e258179f21b895c3238e543af7b241c9807bc",
+      "running": true
+    },
+    "ros1-slam-rosbridge": {
+      "image": "sha256:d41049d9a2355fea87eed415415e258179f21b895c3238e543af7b241c9807bc",
+      "running": true
+    },
+    "ros1-slam-web": {
+      "image": "sha256:d41049d9a2355fea87eed415415e258179f21b895c3238e543af7b241c9807bc",
+      "running": true
+    }
+  },
+  "x86_packages": 48,
+  "robot_plan_packages": 35,
+  "x86_extra_sources": [
+    "/opt/ros1-slam/subprojects/simulation/ws/src"
+  ],
+  "pcd_conversion": [
+    {
+      "ok": true,
+      "map_id": "selfbuilt_t32_m1_checked",
+      "version": 1,
+      "pcd": "m1_world/map2026122301",
+      "collection_map": "m1_world/map2026122301",
+      "capture": {
+        "id": "m1_world/map2026122301",
+        "algorithm": "super_lio",
+        "sha256": "12844af1de5035ed33cb19a72852a64fb001248f910c24adbb23ec9e24a29dcf",
+        "frame": "camera_init",
+        "frame_transform": "0,0,0.45,0,15.0"
+      },
+      "world": "m1_world.world",
+      "map": "data/maps/generated/selfbuilt_t32_m1_checked_v1.json",
+      "task": "data/maps/generated/selfbuilt_t32_m1_checked_v1_task.json",
+      "app": "data/maps/generated/selfbuilt_t32_m1_checked_v1_bt_app.yaml",
+      "surfaces": 1,
+      "obstacles": 258,
+      "start": {
+        "xyz": [
+          0.05,
+          -0.05,
+          0.0
+        ],
+        "yaw": 0
+      },
+      "goal": {
+        "xyz": [
+          0.19,
+          -0.6300000000000001,
+          0.0
+        ],
+        "yaw": 0,
+        "tolerance": {
+          "position_m": 0.15,
+          "yaw_rad": 0.1,
+          "source": "operator"
+        },
+        "surface_hint": "m135",
+        "surface_disambiguation": "explicit_hint"
+      }
+    },
+    {
+      "ok": true,
+      "map_id": "selfbuilt_t32_measured_final",
+      "version": 1,
+      "pcd": "open/map2026122401",
+      "collection_map": "open/map2026122401",
+      "capture": {
+        "id": "open/map2026122401",
+        "algorithm": "super_lio",
+        "sha256": "dac7cd50e16b508e9b54fb1397b09fab4c19bd87018b14bf9ae660975f6ee55f",
+        "frame": "camera_init",
+        "frame_transform": "5,1,0.45,0,15"
+      },
+      "world": "open.world",
+      "map": "data/maps/generated/selfbuilt_t32_measured_final_v1.json",
+      "task": "data/maps/generated/selfbuilt_t32_measured_final_v1_task.json",
+      "app": "data/maps/generated/selfbuilt_t32_measured_final_v1_bt_app.yaml",
+      "surfaces": 17,
+      "obstacles": 158,
+      "start": {
+        "xyz": [
+          0.1,
+          -0.9,
+          0.000177
+        ],
+        "yaw": 0
+      },
+      "goal": {
+        "xyz": [
+          3.1,
+          -0.9,
+          0.000177
+        ],
+        "yaw": 0,
+        "tolerance": {
+          "position_m": 0.15,
+          "yaw_rad": 0.1,
+          "source": "operator"
+        },
+        "surface_hint": "m0",
+        "surface_disambiguation": "explicit_hint"
+      }
+    }
+  ],
+  "cross_floor_global": [
+    "final_map_sha256 d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152 pcd_sha256 dac7cd50e16b508e9b54fb1397b09fab4c19bd87018b14bf9ae660975f6ee55f",
+    "support_planner (5.1, 0.9, 0.000177) (-5.1, 1.1, 1.100705) 54 10 0.20000000000000018",
+    "support_planner (-5.1, 1.1, 1.100705) (5.1, 0.9, 0.000177) 54 10 0.20000000000000018",
+    "pct_planner (5.1, 0.9, 0.000177) (-5.1, 1.1, 1.100705) 52 10 0.20000000000000018",
+    "pct_planner (-5.1, 1.1, 1.100705) (5.1, 0.9, 0.000177) 52 10 0.20000000000000018"
+  ],
+  "gazebo": [
+    {
+      "case": "pct-local_native-downstairs",
+      "preflight_rc": 0,
+      "app_rc": 6,
+      "app_ok": false,
+      "independent_ok": false,
+      "end_distance_m": 8.090351074298782,
+      "map_sha256": "d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152",
+      "trace_sha256": "1a4d8109c82a9556a620bb045855532121ca4a8fa2be40485a105e77e48ae95d",
+      "runtime_error": null,
+      "acceptance_error": "unexpected app subprocess return code: 6",
+      "terminal_local_error": "E_LOCAL_COLLISION",
+      "local_route_bindings": null,
+      "trace": "data/console/t32_isolation/runs/final-pct-local_native-downstairs.trace.json"
+    },
+    {
+      "case": "pct-local_native-upper",
+      "preflight_rc": 0,
+      "app_rc": 0,
+      "app_ok": true,
+      "independent_ok": true,
+      "end_distance_m": 0.13011332119712904,
+      "map_sha256": "d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152",
+      "trace_sha256": "fa8734531d6c8a904c8ef9e9ba0882e0652f9267943f10c3428324d54f0196d7",
+      "runtime_error": null,
+      "acceptance_error": null,
+      "local_route_bindings": 5,
+      "trace": "data/console/t32_isolation/runs/final-pct-local_native-upper.trace.json"
+    },
+    {
+      "case": "pct-scan_planner-upper",
+      "preflight_rc": 0,
+      "app_rc": 0,
+      "app_ok": true,
+      "independent_ok": false,
+      "end_distance_m": 0.05926133015327617,
+      "map_sha256": "d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152",
+      "trace_sha256": "93e507f5b74d6e6ddd39c31ddbcb4b35d9619df529f50d8e1907883d805f8143",
+      "runtime_error": null,
+      "acceptance_error": "route identity missing",
+      "local_route_bindings": null,
+      "trace": "data/console/t32_isolation/runs/final-pct-scan_planner-upper.trace.json"
+    },
+    {
+      "case": "support-local_native-upper",
+      "preflight_rc": 0,
+      "app_rc": 0,
+      "app_ok": true,
+      "independent_ok": true,
+      "end_distance_m": 0.12247048339486444,
+      "map_sha256": "d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152",
+      "trace_sha256": "cf8e6817dc4dc12f7e6ff1fb2f9a2aead2191e1c5f9e5933d9e2b24caf3fcbf9",
+      "runtime_error": null,
+      "acceptance_error": null,
+      "local_route_bindings": 5,
+      "trace": "data/console/t32_isolation/runs/final-support-local_native-upper.trace.json"
+    },
+    {
+      "case": "support-local_native-upstairs",
+      "preflight_rc": 0,
+      "app_rc": 0,
+      "app_ok": true,
+      "independent_ok": false,
+      "end_distance_m": 0.1358193165930494,
+      "map_sha256": "d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152",
+      "trace_sha256": "229e15fc5293a97dcc2bdeb71759a6a8cec36761bafff5cf6d4a0beb5a72d877",
+      "runtime_error": null,
+      "acceptance_error": "generated map support/unknown violation in pose at (4.3005877695548, 0.9, 0.06158567670090163)",
+      "local_route_bindings": null,
+      "trace": "data/console/t32_isolation/runs/final-support-local_native-upstairs.trace.json"
+    },
+    {
+      "case": "support-scan_planner-upper",
+      "preflight_rc": 0,
+      "app_rc": 0,
+      "app_ok": true,
+      "independent_ok": false,
+      "end_distance_m": 0.05859348472362765,
+      "map_sha256": "d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152",
+      "trace_sha256": "f4169fbc0727a4bcc9ac38a47717bf73a0a4cc831b3322d29feb2030a92ccd36",
+      "runtime_error": null,
+      "acceptance_error": "route identity missing",
+      "local_route_bindings": null,
+      "trace": "data/console/t32_isolation/runs/final-support-scan_planner-upper.trace.json"
+    }
+  ],
+  "scan_geometry": [
+    {
+      "global_planner": "support",
+      "map_sha256": "d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152",
+      "app_ok": true,
+      "planned_segments": 3,
+      "pose_route_deviation_m": 3.419043762065144e-05,
+      "max_bspline_route_deviation_m": 0.34335906733006283,
+      "map_sweep_error": "generated map support/unknown violation in actual_bspline at (-5.098128043376186, 1.0999999999999897, 1.1825079266221896)"
+    },
+    {
+      "global_planner": "pct",
+      "map_sha256": "d1d13ec365524bdb7a025b5e572179555e51441b59beb0a8445c13e1dda7f152",
+      "app_ok": true,
+      "planned_segments": 3,
+      "pose_route_deviation_m": 2.9445674838868285e-05,
+      "max_bspline_route_deviation_m": 0.3433590673151041,
+      "map_sweep_error": "generated map support/unknown violation in actual_bspline at (-5.098128074329149, 1.0999999999999888, 1.1825079218561454)"
+    }
+  ],
+  "no_route_control": {
+    "commands": 169,
+    "nonzero": 0,
+    "global_reasons": [
+      "E_PLAN_NOT_READY",
+      "E_REFERENCE_IDENTITY",
+      "E_PLAN_NOT_READY",
+      "E_PLAN_RUNNING",
+      "E_PLAN_NO_ROUTE"
+    ],
+    "trace": "data/console/t32_isolation/runs/no-route-control.trace.json",
+    "trace_sha256": "599f9f3ee1b34e270c5ada1ab38e63a0b51c0956897b0fd6bd3cb91c1cae482b"
+  },
+  "localization_boundary": {
+    "map_id": "selfbuilt_m1_map2026122301",
+    "pcd_sha256": "12844af1de5035ed33cb19a72852a64fb001248f910c24adbb23ec9e24a29dcf",
+    "carrier_prepare": "pass",
+    "source_only_override": {
+      "hdl": "E_EXEC_BACKEND",
+      "faster_lio": "E_EXEC_FIXTURE_INPUTS",
+      "mcl_3dl": "E_EXEC_FIXTURE_INPUTS",
+      "ndt": "E_EXEC_FIXTURE_INPUTS"
+    }
+  },
+  "console_mapped_arrival": {
+    "map_id": "selfbuilt_m1_map2026122301",
+    "run_id": "run-20261227-052048-7d024f",
+    "dispatch_status": 202,
+    "global": "support",
+    "local": "local_native",
+    "carrier_distance_to_task_goal_m": 0.129980038237913,
+    "result_sha256": "aca5da09807d117c6348c0162e94b380793f3774617fcf9ee7530dd15ff5976f",
+    "evidence": "data/console/t32_isolation/runs/console_mapped_m1_smoke.json",
+    "execution_ok": true,
+    "acceptance_status": "not_evaluated",
+    "success": null
+  },
+  "installed_guards": {
+    "evidence": "data/console/t32_isolation/runs/installed_guards.json",
+    "atomic_route_map_id": "selfbuilt_t32_measured_final",
+    "atomic_route_points": 11,
+    "legacy_request_subscribed": false,
+    "pcd_registry_and_file_conflicts_refused": true,
+    "cli_publication_evidence": "data/console/t32_isolation/runs/cli_publication_guards.json"
+  },
+  "tests": {
+    "console": 148,
+    "third_party_paths_and_coverage": 9,
+    "target_builder": 42,
+    "build_entrypoints": {
+      "passed": 8,
+      "skipped": 5
+    },
+    "map_frames_and_assets": 20,
+    "pct": 17,
+    "scan_bridge": 5
+  }
+}

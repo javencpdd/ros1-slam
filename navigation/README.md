@@ -87,6 +87,7 @@ python3 -m pip install ./navigation/interfaces \
 - 传统/真机 M6 mux 与仿真 `cmd3d_mux_node.py` 是不同适配器，同一运行图不得争写 `/cmd_vel`。SUP 只给 hold。
 - 控制台已迁至 [subprojects/console](../subprojects/console/README.md)（页面在 `console/ui`）；`data/console` 是 host-only 测试面，不进入 `lite3`/M20 target 或机器人镜像；`web/` 官网只提供文档面。源码/生成物边界见[项目架构 §7](../note/架构/项目架构与目录.md)。
 - 仿真 Gazebo carrier、动态平面方盒和 MuJoCo 四足实验各有范围；运行结果不能跨载体、地图或策略移用。
+- 自建图从采集 PCD 转成登记的 SupportMap。固定场景使用几何支撑图。控制台记录地图来源，当前自由导航的定位输入为 Gazebo 载体位姿。[自建图操作](../subprojects/console/console/README.md#页面能力) [实测回归](../note/进度/00_专题/00_T-20261226-32_第三方路径与自建图导航/README.md)
 - `framework/fixtures/` 包含 app 实际读取的 manifest/graph；不按名称把它当临时目录删除。旧证据、冻结判据及当前检查输入按引用与实际消费者核对后清理。
 - ROS 检查须使用当前机器的 Noetic 与已构建的固定目标安装树（x86_sim 为 `/opt/ros1-slam/ws/install`，或容器内对应工作区）；宿主缺环境时使用适用容器，不能把前置缺失当算法结论。
 

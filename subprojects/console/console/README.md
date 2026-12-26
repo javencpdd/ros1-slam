@@ -1,6 +1,6 @@
 # 3D 任务台（P3 可视化/操作面）
 
-> 最新更新时间：2026-12-23 CST。
+> 最新更新时间：2026-12-27 CST。
 
 > 2026-11-13 从 `web/` 迁出：页面与静态资源在 `subprojects/console/console/ui/`，由宿主 agent 在
 > `:8780` 独立提供；官网 `web/` 只留文档。生成物 `ui/assets/data/`、`ui/assets/maps/`
@@ -50,7 +50,8 @@ bash subprojects/console/console/start_agent.sh --start
       `test_type=mapping`（`manual=true` 强制），执行 `sim_m1 + mapping_save + mapping_mux`（不启动 `mapping_drive`），开始后由「③ Gazebo 视图与遥控 → 仿真机器人遥控」手动驾驶（后端经 rosbridge 发布到安全 mux app/estop 源），点击「结束建图并保存」调用 `POST /api/tasks/runs/<run_id>/stop` 触发停止并自动保存到 `data/maps/collections/<世界>/mapYYYYMMDDNN/`，含 `map.pcd` 与 `info.json`（如 2026-12-01 第 1 张为 `collections/m1_world/map2026121101`）。
       自动建图在①固定测试任务 `sim_mapping_auto`（仅 m1 走廊世界，`mapping_drive` 自动前进 2.5 m 后掉头返回，定时停止）。
       页面独立「PCD 地图」卡片提供「PCD 地图 → 转为导航地图」：`POST /api/maps/convert` 读取所选 `<世界>/<mapYYYYMMDDNN>` 的 `info.json`/`map.pcd`，调用 `map_from_pcd.py` 离线转成 support_map、登记 `data/maps/registry.json`、生成 `_bt_app.yaml` 并刷新地图库；转换后的 `selfbuilt_*` 场景出现在自由导航测试中，
-      走 `kind=mapped_app`（仅 `prebuilt_map/carrier/support/local_native`）由 `app_runner.py` 执行 BT 导航。`open.world` 等两层世界保留 0.10 m 近地面吸收以保留 0.11 m 台阶；自建地图只在本地生成、不入 Git。
+      走 `kind=mapped_app`，由 `app_runner.py` 按所选 Support / PCT 与 local_native / SCAN 组合执行 BT 导航。两层世界保留上下层实测支撑面。自建地图在本机登记。
+      自建图运行到达后返回 `status=done`、`execution_ok=true`、`acceptance_status=not_evaluated`、`success=null`。页面显示「已到达，未独立验收」。历史记录只凭退出码结束时显示「运行已结束，未独立验收」。
     - 自由定位测试：当前无通用适配器（`loc_sim_hdl` 仅为固定观察栈且 R5-01 发散阻塞在册），界面按钮/参数禁用，
       后端对 `test_type=localization` 明确拒绝；待适配器与判据确认后启用，可在①固定测试任务运行 `loc_sim_hdl` 观察。
 - **导航全 BT / 无 direct**：`two_floor` 四例全部使用 `apps/<case>_bt.yaml`（`graphs/navigation_bt.yaml`），
@@ -166,11 +167,9 @@ bash subprojects/console/console/start_agent.sh --start
   导出原始 PCD 到 `data/console/saved_maps/mapping_save.pcd` 暂存，任务结束时由 Console 移到
   `data/maps/collections/<世界>/mapYYYYMMDDNN/`（`map.pcd` + `info.json`；不依赖上游 save_map、不自动登记规划 registry；不再有常驻 `mapping_save` 栈）。
 - **自建地图转换与导航（2026-12-22）**：`GET /api/maps/pcds` 列出 `data/maps/collections/<世界>/mapYYYYMMDDNN/` 中的 PCD 地图（名校验 `mapYYYYMMDDNN`，每日每世界两位序号）；
-  `POST /api/maps/convert` 按选中 PCD 地图 `info.json` 的 `world_file` 调用容器内 `map_from_pcd.py`（`--world` 若传必须与目录世界一致）：`--pcd-frame camera_init
-  --frame-transform 0,0,0.45,0,15.0 --fill-start 0,0 --fill-gap-radius 0.25`（支撑面形态学闭运算填补稀疏建图地面空隙）、
-  m1 平地世界 `--absorb-near-floor 0.30`、其它世界 `0.10`、`--obstacle-mode full --z-align --register`；
-  生成 `data/maps/generated/selfbuilt_*_v1.json/_task.json/_app.yaml` 与 `_bt_app.yaml`，更新 registry 的 `selfbuilt/world/task/bt_app` 字段并刷新 maps.json 预览。
-  自由导航目录追加 `selfbuilt_*` 场景；`prepare_dispatch` 仅接受 `prebuilt_map/carrier/support/local_native`，由 `dispatch_mapped_app` 拷贝/覆盖当次 task+app 后调用 `app_runner.py`（BT 图与 `navigation_bt.yaml`，`map_registry` 解析新地图与 registry）。预览图按地图 `origin` 对齐任意非对称网格。
+  `POST /api/maps/convert` 核对 `info.json` 中的世界、文件尺寸、PCD SHA-256 和坐标变换，再用临时目录调用容器内 `map_from_pcd.py`。两层世界使用 1.60 m 的支撑面上限和实测格，M1 继续使用平地提取参数。
+  转换结果与 PCD 及坐标声明的哈希一致后，发布支撑图、任务和 BT 应用，再更新 registry。场景和运行记录会显示采集算法与来源。
+  自由导航可组合 Support / PCT 与 local_native / SCAN。装配沿用 Gazebo 载体位姿。无通行性视图时，SCAN 使用全局路径和实时深度点云。需要在同一张图上验证 LIO 或重定位时，须使用有 LiDAR、IMU 和已核对坐标系的独立传感器装配。
   `GET /api/maps/pcd-catalog` 按对应 Gazebo 地图分组列出 `data/maps/collections/<世界>/mapYYYYMMDDNN/map.pcd`（含本地绝对路径、目录、点数/字节/来源/`info.json`）；空目录返回 `worlds: []`。页面「PCD 地图」卡片的「PCD 目录」展示各组本地路径/目录与复制按钮，本地 Foxglove 桌面版可直接 Open file 打开这些 PCD，Foxglove 指引同步说明。
   边界：只验证 x86 仿真（m1 走廊实测建图→转换→导航到达），真机/ARM NOT_RUN；转换参数为当前默认值，其他世界/几何需现场复核；自建产物在本地 `data/maps/generated`（Git 忽略），不自动提交。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；

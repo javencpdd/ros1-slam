@@ -197,8 +197,16 @@ def plan(workspace, target, profiles_path, extra_sources=(), *, navigation_sourc
             isinstance(item, str) and item for item in configured_external):
         raise PlanError("external_roots must be a list of nonempty absolute paths")
     env_external = os.environ.get("ROS1_SLAM_EXTERNAL_ROOTS", "")
-    external_roots = [item for item in env_external.split(":") if item] \
-        if env_external else list(configured_external)
+    # Old simulation images inherited a second copy of the packages now in
+    # navigation/. Ignore only that retired image path, never arbitrary overlays.
+    inherited = [item for item in env_external.split(":") if item]
+    retired = "/opt/ros1-slam/thirdparty/navigation"
+    if "navigation/robots/drivers/livox_ros_driver2" in overrides:
+        retained = [item for item in inherited if os.path.normpath(item) != retired]
+        if retained != inherited:
+            print(f"[target-build] ignoring retired image source {retired}", file=sys.stderr)
+        inherited = retained
+    external_roots = inherited or list(configured_external)
     if not all(os.path.isabs(item) for item in external_roots):
         raise PlanError("external_roots entries must be absolute paths")
     extra_sources = [Path(os.path.abspath(path)) for path in extra_sources]

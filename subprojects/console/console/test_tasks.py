@@ -479,15 +479,14 @@ def _prepare_free_navigation(body, key, root):
                       nav['bt_trees'], 'bt_tree')
     visualize = _bool(body.get('visualize', nav['defaults']['visualize']), 'visualize')
     if scene.get('selfbuilt'):
-        if (algorithms['mapping'], algorithms['localization'], algorithms['global'],
-                algorithms['local']) != ('prebuilt_map', 'carrier', 'support', 'local_native'):
-            raise TaskError('selfbuilt map navigation supports prebuilt_map/carrier/support/local_native only')
         mapped_request = {
             'idempotency_key': key, 'scene': scene['id'], 'map_id': scene['map_id'],
             'map_version': scene.get('map_version', 1), 'world': scene.get('world') or '',
             'app': scene['app'], 'task': scene['task'], 'map_json': scene['map_json'],
             'initial_pose': initial_pose, 'goal_pose': goal_pose,
             'visualize': visualize,
+            'roles': algorithms, 'bt_tree': bt_tree,
+            'map_capture': scene.get('capture'),
             'task_id': 'free_nav_' + scene['id'],
             'task_label': '自由导航测试 / ' + scene['label'],
         }

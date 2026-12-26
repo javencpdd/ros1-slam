@@ -290,11 +290,13 @@ def maps():
         info = support_preview(map_path, map_id)
         if not info:
             continue
+        capture = entry.get('capture') or {}
+        source = capture.get('algorithm') or '来源待核'
         found.append({
             'id': map_id,
-            'label': '自建地图 · %s（super_lio PCD）' % map_id,
+            'label': '自建地图 · %s（%s PCD）' % (map_id, source),
             'frame': 'map',
-            'notes': '自建地图（super_lio PCD 离线转换）；仅 x86 仿真导航测试，静态未知不可通行',
+            'notes': 'PCD 来源为 %s。用于 x86 仿真导航，静态未知区域不可通行。' % source,
             'navigable': True,
             'selfbuilt': True,
             'world_id': None,

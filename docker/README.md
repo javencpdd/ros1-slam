@@ -1,6 +1,6 @@
 # ros1-slam · Docker 开发与仿真
 
-> 最新更新时间：2026-12-24 CST。本文维护 Docker 构建/运行入口与 v9.1 当前仿真操作口径；Dockerfile、Compose 与镜像构建参数未改。新两层场景的实现、限定验证与环境边界见[场景记录](../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
+> 最新更新时间：2026-12-27 CST。两层场景的实现和验证范围见[场景记录](../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
 
 x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 ROS1，地图和现场配置各机独立。当前旧算法、地图准备和真机排程仍按[执行队列](../note/计划书v9.1/23_v9.1任务队列.md)保持取消；本文不授权启动硬件。架构与能力边界见[项目架构](../note/架构/项目架构与目录.md)和[进度](../note/进度/README.md)。
 
@@ -67,7 +67,11 @@ docker buildx build -f docker/Dockerfile -t ros1-slam:noetic-sim \
   --build-arg PROFILE=sim --build-arg WITH_RVIZ=1 .
 ```
 
-`PROFILE` 默认 `sim`，`dev` 与它使用同一仿真依赖。活动第三方 ROS 包按职责域跟踪在 `navigation/algorithms/` 与 `navigation/robots/`，由 `COPY navigation` 一并进入镜像，构建不需要额外 third-party context。旧镜像曾内置 `ROS1_SLAM_EXTERNAL_ROOTS=/opt/ros1-slam/thirdparty/navigation`，升级到 2026-12-26 目录布局后必须重建并重建容器，或临时以空值覆盖该环境变量，否则会把旧外部树与新职责域树识别成重复包。`core` 或未知值在首次 apt/SDK 工作前拒绝，不能用不含 Gazebo 的镜像去构建 x86 仿真目标。Lite3 真机使用原生 Noetic 与 `target_workspace.py --target robot`，M20 尚未实现真实适配；本 Docker 入口不承担机器人部署或训练器能力验收。
+`PROFILE` 默认 `sim`，`dev` 使用相同仿真依赖。活动第三方 ROS 包随 `navigation/` 一起进入镜像。Compose 会清空旧镜像继承的 `ROS1_SLAM_EXTERNAL_ROOTS`。旧容器若已挂载现行源码，构建器也会跳过继承的 `/opt/ros1-slam/thirdparty/navigation`，同时保留其他明确配置的来源和重复包检查。
+
+源路径变更也会改变固定构建空间的身份。迁移时先以新镜像独立执行 `bash docker/build.sh --plan` 和 `verify_install.py /opt/ros1-slam/ws/install`。Compose 使用持久化 bind mount 时，将同一次构建的 `build`、`devel`、`install` 和 `.profiles/x86_sim` 配套部署到 `ROS1_SLAM_DATA_ROOT`，再重建相应容器。`--plan` 的 `cache_conflicts` 必须为空。仅覆盖环境变量无法更新旧安装空间。
+
+构建入口在 apt/SDK 工作前拒绝 `core` 和未知值。Lite3 真机使用原生 Noetic 与 `target_workspace.py --target robot`。M20 尚缺真实适配。
 
 ## 三、启动、环境和日志
 

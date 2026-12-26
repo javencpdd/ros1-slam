@@ -1,6 +1,6 @@
 # data/maps · 目录索引
 
-> 最新更新时间：2026-12-15。本文件就是目录索引：逐目录、逐文件写清状态（活／死／平台引用）、
+> 最新更新时间：2026-12-27。本文件就是目录索引：逐目录、逐文件写清状态（活／死／平台引用）、
 > 用途与消费者；历史轮次读数在
 > `note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_map_*/`，本文不复述。
 > 本目录在 `.gitignore:14` 整目录忽略，仅下列 tracked 子集入仓；核对以底账 sha 为准，勿用
@@ -8,8 +8,8 @@
 
 ## 0. 现状与铁律
 
-- **无 PCD**：`data/maps` 与 `data/imports` 均无 PCD；全仓唯一 PCD 为证据副本
-  `note/…/R3-01/ramp_band/ramp_scan10_multi.pcd`（sha `f1529958…`）。新图须按 §8 重新登记。
+- 原始建图 PCD 保存在本机的 `collections/<世界>/mapYYYYMMDDNN/`，同目录的 `info.json` 记录采集算法、坐标变换和 SHA-256。Console 转换并校验后登记生成的 SupportMap。规划地图和原始点云可通过 registry 中的 `capture.sha256` 对账。 [自建地图入口](../../subprojects/console/console/README.md#页面能力)
+- 控制台、PCD 转换和支撑面外扩工具共用登记锁。命令行工具写出前会检查已登记的控制台地图版本及对应文件。普通命令行地图保持原有的版本替换方式。
 - **受管判据**：进本目录的文件必须被 registry／launch／测试／工具实际消费，并在 PCD 底账
   （§8）登记 sha／点数／来源与置信度；一次性采集、运行产物不入本目录。
 - **legacy 只进不出**：`legacy/` 与 `generated/legacy/` 为死件归档，不参与运行时解析；
@@ -25,7 +25,7 @@
 | `registry.json` | 活 | 地图注册表，5 条目（§7）；`nav_maps.load_registry`、`fixtures/apps/*.yaml` 的 `map_registry` 指向它 |
 | `registry.template.json` | 活 | 注册表模板（同 5 条目占位），新图登记起点 |
 | `generated/` | 活描述符目录 | 见 §2 |
-| `collections/` | 采集证据区 | 一世界一目录（`<world>_<采集时相>/`：`scan.pcd`＋`manifest.json`＋`bag.pointer`＋`readings/`）；**不进 registry**，bag 外置不入 Git；见 §8 |
+| `collections/` | 采集目录 | 当前 Console 使用 `<世界>/mapYYYYMMDDNN/`，每份包含 `map.pcd` 和 `info.json`。历史重采目录的清单见 §8。规划 registry 登记转换后的地图 |
 | `legacy/` | 死件归档 | 见 §4 |
 | `real_lite3_20261103/` | 平台引用·原位 | 真机包，见 §5 |
 | `worlds/` | 活（Gazebo 模型） | 见 §6 |

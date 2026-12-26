@@ -1,12 +1,16 @@
 """Offline mapping-result conversion and self-built map catalog helpers."""
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
+import math
+import os
 import re
 import shlex
 import shutil
 import subprocess
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -25,6 +29,7 @@ CONTAINER_ROOT = '/opt/ros1-slam'
 CONTAINER = 'ros1-slam-sim-viz'
 BT_APP_TEMPLATE = ('subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/'
                    'apps/upstairs_bt.yaml')
+TWO_FLOOR_WORLDS = {'open.world', 'demo_two_floor.world'}
 
 
 class SelfbuiltMapError(ValueError):
@@ -47,7 +52,9 @@ def _resolve_collection_map(root, ref):
     if not isinstance(ref, str) or not ref.strip():
         raise SelfbuiltMapError('PCD map reference is required')
     parts = ref.strip().replace('\\', '/').strip('/').split('/')
+    requested_pcd = None
     if len(parts) == 3 and parts[2].endswith('.pcd'):
+        requested_pcd = parts[2]
         parts = parts[:2]
     if len(parts) != 2:
         raise SelfbuiltMapError('invalid PCD map reference (expected <world>/<mapYYYYMMDDNN>)')
@@ -66,7 +73,8 @@ def _resolve_collection_map(root, ref):
     if not info_path.is_file():
         raise SelfbuiltMapError('PCD map info.json missing: %s/%s' % (world_dir, map_name))
     try:
-        info = json.loads(info_path.read_text(encoding='utf-8'))
+        info_bytes = info_path.read_bytes()
+        info = json.loads(info_bytes)
     except (OSError, ValueError) as error:
         raise SelfbuiltMapError('PCD map info.json invalid: %s' % error) from error
     if not isinstance(info, dict):
@@ -74,6 +82,8 @@ def _resolve_collection_map(root, ref):
     pcd_name = info.get('pcd') or 'map.pcd'
     if not isinstance(pcd_name, str) or not PCD_NAME_RE.fullmatch(pcd_name):
         raise SelfbuiltMapError('invalid PCD filename in info.json: %r' % (pcd_name,))
+    if requested_pcd is not None and requested_pcd != pcd_name:
+        raise SelfbuiltMapError('PCD filename does not match info.json')
     pcd = (folder / pcd_name).resolve()
     try:
         pcd.relative_to(folder)
@@ -90,6 +100,7 @@ def _resolve_collection_map(root, ref):
         'folder': folder,
         'info_path': info_path,
         'info': info,
+        'info_bytes': info_bytes,
         'pcd': pcd,
         'pcd_name': pcd_name,
         'world_file': world_file,
@@ -98,6 +109,41 @@ def _resolve_collection_map(root, ref):
 
 def pcd_path(root, ref):
     return _resolve_collection_map(root, ref)['pcd']
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def capture_metadata(resolved, world):
+    info = resolved['info']
+    fields = {'map_id': resolved['map_id'], 'world': resolved['world_dir'],
+              'world_path': world['path']}
+    if (world_dir_id(world['id']) != resolved['world_dir']
+            or any(key in info and info[key] != expected for key, expected in fields.items())):
+        raise SelfbuiltMapError('PCD map metadata does not match its simulation world or collection')
+    frame = info.get('frame')
+    transform = info.get('frame_transform') or ''
+    if frame == 'camera_init':
+        try:
+            values = [float(part) for part in transform.split(',')]
+        except (AttributeError, ValueError):
+            values = []
+        if len(values) not in (4, 5) or not all(math.isfinite(value) for value in values):
+            raise SelfbuiltMapError('camera_init PCD requires a finite map transform in info.json')
+    elif frame != 'map' or transform:
+        raise SelfbuiltMapError('invalid PCD frame or transform in info.json')
+    expected_sha = info.get('sha256', '')
+    if (not isinstance(expected_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', expected_sha)
+            or info.get('bytes') != resolved['pcd'].stat().st_size):
+        raise SelfbuiltMapError('PCD size or SHA-256 metadata is missing or invalid')
+    algorithm = info.get('source')
+    return {'id': resolved['map_id'], 'algorithm': algorithm if isinstance(algorithm, str) and algorithm else 'unknown',
+            'sha256': expected_sha, 'frame': frame, 'frame_transform': transform}
 
 
 def _world_labels(root):
@@ -300,7 +346,7 @@ def _next_map_id():
     return 'selfbuilt_' + time.strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:4]
 
 
-def _write_bt_app(root, map_id, version, world, task_rel):
+def _bt_app(root, map_id, version, world, task_rel):
     template = Path(root) / BT_APP_TEMPLATE
     if not template.is_file():
         raise SelfbuiltMapError('bt app template missing: %s' % BT_APP_TEMPLATE)
@@ -338,42 +384,64 @@ def _write_bt_app(root, map_id, version, world, task_rel):
         'simulation_declaration': 'subprojects/simulation/ws/src/simulation/config/sim_backends.yaml',
     })
     app['carrier'] = carrier
-    rel = '%s/%s_v%d_bt_app.yaml' % (GENERATED_REL, map_id, int(version))
-    out = Path(root) / rel
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(app, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    return rel
+    return app
 
 
-def _update_registry_selfbuilt(root, map_id, version, world, task_rel, bt_app_rel):
+def _publish_conversion(root, staging, files, entry):
+    """Publish the registry last, after all validated files are in place."""
     path = Path(root) / REGISTRY_REL
-    payload = json.loads(path.read_text(encoding='utf-8'))
-    entries = payload.get('maps') if isinstance(payload, dict) else None
-    if not isinstance(entries, list):
-        raise SelfbuiltMapError('map registry malformed')
-    for entry in entries:
-        if entry.get('map_id') == map_id and int(entry.get('version') or 0) == int(version):
-            entry.update({
-                'label': '自建地图 %s（super_lio PCD）' % map_id,
-                'selfbuilt': True,
-                'world': world['id'],
-                'world_path': world['path'],
-                'task': task_rel,
-                'bt_app': bt_app_rel,
-                'converted_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
-            })
-            path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + '\n',
-                            encoding='utf-8')
-            return entry
-    raise SelfbuiltMapError('converted map missing from registry: %s' % map_id)
+    with path.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        payload = {'schema': 'map_registry/v1', 'maps': []}
+        if path.exists():
+            payload = json.loads(path.read_text(encoding='utf-8'))
+        entries = payload.get('maps') if isinstance(payload, dict) else None
+        if not isinstance(entries, list):
+            raise SelfbuiltMapError('map registry malformed')
+        if any(item.get('map_id') == entry['map_id'] and str(item.get('version')) == str(entry['version'])
+               for item in entries):
+            raise SelfbuiltMapError('converted map is already in the registry: %s' % entry['map_id'])
+        published = []
+        try:
+            entries.append(entry)
+            registry = staging / 'registry.json'
+            registry.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + '\n',
+                                encoding='utf-8')
+            if path.exists():
+                shutil.copymode(path, registry)
+            for rel in files:
+                destination = root / rel
+                # link() also refuses to replace a file created by another writer.
+                os.link(staging / destination.name, destination)
+                published.append(destination)
+            registry.replace(path)
+        except OSError:
+            for destination in published:
+                destination.unlink()
+            raise
+
+
+def _conversion_parameters(world):
+    if world['id'] in TWO_FLOOR_WORLDS:
+        # Retain both floor levels and the measured 11 cm stair treads.
+        return ['--resolution', '0.20', '--voxel', '0.04', '--min-horizontal', '0.70',
+                '--surface-z-min', '-0.25', '--surface-z-max', '1.60',
+                '--min-cells', '3', '--min-side', '0.40', '--min-area', '0.40',
+                '--xy-gap', '0.30', '--max-z-step', '0.16', '--resolve-step-overlap',
+                '--obstacle-band=-0.25,2.10', '--obstacle-band-m', '0.40']
+    absorb = '0.30' if world['id'] in ('m1_world.world', 'm1_world_v2.world') else '0.10'
+    return ['--resolution', '0.10', '--voxel', '0.03',
+            '--surface-z-min', '-0.20', '--surface-z-max', '0.15',
+            '--obstacle-min-z', '0.15', '--min-cells', '4', '--min-side', '0.25',
+            '--min-area', '0.50', '--xy-gap', '0.20', '--z-align',
+            '--absorb-near-floor', absorb, '--obstacle-band', '0.02,2.50',
+            '--start-x', '0', '--start-y', '0',
+            '--fill-start', '0,0', '--fill-radius', '0.7', '--fill-gap-radius', '0.25']
 
 
 def convert_pcd(root, pcd_name, world_id=None, map_id=None, runner=subprocess.run):
     root = Path(root).resolve()
-    try:
-        resolved = _resolve_collection_map(root, pcd_name)
-    except SelfbuiltMapError:
-        raise
+    resolved = _resolve_collection_map(root, pcd_name)
     stored_world_file = resolved['world_file']
     try:
         stored_world = world_spec(stored_world_file)
@@ -385,7 +453,7 @@ def convert_pcd(root, pcd_name, world_id=None, map_id=None, runner=subprocess.ru
             raise SelfbuiltMapError('PCD map %s belongs to %s, not %s' % (
                 resolved['map_id'], stored_world['id'], world_id))
     world = stored_world
-    pcd = resolved['pcd']
+    capture = capture_metadata(resolved, world)
     if not (root / BT_APP_TEMPLATE).is_file():
         raise SelfbuiltMapError('bt app template missing: %s' % BT_APP_TEMPLATE)
     if map_id in (None, ''):
@@ -397,61 +465,84 @@ def convert_pcd(root, pcd_name, world_id=None, map_id=None, runner=subprocess.ru
     task_rel = '%s/%s_v%d_task.json' % (GENERATED_REL, map_id, version)
     generated_app_rel = '%s/%s_v%d_app.yaml' % (GENERATED_REL, map_id, version)
     bt_app_rel = '%s/%s_v%d_bt_app.yaml' % (GENERATED_REL, map_id, version)
-    for rel in (map_rel, task_rel, generated_app_rel, bt_app_rel):
+    files = (map_rel, task_rel, generated_app_rel, bt_app_rel)
+    for rel in files:
         if (root / rel).exists():
             raise SelfbuiltMapError('converted map files already exist: %s' % rel)
-    absorb = ('0.30' if world['id'] in ('m1_world.world', 'm1_world_v2.world')
-              else '0.10')
-    frame_transform = str(resolved['info'].get('frame_transform') or '0,0,0.45,0,15.0')
-    args = [
-        'python3', '-B',
-        CONTAINER_ROOT + '/navigation/platform/nav_platform/framework/tools/map_from_pcd.py',
-        '--pcd', CONTAINER_ROOT + '/' + str(pcd.relative_to(root)),
-        '--map-id', map_id, '--version', str(version),
-        '--pcd-frame', 'camera_init', '--frame-transform', frame_transform,
-        '--resolution', '0.10', '--voxel', '0.03',
-        '--surface-z-min', '-0.20', '--surface-z-max', '0.15',
-        '--obstacle-min-z', '0.15', '--min-cells', '4', '--min-side', '0.25',
-        '--min-area', '0.50', '--xy-gap', '0.20',
-        '--z-quantize', '0.05', '--z-align', '--absorb-near-floor', absorb,
-        '--obstacle-mode', 'full', '--obstacle-cell', '0.20',
-        '--obstacle-min-points', '5', '--obstacle-band', '0.02,2.50',
-        '--goal-max', '3.0', '--start-x', '0', '--start-y', '0',
-        '--fill-start', '0,0', '--fill-radius', '0.7',
-        '--fill-gap-radius', '0.25',
-        '--world', world['path'],
-        '--world-launch', 'subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch',
-        '--simulation-declaration',
-        'subprojects/simulation/ws/src/simulation/config/sim_backends.yaml',
-        '--model-path', 'data/maps/worlds',
-        '--out', CONTAINER_ROOT + '/' + map_rel,
-        '--register',
-    ]
-    inner = 'cd %s && exec %s' % (shlex.quote(CONTAINER_ROOT), shlex.join(args))
+    generated = root / GENERATED_REL
     try:
-        proc = runner(['docker', 'exec', CONTAINER, 'bash', '-lc', inner],
-                      cwd=str(root), capture_output=True, text=True, timeout=180)
-    except (OSError, subprocess.SubprocessError) as error:
-        raise SelfbuiltMapError('map conversion failed to start: %s' % error) from error
-    output = (proc.stdout or '') + (proc.stderr or '')
-    if proc.returncode != 0:
-        raise SelfbuiltMapError('map conversion failed (rc=%s): %s' % (
-            proc.returncode, output[-1200:]))
-    for rel in (map_rel, task_rel):
-        if not (root / rel).is_file():
-            raise SelfbuiltMapError('map conversion did not produce %s' % rel)
-    map_value = json.loads((root / map_rel).read_text(encoding='utf-8'))
-    task = json.loads((root / task_rel).read_text(encoding='utf-8'))
-    if not map_value.get('surfaces'):
-        raise SelfbuiltMapError('converted map has no supported surfaces')
-    bt_app_rel = _write_bt_app(root, map_id, version, world, task_rel)
-    _update_registry_selfbuilt(root, map_id, version, world, task_rel, bt_app_rel)
+        generated.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='.convert-', dir=generated) as temp:
+            staging = Path(temp)
+            pcd = staging / resolved['pcd_name']
+            shutil.copyfile(resolved['pcd'], pcd)
+            if file_sha256(pcd) != capture['sha256']:
+                raise SelfbuiltMapError('PCD SHA-256 does not match info.json')
+            declaration = staging / 'info.json'
+            declaration.write_bytes(resolved['info_bytes'])
+            staged_map, staged_task, staged_app, staged_bt = (staging / Path(rel).name for rel in files)
+            container_staging = CONTAINER_ROOT + '/' + staging.relative_to(root).as_posix()
+            args = [
+                'python3', '-B',
+                CONTAINER_ROOT + '/navigation/platform/nav_platform/framework/tools/map_from_pcd.py',
+                '--pcd', container_staging + '/' + pcd.name,
+                '--map-id', map_id, '--version', str(version),
+                '--pcd-frame', capture['frame'], '--frame-declaration', container_staging + '/info.json',
+                '--z-quantize', '0.05', '--obstacle-mode', 'full',
+                '--obstacle-cell', '0.20', '--obstacle-min-points', '5', '--goal-max', '3.0',
+                '--require-routable-task',
+                *_conversion_parameters(world),
+                '--world', world['path'],
+                '--world-launch', 'subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch',
+                '--simulation-declaration',
+                'subprojects/simulation/ws/src/simulation/config/sim_backends.yaml',
+                '--model-path', 'data/maps/worlds', '--out', container_staging + '/' + staged_map.name,
+            ]
+            if capture['frame_transform']:
+                args += ['--frame-transform', capture['frame_transform']]
+            inner = 'cd %s && exec %s' % (shlex.quote(CONTAINER_ROOT), shlex.join(args))
+            proc = runner(['docker', 'exec', CONTAINER, 'bash', '-lc', inner],
+                          cwd=str(root), capture_output=True, text=True, timeout=180)
+            output = (proc.stdout or '') + (proc.stderr or '')
+            if proc.returncode != 0:
+                raise SelfbuiltMapError('map conversion failed (rc=%s): %s' % (
+                    proc.returncode, output[-1200:]))
+            map_value = json.loads(staged_map.read_text(encoding='utf-8'))
+            task = json.loads(staged_task.read_text(encoding='utf-8'))
+            source = map_value.get('source') or {}
+            if (map_value.get('kind') != 'support_map' or map_value.get('frame') != 'map'
+                    or not map_value.get('surfaces') or map_value.get('map_id') != map_id
+                    or map_value.get('map_version') != version
+                    or task.get('map') != {'map_id': map_id, 'map_version': version}
+                    or source.get('sha256') != capture['sha256']
+                    or 'decl=' + file_sha256(declaration) not in str(source.get('uri', ''))):
+                raise SelfbuiltMapError('converted map or task identity does not match the PCD capture')
+            app = json.loads(staged_app.read_text(encoding='utf-8'))
+            app.update(task=task_rel, map_registry=REGISTRY_REL)
+            staged_app.write_text(json.dumps(app, ensure_ascii=False, indent=1) + '\n',
+                                  encoding='utf-8')
+            app_bt = _bt_app(root, map_id, version, world, task_rel)
+            staged_bt.write_text(json.dumps(app_bt, ensure_ascii=False, indent=1) + '\n',
+                                 encoding='utf-8')
+            _publish_conversion(root, staging, files, {
+                'map_id': map_id, 'version': version, 'path': map_rel, 'frame': 'map',
+                'surfaces': len(map_value['surfaces']), 'sha256': file_sha256(staged_map),
+                'label': '自建地图 %s（%s PCD）' % (map_id, capture['algorithm']),
+                'selfbuilt': True, 'world': world['id'], 'world_path': world['path'],
+                'task': task_rel, 'bt_app': bt_app_rel, 'capture': capture,
+                'converted_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
+            })
+    except SelfbuiltMapError:
+        raise
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        raise SelfbuiltMapError('map conversion failed: %s' % error) from error
     return {
         'ok': True,
         'map_id': map_id,
         'version': version,
         'pcd': pcd_name,
         'collection_map': resolved['map_id'],
+        'capture': capture,
         'world': world['id'],
         'map': map_rel,
         'task': task_rel,
@@ -505,6 +596,7 @@ def selfbuilt_scenes(root):
                 'app': app_rel,
                 'task': task_rel,
                 'map_json': map_rel,
+                'capture': entry.get('capture'),
                 'initial_points': [start],
                 'goal_points': [goal],
                 'default_initial_pose': start,

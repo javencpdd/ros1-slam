@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -143,6 +144,26 @@ class GapFillTests(unittest.TestCase):
         self.assertEqual(map_from_pcd.fill_surface_gaps(value, 0.2), 0)
 
 
+class StepOverlapTests(unittest.TestCase):
+    def test_adjacent_step_keeps_upper_cells_and_unrelated_layer(self):
+        def surface(sid, z, cells, edges=()):
+            return {'surface_id': sid, 'z_reference': z, 'traversability': 'supported',
+                    'edges': list(edges), 'cells': {
+                        'encoding': 'rle', 'runs': map_from_pcd.rep.encode_cells(cells)}}
+
+        low = surface('low', 0.0, {(0, 0), (1, 0)},
+                      ({'to': 'step', 'kind': 'step'}, {'to': 'deck', 'kind': 'step'}))
+        step = surface('step', 0.11, {(1, 0), (2, 0)})
+        deck = surface('deck', 1.10, {(0, 0)})
+        obstacles = [{'min': [0, 0, 0.2], 'max': [0.2, 0.3, 0.6]}]
+        value = {'resolution': 0.2, 'surfaces': [low, step, deck], 'obstacles': obstacles}
+        self.assertEqual(map_from_pcd.resolve_step_cell_overlap(value, 0.16), 1)
+        self.assertEqual(map_from_pcd.rep.surface_cells(low), {(0, 0)})
+        self.assertEqual(map_from_pcd.rep.surface_cells(step), {(1, 0), (2, 0)})
+        self.assertEqual(map_from_pcd.rep.surface_cells(deck), {(0, 0)})
+        self.assertEqual(value['obstacles'], obstacles)
+
+
 class RegistryFrameTests(unittest.TestCase):
     def test_missing_frame_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -164,6 +185,46 @@ class RegistryFrameTests(unittest.TestCase):
             with self.assertRaises(map_registry.RegistryError) as caught:
                 map_registry.load_map(entry, root=root)
             self.assertEqual(caught.exception.code, 'E_MAP_FRAME_ENTRY')
+
+
+class MapOutputTests(unittest.TestCase):
+    def test_cli_protects_console_artifacts_and_updates_ordinary_entries(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(map_from_pcd, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            maps = root / 'data/maps'
+            maps.mkdir(parents=True)
+            registry_path = maps / 'registry.json'
+            console_map = {
+                'map_id': 'selfbuilt_sample', 'version': 1, 'selfbuilt': True,
+                'path': 'data/maps/map.json', 'task': 'data/maps/task.json',
+                'bt_app': 'data/maps/bt.yaml', 'capture': {'sha256': 'b' * 64},
+            }
+            ordinary = {'map_id': 'offline', 'version': 1, 'path': 'data/maps/offline.json'}
+            registry = {'schema': 'map_registry/v1', 'maps': [ordinary, console_map]}
+            registry_path.write_text(json.dumps(registry), encoding='utf-8')
+            paths = tuple(root / console_map[key] for key in ('path', 'task', 'bt_app'))
+            paths += (maps / 'map_app.yaml',)
+            for path in paths:
+                path.write_text('validated', encoding='utf-8')
+                with self.subTest(path=path.name):
+                    with self.assertRaisesRegex(SystemExit, 'E_MAP_ASSET_PROTECTED'):
+                        with map_from_pcd.checked_map_outputs((path,)):
+                            self.fail('CLI gained a protected output path')
+                self.assertEqual(path.read_text(encoding='utf-8'), 'validated')
+            staged_path = maps / '.conversion/staged.json'
+            with self.assertRaisesRegex(SystemExit, 'E_MAP_ASSET_PROTECTED'):
+                with map_from_pcd.checked_map_outputs((staged_path,), ('selfbuilt_sample', 1)):
+                    self.fail('CLI gained a protected registry entry')
+            with map_from_pcd.checked_map_outputs((staged_path,)):
+                map_from_pcd.write_json_atomic(staged_path, {'map_id': 'selfbuilt_sample'})
+            self.assertEqual(json.loads(registry_path.read_text(encoding='utf-8')), registry)
+            ordinary_path = root / ordinary['path']
+            with map_from_pcd.checked_map_outputs((ordinary_path,), ('offline', 1)) as writable:
+                map_from_pcd.update_registry(writable, 'offline', 1, ordinary_path, 'a' * 64, 1, 'offline map')
+            saved = json.loads(registry_path.read_text(encoding='utf-8'))
+            self.assertEqual(len(saved['maps']), 2)
+            self.assertEqual(saved['maps'][0], console_map)
+            self.assertEqual(saved['maps'][1]['sha256'], 'a' * 64)
 
 
 class AssetAuditTests(unittest.TestCase):

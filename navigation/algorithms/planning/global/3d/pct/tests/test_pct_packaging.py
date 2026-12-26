@@ -1,7 +1,10 @@
+import importlib.util
 import json
 from pathlib import Path
 import sys
+from types import ModuleType, SimpleNamespace
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve()
@@ -11,10 +14,12 @@ sys.path.insert(0, str(PKG))
 sys.path.insert(0, str(PKG.parent / 'support'))
 import pct_planner  # noqa: E402
 import route_contract  # noqa: E402
+import topic_node  # noqa: E402
 
 MANIFESTS = REPO / 'navigation/platform/nav_platform/framework/fixtures/manifests'
 INDEX = REPO / 'navigation/platform/nav_platform/framework/fixtures/package_index.json'
 PROFILES = REPO / 'tooling/build/profiles.json'
+LEGACY_REQUEST = '/nav/global/plan_request'
 
 
 class PackagingTest(unittest.TestCase):
@@ -76,6 +81,44 @@ class PackagingTest(unittest.TestCase):
         with self.assertRaises(route_contract.RouteError) as raised:
             route_contract.validate_route(broken)
         self.assertEqual(raised.exception.code, 'E_ROUTE_SURFACE')
+
+
+class NodeInputTest(unittest.TestCase):
+    def start_node(self, require_route):
+        ros = mock.Mock()
+        ros.get_param.side_effect = lambda key, default: (
+            require_route if key == '~require_route_binding' else default)
+        modules = {'rospy': ros, 'topic_node': topic_node}
+        for package, message in (('geometry_msgs', 'PoseStamped'), ('nav_msgs', 'Path'),
+                                 ('std_msgs', 'String')):
+            modules[package] = ModuleType(package)
+            module = modules[package + '.msg'] = ModuleType(package + '.msg')
+            setattr(module, message, SimpleNamespace)
+        spec = importlib.util.spec_from_file_location('pct_node_under_test', PKG / 'pct_node.py')
+        node = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, modules):
+            spec.loader.exec_module(node)
+        node.main()
+        callbacks = {call.args[0]: call.args[2] for call in ros.Subscriber.call_args_list}
+        return node, callbacks
+
+    def test_bound_node_skips_legacy_request_topic(self):
+        _, callbacks = self.start_node(require_route=True)
+        self.assertIn('/nav/bt/goal_task', callbacks)
+        self.assertNotIn(LEGACY_REQUEST, callbacks)
+
+    def test_legacy_request_waits_until_atomic_goal_is_released(self):
+        node, callbacks = self.start_node(require_route=False)
+        atomic = SimpleNamespace(data=json.dumps({'frame': 'map', 'x': 4., 'y': 2., 'z': 0.}))
+        legacy = SimpleNamespace(data=json.dumps({'map': {}, 'start': [0., 0., 0.],
+                                                  'goal': [1., 0., 0.]}))
+        with mock.patch.object(node.threading, 'Thread') as worker:
+            callbacks['/nav/bt/goal_task'](atomic)
+            callbacks[LEGACY_REQUEST](legacy)
+            worker.assert_not_called()
+            callbacks['/nav/local/cancel'](None)
+            callbacks[LEGACY_REQUEST](legacy)
+            worker.assert_called_once()
 
 
 if __name__ == '__main__':

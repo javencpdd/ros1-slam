@@ -2831,11 +2831,11 @@ def main():
     rospy.Subscriber(scan_cmd_topic, Twist, on_scan_cmd, queue_size=20)
     rospy.Subscriber(arrived_topic, Bool, on_arrived, queue_size=5)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=5)
+    rospy.Subscriber(bspline_topic, Bspline, on_bspline, queue_size=5)
     if traversability_view is not None:
         rospy.Subscriber(map_topic, String, on_map, queue_size=1)
         rospy.Subscriber(route_topic, String, on_route, queue_size=5)
         rospy.Subscriber(goal_task_topic, String, on_goal_task, queue_size=5)
-        rospy.Subscriber(bspline_topic, Bspline, on_bspline, queue_size=5)
     if require_live:
         observation_topic = str(rospy.get_param('~live_observation_topic',
                                                 '/nav/local/terrain_observation'))

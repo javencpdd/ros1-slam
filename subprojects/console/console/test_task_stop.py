@@ -89,6 +89,19 @@ class TaskStopHttpTest(unittest.TestCase):
         path.write_text(json.dumps(state), encoding='utf-8')
         return path
 
+    def test_legacy_mapped_run_does_not_report_acceptance(self):
+        run_id = 'run-20261226-legacy-0001'
+        path = self._write_scenario_state(
+            run_id, scenario='selfbuilt', status='done', returncode=0, success=True)
+        code, payload = request('GET', self.base + '/api/tasks/runs/' + run_id)
+        self.assertEqual(code, 200, payload)
+        run = payload['run']
+        self.assertEqual(run['status'], 'done')
+        self.assertEqual(run['acceptance_status'], 'not_evaluated')
+        self.assertIsNone(run['execution_ok'])
+        self.assertIsNone(run['success'])
+        self.assertTrue(json.loads(path.read_text(encoding='utf-8'))['success'])
+
     def test_sim_tool_stop_sets_event_and_is_idempotent(self):
         run_id = 'run-20261223-stop-0001'
         path = self._write_scenario_state(
@@ -360,11 +373,76 @@ class ScenarioCleanupTest(unittest.TestCase):
                 self.assertEqual(state['status'], 'failed')
                 self.assertFalse(state['success'])
                 self.assertIn('E_TRAV_VIEW_BLOCKED', state['error'])
-                agent._scenario_watch(run_id, process, state_path, run_dir / 'result.json')
+                agent._scenario_watch(run_id, process, state_path, run_dir / 'result.json',
+                                      expected_scenario='two_floor')
                 state = json.loads(state_path.read_text(encoding='utf-8'))
                 self.assertEqual(state['status'], 'failed')
                 self.assertIn('E_TRAV_VIEW_BLOCKED', state['error'])
                 self.assertNotIn(run_id, processes)
+
+    def test_mapped_watch_distinguishes_arrival_from_acceptance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / 'data'
+            runs = data / 'scenario_runs'
+            runs.mkdir(parents=True)
+            run_id = 'run-20261226-mapped-watch-0001'
+            state_path = runs / (run_id + '.json')
+            result_path = runs / 'result.app.json'
+            for code, result, stopped, status, execution_ok, success in (
+                (0, '{"ok": true}', False, 'done', True, None),
+                (0, '{"ok": false}', False, 'failed', False, False),
+                (0, '{', False, 'failed', False, False),
+                (0, None, False, 'failed', False, False),
+                (6, '{"ok": false}', False, 'failed', False, False),
+                (0, '{"ok": true}', True, 'cancelled', False, False),
+            ):
+                with self.subTest(code=code, result=result, stopped=stopped):
+                    state_path.write_text(json.dumps({
+                        'ok': True, 'run_id': run_id, 'status': 'running',
+                        'scenario': 'selfbuilt', 'stop_requested': stopped,
+                        'acceptance_status': 'not_evaluated',
+                    }), encoding='utf-8')
+                    if result is None:
+                        result_path.unlink(missing_ok=True)
+                    else:
+                        result_path.write_text(result, encoding='utf-8')
+                    with mock.patch.object(agent.paths, 'DATA_DIR', data):
+                        agent._scenario_watch(run_id, FakeProcess(code), state_path, result_path,
+                                              expected_scenario='selfbuilt')
+                    state = json.loads(state_path.read_text(encoding='utf-8'))
+                    self.assertEqual(state['status'], status)
+                    self.assertIs(state['execution_ok'], execution_ok)
+                    self.assertIs(state['success'], success)
+                    self.assertEqual(state['acceptance_status'], 'not_evaluated')
+
+    def test_scenario_watch_fails_when_run_state_cannot_be_recovered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / 'data'
+            runs = data / 'scenario_runs'
+            runs.mkdir(parents=True)
+            run_id = 'run-20261226-missing-state-0001'
+            state_path = runs / (run_id + '.json')
+            result_path = runs / 'result.app.json'
+            result_path.write_text('{"ok": true}', encoding='utf-8')
+            base_state = {'run_id': run_id, 'status': 'running'}
+            damaged_states = (None, '{', json.dumps(base_state)) + tuple(
+                json.dumps(dict(base_state, scenario=value))
+                for value in (['selfbuilt'], 'selfbuil', 'two_floor'))
+            for initial_state in damaged_states:
+                with self.subTest(initial_state=initial_state):
+                    if initial_state is not None:
+                        state_path.write_text(initial_state, encoding='utf-8')
+                    with mock.patch.object(agent.paths, 'DATA_DIR', data):
+                        agent._scenario_watch(run_id, FakeProcess(0), state_path, result_path,
+                                              expected_scenario='selfbuilt')
+                    state = json.loads(state_path.read_text(encoding='utf-8'))
+                    self.assertEqual(state['run_id'], run_id)
+                    self.assertEqual(state['status'], 'failed')
+                    self.assertFalse(state['success'])
+                    self.assertFalse(state['execution_ok'])
+                    self.assertEqual(state['acceptance_status'], 'not_evaluated')
+                    self.assertEqual(state['returncode'], 0)
+                    self.assertIn('run state unavailable', state['error'])
 
     def test_scenario_and_r5_watch_mark_cancelled(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -380,7 +458,8 @@ class ScenarioCleanupTest(unittest.TestCase):
             with mock.patch.object(agent.paths, 'DATA_DIR', data), \
                     mock.patch.object(agent, 'SCENARIO_PROCESSES', scenario_processes):
                 agent._scenario_watch(run_id, scenario_processes[run_id],
-                                      state_path, runs / (run_id + 'result.json'))
+                                      state_path, runs / (run_id + 'result.json'),
+                                      expected_scenario='two_floor')
             state = json.loads(state_path.read_text(encoding='utf-8'))
             self.assertEqual(state['status'], 'cancelled')
             self.assertFalse(state['success'])
