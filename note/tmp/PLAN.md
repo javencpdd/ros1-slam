@@ -330,3 +330,9 @@
 - 现从脚本位置稳定推导仓库根，模板 `injection_map` 和文档引用改用完整仓库相对路径；接线扫描覆盖 `navigation/`、`scripts/`、`subprojects/simulation/ws/src/`，并在扫描面为空时直接失败。未改模板数值、状态或任何运行门值。
 - 首轮独立复核后补齐 14 处完整仓库相对路径、`.py` 空集拒判、仓库相对目录过滤、AST docstring 精确区间及文档预期输出；扫描先排除注释，候选文件才解析 AST，旧 Python 2 注释不触发误报而无法解析的非注释候选 fail-closed。新增 docstring 同行真实 `open()`、父路径含 `build`、空根与旧语法反控。未改模板数值、状态或运行门值。
 - 最终提交 `d36cd16236c8d013f7761faa6f6651c658428b7a`；修复后自检在宿主、`sim-viz` Python 3.8.10、`/tmp`、无 `.git` 全量归档和 `/tmp/build` 父路径均通过，13 行输出与文档逐字一致；`test_gait_guard_wiring.py` 11/11、gait 目录 14/14、nav_platform 531/531、`test_extrinsics.py` 20/20，`docs --check` 通过。正式 L1 复核 PASS、阻断 findings 为零；独立单元 `/root/l1_gait_contract_review`，会话 `codex-l1-t51-delta-d36cd162-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-30_gait契约自检路径_2026-12-26/P_T51_独立复核报告.md`。
+
+### SCAN launch 展开验证器路径规范化（T-20261226-31）
+
+- `v_scan_launch_expand.sh` 在容器内按说明 source `scripts/env.sh` 后仍为 `PASS=6 FAIL=2`；根因是 `x86_sim` profile 将 `scan_planner` 经符号链接暴露，L3/L6 未规范化路径，且脚本默认根写死为 `/home/ros1-slam`。此外直接重 source 基础 Noetic setup 会清掉安装态 overlay 的 `ROS_PACKAGE_PATH`。
+- 现从脚本位置推导仓库根；保留有效 Noetic overlay；L3/L6 对替换与展开结果统一 `readlink -f`，精确核对当前包内 `lio_relay_sim.launch` 一次且在位、旧 `lio_relay.launch` 零次；缺失 setup 明确 `INVALID`/rc=9。未改 launch、参数或导航行为。
+- 提交 `fe631b99bbc6ded95837554baf73b43eea155cb7` 经当前 profile 符号链接、直接运行、真实 catkin 安装态 overlay 三路验证，均 `PASS=8 FAIL=0`；缺失 ROS setup 为 rc=9，旧 relay 负控 L4/L6 报红。相邻 relay/TF/步态/外参回归通过。正式 L1 PASS、阻断 findings 为零；独立单元 `/root/l1_scan_launch_expand_review`，会话 `codex-l1-t52-fe631b99-20261226-01`。完整单文件报告：`note/进度/00_专题/00_T-20261226-31_scan-launch-expand路径规范化_2026-12-26/P_T52_独立复核报告.md`。
