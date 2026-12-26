@@ -59,7 +59,7 @@
        任何一方改缺省就会静默换掉 SCAN 的前馈源（保真度口径要求前馈=LIO 估计，非世界位真值）。
        注：本行与批2（FD-G，行 F2）同指本文件同一行 ⇒ 两批必须分开落，批2 落地时改的是 include 目标而非本 arg。
        [批2/FD-G 行 F2 已落地 2026-10-08] include 目标由扫描上游件改指壳包自持等价件 lio_relay_sim.launch：
-         二者唯一差异＝不再发静态边 body_to_base_link（body→base_link）。该边与自研插件的动态边 odom→base_link
+         当时二者唯一差异＝不再发静态边 body_to_base_link（body→base_link）。该边与自研插件的动态边 odom→base_link
          争同一子帧，正是 M2R4/U1 刚闭合过的 base_link 双父病根在 SCAN 域的复发源（02 坑21 家族、坑26 同族）。
          当时不改上游件的理由：它在仓内 scan_planner 上游基线清单（49 件）第 29 行（sha 1d0aa3f4…），改它即触发当时冻结断言；2026-12-23 冻结已取消，2026-12-26 T-20261226-29 已从上游件同步移除该边；壳包件继续作为显式装配入口，逐 arg 与逐节点对账见 verify/v_scan_relay_equiv.sh。
          前馈语义不变：SCAN 用 /LIO/odom_vehicle，来自 camera_init→body 那条 LIO 边，与被删的静态边无涉（保真度口径

@@ -23,7 +23,6 @@ NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }
 RELAY_SIM=navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/lio_relay_sim.launch
 SCAN_DIR=navigation/algorithms/planning/local/3d/scan_planner
-RELAY_3R="$SCAN_DIR/plan_manage/launch/lio_relay.launch"
 EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
 SELF_EDGES=$(mktemp /tmp/tf_edges_selftest.XXXXXX)
 SELF_DIR=$(mktemp -d /tmp/tf_edge_fixture.XXXXXX)
@@ -70,7 +69,6 @@ PYEOF
 TF_EDGE_ROOTS="$SELF_DIR" scan_static_edges > "$SELF_EDGES"
 scan_static_edges > "$EDGES"
 [ -s "$EDGES" ] || { echo "扫描面为空 ⇒ 扫描器无分辨力"; exit 5; }
-_norm() { sed 's|^/||'; }   # TF frame_id 的 /foo 与 foo 同义
 
 # ---- C1 阳性对照：用合成 launch 证明扫描器识别 body→base_link ----
 _hit=$(awk -F'\t' '{p=$1; c=$2; gsub(/^\//,"",p); gsub(/^\//,"",c); if (p=="body" && c=="base_link" && $3 ~ /synthetic[.]launch$/) print}' "$SELF_EDGES" | wc -l)
