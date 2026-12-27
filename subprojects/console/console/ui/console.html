@@ -196,6 +196,32 @@
   <section class="tab-panel" id="panel-gazebo" data-panel="gazebo" hidden>
     <div class="panel-grid">
       <div class="col">
+        <section class="card" id="bt-tree-card">
+          <h2>BT 编排树 <span class="pill" id="bt-tree-state">等待遥测</span>
+            <span id="bt-source" class="hint"></span></h2>
+          <div id="bt-progress" data-phase="idle">
+            <div class="bt-headline" role="status">
+              <strong id="bt-phase">等待 BT 状态</strong>
+              <span id="bt-progress-goal">目标 —</span>
+            </div>
+            <div class="bt-planners">
+              <div class="bt-global"><span>全局规划</span><b id="bt-global">—</b></div>
+              <div class="bt-local"><span>局部规划与跟踪</span><b id="bt-local">—</b></div>
+            </div>
+            <div id="bt-replies" hidden></div>
+          </div>
+          <details id="bt-tree-details">
+            <summary>节点详情 <span id="bt-leaf"></span></summary>
+            <div class="toolbar">
+              <label>树文件 <select id="bt-tree-select"></select></label>
+              <button id="bt-tree-refresh">刷新</button>
+            </div>
+            <div class="map-meta" id="bt-tree-meta">—</div>
+            <div class="bt-tree-view" id="bt-tree-view">加载中…</div>
+            <div class="notice">只读 XML。阶段取自 <code>/nav/bt/status</code> 的活动节点，规划回执取自当前任务的 <code>/nav/3d/global/status</code> 与 <code>/nav/local/status</code>。重规划也会产生全局回执。请求停车仅表示规划器输出，不证明载体已静止。</div>
+          </details>
+        </section>
+
         <section class="card" id="gazebo-view-card">
           <h2>3D 场景 / Gazebo 实体可视 <span class="hint">实体世界 + 机器人位姿/路径；拖拽旋转 / 滚轮缩放</span></h2>
           <details class="cloud" id="scene3d-wrap" open>
@@ -300,17 +326,6 @@
           </div>
         </section>
 
-        <section class="card" id="bt-tree-card">
-          <h2>BT 编排树 <span class="hint">只读 XML · /nav/bt/status 状态叠加</span></h2>
-          <div class="toolbar">
-            <label>树文件 <select id="bt-tree-select"></select></label>
-            <button id="bt-tree-refresh">刷新</button>
-            <span class="pill" id="bt-tree-state">未加载</span>
-          </div>
-          <div class="map-meta" id="bt-tree-meta">—</div>
-          <div class="bt-tree-view" id="bt-tree-view">加载中…</div>
-          <div class="notice"><b>只读说明</b>：树结构来自 <code>navigation/platform/nav_bt/trees/*.xml</code>；节点颜色跟随 <code>/nav/bt/status</code>（<code>RUNNING/SUCCESS/FAILURE/IDLE</code>）。换树/启动由固定/自由任务或 CLI 作业单控制；Groot2 仍为本机 ZMQ 5555。</div>
-        </section>
       </div>
     </div>
   </section>

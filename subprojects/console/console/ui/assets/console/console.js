@@ -67,8 +67,8 @@
   };
 
   const BT_STAGES = [
-    ['wait_goal', '等目标'], ['request_path', '请求路径'], ['wait_path', '等路径'],
-    ['follow_path', '跟随路径'], ['wait_arrival', '等到点'], ['dwell_at_goal', '到点停留'],
+    ['wait_goal', '等目标'], ['request_path', '请求全局规划'], ['wait_path', '全局规划'],
+    ['follow_path', '下发路径'], ['wait_arrival', '局部跟踪 / 到点确认'], ['dwell_at_goal', '到点停留'],
     ['stop_after_success', '停止'], ['recovery_on_failure', '失败恢复'],
   ];
 
@@ -116,7 +116,10 @@
                   pathM: 0, lastPose: null, error: null,
                   timeoutS: 60, continueOnFail: false,
                   btSentSeq: 0, btHandledSeq: null };
-  let btStatus = { text: '', parsed: null };
+  const btStatus = { parsed: null };
+  // Keep the selected simulation's display separate from rosbridge mission receipts.
+  const btView = { run: null, parsed: null, local: null, expires: 0, localExpires: 0,
+                   message: '等待 BT 状态', globalExpires: 0, replies: '' };
 
   // ---------------------------------------------------------------- utilities
   function formatAge(seconds) {
@@ -1294,12 +1297,13 @@
   }
   function onBtStatus(msg) {
     const text = msg && typeof msg.data === 'string' ? msg.data : '';
-    btStatus.text = text;
     const parsed = window.MissionEvents.parseStatus(text);
     if (!parsed) return;
     btStatus.parsed = parsed;
-    renderBtStage(parsed);
-    renderBtTreeStatus();
+    if (!btView.run) {
+      btView.replies = '';
+      showBtSample(parsed, window.MissionEvents.STALE_MS);
+    }
     if (!mission.active || !mission.goal) return;
     const verdict = window.MissionEvents.classify(parsed, mission.btSentSeq,
                                                   mission.btHandledSeq);
@@ -1310,28 +1314,27 @@
       missionGoalDone(verdict.ok, verdict.reason);
     }
   }
-  function renderBtStage(status) {
+  function renderBtStage(status, label) {
     if (!el.btStage) return;
     const nodes = status && Array.isArray(status.nodes) ? status.nodes : [];
     if (!nodes.length) {
       el.btStage.innerHTML = '';
-      el.mBtStage.textContent = '—';
+      el.mBtStage.textContent = label;
+      if (el.mBtMission) el.mBtMission.textContent = '—';
       return;
     }
     const byName = {};
     nodes.forEach((node) => { if (node && node.name) byName[node.name] = node.status; });
-    let running = '';
     el.btStage.innerHTML = '';
     BT_STAGES.forEach(([name, label]) => {
       const state = byName[name] || 'IDLE';
-      if (state === 'RUNNING' && !running) running = label;
       const chip = document.createElement('span');
       chip.className = 'bt-node bt-' + String(state).toLowerCase();
       chip.textContent = label;
       chip.title = name + ' · ' + state;
       el.btStage.appendChild(chip);
     });
-    const parts = [running || '空闲',
+    const parts = [label,
                    'seq ' + (status.current_seq || 0) + '/' + (status.goal_seq || 0)];
     if (status.queue_depth) parts.push('队列 ' + status.queue_depth);
     if (status.planner_mode) parts.push(status.planner_mode);
@@ -1878,7 +1881,7 @@
     if (state.liveTimer) { clearInterval(state.liveTimer); state.liveTimer = null; }
     state.liveRun = null;
   }
-  function applyLiveTelemetry(live) {
+  function applyLiveTelemetry(live, runId, serverMs) {
     if (!live) return;
     if (live.pose) {
       setRobotPose(live.pose.x, live.pose.y, live.pose.yaw, live.pose.z);
@@ -1892,8 +1895,18 @@
     if (live.global_path || live.local_trajectory) {
       try { updatePathState(); draw(); } catch (error) { /* map not ready */ }
     }
-    if (live.bt_status) {
-      try { onBtStatus({ data: live.bt_status }); } catch (error) { /* optional */ }
+    if (btView.run === runId && live.bt_status) {
+      const global = live.global_status || {};
+      const replies = Array.isArray(global.results) ? global.results.slice(-4) : [];
+      btView.replies = replies.filter(Boolean).map(r =>
+        r.points ? r.points + ' 点' : '失败 ' + r.error).join(' → ');
+      const remaining = window.MissionEvents.remainingMs(global.running_at, serverMs);
+      btView.globalExpires = remaining ? performance.now() + remaining : 0;
+      const parsed = window.MissionEvents.parseStatus(live.bt_status);
+      const ttl = window.MissionEvents.remainingMs(live.bt_received_at, serverMs);
+      const localTtl = window.MissionEvents.remainingMs(live.local_received_at, serverMs);
+      if (parsed && ttl) showBtSample(parsed, ttl, live.local_status, localTtl);
+      else clearBtSample(parsed ? 'BT 状态已过期' : 'BT 状态格式异常');
     }
     try { drawScene3d(); } catch (error) { /* 3D not ready */ }
   }
@@ -1902,14 +1915,21 @@
     if (state.liveTimer && state.liveRun === runId) return;
     if (state.liveTimer) clearInterval(state.liveTimer);
     state.liveRun = runId;
+    let pending = false;
     const poll = async () => {
+      if (pending) return;
+      pending = true;
       try {
         const response = await fetch(agentBase() + '/api/tasks/runs/' + encodeURIComponent(runId) + '/live',
                                      { cache: 'no-store' });
         if (!response.ok) return;
         const payload = await response.json();
-        if (payload && payload.ok && payload.live) applyLiveTelemetry(payload.live);
+        if (state.liveRun !== runId || !payload || !payload.ok || !payload.live) return;
+        if (btView.run && btView.run !== runId) return;
+        const serverMs = Date.parse(response.headers.get('Date')) || Date.now();
+        applyLiveTelemetry(payload.live, runId, Math.max(serverMs, payload.live.updated_at * 1000 || 0));
       } catch (error) { /* live not ready yet */ }
+      finally { pending = false; }
     };
     poll();
     state.liveTimer = setInterval(poll, 400);
@@ -1966,6 +1986,7 @@
       const response = await fetch(agentBase() + '/api/tasks/runs/' + encodeURIComponent(runId),
                                    { cache: 'no-store' });
       const payload = await response.json();
+      if (state.activeRun !== runId) return null;
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
       const run = payload.run || {};
       syncFreeMappingRun(run);
@@ -1989,11 +2010,22 @@
           (run.workspace ? ' ws=' + run.workspace : '') +
           (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
       }
-      if (run.visualize) startLivePolling(runId, state);
+      const active = run.status === 'starting' || run.status === 'running';
+      if (active && run.bt_tree && btView.run !== runId) {
+        btView.run = runId;
+        btView.replies = '';
+        clearBtSample(run.visualize ? '等待本次任务的 BT 状态' : '本次任务未启用可视化');
+      }
+      if (active && run.visualize) startLivePolling(runId, state);
       if (run.status === 'done' || run.status === 'failed' || run.status === 'cancelled') {
         stopTaskTimers(state);
         if (run.task_kind === 'free_mapping') { refreshPcdList(); refreshPcdCatalog(); }
-        if (payload.live) applyLiveTelemetry(payload.live);
+        if (btView.run === runId) {
+          btView.run = null;
+          clearBtSample(run.status === 'failed' ? '任务失败' :
+                        run.status === 'cancelled' ? '任务已停止' : '任务已结束');
+        }
+        if (!btView.run && payload.live) applyLiveTelemetry(payload.live, runId);
       }
       return run;
     } catch (error) {
@@ -2003,14 +2035,20 @@
   }
   async function startTaskPolling(runId, state, ui) {
     stopTaskTimers(state);
+    if (btView.run && btView.run === state.activeRun && btView.run !== runId) {
+      btView.run = null;
+      btView.replies = '';
+      clearBtSample('等待新任务状态');
+    }
     state.activeRun = runId;
     const run = await refreshTaskRun(runId, state, ui);
-    if (run && (run.status === 'starting' || run.status === 'running')) {
-      if (run.visualize) startLivePolling(runId, state);
+    if (run && state.activeRun === runId && (run.status === 'starting' || run.status === 'running')) {
+      let pending = false;
       state.timer = setInterval(async () => {
-        const latest = await refreshTaskRun(runId, state, ui);
-        if (latest && (latest.status === 'done' || latest.status === 'failed'
-                       || latest.status === 'cancelled')) stopTaskTimers(state);
+        if (pending) return;
+        pending = true;
+        try { await refreshTaskRun(runId, state, ui); }
+        finally { pending = false; }
       }, 1000);
     }
   }
@@ -2396,9 +2434,9 @@
 
   // ---------------------------------------------------------------- BT tree / capability / route
   const BT_NODE_LABELS = {
-    wait_goal: '等目标', check_localization: '检查定位', request_path: '请求路径',
-    wait_path: '等路径', send_goal: '发导航目标', dispatch_navigation: '派发导航',
-    follow_path: '跟随路径', wait_arrival: '等到点', wait_result: '等结果',
+    wait_goal: '等目标', check_localization: '检查定位', request_path: '请求全局规划',
+    wait_path: '等待全局路径', send_goal: '发导航目标', dispatch_navigation: '派发导航',
+    follow_path: '下发路径', wait_arrival: '局部跟踪 / 到点确认', wait_result: '等结果',
     confirm_terminal: '确认终态', dwell_at_goal: '到点停留', stop_after_success: '停止',
     recovery_on_failure: '失败恢复', recover_after_termination: '终止后恢复',
     cancel_current: '取消当前', cancelled: '已取消', not_cancelled: '未取消',
@@ -2427,9 +2465,35 @@
     node.className = 'pill' + (cls ? ' ' + cls : '');
   }
 
+  function clearBtSample(message) {
+    btView.parsed = btView.local = null;
+    btView.globalExpires = 0;
+    btView.message = message;
+    renderBtTreeStatus();
+  }
+  function showBtSample(parsed, ttl, local, localTtl) {
+    const now = performance.now();
+    btView.parsed = parsed;
+    btView.expires = now + ttl;
+    btView.local = localTtl ? local : null;
+    btView.localExpires = now + (localTtl || 0);
+    renderBtTreeStatus();
+  }
+  function expireBtSample() {
+    const now = performance.now();
+    if (btView.parsed && now >= btView.expires) clearBtSample('BT 状态已过期');
+    else if (btView.local && now >= btView.localExpires) {
+      btView.local = null;
+      renderBtTreeStatus();
+    } else if (btView.globalExpires && now >= btView.globalExpires) {
+      btView.globalExpires = 0;
+      renderBtTreeStatus();
+    }
+  }
   function btStatusOverlay() {
     const overlayMap = {};
-    const parsed = btStatus.parsed;
+    const parsed = btView.parsed;
+    if (parsed && parsed.tree && parsed.tree !== btTree.loaded.main_tree_to_execute) return overlayMap;
     if (parsed && Array.isArray(parsed.nodes)) {
       parsed.nodes.forEach((node) => {
         if (node && node.name) overlayMap[node.name] = node.status || 'IDLE';
@@ -2477,47 +2541,63 @@
     parts.push('main=' + escapeHtml(btTree.loaded.main_tree_to_execute || '—'));
     parts.push(btTree.loaded.node_count + ' 节点');
     parts.push('sha256 ' + escapeHtml(String(btTree.loaded.sha256 || '').slice(0, 12)) + '…');
-    const parsed = btStatus.parsed;
+    const parsed = btView.parsed;
     if (parsed) {
-      const raw = (() => {
-        try { return JSON.parse(btStatus.text || '{}'); } catch (error) { return null; }
-      })();
-      if (raw && raw.tree) parts.push('status tree=' + escapeHtml(raw.tree));
-      if (raw && raw.root) parts.push('root=' + escapeHtml(raw.root));
+      if (parsed.tree && parsed.tree !== btTree.loaded.main_tree_to_execute)
+        parts.push('运行树不同，暂停叠加 · ' + escapeHtml(parsed.tree));
+      if (parsed.root) parts.push('root=' + escapeHtml(parsed.root));
       if (parsed.event) parts.push('event=' + escapeHtml(parsed.event));
-      parts.push('seq ' + (parsed.current_seq || 0) + '/' + (parsed.goal_seq || 0));
+      parts.push('current_seq=' + parsed.current_seq, 'goal_seq=' + parsed.goal_seq);
     } else {
       parts.push('等待 /nav/bt/status');
     }
     meta.innerHTML = parts.join(' · ');
   }
   function renderBtTreeStatus() {
+    const bt = btView.parsed;
+    const phase = bt ? window.MissionEvents.planningStage(bt, btView.local)
+                     : { kind: 'idle', label: btView.message, global: '—', local: '—' };
+    if (bt && btView.globalExpires > performance.now()) {
+      phase.global = '规划中';
+      if (phase.kind === 'local') phase.label += ' · 全局规划中';
+    }
+    $('bt-replies').hidden = !btView.replies;
+    $('bt-replies').textContent = '最近全局回执　' + btView.replies;
+    $('bt-progress').dataset.phase = phase.kind;
+    $('bt-phase').textContent = phase.label;
+    $('bt-global').textContent = phase.global;
+    $('bt-local').textContent = phase.local;
+    $('bt-progress-goal').textContent = bt && bt.goal_index && bt.goals_total
+      ? '目标 ' + bt.goal_index + ' / ' + bt.goals_total
+      : bt && bt.current_seq ? '目标序号 ' + bt.current_seq : '目标 —';
+    const leaf = bt && bt.nodes.find(node => node.status === 'RUNNING' &&
+      BT_NODE_LABELS[node.name] && node.name !== 'mission_or_cancel_or_recovery' &&
+      node.name !== 'navigate_or_cancel_or_stop');
+    $('bt-leaf').textContent = leaf ? leaf.name : '';
+    $('bt-source').textContent = btView.run ? '当前任务 · ' + btView.run : bt ? 'rosbridge' : '';
+    setPill('bt-tree-state', bt ? '状态在线' : '无实时状态', bt ? 'on' : '');
+    renderBtStage(bt, phase.label);
     if (!btTree.loaded) return;
     renderBtTree();
     updateBtTreeMeta();
-    setPill('bt-tree-state', btStatus.parsed ? '已加载 · 状态在线' : '已加载（无状态）',
-            btStatus.parsed ? 'on' : '');
   }
   async function loadBtTree(name) {
     if (!name) return;
-    setPill('bt-tree-state', '读取中…');
+    $('bt-tree-meta').textContent = '读取中…';
     try {
       const payload = await fetchJson(agentBase() + '/api/bt/tree?name=' + encodeURIComponent(name));
       if (!payload || !payload.ok) throw new Error((payload && payload.error) || 'bad tree');
       btTree.loaded = payload;
-      renderBtTree();
-      updateBtTreeMeta();
-      setPill('bt-tree-state', btStatus.parsed ? '已加载 · 状态在线' : '已加载',
-              btStatus.parsed ? 'on' : '');
+      renderBtTreeStatus();
     } catch (error) {
       btTree.loaded = null;
-      setPill('bt-tree-state', '加载失败', 'err');
+      $('bt-tree-meta').textContent = '加载失败';
       const box = $('bt-tree-view');
       if (box) box.textContent = 'BT 树加载失败：' + error.message;
     }
   }
   async function refreshBtTreeList() {
-    setPill('bt-tree-state', '读取中…');
+    $('bt-tree-meta').textContent = '读取中…';
     try {
       const payload = await fetchJson(agentBase() + '/api/bt/trees');
       btTree.list = payload;
@@ -2529,7 +2609,8 @@
           escapeHtml(item.file) + ' · ' + item.node_count + ' 节点</option>').join('');
       }
       if (!items.length) {
-        setPill('bt-tree-state', '无可用树', 'err');
+        btTree.loaded = null;
+        $('bt-tree-meta').textContent = '无可用树';
         const box = $('bt-tree-view');
         if (box) box.textContent = '未找到导航 BT 树文件';
         return;
@@ -2540,7 +2621,8 @@
       if (select) select.value = target;
       await loadBtTree(target);
     } catch (error) {
-      setPill('bt-tree-state', 'agent 未连接', 'err');
+      btTree.loaded = null;
+      $('bt-tree-meta').textContent = 'agent 未连接';
       const box = $('bt-tree-view');
       if (box) box.textContent = 'BT 树读取失败：' + error.message;
     }
@@ -2550,6 +2632,7 @@
     if (!select) return;
     select.addEventListener('change', () => loadBtTree(select.value));
     $('bt-tree-refresh').addEventListener('click', refreshBtTreeList);
+    setInterval(expireBtSample, 250);
     refreshBtTreeList();
   }
 

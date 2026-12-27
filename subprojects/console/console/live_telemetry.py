@@ -34,6 +34,31 @@ def quat_yaw(q):
     return math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
 
 
+def global_feedback(previous, data):
+    """Retain short planning results that fall between two BT samples."""
+    try:
+        status = json.loads(data)
+    except (TypeError, ValueError):
+        return previous
+    if not isinstance(status, dict) or type(status.get('ok')) is not bool:
+        return previous
+    reason = status.get('reason') or status.get('code')
+    history = (previous or {}).get('results', [])
+    if reason == 'E_PLAN_NOT_READY':
+        return {'running_at': None, 'results': history}
+    if reason == 'E_PLAN_RUNNING':
+        return {'running_at': time.time(), 'results': history}
+    points = status.get('points')
+    if status['ok']:
+        if type(points) is not int or points <= 0:
+            return previous
+        result = {'points': points}
+    else:
+        result = {'error': str(reason or 'unknown')[:80]}
+    # Results are planner replies, not reached goals. A replan adds a reply.
+    return {'running_at': None, 'results': history[-3:] + [result]}
+
+
 def local_status_payload(data):
     try:
         payload = json.loads(data)
@@ -41,10 +66,14 @@ def local_status_payload(data):
         return None
     if not isinstance(payload, dict):
         return None
+    reference = payload.get('reference')
+    identity = reference.get('identity') if isinstance(reference, dict) else None
+    seq = identity.get('goal_seq') if isinstance(identity, dict) else None
     return {
         'reason': str(payload.get('reason') or ''),
         'stop': payload.get('stop') is True,
         'latched': payload.get('latched') is True,
+        'goal_seq': seq if type(seq) is int and seq > 0 else None,
     }
 
 
@@ -80,8 +109,8 @@ def main():
         print('rospy init failed: %s' % error, file=sys.stderr)
         return 1
     state = {
-        'pose': None, 'global_path': None, 'local_trajectory': None, 'bt_status': '',
-        'local_status': None,
+        'pose': None, 'global_path': None, 'local_trajectory': None,
+        'bt_sample': ('', None), 'local_sample': (None, None), 'global_status': None,
         'received': {'pose': False, 'global_path': False, 'local_trajectory': False,
                      'bt_status': False},
     }
@@ -101,6 +130,9 @@ def main():
         state['global_path'] = {'points': path_points(message)}
         state['received']['global_path'] = True
 
+    def on_global_status(message):
+        state['global_status'] = global_feedback(state['global_status'], message.data)
+
     def on_local(message):
         try:
             payload = json.loads(message.data)
@@ -119,16 +151,17 @@ def main():
             state['received']['local_trajectory'] = True
 
     def on_bt(message):
-        state['bt_status'] = str(message.data)
+        state['bt_sample'] = (str(message.data), time.time())
         state['received']['bt_status'] = True
 
     def on_local_status(message):
         payload = local_status_payload(message.data)
         if payload is not None:
-            state['local_status'] = payload
+            state['local_sample'] = (payload, time.time())
 
     rospy.Subscriber('/nav/local/pose', PoseStamped, on_pose, queue_size=20)
     rospy.Subscriber('/nav/3d/global/path', RosPath, on_global, queue_size=5)
+    rospy.Subscriber('/nav/3d/global/status', String, on_global_status, queue_size=50)
     rospy.Subscriber('/nav/local/trajectory', String, on_local, queue_size=5)
     rospy.Subscriber('/nav/bt/status', String, on_bt, queue_size=20)
     rospy.Subscriber('/nav/local/status', String, on_local_status, queue_size=5)
@@ -143,11 +176,17 @@ def main():
     signal.signal(signal.SIGINT, handle_signal)
     deadline = time.time() + args.max_seconds
     while not stop['flag'] and time.time() < deadline and not rospy.is_shutdown():
+        # The snapshot writer can outlive a publisher. Keep each message and its
+        # receive time together, independently of the snapshot heartbeat.
+        bt_status, bt_at = state['bt_sample']
+        local_status, local_at = state['local_sample']
         payload = {
             'schema': 'console_live/v1', 'tag': args.tag, 'master': args.master,
             'updated_at': time.time(), 'pose': state['pose'],
             'global_path': state['global_path'], 'local_trajectory': state['local_trajectory'],
-            'bt_status': state['bt_status'], 'local_status': state['local_status'],
+            'global_status': state['global_status'],
+            'bt_status': bt_status, 'bt_received_at': bt_at,
+            'local_status': local_status, 'local_received_at': local_at,
             'received': dict(state['received']),
         }
         try:

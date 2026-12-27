@@ -1,5 +1,5 @@
 /* Offline tests for the /nav/bt/status mission decision.
-   Run: node scripts/console/test_mission_events.js */
+   Run: node subprojects/console/console/test_mission_events.js */
 'use strict';
 
 const fs = require('fs');
@@ -18,6 +18,45 @@ function status(event, seq) {
   return JSON.stringify({ event: event, current_seq: seq, goal_seq: seq,
                           queue_depth: 0, path_state: 'ready' });
 }
+
+function stage(leaf, fields = {}, local = null) {
+  const bt = M.parseStatus(JSON.stringify({
+    tree: 'NavigateWithPlanner', root: 'RUNNING', event: 'localization_ok',
+    current_seq: 2, goal_index: 2, goals_total: 4, path_state: 'ready', path_points: 13,
+    nodes: [{ name: 'mission', status: 'RUNNING' }, { name: leaf, status: 'RUNNING' }],
+    ...fields
+  }));
+  return M.planningStage(bt, local);
+}
+const tracking = { reason: 'track', stop: false, goal_seq: 2 };
+check(stage('wait_goal', { path_state: 'running' }).kind === 'idle',
+      'idle planner heartbeat cannot start a global stage');
+check(stage('request_path').kind === 'global' &&
+      stage('wait_path', { path_state: 'running' }, tracking).local === '等待全局路径',
+      'global path request and wait take precedence over cached local feedback');
+check(stage('wait_path', { path_state: 'failed' }).kind === 'error',
+      'failed global route is visible');
+check(stage('follow_path').kind === 'local' &&
+      stage('wait_arrival', {}, tracking).local === '跟踪中' &&
+      stage('wait_arrival', {}, tracking).global === '路径就绪 · 13 点',
+      'BT localization callback does not obscure local tracking');
+check(stage('wait_arrival', {}, { ...tracking, goal_seq: 1 }).local === '暂无当前目标反馈' &&
+      stage('wait_arrival').local === '暂无当前目标反馈',
+      'stale or missing feedback does not imply active tracking');
+check(stage('wait_arrival', {}, { stop: true, reason: 'E_LOCAL_COLLISION' }).kind === 'hold' &&
+      stage('wait_arrival', {}, { stop: true, reason: 'E_LOCAL_ROUTE_COMPLETE' }).label === '等待到点确认',
+      'planner stop and completion are different from BT arrival');
+check(stage('dwell_at_goal', { outcome: 'reached', outcome_seq: 2 }).label === '到点停留' &&
+      stage('wait_goal', { outcome: 'reached', outcome_seq: 2, queue_depth: 2 }).label.includes('下一目标') &&
+      stage('wait_path', { outcome: 'reached', outcome_seq: 1 }).kind === 'global',
+      'dwell and previous leg completion never mark the next goal as reached');
+check(stage('wait_arrival', { cancel_requested: true }, tracking).kind === 'hold' &&
+      stage('recovery_on_failure').kind === 'hold' &&
+      stage('wait_goal', { terminal_stop_latch: true, terminal_failure: 'recovered_skip' }).kind === 'error',
+      'cancellation, recovery and latched failure override progress');
+check(M.remainingMs(10, 10500) === 2000 && M.remainingMs(10, 12500) === 0 &&
+      M.remainingMs(null, 12000) === 0 && M.remainingMs(14, 12000) === 0,
+      'message lifetime expires even when the relay keeps writing snapshots');
 
 const parsed = M.parseStatus(status('reached', 3));
 check(parsed && parsed.event === 'reached' && parsed.current_seq === 3,

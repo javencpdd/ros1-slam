@@ -60,7 +60,8 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'free-localization-card', 'free-localization-alg', 'free-localization-duration',
             'free-localization-dispatch', 'free-localization-state', 'free-localization-meta',
             'bt-tree-card', 'bt-tree-select', 'bt-tree-refresh', 'bt-tree-state',
-            'bt-tree-meta', 'bt-tree-view', 'task-card', 'map-select', 'map-canvas',
+            'bt-tree-meta', 'bt-tree-view', 'bt-phase', 'bt-global', 'bt-local',
+            'bt-progress-goal', 'bt-leaf', 'bt-replies', 'task-card', 'map-select', 'map-canvas',
             'capability-card', 'capability-terrains',
             'cap-policy', 'cap-run', 'cap-run-bar', 'cap-run-log', 'cap-manual-save',
             'cap-table', 'cap-filter-robot', 'route-card', 'route-robot', 'route-start',
@@ -150,6 +151,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         self.assertLess(html.index('id="panel-task"'), html.index('id="fixed-task-card"'))
         self.assertLess(html.index('id="panel-free"'), html.index('id="free-task-card"'))
         self.assertLess(html.index('id="panel-gazebo"'), html.index('id="bt-tree-card"'))
+        self.assertLess(html.index('id="bt-tree-card"'), html.index('id="scene3d-canvas"'))
 
     def test_css_has_new_feature_styles(self):
         text = CSS.read_text(encoding='utf-8')

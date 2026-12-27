@@ -134,6 +134,26 @@ main.console-main{display:block;max-width:1600px;margin:0 auto;padding:16px}
 @media (max-width:1040px){.panel-grid{grid-template-columns:1fr}}
 
 /* T-20261216 BT 树 / 地形能力表 / 路网风险规划 */
+#bt-source{margin-left:auto;overflow-wrap:anywhere}
+#bt-progress{--stage:var(--muted)}
+#bt-progress[data-phase="global"]{--stage:var(--accent)}
+#bt-progress[data-phase="local"],#bt-progress[data-phase="done"]{--stage:var(--ok)}
+#bt-progress[data-phase="hold"]{--stage:var(--warn)}
+#bt-progress[data-phase="error"]{--stage:var(--bad)}
+.bt-headline,.bt-planners>div{display:flex;align-items:center;justify-content:space-between;
+  gap:4px 10px;flex-wrap:wrap}
+.bt-headline strong{font-size:20px;color:var(--stage)}
+#bt-progress-goal{font-variant-numeric:tabular-nums;font-weight:600}
+.bt-planners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.bt-planners>div{padding:8px 10px;border:1px solid var(--line);border-radius:7px;
+  background:var(--bg);font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.bt-planners b{color:var(--text);font-size:13px}
+#bt-progress[data-phase="global"] .bt-global,#bt-progress[data-phase="local"] .bt-local{
+  border-color:var(--stage);box-shadow:inset 3px 0 var(--stage);color:var(--stage)}
+#bt-tree-details summary{cursor:pointer;color:var(--muted);font-size:13px}
+#bt-replies{font-size:12px;color:var(--muted);margin-bottom:6px;overflow-wrap:anywhere}
+#bt-leaf{margin-left:8px;color:var(--text);overflow-wrap:anywhere}
+@media(max-width:540px){.bt-planners{grid-template-columns:1fr}}
 .bt-tree-view{background:#04080d;border:1px solid var(--line);border-radius:10px;padding:10px;
   max-height:560px;overflow:auto;font-size:12.5px;line-height:1.45}
 .bt-tree-children{border-left:1px dashed var(--line);margin-left:9px;padding-left:10px}

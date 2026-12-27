@@ -152,3 +152,6 @@ T20261224-SUPERLIO-FAILFAST	note/进度/00_专题/00_T-20261224-04_SuperLIO_two_
 T20261226-SELFBUILT-PLAN-MATRIX	note/进度/00_专题/00_T-20261226-32_第三方路径与自建图导航/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261226-32 preflight=original_required scope=isolated_selfbuilt_planning
 T20261226-SELFBUILT-upstairs	note/进度/00_专题/00_T-20261226-32_第三方路径与自建图导航/windows	sim	two_floor_nav case=upstairs orchestrator=bt task=T-20261226-32 preflight=original_required scope=isolated_selfbuilt_planning
 T20261226-SELFBUILT-downstairs	note/进度/00_专题/00_T-20261226-32_第三方路径与自建图导航/windows	sim	two_floor_nav case=downstairs orchestrator=bt task=T-20261226-32 preflight=original_required scope=isolated_selfbuilt_planning
+T20261227-BT-ROS	note/进度/00_专题/00_T-20261227-02_two_floor_BT阶段_2026-12-27/windows	sim	console executor offline master 11503 task=T-20261227-02 preflight=original_required scope=test_executor_ros
+T20261227-BT-MULTI	note/进度/00_专题/00_T-20261227-02_two_floor_BT阶段_2026-12-27/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261227-02 preflight=original_required scope=kinematic_four_goals_bt_telemetry
+T20261227-BT-REPLIES	note/进度/00_专题/00_T-20261227-02_two_floor_BT阶段_2026-12-27/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261227-02 preflight=original_required scope=kinematic_four_goals_planner_replies

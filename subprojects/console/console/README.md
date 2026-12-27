@@ -2,9 +2,21 @@
 
 > 最新更新时间：2026-12-27 CST。
 
-> 2026-11-13 从 `web/` 迁出：页面与静态资源在 `subprojects/console/console/ui/`，由宿主 agent 在
-> `:8780` 独立提供；官网 `web/` 只留文档。生成物 `ui/assets/data/`、`ui/assets/maps/`
-> 不入库，刷新/生成后即生效。
+> 2026-11-13 从 `web/` 迁出。页面与静态资源在 `subprojects/console/console/ui/`，由宿主 agent 在
+> `:8780` 独立提供。官网 `web/` 只留文档。生成物 `ui/assets/data/`、`ui/assets/maps/` 不入库，刷新或生成后即生效。
+
+## 查看两层场景的规划进度
+
+固定任务或自由导航勾选「可视化过程」后，打开「③ Gazebo 视图与遥控」。场景上方的「BT 编排树」显示当前目标和活动阶段，展开「节点详情」可核对 XML 节点与原始事件。「⑤ 监控 / 指南」也显示同一阶段。
+
+| 观察项 | 读法 |
+| --- | --- |
+| 全局规划 | `request_path` / `wait_path` 请求或等待全局路线。全局规划可能在两帧 BT 状态之间完成，面板另保留本次任务最近四条 `/nav/3d/global/status` 结果。路径点数和重规划次数都不能当作到达目标数。 |
+| 局部规划与跟踪 | `follow_path` 下发路径，`wait_arrival` 持续等待到点。结合 `/nav/local/status` 看跟踪、停车请求与原因。缺少新鲜反馈或返回了其他目标的序号时，不宣称正在移动。 |
+| 到点与终止 | 局部路线走完仍需 BT 确认。区分到点停留、取消、恢复和失败停止。目标序号表示当前执行到哪一项，任务验收查运行报告。 |
+| 状态来源 | 可视化导航任务优先使用自己的隔离 ROS master。BT 和局部反馈分别按消息接收时间检查，约 2.5 秒无新消息后撤销相应实时显示。任务结束后停止叠加运行节点。独立 rosbridge 只提供 BT 状态。 |
+
+两层场景可用 `scripts/sim/two_floor_nav.py --case upper_detour --app-path <任务应用配置>` 离线检查带有有序 `goals` 的任务。实际仿真还需独立窗口、预检和新输出目录。控制台目前提供固定用例和单目标自由导航，多点任务通过应用配置执行。已验证范围见[上层四目标实跑与面板回放](../../../note/进度/00_专题/00_T-20261227-02_two_floor_BT阶段_2026-12-27/README.md)和[自建图跨层回归](../../../note/进度/00_专题/00_T-20261226-32_第三方路径与自建图导航/README.md)。
 
 ## 启动
 
@@ -80,7 +92,7 @@ bash subprojects/console/console/start_agent.sh --start
   `GET /api/scenarios/runs` / `GET /api/scenarios/runs/<run_id>`（状态与日志尾）。
   白名单目录 `scenarios.json` 由 `scenarios.py` 校验，只能传场景/用例/算法/BT 树/模式等枚举值，
   不接收命令行；命令由白名单模板生成。
-  - `two_floor`（旧 `/api/scenarios/dispatch` 遗留接口）：只保留 BT 编排（四例均有 `_bt` app），
+  - `two_floor`（旧 `/api/scenarios/dispatch` 遗留接口）：只保留 BT 编排（三个固定用例均有 `_bt` app），
     `plan` 离线配置+全局规划预检（host，`--algorithm support|pct`，`--bt-tree navigate_with_planner.xml`）；
     `execute` 需已注册 BT `window_id` 与 `port`，经 sim-viz 容器运行 `scripts/sim/two_floor_nav.py --execute`
     （预检由原脚本把关；direct 编排已删除，旧 UI 场景卡片已移除）。
