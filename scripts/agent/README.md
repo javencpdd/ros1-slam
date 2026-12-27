@@ -1,6 +1,6 @@
 # Agent 协作与跨主机任务交接
 
-> 最新更新时间：2026-12-07 CST。Python 标准库、Git、本机文件锁；Python 3.8+。工程标准真源：[工程标准](../../note/架构/工程标准.md)，进场规则：[跨工具协作契约](../../note/09_跨工具协作契约.md)。
+> 最新更新时间：2026-12-27 CST。Python 标准库、Git、本机文件锁；Python 3.8+。工程标准真源：[工程标准](../../note/架构/工程标准.md)，进场规则：[跨工具协作契约](../../note/09_跨工具协作契约.md)。
 
 **不碰命令的用户请看 [用户使用手册（对话版）](../../note/tools/协作工具-用户使用手册.md)：只说人话，Agent 跑命令。**
 
@@ -30,7 +30,7 @@ bootstrap 保留现有任务、epoch、任务卡和已有契约指针，生成�
 # 会话ID由本会话自选并保持一致；身份 = agent@session
 python3 .ai/bridge.py resume  --as workbuddy --session s1
 python3 .ai/bridge.py claim   T-20261016-01 --as workbuddy --session s1
-# 或让工具按创建顺序原子挑第一张合格卡（需目标/验收/scope 齐全、依赖已 done）
+# 或让工具按创建顺序原子挑第一张合格卡（需目标、验收与预计路径齐全，依赖已 done）
 python3 .ai/bridge.py claim   --next --as workbuddy --session s1
 
 # 命中代码/构建/运行 scope 的新任务：claim 前必须先跑坑位预检（note/ 等纯文档卡豁免）
@@ -73,10 +73,27 @@ python3 .ai/bridge.py done T-20261016-01 --as workbuddy --session s1 --generatio
 | `--l1-unit` 等于施工会话标识 | 自签，拒绝 |
 | `--l1-ref` 不存在、是目录、或正文没写被审 SHA | 报告无法证明审的是这次交付，拒绝（两种形态都适用） |
 | `--l1-commit` 与 `--commit` 不同 | 修改后原复核失效，须重做 |
-| scope 未限定 / 绝对路径 / 盘符 / `..` / `.git` / 软链逃逸 | 施工必须限定在白名单内 |
+| scope 未限定 / 绝对路径 / 盘符 / `..` / `.git` / 软链逃逸 | 认领时至少填一个合法的仓内相对路径，可用目录 |
 | 敏感 scope 缺坑位预检 / reviewed 未填 / 指南已变化 | claim/done 拒绝；先跑 `pitfall_preflight.py init` 并填 reviewed |
 
 同一任务重复 `claim` 幂等（不涨代次）；`done` 后原复核随任务终态一起失效。**同一工作区、同一集成分支、同一份公共状态**：不为每个工具建分支，不并行施工。
+
+## 任务中发现关联文件
+
+`scope` 是预计路径。为完成已授权目标，列表外的关联文件可以直接改动。例如修复解析器时，可一并更新遗漏的测试和使用说明。用 `note` 记录新增路径、原因与验证，提交前核对实际差异。用户明确指定的只读项和非目标仍有效。
+
+普通关联改动无需更新 `scope`。若新增路径带来新的坑位预检主题，或跨主机交接要检查额外路径，持有者可以在原卡、原代次补录。以下示例将纯文档任务扩展至工具源码。
+
+```bash
+python3 scripts/agent/pitfall_preflight.py scope scripts/agent
+python3 .ai/bridge.py note "$TASK_ID" "恢复提示也需同步，补查协作工具" \
+  --as codex --session s1 --generation 1 --add-scope scripts/agent
+python3 scripts/agent/pitfall_preflight.py init --task "$TASK_ID"
+# 逐项填写 reviewed 后再校验
+python3 scripts/agent/pitfall_preflight.py validate --task "$TASK_ID" --require-reviewed
+```
+
+`--add-scope` 只追加路径。新增后若命中敏感路径，先完成预检再改相关代码。已有预检文件时用 `init --task "$TASK_ID" --force` 重新生成并复核。Bridge 按登记路径判断预检要求，实际差异由提交者和复核者核对。
 
 ## 源机到目标机
 
@@ -99,7 +116,7 @@ python3 .ai/bridge.py export "$TASK_ID" \
   --ttl-hours 24 --out /tmp/task-handoff.json
 ```
 
-首次 export 要求选中当前开放任务、现任 Agent、非空明确 scope、依赖引用 `blocked_by` 已解决，以及 scope 内 Git 跟踪/非忽略未跟踪文件干净。路径按字面目录前缀检查，含中文、空格和方括号也不作为 Git 通配符；路径逃逸和软链拒绝。范围外脏文件保留，不打入包。代码工具必须与本机 HEAD 中的版本一致，目标票据也绑定该提交。
+首次 export 要求选中当前开放任务、现任 Agent、非空明确 scope、依赖引用 `blocked_by` 已解决，以及 scope 内 Git 跟踪/非忽略未跟踪文件干净。范围外未提交改动保留，不打入包。路径按字面目录前缀检查，含中文、空格和方括号也不作为 Git 通配符；路径逃逸和软链拒绝。代码工具必须与本机 HEAD 中的版本一致，目标票据也绑定该提交。
 
 导出先持久化私有 outbox 和源端 `transferred` 状态，清空源端持有记录与兼容游标，再公开 JSON 包。源端该任务的 claim/note/handoff/done 和清除移交记录的 init 被拒绝；`transferred` 不等于 done，也不自动执行其他旧任务。
 

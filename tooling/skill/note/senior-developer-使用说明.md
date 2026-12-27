@@ -1,10 +1,10 @@
 # senior-developer 使用说明
 
-> 最新更新时间：2026-11-05 13:20:56 CST
+> 最新更新时间：2026-12-27 CST
 
 这是 ros1-slam 项目维护的单阶段工程技能说明。实际入口是 [senior-developer/SKILL.md](../senior-developer/SKILL.md)，执行角色是 [agents/senior-developer.md](../senior-developer/agents/senior-developer.md)。工程规则统一引用 [`note/架构/工程标准.md`](../../../note/架构/工程标准.md)，协作状态操作见 `note/09_跨工具协作契约.md`；中心计划书、队列与调度作业单从 `note/00_README.md` 的现行指针读取。
 
-用于明确的单阶段实现、构建、配置修正或故障定位；需要多方接口设计与独立验收时用 [software-company](../software-company/SKILL.md)。任务先核当前授权、白名单、工作区已有修改和依赖，取消、废弃、被替代或缺状态的任务不自动开工。
+用于明确的单阶段实现、构建、配置修正或故障定位；需要多方接口设计与独立验收时用 [software-company](../software-company/SKILL.md)。任务先核当前授权、预计路径、工作区已有修改和依赖，取消、废弃、被替代或缺状态的任务不自动开工。
 
 每阶段或最小切片完成后，实际运行定向测试和相称检查，记录实现状态、自动化验收、目标环境验收和证据路径，更新文档最新更新时间；审暂存范围后必须本地 `git commit`，记录 SHA，由用户决定 push。单人模式不取消独立 L1 判据或真人 L2 许可，未验的目标环境照实保留。
 

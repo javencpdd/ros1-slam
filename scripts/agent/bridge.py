@@ -12,7 +12,7 @@ ros1-slam 跨 Agent 协作黑板 CLI
    两者总是由本脚本同步生成，禁止手写，避免出现「两份账本」。
 2. epoch 版本号：任何状态迁移都 +1。HANDOFF.md 里写明 epoch，
    Agent 读到的 epoch 落后于 state.json 时，check 会报「快照过期」。
-3. 任务隔离：同一时刻只有一个 current 任务；每个任务带 scope（文件白名单）。
+3. 任务隔离：同一时刻只有一个全局持有者；每个任务带 scope（预计涉及范围，用于交接和审计）。
    resume 只吐 current 任务，从物理上减少串台。
 
 用法
@@ -89,6 +89,7 @@ TERMINAL_STATUS = ("done", "abandoned", "transferred")
 # 不去猜语义——历史上 115 张卡里 100 张从生到死都带着它，却一路 claim/handoff/done 走完了。
 PLACEHOLDER_GOAL   = "一句话说清要交付什么"
 PLACEHOLDER_ACCEPT = "- [ ]"
+SCOPE_LABEL = "预计范围（可按任务目标扩展）"
 
 
 # ---------------------------------------------------------------- 会话与施工权（2026-11-30 单战线收口）
@@ -151,18 +152,18 @@ def release_holder(st, tid=None):
 
 
 def normalize_scope(items, for_write=False):
-    """scope 规范化 + 非法路径拒绝（BR-01）。
+    """scope 规范化 + 路径安全校验（BR-01）。
 
-    只读路径（check/resume）容忍历史空 scope；施工路径（claim）一律拒绝空 scope。
-    拒绝：绝对路径、盘符、反斜杠、'.'/'..' 段、'.git' 段（避免写进版本库内部）。
-    normpath 折叠 './'、'//'、'a/../b' 等别名，防止别名绕过前缀互斥。
+    claim 和 note --add-scope 要求非空仓内相对路径，用于预检与交接。
+    统一分隔符，拒绝绝对路径、盘符及 '.'、'..'、'.git' 路径段。
+    只读兼容历史数据。实际改动按任务目标审查。
     """
     out = []
     for raw in (items or []):
-        s = str(raw).strip().replace("\\", "/").rstrip("/")
+        s = str(raw).strip().replace("\\", "/")
         if not s:
             continue
-        bad = (s.startswith("/") or re.match(r"^[A-Za-z]:", s)
+        bad = (s.startswith("/") or re.match(r"^[A-Za-z]:", s) or "\x00" in s
                or any(p in (".", "..", ".git") for p in s.split("/")))
         norm = "" if bad else os.path.normpath(s).replace("\\", "/")
         if bad or norm in (".", "..") or norm.startswith("../"):
@@ -178,7 +179,7 @@ def normalize_scope(items, for_write=False):
 
 
 def check_scope_symlinks(items):
-    """scope 指向软链或 realpath 逃出 ROOT → 拒绝（BR-01）。"""
+    """声明的 scope 指向软链或 realpath 逃出 ROOT 时拒绝（BR-01）。"""
     root_real = os.path.realpath(ROOT)
     for s in items or []:
         target = os.path.join(ROOT, s)
@@ -190,9 +191,9 @@ def check_scope_symlinks(items):
 
 
 def scope_overlap(a, b):
-    """两条 scope 白名单是否相交（规范化后按路径前缀判，空集不算冲突）。
+    """两条 scope 预计范围是否相交（规范化后按路径前缀判，空集不算冲突）。
 
-    防串台的机械判据：两个活跃任务若 scope 有交集，就不允许同时 in_progress。
+    历史兼容函数：当前单战线 holder 已经禁止并发施工，scope 不再承担文件白名单职责。
     'scripts' 与 'scripts/agent/bridge.py' 算相交；'ws' 与 'note' 不相交。
     """
     for x in normalize_scope(a):
@@ -489,7 +490,7 @@ def render(st):
         lines.append("- 状态：`%s`　负责人：`%s`　创建：`%s`" % (
             t["status"], t.get("owner") or "-", t.get("created_at", "")))
         if t.get("scope"):
-            lines.append("- 作用域：`%s`" % ", ".join("`%s`" % s for s in t["scope"]))
+            lines.append("- 预计范围：%s" % ", ".join("`%s`" % s for s in t["scope"]))
         if t.get("blocked_by"):
             lines.append("- 阻塞于：%s" % ", ".join("`%s`" % s for s in t["blocked_by"]))
         lines.append("- 详情：[`.ai/tasks/%s.md`](tasks/%s.md)" % (t["id"], t["id"]))
@@ -534,7 +535,7 @@ def render(st):
             "",
         ]
         if cur.get("scope"):
-            h += ["**作用域（本次只允许碰这些路径）**：", ""]
+            h += ["**%s**：" % SCOPE_LABEL, ""]
             h += ["- `%s`" % s for s in cur["scope"]]
             h += [""]
         if (cur.get("pitfall") or {}).get("required"):
@@ -574,7 +575,7 @@ def refresh_card_meta(t):
     except OSError:
         return
 
-    scope_lines = "\n".join("  - `%s`" % s for s in t.get("scope", [])) or "  - （未限定）"
+    scope_lines = "\n".join("  - `%s`" % s for s in t.get("scope", [])) or "  - （认领前需提供预计路径）"
     extra = ""
     if t.get("plan_id"):
         extra += "- plan_id：`%s`\n" % t["plan_id"]
@@ -608,7 +609,7 @@ def refresh_card_meta(t):
         "- 状态：`%s`\n"
         "- 创建：%s\n"
         "- 最后更新：%s\n"
-        "- 作用域（本次只允许改动的文件/目录）：\n%s\n"
+        f"- {SCOPE_LABEL}：\n%s\n"
         "%s"
         % (t["id"], t.get("owner") or "-", t["status"],
            t.get("created_at", ""), t.get("updated_at", ""), scope_lines, extra)
@@ -711,9 +712,9 @@ def _init_state(args):
 def write_template(st):
     if os.path.exists(TEMPLATE):
         return
-    content = """# 任务卡模板
+    content = f"""# 任务卡模板
 
-> 复制本文件创建任务卡，或直接交给 bridge.py 生成。
+> 用 bridge.py new 建卡。关联文件可直接修改，记录原因并按实际差异验证。
 
 ## 元信息
 
@@ -721,7 +722,7 @@ def write_template(st):
 - 负责人：`<zcode|qoder|workbuddy|codex|kimi|human>`
 - 状态：`todo`
 - 创建：
-- 作用域（本次只允许改动的文件/目录）：
+- {SCOPE_LABEL}：
   - `src/xxx/`
 
 ## 目标（做什么）
@@ -731,7 +732,6 @@ def write_template(st):
 ## 非目标（不做什么）
 
 - 不顺手重构无关模块
-- 不改不在上面作用域里的文件
 
 ## 已尝试 / 已知结论
 
@@ -900,7 +900,7 @@ def _accept_block(t):
 
 
 def render_task_card(t):
-    scoped = "\n".join("  - `%s`" % s for s in t.get("scope", [])) or "  - （未限定，开工前请补上）"
+    scoped = "\n".join("  - `%s`" % s for s in t.get("scope", [])) or "  - （认领前需提供预计路径）"
     pit = t.get("pitfall") or {}
     if pit.get("required"):
         pit_line = ("必须（命中代码 / 构建 / 运行 scope）；先跑 "
@@ -911,7 +911,7 @@ def render_task_card(t):
         pit_line = "豁免（docs-only / 未命中敏感路径）"
     else:
         pit_line = "未登记（历史卡，不追溯）"
-    return """# `%s` %s
+    return f"""# `%s` %s
 
 ## 元信息
 
@@ -920,7 +920,7 @@ def render_task_card(t):
 - 状态：`%s`
 - 创建：%s
 - 最后更新：%s
-- 作用域（本次只允许改动的文件/目录）：
+- {SCOPE_LABEL}：
 %s
 - 坑位预检：%s
 
@@ -1162,7 +1162,7 @@ def cmd_claim(args):
                 "--accept \"<可执行的验收项>\" --as %s\n"
                 "  先看卡：%s" % (args.id, args.id, args.as_agent,
                                   os.path.join(TASKS_DIR, "%s.md" % args.id)))
-        # ★硬闸门1：施工必须有显式 scope（规范化+非法路径+软链）★
+        # 校验用于预检和交接的路径。实际改动由提交者按任务目标核对。
         scope = normalize_scope(t.get("scope"), for_write=True)
         check_scope_symlinks(scope)
         # ★硬闸门2：状态里若残留别的 in_progress（旧数据），先人工对账★
@@ -1209,13 +1209,28 @@ def cmd_note(args):
         st = load_state()
         t = get_task(st, args.id, for_write=True)
         require_holder(st, t, args)
+        body = args.text
+        refresh_preflight = False
+        if args.add_scope:
+            # 仅在需要更新预检或交接索引时补录。普通笔记不改动 scope。
+            paths = normalize_scope(args.add_scope, for_write=True)
+            check_scope_symlinks(paths)
+            added = sorted(set(paths) - set(normalize_scope(t["scope"])))
+            if added:
+                t["scope"].extend(added)
+                t["pitfall"] = pitfall_preflight.task_policy(t["scope"])
+                refresh_preflight = t["pitfall"]["required"]
+                body += "\n\n补充预计路径：" + "、".join(added)
         t["updated_at"] = ts()
         bump(st)
         append_to_card(args.id, SECTION_NOTES, "%s · %s" % (ts(), args.as_agent or "unknown"),
-                       args.text)
+                       body)
         refresh_card_meta(t)
         commit(st, "`%s` 笔记 by %s" % (args.id, args.as_agent or "unknown"))
     print("noted")
+    if refresh_preflight:
+        print("预计路径已更新，请重新生成并核对坑位预检："
+              "python3 scripts/agent/pitfall_preflight.py init --task %s --force" % args.id)
 
 
 def cmd_goal(args):
@@ -1695,8 +1710,8 @@ def cmd_resume(args):
     non_goal = _read_card_section(cur["id"], "## 非目标")
     if non_goal:
         out.append("非目标：%s" % non_goal[:300])
-    out.append("作用域（之外不要动）：%s"
-               % (", ".join(cur["scope"]) if cur.get("scope") else "未限定——先确认再改"))
+    out.append(f"{SCOPE_LABEL}：%s"
+               % (", ".join(cur["scope"]) if cur.get("scope") else "认领前需提供预计路径"))
     if (cur.get("pitfall") or {}).get("required"):
         out.append("坑位预检：必须（.ai/pitfall/%s.json）；未通过 claim/done 会被拒"
                    % cur["id"])
@@ -1782,7 +1797,8 @@ def main():
     sp.add_argument("title")
     sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
-    sp.add_argument("--scope", nargs="*", default=[])
+    sp.add_argument("--scope", nargs="*", default=[],
+                    help="预计涉及的仓内路径，认领前需填写，可按任务目标扩展")
     sp.add_argument("--goal", default="", help="一句话说清要交付什么（缺了 claim 会被拒）")
     sp.add_argument("--accept", nargs="*", default=[], help="可执行的验收项，逐条一条")
     sp.add_argument("--plan-id", default="", help="计划ID（BR-02 唯一映射，重复建卡拒绝）")
@@ -1815,6 +1831,8 @@ def main():
     sp = add("note")
     sp.add_argument("id")
     sp.add_argument("text")
+    sp.add_argument("--add-scope", nargs="+", metavar="PATH",
+                    help="为预检或跨机交接补充预计路径，保持当前持有者和代次")
     sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     add_session(sp)

@@ -21,6 +21,7 @@
 
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -128,6 +129,10 @@ def main():
            "实际=%r" % acc)
         ok("警告" not in err, "A9 带全参数时不应打警告", "err=%r" % err)
 
+        ai = Path(root) / ".ai"
+        label = "预计范围（可按任务目标扩展）"
+        ok(label in body and label in card(root, "_template"), "新卡和模板应明确支持关联改动")
+
         # ---------------- C：claim 拒绝空目标，补齐后放行（反控）
         rc, out, err = run(root, "claim", tid_empty, "--as", "workbuddy", "--session", "s1")
         ok(rc != 0, "C1 空目标卡 claim 应失败", "rc=%d" % rc)
@@ -150,6 +155,11 @@ def main():
 
         rc, out, err = run(root, "claim", tid_empty, "--as", "workbuddy", "--session", "s1")
         ok(rc == 0, "C10 反控：补齐目标后 claim 必须放行", "rc=%d err=%r" % (rc, err))
+
+        rc, out, err = run(root, "resume", "--as", "workbuddy", "--session", "s1")
+        for view in (out, card(root, tid_empty), (ai / "HANDOFF.md").read_text(encoding="utf-8")):
+            ok(rc == 0 and label in view and "note" in view and "之外不要动" not in view,
+               "恢复、刷新卡头和交接时保留预计路径并允许扩展", view + err)
 
         # C11/C12 单战线：同一会话重复认领幂等，换卡必须先释放
         rc, out, err = run(root, "claim", tid_empty, "--as", "workbuddy", "--session", "s1")
@@ -184,6 +194,10 @@ def main():
         ok(rc != 0 and "不存在" in err, "D3 证据路径不存在应失败", "rc=%d err=%r" % (rc, err))
         ok("已完成。" not in card(root, tid_full), "D4 失败时不应把卡改成完成")
 
+        # 普通关联改动无需事先补路径，完成提交可以包含预计路径之外的文件。
+        (Path(root) / "README.md").write_text("related documentation\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
+        subprocess.run(["git", "commit", "-qm", "related documentation"], cwd=root, check=True)
         real = os.path.join(root, "note", "证据.md")
         with open(real, "w", encoding="utf-8") as f:
             f.write("evidence\n")
@@ -556,6 +570,41 @@ def main():
             "--as", "workbuddy", "--session", "l1", "--generation", "1")
         rc, out, err = run(root5, "check")
         ok(rc == 0, "L8 拒绝后 check 仍一致", out + err)
+
+        # 纯文档任务涉及开发工具时，可在原代次补预检，不需要交权。
+        rc, out, err = run(root5, "claim", tid5d, "--as", "workbuddy", "--session", "docs")
+        ok(rc == 0, "文档卡可直接认领", out + err)
+        ai = Path(root5) / ".ai"
+        before = (ai / "state.json").read_bytes()
+        note = ("note", tid5d, "需更新协作工具", "--as", "workbuddy")
+        (Path(root5) / "escape").symlink_to("..")
+        for session, gen, path in (("other", 1, "scripts"), ("docs", 2, "scripts"),
+                                   ("docs", 1, "../other"), ("docs", 1, "escape/file"),
+                                   ("docs", 1, ".git/config"), ("docs", 1, "/tmp")):
+            rc, out, err = run(root5, *note, "--session", session, "--generation", gen,
+                               "--add-scope", path)
+            ok(rc != 0 and (ai / "state.json").read_bytes() == before,
+               "追加路径须核持有者、代次与路径安全", path + out + err)
+        owner = ("--session", "docs", "--generation", "1")
+        rc, out, err = run(root5, *note, *owner, "--add-scope", "scripts/", "scripts")
+        updated = json.loads((ai / "state.json").read_bytes())
+        ok(rc == 0 and updated["holder"] == json.loads(before)["holder"]
+           and updated["tasks"][tid5d]["scope"] == ["note", "scripts"]
+           and "坑位预检：必须" in card(root5, tid5d) and "补充预计路径" in card(root5, tid5d),
+           "追加预计路径去重、更新预检与任务卡，保留持有记录", out + err)
+        done = ("done", tid5d, "--as", "workbuddy", *owner, "--commit", "HEAD",
+                "--evidence", "note/证据.md")
+        rc, out, err = run(root5, *done)
+        ok(rc != 0 and "坑位预检" in err, "文档扩至代码后不能沿用文档豁免", out + err)
+        rc, out, err = run_pre(root5, "init", "--task", tid5d)
+        ok(rc == 0, "原卡可生成预检", out + err)
+        report = ai / "pitfall" / (tid5d + ".json")
+        data = json.loads(report.read_bytes())
+        for row in data["reviewed"]:
+            row.update(applicable=True, reason="补查工具变更")
+        report.write_text(json.dumps(data), encoding="utf-8")
+        rc, out, err = run(root5, *done)
+        ok(rc == 0, "补齐预检后在原代次完成", out + err)
     finally:
         shutil.rmtree(root5, ignore_errors=True)
 
@@ -565,7 +614,7 @@ def main():
         for f in FAILS:
             print("   -", f)
         return 1
-    print("✔ %d 条全绿（A new 9／B check 5／C claim 10／D done 8 的对应断言）" % total)
+    print("✔ %d 条全绿" % total)
     return 0
 
 
