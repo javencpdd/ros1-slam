@@ -91,15 +91,19 @@ def _hit(path, prefix):
 def requirement(scope):
     """scope → 是否必须预检 + 候选 topic 文件。"""
     norm = _norm_scope(scope)
-    sensitive = any(_hit(p, pref) for p in norm for pref in SENSITIVE_PREFIXES)
+    sensitive_paths = {p for p in norm if any(_hit(p, pref) for pref in SENSITIVE_PREFIXES)}
+    sensitive = bool(sensitive_paths)
     topics = set()
     if sensitive:
         for p in norm:
+            # 逐路径兜底，避免追加有明确规则的路径后丢失其他路径的预检主题。
+            matched = False
             for prefixes, files in TOPIC_RULES:
                 if any(_hit(p, pref) for pref in prefixes):
+                    matched = True
                     topics.update(files)
-        if not topics:
-            topics.update(ALL_TOPICS)
+            if p in sensitive_paths and not matched:
+                topics.update(ALL_TOPICS)
     return {
         "required": sensitive,
         "sensitive": sensitive,

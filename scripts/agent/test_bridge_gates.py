@@ -60,6 +60,14 @@ def run_pre(root, *argv):
     return p.returncode, p.stdout, p.stderr
 
 
+def fill_preflight(report, reason, applicable=True):
+    data = json.loads(report.read_bytes())
+    for row in data["reviewed"]:
+        row.update(applicable=applicable, reason=reason)
+    report.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return data["topics"]
+
+
 def git_init(root):
     """BT04 起 done 要绑定真实提交，夹具必须是个有提交的 Git 仓。"""
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "AI_BRIDGE_"))}
@@ -543,13 +551,8 @@ def main():
         ok(rc != 0 and "坑位预检" in out + err, "L2 缺预检 claim 应被拒", out + err)
         rc, out, err = run_pre(root5, "init", "--task", tid5)
         ok(rc == 0, "L3 preflight init 应成功", out + err)
-        p = os.path.join(root5, ".ai", "pitfall", "%s.json" % tid5)
-        art = json.load(open(p, encoding="utf-8"))
-        for r in art["reviewed"]:
-            r["applicable"] = False
-            r["reason"] = "测试：本卡不涉及该条"
-        with open(p, "w", encoding="utf-8") as f:
-            json.dump(art, f, ensure_ascii=False, indent=2)
+        ai = Path(root5) / ".ai"
+        fill_preflight(ai / "pitfall" / (tid5 + ".json"), "测试：本卡不涉及该条", applicable=False)
         rc, out, err = run_pre(root5, "validate", "--task", tid5, "--require-reviewed")
         ok(rc == 0, "L4 填写 reviewed 后 validate 应通过", out + err)
         rc, out, err = run(root5, "claim", tid5, "--as", "workbuddy", "--session", "l1")
@@ -574,7 +577,6 @@ def main():
         # 纯文档任务涉及开发工具时，可在原代次补预检，不需要交权。
         rc, out, err = run(root5, "claim", tid5d, "--as", "workbuddy", "--session", "docs")
         ok(rc == 0, "文档卡可直接认领", out + err)
-        ai = Path(root5) / ".ai"
         before = (ai / "state.json").read_bytes()
         note = ("note", tid5d, "需更新协作工具", "--as", "workbuddy")
         (Path(root5) / "escape").symlink_to("..")
@@ -599,12 +601,38 @@ def main():
         rc, out, err = run_pre(root5, "init", "--task", tid5d)
         ok(rc == 0, "原卡可生成预检", out + err)
         report = ai / "pitfall" / (tid5d + ".json")
-        data = json.loads(report.read_bytes())
-        for row in data["reviewed"]:
-            row.update(applicable=True, reason="补查工具变更")
-        report.write_text(json.dumps(data), encoding="utf-8")
+        topics = fill_preflight(report, "补查工具变更")
+        ok(topics == ["02_测试与验证.md", "03_文档与协作.md"],
+           "文档加 scripts 仅覆盖 02/03", str(topics))
+        rc, out, err = run(root5, *note, *owner, "--add-scope", "subprojects")
+        ok(rc == 0 and "重新生成" in out, "追加未匹配的敏感路径须提示更新预检", out + err)
+        rc, out, err = run(root5, *done)
+        ok(rc != 0 and "坑位预检" in err, "追加新主题后旧预检失效", out + err)
+        rc, out, err = run_pre(root5, "init", "--task", tid5d, "--force")
+        all_topics = ["01_容器与构建.md", "02_测试与验证.md", "03_文档与协作.md", "05_仿真与真机.md"]
+        topics = fill_preflight(report, "已补查新增路径")
+        ok(rc == 0 and topics == all_topics, "追加 subprojects 后应覆盖全量主题", str(topics))
+        rc, out, err = run(root5, *note, *owner, "--add-scope", "subprojects/")
+        ok(rc == 0 and "重新生成" not in out, "重复追加保留原预检", out + err)
         rc, out, err = run(root5, *done)
         ok(rc == 0, "补齐预检后在原代次完成", out + err)
+
+        # 反向追加文档也不能缩减原敏感路径所需的主题。
+        rc, out, err = run(root5, "new", "子项目卡", "--as", "workbuddy", "--scope", "subprojects",
+                           "--goal", "验证追加文档", "--accept", "主题完整")
+        sub_id = out.strip()
+        sub_report = ai / "pitfall" / (sub_id + ".json")
+        rc, out, err = run_pre(root5, "init", "--task", sub_id)
+        topics = fill_preflight(sub_report, "已查子项目")
+        ok(rc == 0 and topics == all_topics, "未匹配的敏感路径需全量预检", str(topics))
+        rc, out, err = run(root5, "claim", sub_id, "--as", "workbuddy", "--session", "docs")
+        ok(rc == 0, "预检完成可认领子项目卡", out + err)
+        rc, out, err = run(root5, "note", sub_id, "补交接文档", "--as", "workbuddy", *owner,
+                           "--add-scope", "note")
+        ok(rc == 0, "子项目卡可追加文档", out + err)
+        rc, out, err = run_pre(root5, "init", "--task", sub_id, "--force")
+        data = json.loads(sub_report.read_bytes())
+        ok(rc == 0 and data["topics"] == all_topics, "追加 note 后仍覆盖全量主题", str(data))
     finally:
         shutil.rmtree(root5, ignore_errors=True)
 

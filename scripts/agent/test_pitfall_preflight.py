@@ -62,6 +62,11 @@ def test_requirement():
     r = pp.requirement(["docker"])
     ok(r["required"] is True and r["topics"] == ["01_容器与构建.md"],
        "T4 docker 应只带 01 候选", str(r))
+    r = pp.requirement(["subprojects/console", "scripts/agent"])
+    ok(r["topics"] == sorted(pp.ALL_TOPICS), "混合路径仍须覆盖未匹配的敏感目录", str(r))
+    r = pp.requirement(["README.md", "docker", "note"])
+    ok(r["topics"] == ["01_容器与构建.md", "02_测试与验证.md", "03_文档与协作.md"],
+       "非敏感路径不触发全量兜底", str(r))
 
 
 def test_flow():

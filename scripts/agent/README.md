@@ -95,6 +95,8 @@ python3 scripts/agent/pitfall_preflight.py validate --task "$TASK_ID" --require-
 
 `--add-scope` 只追加路径。新增后若命中敏感路径，先完成预检再改相关代码。已有预检文件时用 `init --task "$TASK_ID" --force` 重新生成并复核。Bridge 按登记路径判断预检要求，实际差异由提交者和复核者核对。
 
+预检按路径分别选取主题，合并后去重。缺少专门规则的敏感路径（如 `subprojects/console`）保留全部主题，追加文档也不会减少检查。重复登记同一路径不影响已有预检。
+
 ## 源机到目标机
 
 以下是两个终端上的命令，文件路径代表操作者准备的普通 JSON 文件。票据、交接包在可信通道中传递，工具没有 SSH、远程执行、自动拉代码或自动 checkout 功能。
