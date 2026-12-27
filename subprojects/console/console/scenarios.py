@@ -11,6 +11,7 @@ from pathlib import Path
 
 import algorithm_catalog
 import paths
+import patrol
 import scenario_adapters
 
 SCHEMA = 'console_scenarios/v1'
@@ -260,13 +261,29 @@ def validate_request(body, catalog=None, root=None):
             if not isinstance(value, str) or not value.strip() or len(value) > 160:
                 raise ScenarioError('invalid ' + key_name)
             out[key_name] = value.strip()
-    if body.get('task_kind') in ('free', 'free_nav') and scenario_id == 'two_floor' and 'goal_pose' not in out:
+    if 'patrol' in body:
+        if (scenario_id != 'two_floor' or body['case'] != 'upstairs' or mode != 'execute'
+                or body.get('task_kind') != 'free_nav' or 'initial_pose' not in out
+                or 'goal_pose' in body or not out.get('visualize')
+                or not body.get('traversability_view')
+                or body.get('window_id') != patrol.WINDOW_ID):
+            raise ScenarioError('two_floor 巡航需要自由导航任务、已登记的通行性视图和可视化过程')
+        try:
+            out['patrol'] = patrol.normalize(body['patrol'])
+        except ValueError as error:
+            raise ScenarioError(str(error)) from error
+    elif body.get('task_kind') in ('free', 'free_nav') and scenario_id == 'two_floor' and 'goal_pose' not in out:
         raise ScenarioError('free two_floor task requires goal_pose')
     view_id = body.get('traversability_view')
     if view_id is not None:
         if not isinstance(view_id, str) or not _VIEW_ID.match(view_id):
             raise ScenarioError('invalid traversability_view')
-        _resolve_view(root, scenario_id, body['case'], view_id)
+        view = _resolve_view(root, scenario_id, body['case'], view_id)
+        if 'patrol' in out:
+            robot_id = (view['view_value'].get('capability') or {}).get('robot_id')
+            if not isinstance(robot_id, str) or not robot_id:
+                raise ScenarioError('巡航所选通行性视图缺少机器人身份')
+            out['patrol_robot_id'] = robot_id
         out['traversability_view'] = view_id
     if mode == 'execute' and scenario_id == 'two_floor':
         window = body.get('window_id')
@@ -281,7 +298,7 @@ def validate_request(body, catalog=None, root=None):
                 or port in _RESERVED_PORTS:
             raise ScenarioError('invalid port')
         out['port'] = port
-        timeout = body.get('timeout_s')
+        timeout = patrol.timeout_s(out['patrol']) if 'patrol' in out else body.get('timeout_s')
         if timeout is not None:
             if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) \
                     or not math.isfinite(timeout) or not (1 <= timeout <= 3600):
@@ -329,7 +346,13 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
     if scenario['id'] == 'two_floor':
         script = root / 'scripts/sim/two_floor_nav.py'
         pose_args = []
-        if normalized.get('initial_pose') is not None:
+        if 'patrol' in normalized:
+            try:
+                app = (host_dir / 'app.yaml').resolve().relative_to(root)
+            except ValueError as error:
+                raise ScenarioError('patrol output must be inside the repository') from error
+            pose_args = ['--app-path', container_root + '/' + app.as_posix()]
+        elif normalized.get('initial_pose') is not None:
             pose_args.append('--initial-pose=' + ','.join(str(value) for value in normalized['initial_pose']))
         if normalized.get('goal_pose') is not None:
             pose_args.append('--goal-pose=' + ','.join(str(value) for value in normalized['goal_pose']))

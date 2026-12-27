@@ -299,6 +299,8 @@
   function selectMap(id) {
     if (mission.active) stopMission('切换地图');
     current = maps.find((m) => m.id === id) || null;
+    mapImage = null;
+    view = null;
     goals = []; start = null; selected = -1;
     el.mapGuard.checked = false;
     checkMapGuard();
@@ -306,8 +308,13 @@
     selectWorldForMap(current);
     paintGoals();
     const img = new Image();
-    img.onload = () => { mapImage = img; draw(); updateMeta(); updateSurfaces(); updateMissionState(); };
-    img.onerror = () => { mapImage = null; el.mapMeta.textContent = '预览图加载失败：' + current.preview; };
+    img.onload = () => {
+      if (!current || current.id !== id) return;
+      mapImage = img; draw(); updateMeta(); updateSurfaces(); updateMissionState();
+    };
+    img.onerror = () => {
+      if (current && current.id === id) el.mapMeta.textContent = '预览图加载失败：' + current.preview;
+    };
     img.src = current.preview;
   }
   function updateMeta() {
@@ -372,8 +379,10 @@
       ctx.font = '12px ui-monospace,monospace';
       ctx.fillText('1 m', ox + 12, oy + 31);
     }
-    paintOverlay(ctx);
+    if (!patrolEditor || !patrolEditor.enabled() || (patrolRun && patrolRun.run_id === btView.run))
+      paintOverlay(ctx);
     paintGoals(ctx);
+    if (patrolEditor) patrolEditor.paint(ctx, current, mapToPixel);
   }
   function paintObstacles(ctx) {
     if (!current || !current.obstacles || !view || !mapImage) return;
@@ -1657,6 +1666,17 @@
   // ---------------------------------------------------------------- fixed test tasks + free scenario
   const fixedState = { catalog: null, selected: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
   const freeState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
+  let patrolEditor;
+  let patrolRun = null, patrolReceipts = null;
+  function renderPatrolProgress() {
+    const sameRun = patrolRun && patrolRun.run_id === btView.run;
+    const status = sameRun ? btView.parsed : null;
+    window.Patrol.progress($('free-patrol-progress'), patrolRun, status, patrolReceipts);
+    const terminal = patrolRun && !btView.run && !btView.parsed &&
+      ['failed', 'cancelled', 'done'].includes(patrolRun.status);
+    window.Patrol.progress($('bt-patrol-progress'), sameRun || terminal ? patrolRun : null,
+                           status, patrolReceipts);
+  }
   const freeMappingState = { catalog: null, activeRun: null, manualActive: false, timer: null, liveTimer: null, liveRun: null };
   function taskOptionLabel(item) {
     return (item.label && item.label !== item.id) ? item.label + ' (' + item.id + ')' : item.id;
@@ -1792,6 +1812,7 @@
     const goal = scene.default_goal_pose || (scene.goal_points || [])[0] || nav.defaults.goal_pose;
     if (el.freeInitialPose && (force || !el.freeInitialPose.value)) el.freeInitialPose.value = (initial || []).join(',');
     if (el.freeGoalPose && (force || !el.freeGoalPose.value)) el.freeGoalPose.value = (goal || []).join(',');
+    if (patrolEditor) patrolEditor.changeScene(scene);
     renderFreeMeta();
   }
   function fillFreeCatalog(free) {
@@ -1802,7 +1823,8 @@
     fillSelect(el.freeBtTree, nav.bt_trees || [], nav.defaults && nav.defaults.bt_tree);
     fillSelect(el.freeAlgGlobal, (nav.algorithms || {}).global || [], nav.defaults && nav.defaults.algorithms.global);
     fillSelect(el.freeAlgLocal, (nav.algorithms || {}).local || [], nav.defaults && nav.defaults.algorithms.local);
-    if (el.freeVisualize) el.freeVisualize.checked = !!(nav.defaults && nav.defaults.visualize);
+    if (el.freeVisualize) el.freeVisualize.checked = (patrolEditor && patrolEditor.enabled()) ||
+      !!(nav.defaults && nav.defaults.visualize);
     const mapping = free.mapping || {};
     if (el.freeMappingType) {
       fillSelect(el.freeMappingType, mapping.tools || [], mapping.defaults && mapping.defaults.tool);
@@ -1896,6 +1918,7 @@
       try { updatePathState(); draw(); } catch (error) { /* map not ready */ }
     }
     if (btView.run === runId && live.bt_status) {
+      if (patrolRun && patrolRun.run_id === runId) patrolReceipts = live.mission_progress;
       const global = live.global_status || {};
       const replies = Array.isArray(global.results) ? global.results.slice(-4) : [];
       btView.replies = replies.filter(Boolean).map(r =>
@@ -2011,6 +2034,12 @@
           (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
       }
       const active = run.status === 'starting' || run.status === 'running';
+      if (state === freeState) {
+        if (!patrolRun || patrolRun.run_id !== runId) patrolReceipts = null;
+        patrolRun = run.patrol ? run : null;
+        el.freeDispatch.disabled = active;
+        renderPatrolProgress();
+      }
       if (active && run.bt_tree && btView.run !== runId) {
         btView.run = runId;
         btView.replies = '';
@@ -2155,7 +2184,13 @@
         clearance: '点击处与上方支撑面净空不足，未回填目标点',
         bad_map: '地图缺少支撑面或坐标元数据，无法回填目标点',
       };
-      log(messages[reason] || '无法从地图回填目标点', 'err');
+      const message = messages[reason] || '无法从地图回填目标点';
+      if (patrolEditor.enabled()) $('patrol-error').textContent = message;
+      log(message, 'err');
+      return;
+    }
+    if (patrolEditor.enabled()) {
+      patrolEditor.pick(result.values);
       return;
     }
     el.freeGoalPose.value = result.values.join(',');
@@ -2294,6 +2329,17 @@
       bt_tree: el.freeBtTree ? el.freeBtTree.value : '',
       visualize: el.freeVisualize ? !!el.freeVisualize.checked : false,
     };
+    try {
+      const route = patrolEditor.request();
+      if (route) {
+        delete body.goal_pose;
+        body.patrol = route;
+      }
+    } catch (error) {
+      $('patrol-error').textContent = error.message;
+      return;
+    }
+    el.freeDispatch.disabled = true;
     if (el.freeState) el.freeState.textContent = '下发中';
     if (el.freeLog) el.freeLog.textContent = '下发中… 自由导航测试：' + body.scene;
     try {
@@ -2305,9 +2351,12 @@
       const run = payload.run || {};
       const ui = taskUi('free');
       await startTaskPolling(run.run_id, freeState, ui);
+      if (!freeState.timer) el.freeDispatch.disabled = false;
       log('自由导航测试已下发 ' + run.run_id, 'ok');
     } catch (error) {
       if (el.freeLog) el.freeLog.textContent = '下发失败：' + error.message;
+      if (body.patrol) $('patrol-error').textContent = error.message;
+      el.freeDispatch.disabled = false;
       if (el.freeState) el.freeState.textContent = '失败';
     }
   }
@@ -2337,6 +2386,12 @@
   }
   function bindFreeScenario() {
     if (!el.freeDispatch) return;
+    patrolEditor = window.Patrol.create({ draw, matchMap(id) {
+      if ((!current || current.id !== id) && maps.some(item => item.id === id)) {
+        el.mapSelect.value = id;
+        selectMap(id);
+      }
+    }});
     if (el.freeScene) el.freeScene.addEventListener('change', () => applyFreeSceneDefaults(true));
     [el.freeBtTree, el.freeAlgGlobal, el.freeAlgLocal]
       .forEach((node) => { if (node) node.addEventListener('change', renderFreeMeta); });
@@ -2554,6 +2609,7 @@
     meta.innerHTML = parts.join(' · ');
   }
   function renderBtTreeStatus() {
+    renderPatrolProgress();
     const bt = btView.parsed;
     const phase = bt ? window.MissionEvents.planningStage(bt, btView.local)
                      : { kind: 'idle', label: btView.message, global: '—', local: '—' };

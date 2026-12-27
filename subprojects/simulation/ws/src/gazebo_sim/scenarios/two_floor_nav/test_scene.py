@@ -280,6 +280,18 @@ class SceneTests(unittest.TestCase):
         self.assertLessEqual(result['max_local_plan_route_deviation_m'],
                              validation.LOCAL_PLAN_ROUTE_CORRIDOR_M)
 
+    def test_repeated_goals_require_a_separate_visit_in_each_leg(self):
+        goals = [{'xyz': [x, 0, 0]} for x in (2, 0, 2, 0)]
+        paths = [{'wall_monotonic': t} for t in (1, 2, 3, 4)]
+        times = [0, 1.9, 2.9, 3.9, 4.9]
+        poses = [[x, 0, 0] for x in (0, 1.82, .18, 1.87, .14)]
+        validation.validate_ordered_arrivals(goals, paths, times, poses)
+        for missed in range(1, 5):
+            altered = copy.deepcopy(poses)
+            altered[missed][1] += .21
+            with self.assertRaisesRegex(validation.ValidationError, 'goal %d ' % missed):
+                validation.validate_ordered_arrivals(goals, paths, times, altered)
+
     def test_multi_goal_routes_are_bound_to_order_pose_and_goal(self):
         trace, task, app_result = synthetic_mission()
         result = validation.validate_trace(trace, 'upstairs', app_result,
@@ -513,6 +525,14 @@ class SceneTests(unittest.TestCase):
         validation.collision_free(path, scene.geometry())
         with self.assertRaisesRegex(map_v1.MapError, 'upper_rail_south'):
             validation.validate_trace(trace, 'upper_detour', app, traversability_view=view)
+
+    def test_mission_path_checks_keep_the_bound_view_index(self):
+        from navigation_traversability import map_v1
+        view = map_v1.load_view(HERE / 'maps/traversability/open.x86_sim.v1.json')
+        trace, task, app = synthetic_mission()
+        result = validation.validate_trace(trace, 'upstairs', app, task=task,
+                                           custom=True, traversability_view=view)
+        self.assertEqual(result['global_paths'], 4)
 
     def test_complete_segment_collision_catches_safe_endpoints(self):
         geo = scene.geometry()

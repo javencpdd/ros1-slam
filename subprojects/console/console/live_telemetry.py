@@ -77,6 +77,27 @@ def local_status_payload(data):
     }
 
 
+def mission_progress(previous, data):
+    """Accumulate BT-confirmed indices even between browser polls."""
+    try:
+        bt = json.loads(data)
+    except (TypeError, ValueError):
+        return previous
+    if not isinstance(bt, dict):
+        return previous
+    total, index = bt.get('goals_total'), bt.get('goal_index')
+    if type(total) is not int or type(index) is not int or not 1 <= index <= total:
+        return previous
+    session = bt.get('task_session')
+    if not previous or previous['total'] != total or previous['session'] != session:
+        previous = {'total': total, 'session': session, 'reached_indices': []}
+    seq = bt.get('current_seq')
+    if (bt.get('outcome') == 'reached' and type(seq) is int and seq > 0
+            and seq == bt.get('outcome_seq') and index not in previous['reached_indices']):
+        return dict(previous, reached_indices=previous['reached_indices'] + [index])
+    return previous
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--master', required=True)
@@ -110,7 +131,7 @@ def main():
         return 1
     state = {
         'pose': None, 'global_path': None, 'local_trajectory': None,
-        'bt_sample': ('', None), 'local_sample': (None, None), 'global_status': None,
+        'bt_sample': ('', None, None), 'local_sample': (None, None), 'global_status': None,
         'received': {'pose': False, 'global_path': False, 'local_trajectory': False,
                      'bt_status': False},
     }
@@ -151,7 +172,8 @@ def main():
             state['received']['local_trajectory'] = True
 
     def on_bt(message):
-        state['bt_sample'] = (str(message.data), time.time())
+        text = str(message.data)
+        state['bt_sample'] = (text, time.time(), mission_progress(state['bt_sample'][2], text))
         state['received']['bt_status'] = True
 
     def on_local_status(message):
@@ -178,7 +200,7 @@ def main():
     while not stop['flag'] and time.time() < deadline and not rospy.is_shutdown():
         # The snapshot writer can outlive a publisher. Keep each message and its
         # receive time together, independently of the snapshot heartbeat.
-        bt_status, bt_at = state['bt_sample']
+        bt_status, bt_at, progress = state['bt_sample']
         local_status, local_at = state['local_sample']
         payload = {
             'schema': 'console_live/v1', 'tag': args.tag, 'master': args.master,
@@ -186,6 +208,7 @@ def main():
             'global_path': state['global_path'], 'local_trajectory': state['local_trajectory'],
             'global_status': state['global_status'],
             'bt_status': bt_status, 'bt_received_at': bt_at,
+            'mission_progress': progress,
             'local_status': local_status, 'local_received_at': local_at,
             'received': dict(state['received']),
         }

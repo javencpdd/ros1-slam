@@ -408,6 +408,22 @@ def _pose_at(times, points, at):
     return points[nearest]
 
 
+def validate_ordered_arrivals(goals, path_events, pose_times, points):
+    """A later lap must neither supply nor steal a previous leg's closest pose."""
+    cursor = 1
+    for index, item in enumerate(goals, 1):
+        start = path_events[index - 1]['wall_monotonic']
+        end = path_events[index]['wall_monotonic'] if index < len(goals) else math.inf
+        cursor = max(cursor, bisect.bisect_left(pose_times, start))
+        limit = bisect.bisect_left(pose_times, end)
+        target = xyz(item['xyz'])
+        tolerance = float((item.get('tolerance') or {}).get('position_m', .20))
+        require(any(distance(points[i], target) <= tolerance + 1e-6
+                    for i in range(cursor, limit)),
+                'ordered mission goal %d was not observed within tolerance' % index)
+        cursor = limit
+
+
 def validate_trace(value, case, app_result, interactive=False, task=None, custom=False,
                    traversability_view=None, route_identity=False):
     require(case in scene.CASES, 'unknown scene case')
@@ -527,7 +543,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     pad = scene.RADIUS + scene.CLEARANCE
     if traversability_view is not None:
         from navigation_traversability import map_v1
-        index = map_v1.verify_view_for_map(traversability_view, map_value)
+        view_index = map_v1.verify_view_for_map(traversability_view, map_value)
         pad = max(pad, map_v1.horizontal_envelope(traversability_view).obstacle_radius_m)
 
     def check_path(path):
@@ -535,7 +551,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
         if traversability_view is not None:
             map_v1.verify_static_obstacle_path(traversability_view, map_value, path,
                                               map_value['resolution'], radius=pad,
-                                              view_index=index)
+                                              view_index=view_index)
 
     require(app_result.get('ok') is True, 'app did not report successful arrival')
     require(nonzero, 'no nonzero command during positive case')
@@ -556,14 +572,6 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
                 and bt_status.get('queue_depth') == 0
                 and bt_status.get('leg_active') is False,
                 'BT terminal status is not the final mission arrival')
-        cursor = 1
-        for index, item in enumerate(mission_goals, 1):
-            target = xyz(item['xyz'])
-            tolerance = float((item.get('tolerance') or {}).get('position_m', .20))
-            nearest = min(range(cursor, len(points)), key=lambda i: distance(points[i], target))
-            require(distance(points[nearest], target) <= tolerance + 1e-6,
-                    'ordered mission goal %d was not observed within tolerance' % index)
-            cursor = nearest + 1
     final_tolerance = float((mission_goals[-1].get('tolerance') or {}).get('position_m', .20))
     require(distance(points[-1], goal) <= final_tolerance + 1e-6
             and abs(points[-1][2] - goal[2]) <= .03, 'actual pose did not reach task goal')
@@ -590,8 +598,9 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
                       for route in routes]
         require(len(route_keys) == len(set(route_keys)),
                 'duplicate global route in mission trace')
-        pose_points = [xyz(e['payload']['xyz']) for e in poses]
+        pose_points = points
         pose_times = [e['wall_monotonic'] for e in poses]
+        validate_ordered_arrivals(mission_goals, path_events, pose_times, pose_points)
         for index, (route, path_event, mission_goal) in enumerate(
                 zip(routes, path_events, mission_goals), 1):
             route_pose = _pose_at(pose_times, pose_points, path_event['wall_monotonic'])

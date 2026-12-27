@@ -1,0 +1,371 @@
+{
+  "task": "T-20261227-03",
+  "date": "2026-12-27 CST",
+  "scene": "two_floor_open",
+  "algorithm": "support",
+  "local": "local_native",
+  "runs": [
+    {
+      "run": "run-20261227-205122-6882f2",
+      "via": "api",
+      "status": "failed",
+      "raw": "data/console/scenario_runs/run-20261227-205122-6882f2",
+      "preflight_rc": 0,
+      "window_id": "T20261227-PATROL",
+      "sha256": {
+        "run-20261227-205122-6882f2.json": "d2d13e17acb1f3f2cfb7562615c5997aa094345aae2a3faaa3218470ba65896c",
+        "run-20261227-205122-6882f2.log": "4280061d507eeb47da926f760f7a0ff16edf713219224b387264fff19531d547",
+        "run-20261227-205122-6882f2/app.yaml": "3d962f172b630a19f5c2761418054c1ee1caeaffe5ab8249c3a2dc90880ee8a1",
+        "run-20261227-205122-6882f2/task.json": "13622fa2a1a4918e6594e91d032b1a9ce7bd7c7fdb096ba4107eb238af7b8471",
+        "run-20261227-205122-6882f2/graph.yaml": "668ce57c71030c9dce982cee8fed9affd6e036093dbcda699c2724b9b6289ef1",
+        "run-20261227-205122-6882f2/result.app.json": "bbadf8863116845e89062955121f82b38a5bd3a947e17441febec524bdd44923",
+        "run-20261227-205122-6882f2/result.trace.json": "5bfdcf028464e67c0f1a17f197a8033aae09ebbd15bbc48d634eab4dee316aa7",
+        "run-20261227-205122-6882f2/result.json": "ba1df4c55159ef7c3e11c8cbc5679a15ef2ce3de2e68db915aa7b99d660bc5bb",
+        "run-20261227-205122-6882f2/result.preflight.log": "cdcda7402791e1e4826f27076c7b2d9252fd99031ebe2746f545e4644ee2301e",
+        "run-20261227-205122-6882f2/live.json": "bbf3cfb0789d1c15c4f6709b0cf9797215e229d4fd42811a64819ba23f2a2ddd",
+        "run-20261227-205122-6882f2/interrupted.agent.json": "a29f23534b071a9b9fd82b9d344b310ad164636b5f51e52f7ac6df310a484299"
+      },
+      "app_ok": false,
+      "accepted": false,
+      "reached_indices": [],
+      "error": "unexpected app subprocess return code: 6",
+      "task_code": "E_TASK_ROBOT_MISMATCH",
+      "monitor_interrupted": true
+    },
+    {
+      "run": "run-20261227-205247-64ead0",
+      "via": "api",
+      "status": "failed",
+      "raw": "data/console/scenario_runs/run-20261227-205247-64ead0",
+      "preflight_rc": 0,
+      "window_id": "T20261227-PATROL",
+      "sha256": {
+        "run-20261227-205247-64ead0.json": "81a8dbf8dd4455ade7b7246746bcbb904576f3105326101babaf57e3f2aa8437",
+        "run-20261227-205247-64ead0.log": "5e77a2bd027b4f95b9a37fa17981db91d53be98bcf688a3934a72170f73a486b",
+        "run-20261227-205247-64ead0/app.yaml": "c8f2d6a88a76bf6315064cf9bf0d11ce8bed683ac5cd4a6c085d1a6c0a65b087",
+        "run-20261227-205247-64ead0/task.json": "66f78d953aecee9b24100b4589d1aa9c3268cc5e566577c45b7f576bce668423",
+        "run-20261227-205247-64ead0/graph.yaml": "9f97aef2e1ade0292fa25cfb7cc3b8ddc21118d5359dad9eb83db624a4020672",
+        "run-20261227-205247-64ead0/result.app.json": "5dd3d80b591aad669a51738fd491d4036b90206b2f5ca38cef8b0bf34ace1fcc",
+        "run-20261227-205247-64ead0/result.trace.json": "2f1afada18e5a812d9a114a70e31181b28bdffb6e7ceb195dcf4426b83e3b9ed",
+        "run-20261227-205247-64ead0/result.json": "608df0380f197281ee585b28305698a2c00cc834a8f7ef30ffb98efc0d281224",
+        "run-20261227-205247-64ead0/result.preflight.log": "5bd82c47a1217e3b0961363190d94df88ef002c7798fa98f27a20e7c0718ce8a",
+        "run-20261227-205247-64ead0/live.json": "78d7a0098a31b0ee36ad833a35304fa9fe1f2d1d1a082d37911b411f06702b90"
+      },
+      "app_ok": true,
+      "accepted": false,
+      "reached_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "error": "ordered mission goal 3 was not observed within tolerance"
+    },
+    {
+      "run": "run-20261227-205546-9fe9f8",
+      "via": "api",
+      "status": "done",
+      "raw": "data/console/scenario_runs/run-20261227-205546-9fe9f8",
+      "preflight_rc": 0,
+      "window_id": "T20261227-PATROL",
+      "sha256": {
+        "run-20261227-205546-9fe9f8.json": "2c5991f4102af970ddabe67b033b3e227a2a59284b61614e0c0587e4b97ac194",
+        "run-20261227-205546-9fe9f8.log": "2051e792f3156f3fd0cdb2f932eaa73140c55ccb2328da7a199c36fe344c4c1b",
+        "run-20261227-205546-9fe9f8/app.yaml": "818d43abe4ea0c0f52db556f29c715db9ae968fbaccd7b45463bd4b2ab0765d5",
+        "run-20261227-205546-9fe9f8/task.json": "3633765bec22a9178390652808a06639b96c733556b745413e6f23eb5b855cac",
+        "run-20261227-205546-9fe9f8/graph.yaml": "9f97aef2e1ade0292fa25cfb7cc3b8ddc21118d5359dad9eb83db624a4020672",
+        "run-20261227-205546-9fe9f8/result.app.json": "9ab8ebdcfc89a65c0cf1aa155fc3a685e4cdcb96952bec47f5a286cdf6332373",
+        "run-20261227-205546-9fe9f8/result.trace.json": "3d81cac13f0cd65aca3b91f22b5576359ee66e979e1e910166c3ffd1de86f803",
+        "run-20261227-205546-9fe9f8/result.json": "b9be79ed874c730d91e2acb8fc439ef4cb21ae9912e69c06a2f2396a575579de",
+        "run-20261227-205546-9fe9f8/result.preflight.log": "8fc00a09f7bc47dbfd3925533f9ab825616728126103e5678e2e09412f7d3c18",
+        "run-20261227-205546-9fe9f8/live.json": "6cc83f0c30768063cb0a11c0f94a53da29fb431cc4187741d8b468dae044770d"
+      },
+      "app_ok": true,
+      "accepted": true,
+      "reached_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "laps": 2,
+      "legs": [
+        {
+          "index": 1,
+          "xyz": [
+            -7.1,
+            1.1,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.167523
+        },
+        {
+          "index": 2,
+          "xyz": [
+            -5.1,
+            1.1,
+            1.1
+          ],
+          "dwell_s": 2.0,
+          "observed_dwell_samples": 3,
+          "nearest_m": 0.18339
+        },
+        {
+          "index": 3,
+          "xyz": [
+            -7.1,
+            1.1,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.168872
+        },
+        {
+          "index": 4,
+          "xyz": [
+            -5.1,
+            1.1,
+            1.1
+          ],
+          "dwell_s": 2.0,
+          "observed_dwell_samples": 4,
+          "nearest_m": 0.18291
+        }
+      ],
+      "final_error_m": 0.18291,
+      "global_paths": 4,
+      "local_plans": 20,
+      "local_route_bindings": 20,
+      "max_global_route_deviation_m": 0.0
+    },
+    {
+      "run": "run-20261227-205838-dbf0fd",
+      "via": "chromium",
+      "status": "done",
+      "raw": "data/console/scenario_runs/run-20261227-205838-dbf0fd",
+      "preflight_rc": 0,
+      "window_id": "T20261227-PATROL",
+      "sha256": {
+        "run-20261227-205838-dbf0fd.json": "72598e019e4713a160549667e4b8ebbd1daa6fefad76ed94731c7c04d99d48ba",
+        "run-20261227-205838-dbf0fd.log": "0395f0a5cc2e74b95e0bbc992884feb320f5c9d9591e4a07a39d0358ea6d42b8",
+        "run-20261227-205838-dbf0fd/app.yaml": "84d235cee9702d8ab5fdf9b9cafa8cc20edc05830b03dd0e30ccb1f47b0cc3d7",
+        "run-20261227-205838-dbf0fd/task.json": "936b97b2c446e38b8454dc1cd338de2fc4b09a6d196ced77dcbc9c3979861a01",
+        "run-20261227-205838-dbf0fd/graph.yaml": "9f97aef2e1ade0292fa25cfb7cc3b8ddc21118d5359dad9eb83db624a4020672",
+        "run-20261227-205838-dbf0fd/result.app.json": "da9584727a0e89caf150b01cc13da8dcb5d5ee9097a420a36d71180657e4e836",
+        "run-20261227-205838-dbf0fd/result.trace.json": "78399e17484e814275a1a631b23db056e1331a44b40ff5d345e20e84ebe810dd",
+        "run-20261227-205838-dbf0fd/result.json": "7e0c841e70bb93b247c361b7c5622ced01076974ae26ea09ae1059328acf49f7",
+        "run-20261227-205838-dbf0fd/result.preflight.log": "3a1cceb2dcae85fb403d8ecb140f484ff810959bd8f3b575b0fcea569d5c5b0a",
+        "run-20261227-205838-dbf0fd/live.json": "7c482ac40481dd872554185574f0a1afb17f30cd13a893d2751abd7cec0e823b"
+      },
+      "app_ok": true,
+      "accepted": true,
+      "reached_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "laps": 2,
+      "legs": [
+        {
+          "index": 1,
+          "xyz": [
+            -7.11,
+            1.11,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.1632
+        },
+        {
+          "index": 2,
+          "xyz": [
+            -5.11,
+            1.11,
+            1.1
+          ],
+          "dwell_s": 2.0,
+          "observed_dwell_samples": 4,
+          "nearest_m": 0.156811
+        },
+        {
+          "index": 3,
+          "xyz": [
+            -7.11,
+            1.11,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.169621
+        },
+        {
+          "index": 4,
+          "xyz": [
+            -5.11,
+            1.11,
+            1.1
+          ],
+          "dwell_s": 2.0,
+          "observed_dwell_samples": 4,
+          "nearest_m": 0.157244
+        }
+      ],
+      "final_error_m": 0.157244,
+      "global_paths": 4,
+      "local_plans": 20,
+      "local_route_bindings": 20,
+      "max_global_route_deviation_m": 0.009796881224095833
+    },
+    {
+      "run": "run-20261227-205939-513628",
+      "via": "chromium",
+      "status": "cancelled",
+      "raw": "data/console/scenario_runs/run-20261227-205939-513628",
+      "preflight_rc": 0,
+      "window_id": "T20261227-PATROL",
+      "sha256": {
+        "run-20261227-205939-513628.json": "9ce687cc00d357e74ad7d0aff891282d8cd0908bc3860df49d6fc5126f184334",
+        "run-20261227-205939-513628.log": "1ab98016356b6c8cdec2aa23ef50a3d82bbc795ed264ee8680657e770a843bf5",
+        "run-20261227-205939-513628/app.yaml": "e7f19779b94a4b64b7c4714ed63e3014e299c178fa6679aed36462d7f2a20f20",
+        "run-20261227-205939-513628/task.json": "70b42edcd6e7c240ecf2d1196378c09d305de8374ff4197541ddf591e50d4166",
+        "run-20261227-205939-513628/graph.yaml": "9f97aef2e1ade0292fa25cfb7cc3b8ddc21118d5359dad9eb83db624a4020672",
+        "run-20261227-205939-513628/result.preflight.log": "a7d31e9ab7652c890d2c558169611331b545c9e322cbf36f5152dcd4ee0c2917",
+        "run-20261227-205939-513628/live.json": "675d2505d5fcaabae8e513dee724f69b16dad31973f77097dff5c648482bf76a"
+      },
+      "reached_indices": []
+    },
+    {
+      "run": "run-20261227-210131-d30304",
+      "via": "chromium",
+      "status": "done",
+      "raw": "data/console/scenario_runs/run-20261227-210131-d30304",
+      "preflight_rc": 0,
+      "window_id": "T20261227-PATROL",
+      "sha256": {
+        "run-20261227-210131-d30304.json": "971fb87be4c99fd43fc604333b7b1dbdf7cffb0c204412620efd4e6b3746b965",
+        "run-20261227-210131-d30304.log": "1353d059dd6470891af932f210c91b529fe1b99886c9e6d695c4b952dedcd48c",
+        "run-20261227-210131-d30304/app.yaml": "93d864c4a7e6c0efab56960cd6ed883669600302e9f00c24b93291b9f27a697f",
+        "run-20261227-210131-d30304/task.json": "9eaf83dd203687c943ae9a3ac0c15b2bd8cad2b4698418105fd72b90258a4b0a",
+        "run-20261227-210131-d30304/graph.yaml": "9f97aef2e1ade0292fa25cfb7cc3b8ddc21118d5359dad9eb83db624a4020672",
+        "run-20261227-210131-d30304/result.app.json": "705f945b672aab928acaf8e77b7d26d5dc691e95b0d6dfce5ae51630c43a2982",
+        "run-20261227-210131-d30304/result.trace.json": "428084be93f1dc062f12462dd6031839bcda474e316d6b6b5c663dfb841b1db0",
+        "run-20261227-210131-d30304/result.json": "78fdd04acfeb6e76e2c9520501de6d6c07a5a41b96c2896a91fadef84c70d0e6",
+        "run-20261227-210131-d30304/result.preflight.log": "f9df32ee6c73c48e784ea6c3f59bc77db19e37204ae9de3ea74245da648410a5",
+        "run-20261227-210131-d30304/live.json": "624afc551313f174c3f2b4708aee4752d1bdae6e0059b5a8c69ce17f9e73fbfe"
+      },
+      "app_ok": true,
+      "accepted": true,
+      "reached_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "laps": 2,
+      "legs": [
+        {
+          "index": 1,
+          "xyz": [
+            -7.11,
+            1.1,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.159515
+        },
+        {
+          "index": 2,
+          "xyz": [
+            -7.11,
+            -4.3,
+            1.1
+          ],
+          "dwell_s": 2.0,
+          "observed_dwell_samples": 4,
+          "nearest_m": 0.122657
+        },
+        {
+          "index": 3,
+          "xyz": [
+            -4.91,
+            -4.3,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.153206
+        },
+        {
+          "index": 4,
+          "xyz": [
+            -5.11,
+            1.1,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.167666
+        },
+        {
+          "index": 5,
+          "xyz": [
+            -7.11,
+            1.1,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.18714
+        },
+        {
+          "index": 6,
+          "xyz": [
+            -7.11,
+            -4.3,
+            1.1
+          ],
+          "dwell_s": 2.0,
+          "observed_dwell_samples": 3,
+          "nearest_m": 0.173827
+        },
+        {
+          "index": 7,
+          "xyz": [
+            -4.91,
+            -4.3,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 1,
+          "nearest_m": 0.146566
+        },
+        {
+          "index": 8,
+          "xyz": [
+            -5.11,
+            1.1,
+            1.1
+          ],
+          "dwell_s": 1.0,
+          "observed_dwell_samples": 2,
+          "nearest_m": 0.149779
+        }
+      ],
+      "final_error_m": 0.149779,
+      "global_paths": 8,
+      "local_plans": 73,
+      "local_route_bindings": 73,
+      "max_global_route_deviation_m": 0.10666746805017358
+    }
+  ]
+}

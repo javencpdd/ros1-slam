@@ -96,6 +96,11 @@ class ScenariosApiTest(AgentServerTestCase):
                              bt_tree='navigate_with_planner.xml')
         self.assertEqual(request('POST', self.base + '/api/scenarios/dispatch', conflict)[0], 409)
 
+    def test_patrol_uses_managed_task_dispatch(self):
+        code, payload = request('POST', self.base + '/api/scenarios/dispatch', self.body(patrol={}))
+        self.assertEqual(code, 400)
+        self.assertIn('/api/tasks/dispatch', payload['error'])
+
     def test_invalid_dispatch_rejected(self):
         url = self.base + '/api/scenarios/dispatch'
         for over in ({'scenario': 'unknown'}, {'case': 'inspection'},

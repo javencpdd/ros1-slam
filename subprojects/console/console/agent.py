@@ -44,6 +44,7 @@ import bt_tree
 import capability
 import capability_runner
 import paths
+import patrol
 import r5_tasks
 import route_planner
 import scenarios
@@ -256,6 +257,8 @@ def _start_live_relay(run_id, plan):
         '--master http://127.0.0.1:%d --out %s --tag %s --pid-file %s'
         % (int(master), int(master), shlex.quote(str(container_out)), shlex.quote(str(tag)),
            shlex.quote(pid_file)))
+    if plan.get('timeout_s'):
+        script += ' --max-seconds %d' % (int(plan['timeout_s']) + 180)
     try:
         process = subprocess.Popen(
             ['docker', 'exec', container, 'bash', '-lc', script],
@@ -404,6 +407,8 @@ def _scenario_watch(run_id, process, state_path, output_path, *, expected_scenar
             state['success'] = code == 0
             if code != 0:
                 state['error'] = 'runner exited with code %s' % code
+        if state.get('patrol'):
+            patrol.finish(state, Path(output_path).with_name('result.app.json'), _read_live(run_id))
         if expected_scenario == 'selfbuilt':
             if state['status'] == 'done':
                 try:
@@ -473,7 +478,13 @@ def dispatch_scenario(client, body):
             return 400, {'ok': False, 'error': str(error)}
         host_dir = Path(plan['host_dir'])
         try:
-            host_dir.mkdir(parents=True, exist_ok=True)
+            host_dir.mkdir(parents=True, exist_ok='patrol' not in request)
+            if 'patrol' in request:
+                patrol.prepare_inputs(ROOT, host_dir, run_id, request)
+                plan['timeout_s'] = request['timeout_s']
+        except (ValueError, KeyError, TypeError) as error:
+            audit_json(client, 'scenario_dispatch', key=key, result='reject', detail=str(error))
+            return 400, {'ok': False, 'error': str(error)}
         except OSError as error:
             return 503, {'ok': False, 'error': 'cannot create run directory: %s' % error}
         now = time.strftime('%Y-%m-%dT%H:%M:%S')
@@ -491,6 +502,7 @@ def dispatch_scenario(client, body):
             'task_label': request.get('task_label') or '',
             'initial_pose': request.get('initial_pose'),
             'goal_pose': request.get('goal_pose'),
+            'patrol': request.get('patrol'),
             'visualize': bool(request.get('visualize')),
             'command': plan['preview'], 'output_path': plan['output_path'],
             'log_path': str(plan['log_path']),
@@ -561,9 +573,9 @@ def dispatch_mapped_app(client, request):
         output_path = host_dir / 'result.app.json'
         try:
             host_dir.mkdir(parents=True, exist_ok=False)
-            task_rel, app_rel = selfbuilt_maps.prepare_run_inputs(
-                ROOT, host_dir, run_id, request)
-        except (OSError, selfbuilt_maps.SelfbuiltMapError) as error:
+            prepare = patrol.prepare_inputs if 'patrol' in request else selfbuilt_maps.prepare_run_inputs
+            task_rel, app_rel = prepare(ROOT, host_dir, run_id, request)
+        except (OSError, ValueError, KeyError, TypeError, selfbuilt_maps.SelfbuiltMapError) as error:
             host_dir.rmdir() if host_dir.is_dir() and not any(host_dir.iterdir()) else None
             audit_json(client, 'task_dispatch', key=key, result='reject', detail=str(error))
             return 400, {'ok': False, 'error': str(error)}
@@ -579,7 +591,7 @@ def dispatch_mapped_app(client, request):
             '--bt-tree', request['bt_tree'],
             '--execute', '--out', container_root + '/' + out_rel,
             '--trace-out', container_root + '/' + trace_rel,
-            '--port', str(port), '--timeout-s', '120',
+            '--port', str(port), '--timeout-s', str(request.get('timeout_s', 120)),
         ]
         inner = 'cd %s && exec %s' % (shlex.quote(container_root), shlex.join(inner_args))
         argv = ['docker', 'exec', 'ros1-slam-sim-viz', 'bash', '-lc', inner]
@@ -608,11 +620,12 @@ def dispatch_mapped_app(client, request):
             'execution_ok': None, 'success': None, 'acceptance_status': 'not_evaluated',
             'algorithm': roles['global'], 'roles': roles,
             'bt_tree': request['bt_tree'], 'mode': 'execute',
-            'window_id': None, 'port': port, 'timeout_s': 120,
+            'window_id': None, 'port': port, 'timeout_s': request.get('timeout_s', 120),
             'install_prefix': os.environ.get('NAV_INSTALL_PREFIX') or None,
             'task_kind': 'free_nav', 'task_id': request['task_id'],
             'task_label': request['task_label'],
-            'initial_pose': request['initial_pose'], 'goal_pose': request['goal_pose'],
+            'initial_pose': request['initial_pose'], 'goal_pose': request.get('goal_pose'),
+            'patrol': request.get('patrol'),
             'visualize': bool(request.get('visualize')),
             'map_id': request.get('map_id'), 'map_version': request.get('map_version'),
             'map_capture': request.get('map_capture'),
@@ -641,6 +654,8 @@ def dispatch_mapped_app(client, request):
         capability.write_json_atomic(state_path, state)
         SCENARIO_PROCESSES[run_id] = process
         SCENARIO_KEYS[key] = (signature, run_id)
+        if 'patrol' in request:
+            plan['timeout_s'] = request['timeout_s']
         _start_live_relay(run_id, plan)
         threading.Thread(target=_scenario_watch,
                          args=(run_id, process, state_path, str(output_path)),
@@ -2248,6 +2263,9 @@ class Handler(BaseHTTPRequestHandler):
             body, error = self._read_json(64 * 1024)
             if error:
                 self._json(400, {'ok': False, 'error': error})
+                return
+            if isinstance(body, dict) and 'patrol' in body:
+                self._json(400, {'ok': False, 'error': '多点巡航请使用 /api/tasks/dispatch'})
                 return
             code, payload = dispatch_scenario(self.client_address[0], body)
             self._json(code, payload)

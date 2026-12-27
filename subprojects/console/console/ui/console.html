@@ -57,7 +57,7 @@
     <div class="panel-grid">
       <div class="col">
         <section class="card" id="task-card">
-          <h2>地图与参考预览 <span class="hint">只读预览；点击匹配支撑图可回填②自由场景目标点，手动目标/发送已停用</span></h2>
+          <h2>地图与参考预览 <span class="hint">点击匹配支撑图可回填②自由场景目标点，巡航模式支持连续选点</span></h2>
           <div class="toolbar">
             <label>地图 <select id="map-select"></select></label>
             <label hidden>目标接口 <span class="pill" id="target-interface">3D 全链（/nav/bt/goal）</span></label>
@@ -65,14 +65,13 @@
             <label hidden>z <input id="goal-z" type="number" step="0.01" value="0.00"></label>
             <label hidden>yaw° <input id="goal-yaw" type="number" step="1" value="0"></label>
           </div>
-          <div class="notice"><b>视图说明</b>：地图卡仅作俯视预览、不直接发送目标；在「② 自由场景测试」选择匹配的支撑图后，点击支撑图会把 x,y 与支撑面 z 回填到目标点输入框（参考预览不可设点，地图外/非支撑面/障碍物包络点击拒绝，yaw 保留原值）；3D 实体场景在
-            <button id="view-3d-jump" class="linkbtn">“Gazebo 视图与遥控”板块</button>。<br>
-            <b>执行边界</b>：本页仅作只读地图/参考预览，手动目标与发送已停用；目标接口保留 <code>/nav/bt/goal</code> 仅供外部作业环境参考。
-            固定/自由测试任务请在「① 固定测试任务」或「② 自由场景测试」下发，任务执行器内部管理 x86 仿真启停与清理；formal/EVT/真机仍走作业单 CLI。</div>
+          <div class="notice">选点会自动匹配支撑面高度并保留目标朝向。多层重叠处默认选择较高的支撑面，可在列表中修改坐标。下发后到
+            <button id="view-3d-jump" class="linkbtn">③ Gazebo 视图与遥控</button>查看规划和巡航进度。</div>
           <div class="toolbar">
             <button id="map-refresh">刷新地图库</button>
             <span class="pill" id="map-ops-state">—</span>
           </div>
+          <div class="map-meta patrol-guide" id="patrol-guide" hidden></div>
           <div class="map-wrap"><canvas id="map-canvas" width="760" height="540"></canvas></div>
           <div class="map-meta" id="map-meta">地图加载中…</div>
           <div class="buttons" hidden>
@@ -119,11 +118,32 @@
           </div>
           <div class="map-meta" id="free-prior-hint">先验地图检查中…</div>
           <div class="toolbar">
+            <label>导航方式 <select id="free-nav-mode">
+              <option value="single">单点导航</option>
+              <option value="patrol">多点巡航</option>
+            </select></label>
+            <span class="hint" id="patrol-tip" hidden>在支撑图上连续点击，按编号依次到达</span>
+          </div>
+          <div class="toolbar">
             <label>初始点 x,y,z,yaw <input id="free-initial-pose" placeholder="5,1,0,0" style="width:160px"></label>
             <button id="free-random-initial" type="button">随机初始点</button>
+            <button id="patrol-pick-start" type="button" hidden>地图选起点</button>
             <label>目标点 x,y,z,yaw <input id="free-goal-pose" placeholder="-5.9,1.1,1.1,0" style="width:160px"></label>
             <button id="free-random-goal" type="button">随机目标点</button>
+            <button id="patrol-add" type="button" hidden>添加此点</button>
           </div>
+          <section id="patrol-editor" hidden aria-label="巡航路线">
+            <div class="patrol-header"><b>巡航路线</b><span id="patrol-count"></span></div>
+            <div class="toolbar">
+              <label>执行轮数 <input type="number" id="patrol-laps" min="1" max="8" step="1" value="1"></label>
+              <label>新增点停留（秒）<input type="number" id="patrol-dwell" min="1" max="30" step="0.5" value="1"></label>
+              <button type="button" id="patrol-clear">清空</button>
+              <button type="button" id="patrol-example" hidden>载入上层两轮示例</button>
+            </div>
+            <div id="patrol-points"></div>
+            <div class="patrol-help">每轮从第 1 点依次执行到末点。多轮时从末点驶向下一轮第 1 点。单点停留 1～30 秒，遇终止故障停车。</div>
+            <div id="patrol-error" role="alert"></div>
+          </section>
           <div class="toolbar">
             <button id="free-dispatch" class="primary">下发导航测试</button>
             <button id="free-stop" type="button" disabled>停止导航任务</button>
@@ -132,6 +152,7 @@
           </div>
           <div class="map-meta" id="free-meta">加载中…</div>
           <div class="map-meta" id="free-run-meta">—</div>
+          <div class="patrol-progress" id="free-patrol-progress" hidden></div>
           <pre class="log" id="free-log" aria-live="polite"></pre>
           <div class="notice"><b>自由导航测试边界</b>：导航场景可在「场景 / 先验地图」下拉选择声明场景（<code>two_floor_nav / open</code>）或已转换登记的自建 PCD 地图（<code>自建 PCD 地图 / selfbuilt_*</code>），并分别设置初始点、目标点、全局规划/局部规划算法与 BT 树；
             建图（<code>prebuilt_map</code> 预置地图）与定位（<code>carrier</code> Gazebo 仿真真值位姿）是仿真绑定，不提供算法选择也不接入 BT 算法树；
@@ -209,6 +230,7 @@
               <div class="bt-local"><span>局部规划与跟踪</span><b id="bt-local">—</b></div>
             </div>
             <div id="bt-replies" hidden></div>
+            <div class="patrol-progress" id="bt-patrol-progress" hidden></div>
           </div>
           <details id="bt-tree-details">
             <summary>节点详情 <span id="bt-leaf"></span></summary>
@@ -528,6 +550,7 @@
 <script src="assets/console/rosbridge.js"></script>
 <script src="assets/console/mission_events.js"></script>
 <script src="assets/console/map_pick.js"></script>
+<script src="assets/console/patrol.js"></script>
 <script src="assets/console/console.js"></script>
 </body>
 </html>

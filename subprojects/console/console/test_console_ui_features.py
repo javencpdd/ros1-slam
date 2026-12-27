@@ -45,6 +45,9 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'fixed-task-refresh', 'fixed-task-state', 'fixed-task-meta', 'fixed-task-run-meta',
             'fixed-task-log',
             'free-task-card', 'free-scene-select', 'free-bt-tree', 'free-visualize',
+            'free-nav-mode', 'patrol-editor', 'patrol-points', 'patrol-laps', 'patrol-dwell',
+            'patrol-pick-start', 'patrol-add', 'patrol-clear', 'patrol-example',
+            'free-patrol-progress', 'bt-patrol-progress',
             'free-alg-global', 'free-alg-local',
             'free-prior-hint', 'free-initial-pose', 'free-goal-pose', 'free-random-initial', 'free-random-goal',
             'free-dispatch', 'free-stop', 'free-refresh', 'free-state', 'free-meta', 'free-run-meta', 'free-log',
@@ -134,6 +137,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                         '无自由定位测试适配器'):
             self.assertIn(snippet, html)
         self.assertIn('assets/console/map_pick.js', html)
+        self.assertLess(html.index('assets/console/patrol.js'), html.index('assets/console/console.js'))
         self.assertLess(html.index('assets/console/map_pick.js'),
                         html.index('assets/console/console.js'))
         self.assertNotIn('⑤ 作业栈', html)

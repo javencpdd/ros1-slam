@@ -8,6 +8,7 @@ from pathlib import Path
 
 import algorithm_catalog
 import paths
+import patrol
 import r5_tasks
 import scenario_adapters
 import selfbuilt_maps
@@ -64,9 +65,11 @@ def _pose(value, label):
         raise TaskError('%s must be [x,y,z,yaw]' % label)
     values = []
     for part in parts:
+        if isinstance(part, bool):
+            raise TaskError('%s must contain numbers' % label)
         try:
             number = float(part)
-        except (TypeError, ValueError) as error:
+        except (TypeError, ValueError, OverflowError) as error:
             raise TaskError('%s must contain numbers' % label) from error
         if not math.isfinite(number):
             raise TaskError('%s must contain finite numbers' % label)
@@ -332,6 +335,8 @@ def prepare_dispatch(body, root=None):
         raise TaskError('unknown free test_type: %r' % (test_type,))
     if flow != 'fixed':
         raise TaskError('flow must be fixed or free')
+    if 'patrol' in body:
+        raise TaskError('patrol 仅供自由导航使用')
     task_id = body.get('task_id')
     task = next((item for item in _fixed_tasks() if item['id'] == task_id), None)
     if task is None:
@@ -396,7 +401,7 @@ def prepare_dispatch(body, root=None):
 
 FREE_NAV_FIELDS = frozenset((
     'flow', 'test_type', 'idempotency_key', 'scene', 'initial_pose', 'goal_pose',
-    'algorithms', 'bt_tree', 'visualize'))
+    'algorithms', 'bt_tree', 'visualize', 'patrol'))
 FREE_MAPPING_FIELDS = frozenset((
     'flow', 'test_type', 'idempotency_key', 'tool', 'world', 'manual', 'record_bag'))
 
@@ -451,7 +456,16 @@ def _prepare_free_navigation(body, key, root):
     initial_default = scene.get('default_initial_pose', nav['defaults']['initial_pose'])
     goal_default = scene.get('default_goal_pose', nav['defaults']['goal_pose'])
     initial_pose = _pose(body.get('initial_pose', initial_default), 'initial_pose')
-    goal_pose = _pose(body.get('goal_pose', goal_default), 'goal_pose')
+    if 'patrol' in body:
+        if 'goal_pose' in body:
+            raise TaskError('不能同时下发单个目标和多点巡航')
+        try:
+            route = patrol.normalize(body['patrol'])
+        except ValueError as error:
+            raise TaskError(str(error)) from error
+        targets = {'patrol': route, 'timeout_s': patrol.timeout_s(route)}
+    else:
+        targets = {'goal_pose': _pose(body.get('goal_pose', goal_default), 'goal_pose')}
     supplied = body.get('algorithms', {})
     if not isinstance(supplied, dict):
         raise TaskError('algorithms must be an object')
@@ -478,12 +492,14 @@ def _prepare_free_navigation(body, key, root):
     bt_tree = _choice(body.get('bt_tree', nav['defaults']['bt_tree']),
                       nav['bt_trees'], 'bt_tree')
     visualize = _bool(body.get('visualize', nav['defaults']['visualize']), 'visualize')
+    if 'patrol' in targets and not visualize:
+        raise TaskError('多点巡航需启用可视化过程以跟踪进度')
     if scene.get('selfbuilt'):
         mapped_request = {
             'idempotency_key': key, 'scene': scene['id'], 'map_id': scene['map_id'],
             'map_version': scene.get('map_version', 1), 'world': scene.get('world') or '',
             'app': scene['app'], 'task': scene['task'], 'map_json': scene['map_json'],
-            'initial_pose': initial_pose, 'goal_pose': goal_pose,
+            'initial_pose': initial_pose, **targets,
             'visualize': visualize,
             'roles': algorithms, 'bt_tree': bt_tree,
             'map_capture': scene.get('capture'),
@@ -498,8 +514,8 @@ def _prepare_free_navigation(body, key, root):
         'idempotency_key': key, 'scenario': 'two_floor', 'case': scene['base_case'],
         'algorithm': algorithms['global'], 'roles': algorithms,
         'bt_tree': bt_tree, 'mode': 'execute',
-        'window_id': TWO_FLOOR_WINDOWS[scene['base_case']], 'port': 11657,
-        'initial_pose': initial_pose, 'goal_pose': goal_pose,
+        'window_id': patrol.WINDOW_ID if 'patrol' in targets else TWO_FLOOR_WINDOWS[scene['base_case']],
+        'port': 11657, 'initial_pose': initial_pose, **targets,
         'visualize': visualize,
         'task_id': 'free_nav_' + scene['id'],
         'task_label': '自由导航测试 / ' + scene['label'],

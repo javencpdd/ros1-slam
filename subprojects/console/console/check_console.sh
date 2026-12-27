@@ -14,6 +14,7 @@ for name in ros1-slam-roscore ros1-slam-rosbridge; do
   if docker ps --format '{{.Names}}' | grep -qx "$name"; then ok "container $name"; else bad "container $name"; fi
 done
 for path in console/ui/console.html console/ui/assets/console/console.js \
+            console/ui/assets/console/patrol.js \
             console/ui/assets/console/rosbridge.js console/ui/assets/console/route_sample.json \
             console/ui/assets/data/maps.json \
             console/ui/assets/data/worlds/worlds.json; do
@@ -40,12 +41,15 @@ if command -v node >/dev/null; then
     && ok 'mission_events.js syntax' || bad 'mission_events.js syntax'
   node -e "new Function(require('fs').readFileSync('$ROOT/console/ui/assets/console/map_pick.js','utf8'))" \
     && ok 'map_pick.js syntax' || bad 'map_pick.js syntax'
+  node --check "$ROOT/console/ui/assets/console/patrol.js" \
+    && ok 'patrol.js syntax' || bad 'patrol.js syntax'
   node "$ROOT/console/test_mission_events.js" >/dev/null 2>&1 \
     && ok 'mission events tests' || bad 'mission events tests'
   node "$ROOT/console/test_map_pick.js" >/dev/null 2>&1 \
     && ok 'map pick tests' || bad 'map pick tests'
 fi
 python3 -m py_compile "$ROOT/console/agent.py" \
+  "$ROOT/console/patrol.py" \
   "$ROOT/console/bt_tree.py" "$ROOT/console/capability.py" \
   "$ROOT/console/capability_runner.py" "$ROOT/console/route_planner.py" "$ROOT/console/scenarios.py" \
   "$ROOT/console/r5_tasks.py" "$ROOT/console/test_tasks.py" "$ROOT/console/live_telemetry.py" \
