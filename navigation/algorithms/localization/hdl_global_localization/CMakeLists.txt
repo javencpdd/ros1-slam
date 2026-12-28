@@ -119,8 +119,10 @@ target_link_libraries(hdl_global_localization_node
 )
 
 
-add_executable(hdl_global_localization_test src/hdl_global_localization_test.cpp)
-add_dependencies(hdl_global_localization_test ${PROJECT_NAME}_gencpp)
-target_link_libraries(hdl_global_localization_test
-  ${catkin_LIBRARIES}
-)
+if(CATKIN_ENABLE_TESTING)
+  add_executable(hdl_global_localization_test src/hdl_global_localization_test.cpp)
+  add_dependencies(hdl_global_localization_test ${PROJECT_NAME}_gencpp)
+  target_link_libraries(hdl_global_localization_test
+    ${catkin_LIBRARIES}
+  )
+endif()

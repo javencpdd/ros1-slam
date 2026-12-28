@@ -42,11 +42,16 @@ set(NAV_RUNTIME_DIRS
   common
   contracts
   configs
-  scenarios
   launch
   scripts
   delivery
   probe_mode3)
+
+option(NAV_BUILD_SIMULATION "Build simulation adapters" ON)
+if(NAV_BUILD_SIMULATION)
+  list(APPEND NAV_RUNTIME_DIRS scenarios)
+  install(FILES regression_scenes.py DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+endif()
 
 install(DIRECTORY ${NAV_RUNTIME_DIRS}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
@@ -57,7 +62,7 @@ install(DIRECTORY ${NAV_RUNTIME_DIRS}
         PATTERN "__pycache__" EXCLUDE
         PATTERN "*.pyc" EXCLUDE)
 
-install(FILES regression_scenes.py README.md
+install(FILES README.md
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
 
 # rosrun 认可执行位；入口 shim 与节点实现在源码里就是 755，安装按 PROGRAMS 保持。

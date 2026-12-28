@@ -659,6 +659,7 @@ def build(result, jobs, runner=subprocess.run, clean=False, install=False):
     prepare_view(result, paths)
     names = ";".join(p["name"] for p in result["packages"])
     cmake_args = ["-DCMAKE_BUILD_TYPE=Release", "-DROS_EDITION=ROS1", "-DPYTHON_EXECUTABLE=/usr/bin/python3",
+                  "-DNAV_BUILD_SIMULATION=" + ("ON" if result["target"] == "x86_sim" else "OFF"),
                   "-DCATKIN_ENABLE_TESTING=OFF", f"-DCATKIN_WHITELIST_PACKAGES={names}",
                   f"-DCATKIN_DEVEL_PREFIX={paths['devel']}", f"-DCMAKE_INSTALL_PREFIX={paths['install']}"]
     # The upstream simulator lacks a message-header target dependency. Configure

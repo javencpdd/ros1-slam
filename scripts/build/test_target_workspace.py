@@ -291,6 +291,7 @@ class TargetWorkspaceTests(unittest.TestCase):
         self.assertEqual(command[command.index("--source") + 1], str(source_view))
         self.assertIn("-DCATKIN_WHITELIST_PACKAGES=app;core", command)
         self.assertIn("-DCATKIN_ENABLE_TESTING=OFF", command)
+        self.assertIn("-DNAV_BUILD_SIMULATION=OFF", command)
         self.assertEqual({p.name for p in source_view.iterdir()}, {"app", "core"})
         self.assertFalse(os.readlink(source_view / "core").startswith("/"))
         self.assertFalse((self.ws / "src/core/CATKIN_IGNORE").exists())
@@ -505,6 +506,7 @@ class TargetWorkspaceTests(unittest.TestCase):
         self.assertEqual(commands[1][0:2], ["cmake", result["paths"]["source_view"]])
         self.assertEqual(commands[3], ["make", "-j1", "selected_generate_messages_cpp"])
         self.assertEqual(commands[-1][0], "catkin_make")
+        self.assertIn("-DNAV_BUILD_SIMULATION=ON", commands[-1])
         runner.side_effect = subprocess.CalledProcessError(1, ["cmake"])
         with self.assertRaises(subprocess.CalledProcessError):
             self.build(result, runner)

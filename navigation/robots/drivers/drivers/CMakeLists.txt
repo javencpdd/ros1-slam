@@ -11,5 +11,8 @@ catkin_package()
 # 以保留可执行位与 shebang 重写，节点落到 lib/drivers/ 供 roslaunch 解析。
 install(DIRECTORY launch config
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
-catkin_install_python(PROGRAMS scripts/sim_adapter.py
-        DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+option(NAV_BUILD_SIMULATION "Build simulation adapters" ON)
+if(NAV_BUILD_SIMULATION)
+  catkin_install_python(PROGRAMS scripts/sim_adapter.py
+          DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+endif()
