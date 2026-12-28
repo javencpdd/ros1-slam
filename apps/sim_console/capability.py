@@ -57,9 +57,15 @@ class CapabilityError(ValueError):
 
 
 def data_dir(base_dir=None):
-    if base_dir is not None:
-        return Path(base_dir)
-    return Path(os.environ.get('ROS1_SLAM_MUJOCO_DATA') or paths.REPO_ROOT / 'data/mujoco/experiments')
+    value = base_dir if base_dir is not None else (
+        os.environ.get('ROS1_SLAM_MUJOCO_DATA') or paths.REPO_ROOT / 'data/mujoco/experiments')
+    directory = Path(value).absolute()
+    if (directory.resolve() != directory or (directory / 'trials.jsonl').is_symlink()
+            or (directory / 'runs').is_symlink() or any(
+                p.parent.name == 'data' and p.name in ('lite3', 'gazebo')
+                for p in (directory, *directory.parents))):
+        raise CapabilityError('invalid or linked MuJoCo experiment directory')
+    return directory
 
 
 def trials_path(base_dir=None):

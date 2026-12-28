@@ -6,7 +6,7 @@ from pathlib import Path
 import secrets
 
 from targets.lite3.maps.site import check, planner_map
-from targets.lite3.maps.bundle import load_pair, pair_path
+from targets.lite3.maps.bundle import field_directory, load_pair, pair_path
 from targets.lite3.operations.preview import parameters, preview
 
 PATROL = 'lite3.patrol/v1'
@@ -78,9 +78,7 @@ def write_new(path, obj):
 
 
 def checked_library(path):
-    path = Path(path).absolute()
-    check(path.resolve() == path, '现场任务目录不得通过链接转到其他库')
-    return path
+    return field_directory(path)
 
 
 def list_drafts(survey, drafts):

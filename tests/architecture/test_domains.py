@@ -106,6 +106,16 @@ class DomainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             copy_field(old, new)
 
+    def test_explicit_foreign_stores(self):
+        for name in ('gazebo', 'mujoco'):
+            with self.assertRaises(ValueError):
+                bundle.pair_path(self.root / 'data' / name, 'lab', 1)
+        with self.assertRaises(ValueError):
+            field.checked_library(self.root / 'data/gazebo/tasks')
+        (self.root / 'foreign').symlink_to(self.root / 'data/gazebo')
+        with self.assertRaises(ValueError):
+            bundle.pair_path(self.root / 'foreign', 'lab', 1)
+
     def test_no_redirects(self):
         root = self.root
         (root / 'data/lite3').mkdir(parents=True)

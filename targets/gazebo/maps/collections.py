@@ -80,6 +80,20 @@ def local(root, relative):
     return path
 
 
+def runs_directory(root, data_dir, *, managed=False):
+    """Check the configured path before resolving it or creating any outputs."""
+    root = Path(root).resolve()
+    store = Path(data_dir).absolute()
+    expected = root / 'data/gazebo'
+    runs = store / 'runs'
+    if (runs.resolve() != runs or (store != expected and
+            (managed or store == root / 'data' or root / 'data' in store.parents))):
+        raise SelfbuiltMapError('invalid or linked Gazebo run store')
+    if managed:
+        local(root, TASKS_REL)
+    return runs
+
+
 def _resolve_collection_map(root, ref, library=COLLECTIONS_REL):
     root = Path(root).resolve()
     if not isinstance(ref, str) or not ref.strip():

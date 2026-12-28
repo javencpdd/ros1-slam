@@ -41,7 +41,8 @@ class InstallationTests(unittest.TestCase):
     def test_foreign_files_and_external_links(self):
         for name in ['lib/message_transformer/ros2qnx', 'lib/nx2app',
                      'share/nav_platform/configs/robot', 'share/robot_extrinsics.json',
-                     'apps/lite3_console', 'lab.site.json', 'lab.patrol.json']:
+                     'share/drivers/launch/01_sensors.launch', 'share/bringup/config/mapping/super_lio.yaml',
+                     'bt_console_real.yaml.template', 'apps/lite3_console', 'lab.site.json', 'lab.patrol.json']:
             path = self.install / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
@@ -49,6 +50,20 @@ class InstallationTests(unittest.TestCase):
                 verify(self.ws)
             path.unlink()
         (self.install / 'extra').symlink_to(self.identity)
+        with self.assertRaises(ValueError):
+            verify(self.ws)
+
+    def test_real_only_declarations_and_legacy_index(self):
+        folder = self.install / 'share/nav_platform/framework/fixtures'
+        (folder / 'manifests').mkdir(parents=True)
+        path = folder / 'manifests/manifest_custom.json'
+        for entry in (dict(execution=dict(modes=['real_robot'])),
+                      dict(execution=dict(robot_id='robot')), dict(launch=dict(package='message_transformer'))):
+            path.write_text(json.dumps(entry))
+            with self.assertRaises(ValueError):
+                verify(self.ws)
+        path.unlink()
+        (folder / 'package_index.json').write_text(json.dumps(dict(packages={'message_transformer': {}})))
         with self.assertRaises(ValueError):
             verify(self.ws)
 

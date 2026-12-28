@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 
 from targets.lite3.paths import DATA
 from targets.lite3.maps.site import check
+from targets.lite3.maps.bundle import field_directory
 from targets.lite3.maps.import_site import read_site_archive
 from targets.lite3.operations.patrol import (PATROL, Survey, list_drafts, open_pair,
                                              save_draft, write_new)
@@ -102,8 +103,7 @@ def main():
     pair.add_argument('version', type=int)
     pair.add_argument('--port', type=int, default=8791)
     args = parser.parse_args()
-    args.store = args.store.absolute()
-    check(args.store.resolve() == args.store, '请使用独立现场数据目录')
+    args.store = field_directory(args.store)
     sites = args.store / 'sites'
     check(not sites.is_symlink(), '请使用独立的现场图目录')
     if args.action == 'import-site':

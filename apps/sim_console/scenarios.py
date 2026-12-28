@@ -13,6 +13,7 @@ import algorithm_catalog
 import paths
 import patrol
 import scenario_adapters
+import selfbuilt_maps
 
 SCHEMA = 'console_scenarios/v1'
 ROLE_ORDER = algorithm_catalog.ROLE_ORDER
@@ -310,17 +311,24 @@ def validate_request(body, catalog=None, root=None):
 def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
                    container_root='/opt/ros1-slam', python_executable=None):
     root = Path(root or paths.REPO_ROOT).resolve()
-    data_dir = Path(data_dir or paths.DATA_DIR).resolve()
+    try:
+        runs = selfbuilt_maps.runs_directory(root, data_dir or paths.DATA_DIR,
+                                              managed='patrol' in normalized)
+    except ValueError as error:
+        raise ScenarioError(str(error)) from error
+    if not isinstance(run_id, str) or not _RUN_ID.match(run_id):
+        raise ScenarioError('invalid run_id')
+    host_dir = runs / run_id
+    log_path = runs / (run_id + '.log')
+    state_path = runs / (run_id + '.json')
+    if any(p.resolve() != p for p in (host_dir, log_path, state_path, host_dir / 'app.yaml',
+                                      host_dir / 'live.json')):
+        raise ScenarioError('linked Gazebo run output')
     catalog = load_catalog(root)
     by_id = {item['id']: item for item in catalog['scenarios']}
     scenario = by_id.get(normalized['scenario'])
     if scenario is None:
         raise ScenarioError('unknown scenario')
-    if not isinstance(run_id, str) or not _RUN_ID.match(run_id):
-        raise ScenarioError('invalid run_id')
-    host_dir = data_dir / 'runs' / run_id
-    log_path = data_dir / 'runs' / (run_id + '.log')
-    state_path = data_dir / 'runs' / (run_id + '.json')
     container_root = str(container_root).rstrip('/')
     plan = {
         'run_id': run_id, 'host_dir': host_dir, 'log_path': log_path,

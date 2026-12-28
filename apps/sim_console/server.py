@@ -154,7 +154,7 @@ LIVE_PROCESSES = {}
 
 
 def _scenario_runs_dir():
-    return Path(paths.DATA_DIR) / 'runs'
+    return selfbuilt_maps.runs_directory(ROOT, paths.DATA_DIR)
 
 
 def _scenario_state_path(run_id):
@@ -543,6 +543,10 @@ def dispatch_scenario(client, body):
 
 
 def dispatch_mapped_app(client, request):
+    try:
+        selfbuilt_maps.runs_directory(ROOT, paths.DATA_DIR, managed=True)
+    except ValueError as error:
+        return 400, {'ok': False, 'error': str(error)}
     key = request.get('idempotency_key')
     roles = request['roles']
     signature = canonical({k: v for k, v in request.items() if k != 'idempotency_key'})
@@ -781,6 +785,7 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path,
 
 def launch_sim_tool_task(client, request):
     try:
+        _scenario_runs_dir()
         validated = sim_tools.validate_tool_request(request)
     except ValueError as error:
         audit_json(client, 'tool_dispatch', key=request.get('idempotency_key', ''),
@@ -1780,7 +1785,10 @@ def start_stack(stack, selected_world=None, allow_stale=False):
     if save_rel:
         dirs.append(str(Path(save_rel).parent))
     for rel in dirs:
-        (ROOT / rel).mkdir(parents=True, exist_ok=True)
+        try:
+            selfbuilt_maps.local(ROOT, rel).mkdir(parents=True, exist_ok=True)
+        except (ValueError, OSError) as error:
+            return False, str(error)
     pidfile, logfile = stack_paths(name)
     master = stack.get('master') or 'http://roscore:11312'
     prefix = simulation_setup_prefix()
@@ -2508,6 +2516,7 @@ def main():
     args = parser.parse_args()
     try:
         validate_stacks()
+        _scenario_runs_dir()
     except ValueError as error:
         print('拒绝启动：%s' % error, flush=True)
         raise SystemExit(2)

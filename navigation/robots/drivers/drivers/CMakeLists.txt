@@ -9,10 +9,15 @@ catkin_package()
 # "Cannot locate node of type [sim_adapter.py] in package [drivers]"，
 # /rslidar_points 永远没有生产者。这里把三样都装进去；脚本走 catkin_install_python
 # 以保留可执行位与 shebang 重写，节点落到 lib/drivers/ 供 roslaunch 解析。
-install(DIRECTORY launch config
+install(DIRECTORY config
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
 option(NAV_BUILD_SIMULATION "Build simulation adapters" ON)
 if(NAV_BUILD_SIMULATION)
+  install(DIRECTORY launch DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+          PATTERN "01_sensors.launch" EXCLUDE)
   catkin_install_python(PROGRAMS scripts/sim_adapter.py
           DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+else()
+  install(DIRECTORY launch DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+          PATTERN "95_sim.launch" EXCLUDE)
 endif()

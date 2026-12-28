@@ -88,3 +88,16 @@ install(PROGRAMS ${NAV_SCRIPTS}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/scripts)
 install(PROGRAMS ${NAV_NODES}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/framework/nodes)
+
+# Limit legacy declarations as well as binaries. Only operate on the installed copy.
+if(NAV_BUILD_SIMULATION)
+  install(CODE "
+    execute_process(COMMAND \"${PYTHON_EXECUTABLE}\" -B
+      \"${CMAKE_CURRENT_SOURCE_DIR}/cmake/gazebo_fixtures.py\"
+      \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CATKIN_PACKAGE_SHARE_DESTINATION}\"
+      RESULT_VARIABLE result)
+    if(NOT result EQUAL 0)
+      message(FATAL_ERROR \"Could not isolate Gazebo declarations\")
+    endif()
+  ")
+endif()

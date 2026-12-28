@@ -113,7 +113,7 @@ def prepare_inputs(root, run_dir, run_id, request):
     run_dir = local(root, relative)
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,96}', run_id):
         raise ValueError('invalid run id')
-    if relative.parent == Path('data/gazebo/runs') and relative.name != run_id:
+    if relative != Path('data/gazebo/runs') / run_id:
         raise ValueError('inconsistent run directory')
     route = normalize(request['patrol'])
     ref, support, task, app = world.resolve(root, request)
@@ -153,10 +153,9 @@ def prepare_inputs(root, run_dir, run_id, request):
     document = dict(schema=PATROL, name=run_id, world=ref, initial_pose=start, route=route)
     files = [(run_dir / 'task.json', task), (run_dir / 'graph.yaml', graph),
              (run_dir / 'app.yaml', app), (run_dir / 'patrol.json', document)]
-    if relative.parent == Path('data/gazebo/runs'):
-        library = local(root, TASKS_REL)
-        library.mkdir(parents=True, exist_ok=True)
-        files.append((library / (run_id + '.patrol.json'), document))
+    library = local(root, TASKS_REL)
+    library.mkdir(parents=True, exist_ok=True)
+    files.append((library / (run_id + '.patrol.json'), document))
     for path, obj in files:
         with path.open('x', encoding='utf-8') as stream:
             json.dump(obj, stream, ensure_ascii=False, indent=2)

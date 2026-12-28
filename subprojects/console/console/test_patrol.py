@@ -1,5 +1,7 @@
 """Patrol dispatch, generated inputs, independent receipts and fail-closed cases."""
 import copy
+from contextlib import contextmanager
+import shutil
 import json
 import tempfile
 import unittest
@@ -26,6 +28,17 @@ def request():
 
 def prepared(body):
     return test_tasks.prepare_dispatch(body, ROOT)['scenario_request']
+
+
+@contextmanager
+def private_world():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        scene = patrol.world.SCENE
+        shutil.copytree(ROOT / scene, root / scene)
+        folder = root / 'data/gazebo/runs' / RUN
+        folder.mkdir(parents=True)
+        yield root, folder
 
 
 class PatrolTests(unittest.TestCase):
@@ -71,14 +84,36 @@ class PatrolTests(unittest.TestCase):
             with self.assertRaises(scenarios.ScenarioError):
                 scenarios.validate_request(dict(req, **override), root=ROOT)
 
+    def test_reject_redirect_before_dispatch_and_before_input_write(self):
+        req = scenarios.validate_request(prepared(request()), root=ROOT)
+        for link in ('gazebo', 'gazebo/runs', 'gazebo/tasks', 'gazebo/runs/' + RUN):
+            with self.subTest(link=link), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                field = root / 'data/lite3'
+                field.mkdir(parents=True)
+                redirect = root / 'data' / link
+                redirect.parent.mkdir(parents=True, exist_ok=True)
+                redirect.symlink_to(field)
+                with self.assertRaisesRegex(scenarios.ScenarioError, 'linked'):
+                    scenarios.build_dispatch(req, root=root, data_dir=root / 'data/gazebo', run_id=RUN)
+                self.assertEqual(list(field.iterdir()), [])
+        with private_world() as (root, folder):
+            field = root / 'data/lite3/runs' / RUN
+            field.mkdir(parents=True)
+            with self.assertRaises(ValueError):
+                patrol.prepare_inputs(root, field, RUN, req)
+            self.assertEqual(list(field.iterdir()), [])
+            with self.assertRaises(scenarios.ScenarioError):
+                scenarios.build_dispatch(req, root=root, data_dir=root / 'data/lite3', run_id=RUN)
+
     def test_private_graph_uses_bt_identity_and_preserves_order(self):
         req = scenarios.validate_request(prepared(request()), root=ROOT)
         before = copy.deepcopy(req)
-        with tempfile.TemporaryDirectory(dir=ROOT / 'data') as folder:
-            mission, app = patrol.prepare_inputs(ROOT, folder, RUN, req)
-            task = json.loads((ROOT / mission).read_text())
-            graph_path = json.loads((ROOT / app).read_text())['graph']
-            graph = json.loads((ROOT / graph_path).read_text())
+        with private_world() as (root, folder):
+            mission, app = patrol.prepare_inputs(root, folder, RUN, req)
+            task = json.loads((root / mission).read_text())
+            graph_path = json.loads((root / app).read_text())['graph']
+            graph = json.loads((root / graph_path).read_text())
             bt = next(n for n in graph['instances'] if n['id'] == 'bt')['params']
             self.assertEqual(task['robot_id'], req['patrol_robot_id'])
             self.assertEqual(task['robot_id'], bt['robot_id'])
@@ -89,7 +124,7 @@ class PatrolTests(unittest.TestCase):
             self.assertEqual([g['xyz'][0] for g in task['goals']], [-7.1, -5.1] * 2)
             self.assertTrue(all(g['surface_hint'] == 'upper_floor' for g in task['goals']))
             with self.assertRaises(FileExistsError):
-                patrol.prepare_inputs(ROOT, folder, RUN, req)
+                patrol.prepare_inputs(root, folder, RUN, req)
         self.assertEqual(req, before)
 
     def test_outside_height_obstacle_and_lap_boundary(self):
@@ -97,15 +132,15 @@ class PatrolTests(unittest.TestCase):
         for pose in [[15, 0, 0, 0], [-7.1, 1, 4, 0], [-5.7, -3, 1.1, 0],
                      req['patrol']['waypoints'][0]['pose']]:
             req['patrol']['waypoints'][1]['pose'] = pose
-            with tempfile.TemporaryDirectory(dir=ROOT / 'data') as folder:
+            with private_world() as (root, folder):
                 with self.assertRaises(ValueError):
-                    patrol.prepare_inputs(ROOT, folder, RUN, req)
+                    patrol.prepare_inputs(root, folder, RUN, req)
                 self.assertFalse(list(Path(folder).iterdir()))
         req = prepared(request())
         req['patrol']['waypoints'].append(req['patrol']['waypoints'][0])
-        with tempfile.TemporaryDirectory(dir=ROOT / 'data') as folder:
+        with private_world() as (root, folder):
             with self.assertRaisesRegex(ValueError, '第 4 个目标'):
-                patrol.prepare_inputs(ROOT, folder, RUN, req)
+                patrol.prepare_inputs(root, folder, RUN, req)
 
     def test_progress_ignores_stale_outcome_and_resets_session(self):
         bt = dict(task_session='a', goal_index=1, goals_total=4, outcome='reached',

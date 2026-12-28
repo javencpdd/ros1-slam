@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 
@@ -49,9 +50,17 @@ def check_capture(info):
             and bounds[0] < bounds[2] and bounds[1] < bounds[3], '栅格范围无效')
 
 
+def field_directory(store):
+    root = Path(os.path.abspath(store))
+    require(Path(store).resolve() == root and root.resolve() == root, '现场目录不得通过符号链接转到其他库')
+    require(not any(parent.parent.name == 'data' and parent.name in ('gazebo', 'mujoco')
+                    for parent in (root, *root.parents)), '不能使用仿真数据目录')
+    return root
+
+
 def pair_path(store, site_id, version):
     require(valid_name(site_id) and type(version) is int and version >= 1, '场地或版本无效')
-    root = Path(store) / 'maps'
+    root = field_directory(store) / 'maps'
     path = root / site_id / str(version)
     require(not any(p.is_symlink() for p in (root, path.parent, path)), '地图目录不能使用符号链接')
     return path

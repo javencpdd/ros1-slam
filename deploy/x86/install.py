@@ -13,7 +13,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = 'deploy/profiles/gazebo.json'
 EXCLUDED = {'calibration', 'message_transformer', 'task_tools', 'ros2qnx', 'nx2app',
-            'robot_extrinsics.json', 'patrol_console', 'lite3_console', 'lite3-source.json'}
+            'robot_extrinsics.json', '01_sensors.launch', 'bt_console_real.yaml.template',
+            'manifest_robot.json', 'patrol_console', 'lite3_console', 'lite3-source.json'}
 FILES = [PROFILE, 'deploy/profiles/mujoco.json', 'scripts/sim/two_floor_nav.py',
          'scripts/verify/_window_receipt.tsv', 'scripts/verify/p4_regression.sh',
          'targets/mujoco/experiments/capability_runner.py']
@@ -46,10 +47,21 @@ def verify(workspace):
         raise ValueError('invalid Gazebo package closure')
     for path in prefix.rglob('*'):
         rel = path.relative_to(prefix)
-        if (path.name in EXCLUDED or rel.as_posix() == 'share/nav_platform/configs/robot'
+        if (path.name in EXCLUDED or rel.as_posix() in (
+                'share/bringup/config/mapping/super_lio.yaml', 'share/nav_platform/configs/robot')
                 or path.name.endswith(('.site.json', '.patrol.json'))
                 or (path.is_symlink() and prefix not in path.resolve().parents)):
             raise ValueError('foreign asset in installed tree: ' + str(rel))
+        if path.match('*/manifests/manifest_*.json'):
+            component = json.loads(path.read_bytes())
+            execution = component.get('execution', {})
+            if (execution.get('modes') == ['real_robot'] or execution.get('robot_id') == 'robot'
+                    or component.get('launch', {}).get('package') == 'message_transformer'):
+                raise ValueError('hardware declaration in Gazebo: ' + str(rel))
+        if rel.as_posix() == 'share/nav_platform/framework/fixtures/package_index.json':
+            index = json.loads(path.read_bytes())['packages']
+            if 'message_transformer' in index or 'launch/01_sensors.launch' in index['drivers']['launches']:
+                raise ValueError('hardware entry in Gazebo package index')
     return prefix, ready, sorted(packages)
 
 
@@ -107,7 +119,12 @@ print(json.dumps(dict(components=sorted(rows), world=world.resolve('.', {})[0],
     run('apps/sim_console/server.py', '--help')
     controls['offline_plan'] = [json.loads(run('scripts/sim/two_floor_nav.py', '--case', case))
                                 for case in ('upstairs', 'downstairs', 'upper_detour')]
-    with tempfile.TemporaryDirectory(dir=root) as folder:
+    # This stage is new and must not contain data. Never probe against an operator's library.
+    data = root / 'data'
+    data.mkdir()
+    try:
+        folder = data / 'gazebo/runs/probe'
+        folder.mkdir(parents=True)
         run('-c', """
 from targets.gazebo.operations.patrol import prepare_inputs
 import sys
@@ -118,6 +135,8 @@ prepare_inputs('.', sys.argv[1], 'probe', dict(initial_pose=[-5.1, 1.1, 1.1, 0],
         controls['patrol_plan'] = json.loads(run('scripts/sim/two_floor_nav.py', '--app-path',
                                                  str(Path(folder) / 'app.yaml')))
         controls['visits'] = len(json.loads((Path(folder) / 'task.json').read_bytes())['goals'])
+    finally:
+        shutil.rmtree(data)
     return controls
 
 

@@ -57,4 +57,9 @@ add_custom_target(nav_bt_devel_policy ALL
   COMMENT "Syncing goal_gate_policy.py into the devel space")
 
 install(TARGETS bt_console RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
-install(DIRECTORY launch config trees DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+if(NAV_BUILD_SIMULATION)
+  install(DIRECTORY launch config trees DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+          PATTERN "bt_console_real.yaml.template" EXCLUDE)
+else()
+  install(DIRECTORY launch config trees DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+endif()

@@ -89,6 +89,15 @@ class StoreTests(unittest.TestCase):
         records, invalid = capability.load_trials(self.base)
         self.assertEqual((len(records), invalid), (1, 2))
 
+    def test_no_field_library_or_linked_trials(self):
+        with self.assertRaises(capability.CapabilityError):
+            capability.trials_path(Path(self.base) / 'data/lite3')
+        pointer = Path(self.base) / 'trials.jsonl'
+        pointer.symlink_to(Path(self.base) / 'field')
+        with self.assertRaises(capability.CapabilityError):
+            self.add(True)
+        self.assertFalse((Path(self.base) / 'field').exists())
+
     def test_manual_record_roundtrip(self):
         record = self.add(True, 4.2, speed=0.3)
         self.assertEqual(record['speed_mps'], 0.3)
