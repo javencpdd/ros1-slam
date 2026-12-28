@@ -61,11 +61,10 @@ def server(survey, drafts, port):
                         continue
                     try:
                         task = json.loads(path.read_bytes())
-                    except (OSError, ValueError):
+                        survey.validate_draft(task)
+                    except (OSError, ValueError, OverflowError, RecursionError):
                         continue
-                    if (isinstance(task, dict) and task.get('schema') == PATROL
-                            and task.get('site_sha256') == survey.digest):
-                        items.append(task)
+                    items.append(task)
                 return self.send(200, items)
             self.send(404, {})
 

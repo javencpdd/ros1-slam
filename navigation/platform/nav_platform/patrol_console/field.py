@@ -120,9 +120,7 @@ class Survey:
         xy = [(i + .5) * self.site['cell_m'] for i in cell]
         return tuple(xy + [self.heights[layer]])
 
-    def preview(self, task):
-        check(hashlib.sha256(self.path.read_bytes()).hexdigest() == self.digest,
-              '现场地图已更新，请重启编辑台并重新选点')
+    def validate_draft(self, task):
         check(isinstance(task, dict) and set(task) ==
               {'schema', 'site_sha256', 'name', 'start', 'stops', 'laps'}
               and task['schema'] == PATROL and task['site_sha256'] == self.digest,
@@ -133,9 +131,17 @@ class Survey:
         check(isinstance(stops, list) and len(stops) >= 2 and type(laps) is int
               and 1 <= laps and laps * len(stops) <= MAX_VISITS,
               '请设置至少两个巡航点，总到访次数不超过 %d' % MAX_VISITS)
-        prev = task['start']
+        self.pose(task['start'])
+        check(task['start']['dwell_s'] == 0, '起点不能设置停留')
+        for point in stops:
+            self.pose(point)
+
+    def preview(self, task):
+        check(hashlib.sha256(self.path.read_bytes()).hexdigest() == self.digest,
+              '现场地图已更新，请重启编辑台并重新选点')
+        self.validate_draft(task)
+        stops, laps, prev = task['stops'], task['laps'], task['start']
         start = self.pose(prev)
-        check(prev['dwell_s'] == 0, '起点不能设置停留')
         paths, cache = [], {}
         distance = 0
         for i, point in enumerate(stops * laps, 1):

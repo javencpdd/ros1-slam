@@ -127,13 +127,20 @@ class PcdCollectionTests(unittest.TestCase):
     def test_real_collections_and_mislabeled_sites_are_not_gazebo_scenes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            make_selfbuilt_fixture(root)
+            fixture = make_selfbuilt_fixture(root)
             folder, _ = make_collection_map(root, 'field', 'open.world', 'map2026122201')
             info = json.loads((folder / 'info.json').read_text())
             info.update(world_file='warehouse.world', world_path='field')
             write_json(folder / 'info.json', info)
             self.assertEqual([p['world'] for p in selfbuilt_maps.list_pcds(root)],
                              ['m1_world.world'])
+            info_path = fixture['collection_dir'] / 'info.json'
+            valid_info = json.loads(info_path.read_text())
+            for key in ('world', 'world_path', 'map_id', 'world_file'):
+                write_json(info_path, dict(valid_info, **{key: 'field'}))
+                self.assertEqual(selfbuilt_maps.list_pcds(root), [])
+                write_json(info_path, {k: v for k, v in valid_info.items() if k != key})
+                self.assertEqual(selfbuilt_maps.list_pcds(root), [])
             registry = root / selfbuilt_maps.REGISTRY_REL
             entry = json.loads(registry.read_text())['maps'][0]
             self.assertTrue(selfbuilt_maps.gazebo_entry(root, entry))

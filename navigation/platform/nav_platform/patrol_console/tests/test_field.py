@@ -114,6 +114,10 @@ class FieldTests(unittest.TestCase):
         self.assertFalse(drafts.exists())
         for _ in range(2):
             self.assertEqual(request('/drafts', self.task, **headers)[0], 200)
+        corrupt = dict(self.task)
+        del corrupt['stops']
+        serve.write_new(drafts / 'corrupt.patrol.json', corrupt)
+        serve.write_new(drafts / 'other.patrol.json', dict(self.task, site_sha256='0'*64))
         self.assertEqual(request('/drafts')[1], [self.task, self.task])
 
 

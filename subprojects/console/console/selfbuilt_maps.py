@@ -139,13 +139,18 @@ def file_sha256(path):
     return digest.hexdigest()
 
 
-def capture_metadata(resolved, world):
+def check_capture_identity(resolved, world):
     info = resolved['info']
     fields = {'map_id': resolved['map_id'], 'world': resolved['world_dir'],
-              'world_path': world['path']}
+              'world_file': world['id'], 'world_path': world['path']}
     if (world_dir_id(world['id']) != resolved['world_dir']
-            or any(key in info and info[key] != expected for key, expected in fields.items())):
+            or any(info.get(key) != expected for key, expected in fields.items())):
         raise SelfbuiltMapError('PCD map metadata does not match its simulation world or collection')
+
+
+def capture_metadata(resolved, world):
+    check_capture_identity(resolved, world)
+    info = resolved['info']
     frame = info.get('frame')
     transform = info.get('frame_transform') or ''
     if frame == 'camera_init':
@@ -212,8 +217,7 @@ def list_pcds(root):
             try:
                 resolved = _resolve_collection_map(root, ref)
                 world = world_spec(resolved['world_file'])
-                if world_dir_id(world['id']) != world_path.name:
-                    continue
+                check_capture_identity(resolved, world)
             except SelfbuiltMapError:
                 continue
             info = resolved['info']
