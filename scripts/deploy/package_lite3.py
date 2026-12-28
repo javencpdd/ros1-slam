@@ -55,6 +55,21 @@ def plan(root):
     return json.loads(raw)
 
 
+def manifest_source(entry):
+    """Resolve only legacy manifest aliases inside the committed archive."""
+    path = Path(entry.name)
+    root = EDITOR.parent
+    if (path.parent not in (root / 'framework/fixtures/manifests', root / 'registry/data/manifests')
+            or not re.fullmatch(r'manifest_[a-z0-9_]+\.json', path.name)
+            or Path(entry.linkname).is_absolute()):
+        raise ValueError('unsupported archive link: ' + entry.name)
+    target = Path(os.path.normpath(path.parent / entry.linkname))
+    if (Path('navigation/algorithms') not in target.parents or target.parent.name != 'components'
+            or target.name != path.name or EXCLUDE.search(str(target))):
+        raise ValueError('invalid component alias: ' + entry.name)
+    return target
+
+
 def package(target):
     sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True, cwd=ROOT).strip()
     with tempfile.TemporaryDirectory(prefix='lite3-export-') as tmp:
@@ -66,11 +81,15 @@ def package(target):
         archive = base / 'source.tar'
         subprocess.run(['git', 'archive', '-o', str(archive), sha, 'navigation', *TOOLS],
                        cwd=ROOT, check=True)
+        aliases = {}
         with tarfile.open(archive) as tar:
             for entry in tar:
                 if entry.isdir():
                     continue
                 path = Path(entry.name)
+                if entry.issym():
+                    aliases[path] = manifest_source(entry)
+                    continue
                 if not entry.isfile() or path.is_absolute() or '..' in path.parts:
                     raise ValueError('unsupported archive member: ' + entry.name)
                 dest = src / path
@@ -80,6 +99,13 @@ def package(target):
         before = plan(src)
         packages = {Path(p['path']).relative_to(src) for p in before['packages']}
         packages.update(Path(p).relative_to(src) for p in before['python_packages'].values())
+        # No links are ever created. Read only regular files extracted above.
+        for alias, declaration in aliases.items():
+            if declaration.parent.parent not in packages or not (src / declaration).is_file():
+                raise ValueError('component outside robot closure: ' + str(declaration))
+            dest = src / alias
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes((src / declaration).read_bytes())
         files = []
         for file in sorted(src.rglob('*')):
             if file.is_file():

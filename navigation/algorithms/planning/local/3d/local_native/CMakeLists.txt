@@ -17,6 +17,7 @@ install(PROGRAMS scripts/run_local_ros_node.py
 # 模块闭包：入口需要同目录兄弟模块（local_native/planner_core/ros_node_*…）。
 install(DIRECTORY .
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  PATTERN "components" EXCLUDE
   PATTERN "__pycache__" EXCLUDE
   PATTERN "tests" EXCLUDE
   PATTERN "test_*.py" EXCLUDE
@@ -25,3 +26,5 @@ install(DIRECTORY .
   PATTERN "CMakeLists.txt" EXCLUDE
   PATTERN "package.xml" EXCLUDE
   PATTERN "README*" EXCLUDE)
+
+install(DIRECTORY components DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

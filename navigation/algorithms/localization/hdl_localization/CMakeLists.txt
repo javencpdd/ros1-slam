@@ -96,3 +96,5 @@ target_link_libraries(globalmap_server_nodelet
   ${PCL_LIBRARIES}
 )
 
+
+install(DIRECTORY components DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

@@ -690,6 +690,13 @@ def build(result, jobs, runner=subprocess.run, clean=False, install=False):
         install_public_packages(result, paths, runner)
         materialize_external_symlinks(paths["install"], paths["source_view"])
         backfill_declared_plugin_assets(paths["install"], paths["source_view"])
+        # Index only installed artifacts, before publishing the readiness marker.
+        if "nav_platform" in {p["name"] for p in result["packages"]}:
+            prefix = paths["install"]
+            runner([sys.executable, "-B", "-m", "nav_platform.assembly.catalog",
+                    str(prefix), "--index", result["target"]], check=True, cwd=prefix,
+                   env=dict(os.environ, PYTHONPATH=str(prefix / "lib/python3/dist-packages"),
+                            PYTHONNOUSERSITE="1"))
         setup = paths["install"] / "setup.bash"
         if not setup.is_file():
             raise PlanError(f"missing Catkin installation: {setup}")

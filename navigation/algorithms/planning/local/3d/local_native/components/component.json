@@ -1,0 +1,21 @@
+{
+  "schema": "navigation.component/1",
+  "manifest": "manifest_local_native.json",
+  "role": "local_planner",
+  "preference": 1,
+  "targets": [
+    "x86_sim"
+  ],
+  "validation": "offline_replay",
+  "map_capability": "support_map/v1",
+  "entry": "lib/local_planning/run_local_ros_node.py",
+  "dependencies": [
+    "lib/local_planning/local_native.py",
+    "lib/local_planning/planner_core.py"
+  ],
+  "config": "manifest:launch",
+  "health": "/nav/local/status",
+  "cancel": "/nav/local/cancel",
+  "budget_ms": 5000,
+  "overrides": {}
+}

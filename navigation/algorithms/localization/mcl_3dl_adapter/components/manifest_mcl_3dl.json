@@ -1,0 +1,66 @@
+{
+ "schema_version": 3,
+ "id": "nav.localization.mcl_3dl",
+ "version": "0.1.0",
+ "roles": [
+  "global_localization"
+ ],
+ "dimensions": 3,
+ "capability": {
+  "kinematics": "not_applicable",
+  "cancellation": "none",
+  "supports_dynamic_obstacles": false
+ },
+ "ownership": {
+  "tf_edges": [
+   {
+    "parent": "map",
+    "child": "odom"
+   }
+  ],
+  "command_topics": [],
+  "namespace": "/",
+  "stop": "process_group_signal"
+ },
+ "evidence": {
+  "level": "declared",
+  "reports": []
+ },
+ "execution": {
+  "modes": [
+   "simulation"
+  ],
+  "robot_id": null
+ },
+ "adapter_entry": "mcl_3dl_adapter/launch/mcl_3dl.launch",
+ "ports": {
+  "inputs": [
+   {
+    "name": "points",
+    "type": "sensor_msgs/PointCloud2",
+    "topic": "/rslidar_points"
+   },
+   {
+    "name": "imu",
+    "type": "sensor_msgs/Imu",
+    "topic": "/livox/imu"
+   },
+   {
+    "name": "odom",
+    "type": "nav_msgs/Odometry"
+   },
+   {
+    "name": "prior",
+    "type": "sensor_msgs/PointCloud2",
+    "topic": "/mcl_3dl/mapcloud"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "pose",
+    "type": "geometry_msgs/PoseWithCovarianceStamped",
+    "topic": "/mcl_3dl/amcl_pose"
+   }
+  ]
+ }
+}

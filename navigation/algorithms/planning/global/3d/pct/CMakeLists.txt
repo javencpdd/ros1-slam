@@ -12,3 +12,5 @@ install(FILES pct_planner.py
 install(DIRECTORY launch/
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch
   PATTERN "__pycache__" EXCLUDE)
+
+install(DIRECTORY components DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

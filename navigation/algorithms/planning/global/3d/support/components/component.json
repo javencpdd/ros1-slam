@@ -1,0 +1,20 @@
+{
+  "schema": "navigation.component/1",
+  "manifest": "manifest_global3d_topic.json",
+  "role": "global_planner",
+  "preference": 1,
+  "targets": [
+    "x86_sim"
+  ],
+  "validation": "offline_replay",
+  "map_capability": "support_map/v1",
+  "entry": "lib/global_planning/run_topic_node.py",
+  "dependencies": [
+    "lib/global_planning/support_planner.py"
+  ],
+  "config": "manifest:launch",
+  "health": "/global_path/status",
+  "cancel": "request.cancel",
+  "budget_ms": 5000,
+  "overrides": {}
+}

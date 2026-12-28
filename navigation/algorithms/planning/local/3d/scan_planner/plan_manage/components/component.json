@@ -1,0 +1,26 @@
+{
+  "schema": "navigation.component/1",
+  "manifest": "manifest_scan_local.json",
+  "role": "local_planner",
+  "preference": 2,
+  "targets": [
+    "x86_sim"
+  ],
+  "validation": "offline_replay",
+  "map_capability": "support_map/v1",
+  "entry": "share/bringup/launch/scan_local_graph.launch",
+  "dependencies": [
+    "lib/scan_planner/scan_planner_node",
+    "lib/scan_planner/scan_local_bridge.py"
+  ],
+  "config": "share/scan_planner/launch/advanced_param.xml",
+  "health": "/nav/local/status",
+  "cancel": "/nav/local/cancel",
+  "budget_ms": 30000,
+  "overrides": {
+    "navi_mode": 3,
+    "is_real_world": false,
+    "sensor_type": "lidar",
+    "cloud_is_world": true
+  }
+}

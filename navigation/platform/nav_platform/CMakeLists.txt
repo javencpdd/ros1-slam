@@ -55,12 +55,25 @@ endif()
 
 install(DIRECTORY ${NAV_RUNTIME_DIRS}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+        REGEX "/(registry/data|framework/fixtures)/manifests/manifest_[^/]+[.]json$" EXCLUDE
         PATTERN "__pycache__" EXCLUDE
         PATTERN "*.pyc" EXCLUDE
         PATTERN "tests" EXCLUDE
         PATTERN "test_*.py" EXCLUDE
         PATTERN "__pycache__" EXCLUDE
         PATTERN "*.pyc" EXCLUDE)
+
+# Source aliases point across packages. Resolve them before installation so the
+# old readers can open regular files without a source tree in the runtime image.
+foreach(manifest_dir registry/data/manifests framework/fixtures/manifests)
+  file(GLOB old_manifests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${manifest_dir}/manifest_*.json")
+  foreach(alias IN LISTS old_manifests)
+    get_filename_component(declaration "${alias}" REALPATH)
+    get_filename_component(legacy_name "${alias}" NAME)
+    install(FILES "${declaration}" DESTINATION "${CATKIN_PACKAGE_SHARE_DESTINATION}/${manifest_dir}"
+            RENAME "${legacy_name}")
+  endforeach()
+endforeach()
 
 install(FILES README.md
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

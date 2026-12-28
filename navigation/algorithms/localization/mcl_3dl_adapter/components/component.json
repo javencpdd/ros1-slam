@@ -1,0 +1,25 @@
+{
+  "schema": "navigation.component/1",
+  "manifest": "manifest_mcl_3dl.json",
+  "role": "global_localization",
+  "preference": 2,
+  "targets": [
+    "x86_sim"
+  ],
+  "validation": "offline_replay",
+  "map_capability": "pcd_prior",
+  "entry": "share/mcl_3dl_adapter/launch/mcl_3dl.launch",
+  "dependencies": [
+    "lib/mcl_3dl/mcl_3dl",
+    "lib/mcl_3dl_adapter/mcl_status_bridge.py"
+  ],
+  "config": "share/mcl_3dl_adapter/config/mcl_3dl_m1.yaml",
+  "health": "/mcl_3dl/amcl_pose",
+  "cancel": "SIGINT",
+  "budget_ms": 30000,
+  "overrides": {
+    "compatible": 1,
+    "init_z": 0.0,
+    "publish_tf": false
+  }
+}

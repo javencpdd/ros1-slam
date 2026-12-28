@@ -1,0 +1,21 @@
+{
+  "schema": "navigation.component/1",
+  "manifest": "manifest_global_pct.json",
+  "role": "global_planner",
+  "preference": 2,
+  "targets": [
+    "x86_sim"
+  ],
+  "validation": "offline_replay",
+  "map_capability": "support_map/v1",
+  "entry": "share/global_pct/launch/pct_stack.launch",
+  "dependencies": [
+    "lib/global_pct/pct_planner.py",
+    "lib/global_pct/run_pct_node.py"
+  ],
+  "config": "manifest:launch.args",
+  "health": "/global_path/status",
+  "cancel": "request.cancel",
+  "budget_ms": 5000,
+  "overrides": {}
+}

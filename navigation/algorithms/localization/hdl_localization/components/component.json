@@ -1,0 +1,25 @@
+{
+  "schema": "navigation.component/1",
+  "manifest": "manifest_hdl_nodelet_group.json",
+  "role": "global_localization",
+  "preference": 1,
+  "targets": [
+    "x86_sim"
+  ],
+  "validation": "offline_replay",
+  "map_capability": "pcd_prior",
+  "entry": "lib/libhdl_localization_nodelet.so",
+  "dependencies": [
+    "share/hdl_localization/nodelet_plugins.xml",
+    "lib/libndt_omp.so"
+  ],
+  "config": "manifest:launch.plugins",
+  "health": "/status",
+  "cancel": "SIGINT",
+  "budget_ms": 30000,
+  "overrides": {
+    "reg_method": "NDT_OMP",
+    "use_global_localization": false,
+    "odom_child_frame_id": "base_link"
+  }
+}

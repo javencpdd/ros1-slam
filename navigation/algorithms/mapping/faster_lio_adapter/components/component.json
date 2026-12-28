@@ -1,0 +1,24 @@
+{
+  "schema": "navigation.component/1",
+  "manifest": "manifest_odometry_faster_lio.json",
+  "role": "mapping",
+  "preference": 2,
+  "targets": [
+    "x86_sim"
+  ],
+  "validation": "offline_replay",
+  "map_capability": "pointcloud",
+  "entry": "share/faster_lio_adapter/launch/mapping.launch",
+  "dependencies": [
+    "lib/faster_lio/run_mapping_online"
+  ],
+  "config": "share/bringup/config/faster_lio_sim_c16.yaml",
+  "health": "/Odometry",
+  "cancel": "SIGINT",
+  "budget_ms": 30000,
+  "overrides": {
+    "pcd_save": false,
+    "liveness": false,
+    "publish/scan_publish_en": true
+  }
+}

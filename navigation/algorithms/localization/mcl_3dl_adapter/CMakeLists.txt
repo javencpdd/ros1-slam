@@ -11,3 +11,5 @@ install(FILES scripts/mcl_status_policy.py
 install(DIRECTORY launch config
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
   PATTERN "__pycache__" EXCLUDE)
+
+install(DIRECTORY components DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

@@ -11,6 +11,15 @@ import package_lite3 as lite3
 
 
 class NativeExportTests(unittest.TestCase):
+    def test_reject_unrelated_links(self):
+        alias = tarfile.TarInfo('navigation/platform/nav_platform/registry/data/manifests/manifest_a.json')
+        for link in ('/tmp/manifest_a.json', '../../../../../../components/manifest_a.json',
+                     '../../../../../algorithms/a/components/other.json',
+                     '../../../../../algorithms/tests/components/manifest_a.json'):
+            alias.linkname = link
+            with self.assertRaises(ValueError):
+                lite3.manifest_source(alias)
+
     def test_committed_source_closure(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -36,6 +45,9 @@ class NativeExportTests(unittest.TestCase):
                     file.write_bytes(archive.extractfile(member).read())
             for name in lite3.MAP_FILES:
                 self.assertTrue((root / name).is_file(), name)
+            old = lite3.EDITOR.parent / 'registry/data/manifests/manifest_local_native.json'
+            canonical = 'navigation/algorithms/planning/local/3d/local_native/components'
+            self.assertEqual((root / old).read_bytes(), (root / canonical / old.name).read_bytes())
             subprocess.run([sys.executable, '-B', 'targets/lite3/maps/build.py', '--help'],
                            cwd=root, env={'PATH': '/usr/bin:/bin'}, check=True,
                            stdout=subprocess.DEVNULL)

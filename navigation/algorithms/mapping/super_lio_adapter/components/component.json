@@ -1,0 +1,25 @@
+{
+  "schema": "navigation.component/1",
+  "manifest": "manifest_odometry_super_lio.json",
+  "role": "mapping",
+  "preference": 1,
+  "targets": [
+    "x86_sim"
+  ],
+  "validation": "offline_replay",
+  "map_capability": "pointcloud",
+  "entry": "share/super_lio_adapter/launch/mapping.launch",
+  "dependencies": [
+    "lib/super_lio/super_lio_node",
+    "lib/super_lio_adapter/velodyne_relay.py",
+    "lib/super_lio_adapter/output_adapter.py"
+  ],
+  "config": "share/bringup/config/mapping/super_lio.yaml",
+  "health": "/Odometry",
+  "cancel": "SIGINT",
+  "budget_ms": 30000,
+  "overrides": {
+    "pcd_save": false,
+    "liveness": false
+  }
+}

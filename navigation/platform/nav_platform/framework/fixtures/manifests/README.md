@@ -1,4 +1,6 @@
-# framework/fixtures/manifests —— 运行装配的组件真源
+# framework/fixtures/manifests —— 既有运行装配入口
+
+> 最新更新时间：2026-12-28 CST。v10 A2 的算法声明随各自的 Catkin 包安装。此目录里指向算法包的相对链接保留原 ID 与读取路径，安装时展开为普通文件。公共目录生成和离线验证见[回放说明](../../../../../../tests/replay/components/README.md)。
 
 **目录名里的 `fixtures` 不代表"可删的测试样例"。** 这里的 53 件 `nav.fw.*` 与 2 件其他 `nav.*` manifest（共 55 件）
 是运行装配路径实际读取的组件目录，`app_runner.py`、各 smoke 与 regression 的
@@ -29,7 +31,7 @@
 ## 与 registry 侧的关系
 
 `registry/data/manifests/`（13 件 `nav.*`）是 registry 服务与 CLI 的默认目录，
-不是本目录的副本。两套命名空间不同，现读 id 交集为 `nav.fw.carrier`、`nav.fw.global3d_topic`、`nav.fw.local_native`、`nav.fw.map_file` 4 件。
+现读 id 交集为 `nav.fw.carrier`、`nav.fw.global3d_topic`、`nav.fw.local_native`、`nav.fw.map_file` 4 件。
 详见 [`registry/data/manifests/README.md`](../../../registry/data/manifests/README.md)。
 
 ## 改这里的注意事项

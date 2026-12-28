@@ -14,6 +14,7 @@ install(PROGRAMS topic_node.py
 # 模块闭包：入口需要同目录兄弟模块（ros_node/support_planner/route_contract…）。
 install(DIRECTORY .
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  PATTERN "components" EXCLUDE
   PATTERN "__pycache__" EXCLUDE
   PATTERN "tests" EXCLUDE
   PATTERN "test_*.py" EXCLUDE
@@ -22,3 +23,5 @@ install(DIRECTORY .
   PATTERN "CMakeLists.txt" EXCLUDE
   PATTERN "package.xml" EXCLUDE
   PATTERN "README*" EXCLUDE)
+
+install(DIRECTORY components DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

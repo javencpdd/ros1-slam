@@ -1,0 +1,73 @@
+{
+ "id": "nav.odometry.super_lio",
+ "version": "0.0.0",
+ "roles": [
+  "odometry",
+  "mapping"
+ ],
+ "tags": [
+  "indoor",
+  "outdoor",
+  "cpu"
+ ],
+ "capability": {
+  "kinematics": "not_applicable",
+  "cancellation": "none",
+  "supports_dynamic_obstacles": false
+ },
+ "ownership": {
+  "tf_edges": [
+   {
+    "parent": "camera_init",
+    "child": "body"
+   }
+  ],
+  "command_topics": [],
+  "namespace": "/",
+  "stop": "process_group_signal"
+ },
+ "evidence": {
+  "level": "declared",
+  "reports": []
+ },
+ "source": {
+  "uri": "navigation/algorithms/mapping/super_lio（＋basic；PROVENANCE=navigation/algorithms/mapping/super_lio/PROVENANCE.md；闭包=robot+x86_sim）",
+  "license": "GPLv3（src/super_lio/package.xml:7；LICENSE 随包）",
+  "commit": "60b57aaac8dc397f80c56364e7ccb008c300cc29"
+ },
+ "adapter_entry": "super_lio_adapter 包装：super_lio_node＋velodyne relay＋输出契约（navigation/algorithms/mapping/super_lio_adapter/launch）",
+ "schema_version": 3,
+ "dimensions": 3,
+ "ports": {
+  "inputs": [
+   {
+    "name": "imu",
+    "type": "sensor_msgs/Imu",
+    "topic": "/livox/imu"
+   },
+   {
+    "name": "points",
+    "type": "sensor_msgs/PointCloud2",
+    "topic": "/rslidar_points"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "odometry",
+    "type": "nav_msgs/Odometry",
+    "topic": "/Odometry"
+   },
+   {
+    "name": "point_cloud2",
+    "type": "sensor_msgs/PointCloud2",
+    "topic": "/cloud_registered"
+   }
+  ]
+ },
+ "execution": {
+  "modes": [
+   "simulation"
+  ],
+  "robot_id": null
+ }
+}
