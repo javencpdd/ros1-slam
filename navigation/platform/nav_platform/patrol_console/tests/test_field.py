@@ -84,6 +84,24 @@ class FieldTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             field.planner_map(dict(self.site, schema='map_registry/v1'))
 
+    def test_historical_http_rejects_drafts(self):
+        drafts = self.root / 'drafts'
+        with serve.server(self.survey, drafts, 0, read_only=True) as http:
+            thread = threading.Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            conn = HTTPConnection(*http.server_address, timeout=4)
+            try:
+                conn.request('GET', '/site')
+                site = json.loads(conn.getresponse().read())
+                self.assertTrue(site['read_only'])
+                conn.request('POST', '/drafts', json.dumps(self.task), {'X-Lite3-Editor': site['token']})
+                self.assertEqual(conn.getresponse().status, 403)
+                self.assertFalse(drafts.exists())
+            finally:
+                conn.close()
+                http.shutdown()
+                thread.join()
+
     def test_editor_http_only_writes_new_drafts(self):
         drafts = self.root / 'drafts'
         http = serve.server(self.survey, drafts, 0)

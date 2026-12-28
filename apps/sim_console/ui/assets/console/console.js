@@ -2222,7 +2222,7 @@
   function renderPcdCatalog(worlds) {
     if (!el.freePcdCatalog) return;
     if (!Array.isArray(worlds) || !worlds.length) {
-      el.freePcdCatalog.textContent = '未发现 PCD 地图（data/maps/collections/<世界>/mapYYYYMMDDNN/）';
+      el.freePcdCatalog.textContent = '未发现 PCD 地图（data/gazebo/collections/<世界>/mapYYYYMMDDNN/）';
       return;
     }
     el.freePcdCatalog.innerHTML = worlds.map((group) => {
@@ -2274,10 +2274,10 @@
       }
       if (el.freeMapConvertMeta) {
         el.freeMapConvertMeta.textContent = items.length
-          ? 'PCD 地图 ' + items.length + ' 个（data/maps/collections/<世界>/<mapYYYYMMDDNN>）；' +
+          ? 'PCD 地图 ' + items.length + ' 个（data/gazebo/collections/<世界>/<mapYYYYMMDDNN>）；' +
             '转换使用 PCD 的 info.json 仿真世界信息并登记为自建地图'
           : '暂无 PCD 地图：先在自由建图测试运行 super_lio，自动保存到 ' +
-            'data/maps/collections/<世界>/mapYYYYMMDDNN/';
+            'data/gazebo/collections/<世界>/mapYYYYMMDDNN/';
       }
     } catch (error) {
       if (el.freeMapConvertMeta) el.freeMapConvertMeta.textContent = '读取 PCD 地图失败：' + error.message;

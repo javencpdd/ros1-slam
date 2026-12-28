@@ -114,9 +114,16 @@ x-ros-base: &ros-base
     - ../archive:/opt/ros1-slam/archive:ro
     - ../scripts:/opt/ros1-slam/scripts
     # P3 控制台源码兼容旧 /opt/ros1-slam/scripts/console 路径
-    - ../subprojects/console/console:/opt/ros1-slam/scripts/console:ro
+    - ../apps/sim_console:/opt/ros1-slam/apps/sim_console:ro
+    - ../targets/gazebo:/opt/ros1-slam/targets/gazebo:ro
+    - ../targets/mujoco:/opt/ros1-slam/targets/mujoco:ro
+    - ../deploy/profiles:/opt/ros1-slam/deploy/profiles:ro
+    - ../deploy/profiles:/home/ros1-slam/deploy/profiles:ro
+    - ../apps/sim_console:/opt/ros1-slam/scripts/console:ro
     - ../docker:/opt/ros1-slam/docker
-    - ../data:/opt/ros1-slam/data
+    - ../data/gazebo:/opt/ros1-slam/data/gazebo
+    - ../data/third_party_profiles:/opt/ros1-slam/data/third_party_profiles:ro
+    - ../data/maps/worlds:/opt/ros1-slam/data/maps/worlds:ro
     - ../opt:/opt/ros1-slam/opt
     # ---- P2 独立仿真仓：唯一权威路径 /opt/ros1-slam/subprojects/simulation/ws ----
     # ★ 2026-11-18 补：subprojects/ 整层可见（framework/tests 默认根按原 canonical 路径取）。
@@ -407,9 +414,16 @@ services:
       - ../archive:/opt/ros1-slam/archive:ro
       - ../scripts:/opt/ros1-slam/scripts
       # P3 控制台源码兼容旧 /opt/ros1-slam/scripts/console 路径
-      - ../subprojects/console/console:/opt/ros1-slam/scripts/console:ro
+      - ../apps/sim_console:/opt/ros1-slam/apps/sim_console:ro
+      - ../targets/gazebo:/opt/ros1-slam/targets/gazebo:ro
+      - ../targets/mujoco:/opt/ros1-slam/targets/mujoco:ro
+      - ../deploy/profiles:/opt/ros1-slam/deploy/profiles:ro
+      - ../deploy/profiles:/home/ros1-slam/deploy/profiles:ro
+      - ../apps/sim_console:/opt/ros1-slam/scripts/console:ro
       - ../docker:/opt/ros1-slam/docker
-      - ../data:/opt/ros1-slam/data
+      - ../data/gazebo:/opt/ros1-slam/data/gazebo
+      - ../data/third_party_profiles:/opt/ros1-slam/data/third_party_profiles:ro
+      - ../data/maps/worlds:/opt/ros1-slam/data/maps/worlds:ro
       - ../opt:/opt/ros1-slam/opt
       # 同 &ros-volumes：subprojects/ 整层可见（唯一权威仿真路径为 subprojects/simulation/ws）
       - ../subprojects:/opt/ros1-slam/subprojects

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lite3 · 现场巡航规划</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193538;background:#eef3f3;font:14px/1.5 system-ui,"Noto Sans CJK SC",sans-serif}
+header,.row,.bar,footer,.group{display:flex;align-items:center;gap:10px}header{background:#102d31;color:white;padding:16px 3vw}
+.logo{font-size:21px;font-weight:750;color:#78e1bf;letter-spacing:.5px}header span{margin-left:auto;color:#b6d4d5}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;margin:22px 3vw}
+section,aside{background:white;border:1px solid #d6e0df;border-radius:14px;overflow:hidden}
+.bar{justify-content:space-between;padding:16px 18px;flex-wrap:wrap}b,h2{font-size:16px;margin:0}
+small,.muted{color:#577173;font-size:13px}button,input,select{border-radius:7px;border:1px solid #cbd9d9;color:inherit;padding:8px;background:white;font:inherit;min-width:0}
+button,select{cursor:pointer}button:hover,button.active{background:#e9f7f2;border-color:#268774;color:#0e705f}
+button:disabled{opacity:.42;cursor:default}button.primary{background:#096e60;color:white;border-color:#096e60}
+input:focus,select:focus,button:focus-visible{outline:2px solid #239c88}label{display:grid;gap:5px}
+#chart{background:#11292f;position:relative}canvas{display:block;width:100%;height:clamp(400px,62vh,830px);cursor:crosshair;touch-action:none}
+#coords{position:absolute;bottom:13px;left:15px;color:#d4e5e5;font:13px monospace;background:#10252dcc;padding:6px;pointer-events:none}
+#zoom{position:absolute;right:14px;bottom:14px}#zoom button{min-width:38px;color:#eff;background:#1f4148;border-color:#436066}
+footer{padding:13px 18px;flex-wrap:wrap;font-size:13px}i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px}
+aside{padding:18px;display:flex;flex-direction:column;gap:15px}aside .bar{padding:0}#history{max-width:180px}
+.fill{flex:1}.row>*{min-width:0}#laps{width:72px}#stops{overflow:auto;max-height:36vh;min-height:94px}
+.stop{display:grid;grid-template-columns:27px 1fr 66px 59px 26px 26px 26px;align-items:center;gap:4px;padding:8px 0;border-bottom:1px solid #e0e9e7}
+.stop button,.stop input{padding:5px 2px;text-align:center;width:100%}.stop input{font-size:13px}.stop small{font-size:11px;overflow-wrap:anywhere}
+.tag{color:#fff;font-weight:bold;text-align:center;padding:2px;background:#137b71;border-radius:6px}.stop:first-child .tag{background:#986000}
+#info{padding:12px;color:#146459;background:#eef8f5;border-radius:8px;overflow-wrap:anywhere}#info.error{color:#9c311b;background:#fff1e9}
+#actions{margin-top:auto}.group{gap:5px}.row button.fill{font-weight:600;padding:11px 4px}
+[hidden]{display:none!important}
+#inspect{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 18px 12px}
+#inspect button{font-size:13px;padding:6px 10px}#inspect button[aria-pressed=true]{background:#116c60;color:#fff;border-color:#116c60}
+#stats{font-size:13px;color:#385558}#coords{max-width:calc(100% - 167px);line-height:1.55}
+@media(max-width:900px){main{grid-template-columns:1fr}canvas{height:52vh}#stops{max-height:none}aside{padding:14px}}
+@media(max-width:440px){header span{font-size:11px}main{margin:10px 6px}.stop{grid-template-columns:23px 1fr 50px 49px 24px 24px 24px}}
+</style>
+<header><div class="logo">Lite3</div><strong>现场巡航规划</strong><span>离线编辑 · 底盘未接入</span></header>
+<main>
+<section>
+<div class="bar"><div><b id="site">读取现场地图…</b><div class="muted" id="meta"></div></div><select aria-label="支撑面" id="layer"></select></div>
+<div id="inspect" hidden>
+ <div role="group" class="group" aria-label="查看地面证据">
+  <button data-view="map" aria-pressed="true">导航草图</button>
+  <button data-view="raw" aria-pressed="false">原始近地</button>
+  <button data-view="cut" aria-pressed="false">模拟旧裁剪</button>
+ </div>
+ <span id="stats"></span>
+</div>
+<div id="chart"><canvas id="map" aria-label="实测栅格地图，首次点击设置起点，再点击添加巡航点"></canvas>
+<div id="coords">拖动平移 · 滚轮缩放</div>
+<div id="zoom" class="group"><button id="plus">＋</button><button id="minus">−</button><button id="fit">复位</button></div></div>
+<footer id="legend"><span><i style="background:#76b8b0"></i>实测支撑面</span><span><i style="background:#d78366"></i>障碍物</span>
+<span><i style="background:#11292f"></i>未知</span><span><i style="background:#0c9978"></i>全局预览</span>
+<span class="muted" id="tip"></span></footer>
+<footer id="evidence" hidden><span><i style="background:#76b8b0"></i>近地回波</span>
+<span id="lost"><i style="background:#f1b854"></i>裁剪后无回波</span>
+<span><i style="background:#11292f"></i>无近地观测</span>
+<span class="muted">仅检查采样覆盖，回到导航草图选点</span></footer>
+</section>
+<aside>
+<div class="bar"><h2>多点任务</h2><select id="history" aria-label="打开已保存的任务"><option>已保存的任务</option></select></div>
+<div class="row"><label class="fill">任务名称<input id="name" value="现场巡航" maxlength="48"></label><label>循环次数<input id="laps" type="number" min="1" max="8" value="1"></label></div>
+<div class="bar"><strong id="count">巡航点 0</strong><div class="group"><button id="resetStart">重设起点</button><button id="undo">撤回末点</button><button id="clear">清空</button></div></div>
+<small>点位与坐标（米） · 朝向（°） · 停留（秒） · 顺序</small>
+<div id="stops"></div>
+<div id="info" role="status">在地图上选择起点，然后依次添加巡航点。</div>
+<div id="actions" class="row"><button id="preview" class="fill">预览全局路径</button><button class="primary fill" id="save">保存为新任务</button></div>
+<small>预览仅检查静态地图。保存到本机草稿，不下发任务，不代表定位、局部避障或真机通行已验证。</small>
+</aside></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('map'), pen=canvas.getContext('2d');
+let data, site, stops=[], routes=[], historyItems=[], replaceStart=false, pending=false;
+const observations=new Map();
+let view='map';
+const statusName={support:'支撑',obstacle:'障碍',unobserved:'缺测',lower_return:'低处回波',sparse:'采样不足',conflict:'观测冲突'};
+function showView(mode){
+ view=mode;
+ const q=data.quality, s=q.summary;
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===mode));
+ $('legend').hidden=mode!=='map';$('evidence').hidden=mode==='map';$('lost').hidden=mode!=='cut';
+ $('stats').textContent=mode==='map'?"支撑 "+s.support+' · 障碍 '+s.obstacle+' · 未知 '+s.unknown+' 格':
+   mode==='raw'?'原始近地回波覆盖 '+s.observed_floor+' 格':
+   '旧下限 '+q.legacy_z_min_m.toFixed(3)+' m · 失去回波 '+(s.observed_floor-s.legacy_floor)+' 格';
+ $('coords').textContent='移动指针查看栅格证据';
+ draw()
+}
+let scale=1, cx=0, cy=0, drag=null, revision=0;
+const layer=()=>site.layers.find(s=>s.id===$('layer').value);
+function message(text,err=false){$('info').textContent=text;$('info').className=err?'error':''}
+function dirty(){revision++;routes=[];message('编辑已更新，请重新预览路径。');draw()}
+function xy(point){return point.cell.map(v=>(v+.5)*site.cell_m)}
+function screen(x,y){return [canvas.clientWidth/2+(x-cx)*scale,canvas.clientHeight/2-(y-cy)*scale]}
+function cell(e){
+ const r=canvas.getBoundingClientRect();
+ return [cx+(e.clientX-r.left-r.width/2)/scale,cy-(e.clientY-r.top-r.height/2)/scale].map(v=>Math.floor(v/site.cell_m))
+}
+function fit(){
+ if(!site)return;
+ const w=site.size.width*site.cell_m,h=site.size.height*site.cell_m;
+ cx=site.origin[0]+w/2;cy=site.origin[1]+h/2;
+ scale=.91*Math.min(canvas.clientWidth/w,canvas.clientHeight/h);draw()
+}
+function zoom(k){scale=Math.max(.02,Math.min(8000,scale*k));draw()}
+function draw(){
+ if(!site)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;pen.scale(dpr,dpr);
+ const s=layer(),r=site.cell_m;
+ if(view!=='map'){
+   for(const [x,y,,raw,old] of observations.values()){
+     if(!raw)continue;
+     pen.fillStyle=view==='cut'&&!old?'#f1b854':'#76b8b0';
+     pen.fillRect(...screen(x*r,(y+1)*r),r*scale+.3,r*scale+.3)
+   }
+ }else{
+   pen.fillStyle='#76b8b0';
+   for(const [y,x,n] of s.rows){
+     const [a,b]=screen(x*r,(y+1)*r);
+     pen.fillRect(a,b,n*r*scale+.3,r*scale+.3)
+   }
+   pen.fillStyle='#d78366';
+   for(const box of site.obstacles){
+     const l=box.min,u=box.max;if(u[2]<=s.z||l[2]>s.z+data.height)continue;
+     pen.fillRect(...screen(l[0],u[1]),(u[0]-l[0])*scale,(u[1]-l[1])*scale)
+   }
+ }
+ pen.strokeStyle='#ffffff22';pen.lineWidth=1;pen.beginPath();
+ const step=10**Math.ceil(Math.log10(30/scale));
+ for(let x=Math.ceil((cx-w/scale/2)/step)*step;x<cx+w/scale/2;x+=step){
+   const a=screen(x,0)[0];pen.moveTo(a,0);pen.lineTo(a,h)
+ }
+ for(let y=Math.ceil((cy-h/scale/2)/step)*step;y<cy+h/scale/2;y+=step){
+   const b=screen(0,y)[1];pen.moveTo(0,b);pen.lineTo(w,b)
+ }
+ pen.stroke();
+ if(view!=='map')return;
+ for(const route of routes){
+   pen.beginPath();let active=false;
+   for(const [x,y,,id] of route){
+     if(id!==s.id){active=false;continue}
+     if(active)pen.lineTo(...screen(x,y));else pen.moveTo(...screen(x,y));active=true
+   }
+   pen.lineWidth=6;pen.strokeStyle='#0b584e';pen.stroke();pen.lineWidth=3;pen.strokeStyle='#60f7ba';pen.stroke()
+ }
+ stops.forEach((p,i)=>{
+   if(p.layer!==s.id)return;
+   const [a,b]=screen(...xy(p));
+   pen.beginPath();pen.arc(a,b,11,0,Math.PI*2);pen.fillStyle=i?'#09695f':'#9a5c0c';pen.fill();
+   pen.strokeStyle='white';pen.lineWidth=1.6;pen.stroke();pen.fillStyle='white';pen.textAlign='center';
+   pen.font='bold 12px system-ui';pen.fillText(i||'起',a,b+4)
+ });
+ $('tip').textContent='网格 '+step+' m · '+(!stops.length||replaceStart?'点击设置起点':'点击追加巡航点')
+}
+function render(){
+ const list=$('stops');list.replaceChildren();
+ $('count').textContent='巡航点 '+Math.max(0,stops.length-1);
+ $('resetStart').classList.toggle('active',replaceStart);
+ $('resetStart').disabled=$('undo').disabled=$('clear').disabled=!stops.length;
+ if(!stops.length)list.textContent='尚未选点';
+ stops.forEach((p,i)=>{
+   const row=document.createElement('div');row.className='stop';
+   const tag=document.createElement('span');tag.className='tag';tag.textContent=i||'起';
+   const desc=document.createElement('small');desc.textContent=p.layer+' · '+xy(p).map(v=>+v.toFixed(3)).join(', ');
+   row.append(tag,desc);
+   for(const key of ['yaw_deg','dwell_s']){
+     const input=document.createElement('input');input.type='number';input.value=p[key];
+     input.setAttribute('aria-label',(i||'起点')+(key==='yaw_deg'?' 朝向':' 停留秒数'));
+     input.disabled=!i&&key==='dwell_s';
+     input.oninput=()=>{p[key]=input.valueAsNumber;dirty()};row.append(input)
+   }
+   for(const [symbol,delta] of [['↑',-1],['↓',1],['×',0]]){
+     const btn=document.createElement('button');btn.textContent=symbol;
+     btn.disabled=!i||i+delta<1||i+delta>=stops.length;
+     btn.onclick=()=>{if(delta)[stops[i],stops[i+delta]]=[stops[i+delta],stops[i]];else stops.splice(i,1);edit()};
+     row.append(btn)
+   }
+   list.append(row)
+ });
+ draw()
+}
+function edit(){replaceStart=false;dirty();render()}
+canvas.onpointerdown=e=>{if(site){canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx,cy,moved:false}}};
+canvas.onpointermove=e=>{
+ if(!site)return;
+ if(drag){
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(Math.hypot(dx,dy)>4)drag.moved=true;
+   if(drag.moved){cx=drag.cx-dx/scale;cy=drag.cy+dy/scale;draw()}
+ }
+ const pos=cell(e), entry=observations.get(pos.join(','));
+ let text=xy({cell:pos}).map(v=>v.toFixed(3)).join(' , ')+' m';
+ if(entry){
+   const [,,status,raw,old,high,low]=entry;
+   text+=' · '+statusName[status]+' · 近地 '+raw+' / 旧裁剪后 '+old+' · 上方 '+high+' / 下方 '+low
+ }
+ $('coords').textContent=text
+};
+canvas.onpointercancel=()=>drag=null;
+canvas.onpointerup=e=>{
+ const click=drag&&!drag.moved;drag=null;if(!click||view!=='map')return;
+ const [x,y]=cell(e);
+ if(!layer().rows.some(([j,i,n])=>j===y&&x>=i&&x<i+n))return message('这个格子没有实测支撑，请重新选点。',true);
+ const point={layer:layer().id,cell:[x,y],yaw_deg:0,dwell_s:0};
+ if(replaceStart)stops[0]=point;
+ else if(stops.length<=16)stops.push(point);else return message('最多设置 16 个巡航点。',true);
+ edit();$('stops').scrollTop=$('stops').scrollHeight
+};
+canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2)};
+$('plus').onclick=()=>zoom(1.35);$('minus').onclick=()=>zoom(1/1.35);$('fit').onclick=fit;
+$('layer').onchange=draw;$('laps').oninput=$('name').oninput=dirty;
+$('undo').onclick=()=>{stops.pop();edit()};$('clear').onclick=()=>{stops=[];edit()};
+$('resetStart').onclick=()=>{replaceStart=!replaceStart;render()};
+async function historyList(){
+ historyItems=await (await fetch('/drafts')).json();
+ $('history').replaceChildren(new Option('已保存的任务 · '+historyItems.length,''));
+ historyItems.forEach((task,i)=>$('history').add(new Option(task.name+' · '+task.stops.length+' 点',i)))
+}
+$('history').onchange=()=>{
+ const task=historyItems[$('history').value];if(!task)return;
+ $('name').value=task.name;$('laps').value=task.laps;
+ stops=structuredClone([task.start,...task.stops]);$('layer').value=task.start.layer;edit();fit()
+};
+async function submit(save){
+ if(pending||!data)return;
+ if(stops.length<3)return message('请先选择起点和至少两个巡航点。',true);
+ const task={schema:data.schema,site_sha256:data.digest,name:$('name').value.trim(),laps:$('laps').valueAsNumber,start:stops[0],stops:stops.slice(1)};
+ const rev=revision;pending=true;$('save').disabled=$('preview').disabled=true;message('正在逐段规划…');
+ try{
+   const res=await fetch(save?'/drafts':'/preview',{method:'POST',headers:{'Content-Type':'application/json','X-Lite3-Editor':data.token},body:JSON.stringify(task)});
+   const result=await res.json();if(!res.ok)throw Error(result.error||'请重新加载页面');
+   if(result.saved)await historyList();
+   if(rev!==revision)return;
+   routes=result.paths;if(data.quality)showView('map');else draw();
+   message((save?'已保存新任务':'全局路径可达')+' · '+result.visits+' 次到访 · 约 '+result.distance_m+' m · 停留 '+result.dwell_s+' s')
+ }catch(e){if(rev===revision)message(e.message,true)}
+ finally{pending=false;$('save').disabled=data.read_only;$('preview').disabled=false}
+}
+$('preview').onclick=()=>submit(false);$('save').onclick=()=>submit(true);
+async function boot(){
+ data=await (await fetch('/site')).json();site=data.site;
+ if(data.read_only){$('save').disabled=true;$('save').textContent='历史图只读'}
+ $('site').textContent=site.name;$('meta').textContent=site.survey.id+' / v'+site.survey.revision+' · '+site.cell_m+' m/格';
+ for(const s of site.layers)if(s.properties.traversability==='supported')$('layer').add(new Option(s.id+' · '+s.z.toFixed(2)+' m',s.id));
+ if(data.quality){
+   $('inspect').hidden=false;
+   $('meta').textContent+=' · 离线候选'+(data.quality.calibration_recorded?'':' · 缺标定记录');
+   for(const row of data.quality.cells)observations.set(row[0]+','+row[1],row);
+   for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>showView(b.dataset.view);
+   showView('map')
+ }
+ fit();render();window.addEventListener('resize',fit);await historyList()
+}
+boot().catch(e=>message('读取现场图失败 · '+e.message,true));
+</script>
+</html>

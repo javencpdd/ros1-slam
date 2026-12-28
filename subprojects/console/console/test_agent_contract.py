@@ -5,6 +5,7 @@ import ipaddress
 import json
 from pathlib import Path
 import unittest
+from unittest import mock
 
 import sys
 
@@ -132,10 +133,10 @@ class ClientIdentityTest(unittest.TestCase):
             self.assertNotIn(name, self.stacks)
         self.assertIn('super-lio', self.stacks['mapping_save']['label'])
         self.assertIn('pcd_save:=true', self.stacks['mapping_save']['cmd'])
-        self.assertIn('pcd_save_path:=/opt/ros1-slam/data/console/saved_maps/mapping_save.pcd',
+        self.assertIn('pcd_save_path:=/opt/ros1-slam/data/gazebo/saved_maps/mapping_save.pcd',
                       self.stacks['mapping_save']['cmd'])
         self.assertEqual(self.stacks['mapping_save']['save_map'],
-                         'data/console/saved_maps/mapping_save.pcd')
+                         'data/gazebo/saved_maps/mapping_save.pcd')
         drive = self.stacks['mapping_drive']
         self.assertEqual(drive.get('requires'), ['mapping_save'])
         self.assertIn('mapping_drive.py', drive['cmd'])
@@ -147,7 +148,15 @@ class ClientIdentityTest(unittest.TestCase):
         self.assertIn('loc_sim_hdl', self.stacks)
         self.assertTrue(self.stacks['loc_sim_hdl'].get('world_stack'))
         self.assertIn('mode_sim_hdl.launch', self.stacks['loc_sim_hdl']['cmd'])
-        self.assertIn('map_name:=collections/', self.stacks['loc_sim_hdl']['cmd'])
+        loc = self.stacks['loc_sim_hdl']
+        self.assertNotIn('map_name:=', loc['cmd'])
+        with mock.patch.object(AGENT.selfbuilt_maps, 'localization_prior',
+                               return_value='collections/m1_world/map2026122201/map') as select:
+            self.assertIn('map_name:=collections/m1_world/map2026122201/map',
+                          AGENT.build_stack_command(loc)[0])
+            select.assert_called_once_with(AGENT.ROOT, 'm1_world.world')
+            select.side_effect = ValueError('missing prior')
+            self.assertIsNone(AGENT.build_stack_command(loc)[0])
         for topic in ('/hdl_odom', '/hdl_odom_gated', '/nav/local/pose',
                       '/rslidar_points', '/livox/imu', '/Odometry',
                       '/planning/bspline', '/global_path', '/cmd_vel',

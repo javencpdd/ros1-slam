@@ -7,8 +7,8 @@ Sources (all on disk; no ROS):
   world_registry.json                 single source for worlds + map bindings
 
 Outputs (served by the console agent, not the docs site):
-  subprojects/console/console/ui/assets/data/maps.json
-  subprojects/console/console/ui/assets/maps/<map_id>.png
+  apps/sim_console/ui/assets/data/maps.json
+  apps/sim_console/ui/assets/maps/<map_id>.png
 
 Worlds bound to a support map keep that support map (navigable); every other
 registered world gets a read-only reference preview rendered from its scene
@@ -35,10 +35,10 @@ from world_registry import load_registry, map_bindings
 
 CONSOLE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CONSOLE))
-from selfbuilt_maps import gazebo_entry
+from selfbuilt_maps import REGISTRY_REL, gazebo_entry, local
 _P3 = CONSOLE.parent
-REPO = Path(os.environ.get('ROS1_SLAM_ROOT') or (_P3.parents[1])).resolve()
-SIM = (_P3.parent / 'simulation').resolve()
+REPO = Path(os.environ.get('ROS1_SLAM_ROOT') or (_P3.parent)).resolve()
+SIM = (REPO / 'subprojects/simulation').resolve()
 UI = CONSOLE / 'ui'
 
 
@@ -276,12 +276,14 @@ def maps():
             entry['world_id'] = None
         found.append(entry)
     existing_ids = {item['id'] for item in found}
-    map_registry_path = REPO / 'data/maps/registry.json'
     try:
+        map_registry_path = local(REPO, REGISTRY_REL)
         map_registry = json.loads(map_registry_path.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         map_registry = {}
-    for entry in map_registry.get('maps', []) if isinstance(map_registry, dict) else []:
+    if not isinstance(map_registry, dict) or map_registry.get('schema') != 'map_registry/v1':
+        map_registry = {}
+    for entry in map_registry.get('maps', []):
         if not gazebo_entry(REPO, entry):
             continue
         map_id = entry.get('map_id')

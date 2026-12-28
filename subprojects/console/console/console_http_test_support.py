@@ -99,8 +99,9 @@ class AgentServerTestCase(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.root = Path(cls.tmp.name)
         cls.prepare(cls.root)
-        cls.proc, cls.port, cls.base = start_agent(
-            cls.env(cls.root), ready_path=cls.ready_path)
+        env = cls.env(cls.root)
+        env['ROS1_SLAM_MUJOCO_DATA'] = str(cls.root / 'mujoco/experiments')
+        cls.proc, cls.port, cls.base = start_agent(env, ready_path=cls.ready_path)
 
     @classmethod
     def tearDownClass(cls):

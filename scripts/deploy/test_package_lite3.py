@@ -1,5 +1,6 @@
 """Check the actual committed native archive, never a live robot."""
 import json
+import hashlib
 from pathlib import Path
 import subprocess
 import sys
@@ -31,7 +32,9 @@ class NativeExportTests(unittest.TestCase):
                     self.assertTrue(member.isfile())
                     self.assertFalse(path.is_absolute() or '..' in path.parts)
                     if path.parts[0] == 'targets':
-                        self.assertIn(member.name, lite3.MAP_FILES)
+                        self.assertIn(member.name, lite3.MAP_FILES + lite3.FIELD_FILES)
+                    elif path.parts[0] in ('apps', 'deploy'):
+                        self.assertIn(member.name, lite3.TOOLS)
                     else:
                         self.assertIn(path.parts[0], {'LICENSE', 'navigation', 'tooling', 'scripts',
                                                       'lite3-source.json'})
@@ -45,19 +48,24 @@ class NativeExportTests(unittest.TestCase):
                     file.write_bytes(archive.extractfile(member).read())
             for name in lite3.MAP_FILES:
                 self.assertTrue((root / name).is_file(), name)
-            old = lite3.EDITOR.parent / 'registry/data/manifests/manifest_local_native.json'
+            old = lite3.PLATFORM / 'registry/data/manifests/manifest_local_native.json'
             canonical = 'navigation/algorithms/planning/local/3d/local_native/components'
             self.assertEqual((root / old).read_bytes(), (root / canonical / old.name).read_bytes())
             subprocess.run([sys.executable, '-B', 'targets/lite3/maps/build.py', '--help'],
                            cwd=root, env={'PATH': '/usr/bin:/bin'}, check=True,
                            stdout=subprocess.DEVNULL)
             manifest = json.loads((root / 'lite3-source.json').read_text())
+            self.assertFalse((root / lite3.PLATFORM / 'patrol_console').exists())
+            self.assertFalse(manifest['arm64_verified'])
+            self.assertEqual(manifest['files'], {
+                str(f.relative_to(root)): hashlib.sha256(f.read_bytes()).hexdigest()
+                for f in root.rglob('*') if f.is_file() and f.name not in (bundle.name, 'lite3-source.json')})
             plan = lite3.plan(root)
             self.assertEqual(manifest['packages'], [p['name'] for p in plan['packages']])
             self.assertIn('nav_bt', manifest['packages'])
             self.assertFalse(plan['tests_enabled'])
             self.assertEqual(plan['extra_sources'], [])
-            subprocess.run([sys.executable, '-B', str(lite3.EDITOR / 'serve.py'), '--help'],
+            subprocess.run([sys.executable, '-B', str(lite3.EDITOR / 'server.py'), '--help'],
                            cwd=root, env={'PATH': '/usr/bin:/bin'}, check=True,
                            stdout=subprocess.DEVNULL)
 

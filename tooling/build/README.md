@@ -1,14 +1,16 @@
 # 目标构建计划与隔离空间
 
-> 最新更新时间：2026-12-28 CST。[工程标准](../../note/架构/工程标准.md) · [部署与迁移目标](../../note/计划书v10/22_物理路径与迁移.md)。
+> 最新更新时间：2026-12-29 CST。[工程标准](../../note/架构/工程标准.md) · [部署与迁移目标](../../note/计划书v10/22_物理路径与迁移.md)。
+
+构建器在 `tooling/build/target_workspace.py`。`profiles.json` 保存公共规则，目标包根来自 [deploy/profiles](../../deploy/profiles)。`--target lite3` 和 `--target gazebo` 分别映射到 `robot`、`x86_sim`，MuJoCo 使用独立 Python 环境。参见[按目标交付](../../deploy/README.md)。
 
 Target Builder 从根 `navigation/` 解析全部源码（R4-07I-5 起主仓 `ws/src` 已物理清空；2026-12-08 起主仓 `ws/` 过渡工作区清退，2026-12-22 起 `ws/` 仅作固定构建输出根；仿真分仓经 `subprojects/simulation/ws/src` 并入 x86_sim）。同名 Catkin 包重复出现会终止计划。公共 Python 包从 `profiles.json` 登记的目标源码构建，安装至目标的 devel 和 install 空间。
 
 从仓库根执行：
 
 ```bash
-python3 -B scripts/build/target_workspace.py plan --target robot
-python3 -B scripts/build/target_workspace.py plan --target x86_sim
+python3 -B tooling/build/target_workspace.py plan --target robot
+python3 -B tooling/build/target_workspace.py plan --target x86_sim
 python3 -B scripts/build/test_target_workspace.py
 ```
 
@@ -19,10 +21,10 @@ python3 -B scripts/build/test_target_workspace.py
 在固定工作区执行计划和构建（不再使用按 build-key 的安装代际）：
 
 ```bash
-python3 -B scripts/build/target_workspace.py plan --target x86_sim
-python3 -B scripts/build/target_workspace.py build --target x86_sim --install
+python3 -B tooling/build/target_workspace.py plan --target x86_sim
+python3 -B tooling/build/target_workspace.py build --target x86_sim --install
 # 清理当前已认领的固定输出后重建：
-python3 -B scripts/build/target_workspace.py build --target x86_sim --install --clean
+python3 -B tooling/build/target_workspace.py build --target x86_sim --install --clean
 ```
 
 固定工作区路径由 `--workspace` 指定（默认 `ws/`；容器内为 `/opt/ros1-slam/ws`，宿主实体在 `/data/ros1-slam/ws`）。同一工作区构建由 `.build.lock` 串行化；`--clean` 只清理身份匹配的当前目标输出，不删除源码。编译、Catkin 安装和公共包装齐后才生成 `install.ready.json`；公共 Python 包在已备齐 setuptools 和 wheel 的构建环境中离线安装。正式部署仍须按实际目标核验依赖、安装物和运行证据。
@@ -43,9 +45,9 @@ robot/M20 路径拒绝仿真包（按包名/依赖判定，不再依赖 `95_simu
 
 ```bash
 source /opt/ros/noetic/setup.bash
-python3 -B scripts/build/target_workspace.py build --target robot --jobs 1
+python3 -B tooling/build/target_workspace.py build --target robot --jobs 1
 # 只清理身份正确的既有本目标产物并重新构建：
-python3 -B scripts/build/target_workspace.py build --target robot --jobs 1 --clean
+python3 -B tooling/build/target_workspace.py build --target robot --jobs 1 --clean
 ```
 
 `--jobs` 默认 1，硬上限为 4：调用方传入大于 4 的值（如 `--jobs 8`）时，helper 在 stderr 打印警告并按 4 执行（`catkin_make` 的 build 与 install 两步都受此限）。同一固定工作区同一时刻只允许一个构建运行：`docker/build.sh` 对 `<WS_DIR>/.build.lock` 持锁，并发启动直接拒绝。

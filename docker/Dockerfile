@@ -355,6 +355,7 @@ COPY subprojects/simulation/ws/src ${WS_ROOT}/subprojects/simulation/ws/src
 # Keep source immutable. The helper selects ROS1 metadata inside its generated view.
 COPY scripts/build ${WS_ROOT}/scripts/build
 COPY tooling/build ${WS_ROOT}/tooling/build
+COPY deploy/profiles/gazebo.json ${WS_ROOT}/deploy/profiles/gazebo.json
 COPY docker/build.sh docker/catkin_build.sh ${WS_ROOT}/docker/
 COPY docker/catkin_build.sh /usr/local/bin/catkin_build.sh
 RUN chmod 0755 /usr/local/bin/catkin_build.sh \
@@ -400,6 +401,7 @@ COPY --from=builder ${WS_ROOT}/subprojects ${WS_ROOT}/subprojects
 # Preserve the same helper/configuration in a pure image, without Compose bind mounts.
 COPY scripts/build ${WS_ROOT}/scripts/build
 COPY tooling/build ${WS_ROOT}/tooling/build
+COPY deploy/profiles/gazebo.json ${WS_ROOT}/deploy/profiles/gazebo.json
 COPY docker/build.sh docker/catkin_build.sh ${WS_ROOT}/docker/
 COPY docker/catkin_build.sh /usr/local/bin/catkin_build.sh
 RUN chmod 0755 /usr/local/bin/catkin_build.sh

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Build console world scenes from Gazebo SDF worlds.
 
-Reads the canonical world registry (subprojects/console/console/world_registry.json),
+Reads the canonical world registry (apps/sim_console/world_registry.json),
 then reads those world files without touching ROS.  Writes
-subprojects/console/console/ui/assets/data/worlds/.  Box visuals are emitted as posed boxes;
+apps/sim_console/ui/assets/data/worlds/.  Box visuals are emitted as posed boxes;
 DAE meshes are expanded to triangles in world coordinates.  Other geometry and
 unresolved includes are reported in the scene stats instead of being guessed.
 
 Usage:
-  python3 subprojects/console/console/ops/build_world_scenes.py [--only m1_world] [--out DIR]
+  python3 apps/sim_console/ops/build_world_scenes.py [--only m1_world] [--out DIR]
 """
 from __future__ import annotations
 
@@ -25,8 +25,8 @@ from world_registry import load_registry
 CONSOLE = Path(__file__).resolve().parents[1]
 ROOT = CONSOLE.parent
 _PARENT = ROOT.parent
-REPO = Path(os.environ.get('ROS1_SLAM_ROOT') or (_PARENT.parent)).resolve()
-SIM = (_PARENT / 'simulation').resolve()
+REPO = Path(os.environ.get('ROS1_SLAM_ROOT') or _PARENT).resolve()
+SIM = (REPO / 'subprojects/simulation').resolve()
 DEFAULT_OUT = CONSOLE / 'ui/assets/data/worlds'
 WORLD_DIRS = [
     SIM / 'ws/src/gazebo_sim/assets/maps/worlds',
@@ -34,7 +34,7 @@ WORLD_DIRS = [
     SIM / 'ws/src/gazebo_sim/scenarios/two_floor_nav/worlds',
 ]
 MODEL_ROOTS = [
-    REPO / 'data/maps/worlds',
+    SIM / 'ws/src/gazebo_sim/assets/maps/worlds',
     SIM / 'ws/src/gazebo_sim/models',
     Path('/usr/share/gazebo-11/models'),
     Path('/usr/share/gazebo/models'),

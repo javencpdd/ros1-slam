@@ -1,5 +1,7 @@
 # ros1-slam-console · P3 建图/导航可视化子项目
 
+> v10 A3 起使用仓库根 `apps/sim_console/server.py`。仿真入口与任务库见[按目标交付](../../deploy/README.md)。旧路径保留兼容与开发测试。
+
 > 2026-11-14 由同级仓 `c1848e3` 以 `git subtree` 并入 [ros1-slam](https://local/ros1-slam) 主仓的 `subprojects/console/`（历史保留）。
 > host agent 任务台：agent `:8780` + UI，白名单启停栈、只读订阅 ROS；**无 ROS 写入、无 P1/P2 源码 import**。
 > 2026-12-18 OPN-06 补充裁定：远程认证暂不做，默认开放、黑名单模式（详见 `console/README.md` §栈与权限）。
@@ -23,7 +25,7 @@ console/test_*.py|js      # 契约/体素/任务事件/BT 配置
 | --- | --- | --- |
 | `ROS1_SLAM_ROOT` | `../..` | P1 主仓根：`data/`、`docker/foxglove`、P1 `ws` |
 | `ROS1_SLAM_CONTAINER_ROOT` | `/opt/ros1-slam` | 容器内根（`ws/devel`、`subprojects/simulation/ws/devel`、`data`） |
-| `ROS1_SLAM_CONSOLE_DATA` | `$ROS1_SLAM_ROOT/data/console` | 体素/栈运行数据 |
+| `ROS1_SLAM_CONSOLE_DATA` | `$ROS1_SLAM_ROOT/data/gazebo` | 体素/栈运行数据 |
 | `ROS1_SLAM_CONSOLE_RUN` | `/tmp/ros1-slam-console` | pid/log/备份 |
 
 ## 运行 / 测试 / 发布

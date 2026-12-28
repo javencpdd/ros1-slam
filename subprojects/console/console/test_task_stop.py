@@ -39,7 +39,7 @@ class TaskStopHttpTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.data_dir = Path(self.tmp.name) / 'data'
         self.run_dir = Path(self.tmp.name) / 'runs'
-        (self.data_dir / 'scenario_runs').mkdir(parents=True, exist_ok=True)
+        (self.data_dir / 'runs').mkdir(parents=True, exist_ok=True)
         (self.data_dir / 'r5_runs').mkdir(parents=True, exist_ok=True)
         self.patchers = [
             mock.patch.object(agent.paths, 'DATA_DIR', self.data_dir),
@@ -75,7 +75,7 @@ class TaskStopHttpTest(unittest.TestCase):
             'created_at': '2026-12-23T00:00:00', 'updated_at': '2026-12-23T00:00:00',
         }
         state.update(updates)
-        path = self.data_dir / 'scenario_runs' / (run_id + '.json')
+        path = self.data_dir / 'runs' / (run_id + '.json')
         path.write_text(json.dumps(state), encoding='utf-8')
         return path
 
@@ -303,7 +303,7 @@ class ScenarioCleanupTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp) / 'data'
             run_id = 'run-20261224-local-refusal-01'
-            run_dir = data / 'scenario_runs' / run_id
+            run_dir = data / 'runs' / run_id
             log_dir = run_dir / 'result.trace.json.runtime' / 'ros_logs' / 'uuid'
             log_dir.mkdir(parents=True)
             (log_dir / 'scan_local_bridge-1.log').write_text(
@@ -344,7 +344,7 @@ class ScenarioCleanupTest(unittest.TestCase):
     def test_local_watch_fails_fast_and_watcher_preserves_reason(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp) / 'data'
-            runs = data / 'scenario_runs'
+            runs = data / 'runs'
             run_id = 'run-20261224-local-refusal-02'
             run_dir = runs / run_id
             log_dir = run_dir / 'result.trace.json.runtime' / 'ros_logs' / 'uuid'
@@ -383,7 +383,7 @@ class ScenarioCleanupTest(unittest.TestCase):
     def test_mapped_watch_distinguishes_arrival_from_acceptance(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp) / 'data'
-            runs = data / 'scenario_runs'
+            runs = data / 'runs'
             runs.mkdir(parents=True)
             run_id = 'run-20261226-mapped-watch-0001'
             state_path = runs / (run_id + '.json')
@@ -418,7 +418,7 @@ class ScenarioCleanupTest(unittest.TestCase):
     def test_scenario_watch_fails_when_run_state_cannot_be_recovered(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp) / 'data'
-            runs = data / 'scenario_runs'
+            runs = data / 'runs'
             runs.mkdir(parents=True)
             run_id = 'run-20261226-missing-state-0001'
             state_path = runs / (run_id + '.json')
@@ -447,7 +447,7 @@ class ScenarioCleanupTest(unittest.TestCase):
     def test_scenario_and_r5_watch_mark_cancelled(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp) / 'data'
-            runs = data / 'scenario_runs'
+            runs = data / 'runs'
             runs.mkdir(parents=True)
             run_id = 'run-20261223-watch-0001'
             state_path = runs / (run_id + '.json')

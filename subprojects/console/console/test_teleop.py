@@ -255,7 +255,7 @@ class TeleopHttpTest(unittest.TestCase):
             active_run=lambda run_id: agent.active_manual_mapping_run(run_id) == run_id)
         self.teleop_patcher = mock.patch.object(agent, 'TELEOP', self.controller)
         self.teleop_patcher.start()
-        runs_dir = Path(self.tmp.name) / 'scenario_runs'
+        runs_dir = Path(self.tmp.name) / 'runs'
         runs_dir.mkdir(parents=True, exist_ok=True)
         self.state_path = runs_dir / (self.RUN_ID + '.json')
         self._write_state(status='running')

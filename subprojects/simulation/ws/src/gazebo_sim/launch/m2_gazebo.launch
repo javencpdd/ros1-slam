@@ -6,7 +6,7 @@
   <arg name="gui" default="false"/>
   <arg name="payload_dir" default="$(find gazebo_sim)"/>
   <arg name="world" default="$(arg payload_dir)/assets/maps/worlds/m1_world.world"/>
-  <arg name="model_path" default="$(arg payload_dir)/../../../../data/maps/worlds"/>
+  <arg name="model_path" default="$(arg payload_dir)/assets/maps/worlds"/>
   <arg name="spawn_x" default="0"/>
   <arg name="spawn_y" default="0"/>
   <arg name="spawn_z" default="0.15"/>

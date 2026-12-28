@@ -331,7 +331,7 @@ class TestTasksApiTest(AgentServerTestCase):
                           headers={'Content-Type': 'text/plain'})
         self.assertEqual(code, 415)
         run_id = 'run-20261219-020202-abcdef'
-        runs = self.data / 'scenario_runs'
+        runs = self.data / 'runs'
         run_dir = runs / run_id
         run_dir.mkdir(parents=True)
         state = {'ok': True, 'run_id': run_id, 'status': 'running', 'task_kind': 'fixed',

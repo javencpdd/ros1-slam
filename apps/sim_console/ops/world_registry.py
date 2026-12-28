@@ -7,8 +7,8 @@ SHA256, scene id, map bindings and stack bindings.  Generated artifacts
 starts ROS or Gazebo.
 
 Usage:
-  python3 subprojects/console/console/ops/world_registry.py --check
-  python3 subprojects/console/console/ops/world_registry.py --update-shas
+  python3 apps/sim_console/ops/world_registry.py --check
+  python3 apps/sim_console/ops/world_registry.py --update-shas
 """
 from __future__ import annotations
 
@@ -19,9 +19,9 @@ import json
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-SIM_ROOT = (ROOT.parent / 'simulation').resolve()
-REGISTRY = Path(__file__).resolve().parents[2] / 'console/world_registry.json'
+ROOT = Path(__file__).resolve().parents[1]
+SIM_ROOT = (ROOT.parents[1] / 'subprojects/simulation').resolve()
+REGISTRY = ROOT / 'world_registry.json'
 
 
 def load_registry(path=None):

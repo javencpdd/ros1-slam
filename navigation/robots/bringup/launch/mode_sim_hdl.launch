@@ -41,6 +41,7 @@
 
   <!-- ↓↓ 自 m2_hdl.launch:16-22 逐字搬来（[5] 返工），内容一字未改 ↓↓ -->
   <include file="$(find localization)/launch/hdl_localization.launch">
+    <arg name="map_root" value="/opt/ros1-slam/data/gazebo"/>
     <arg name="map_name" value="$(arg map_name)"/>
     <arg name="points_topic" value="/rslidar_points"/>
     <arg name="use_imu" value="$(arg use_imu)"/>

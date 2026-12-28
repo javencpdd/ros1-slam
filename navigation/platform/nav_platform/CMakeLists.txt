@@ -41,7 +41,6 @@ set(NAV_RUNTIME_DIRS
   adapters
   common
   contracts
-  configs
   launch
   scripts
   delivery
@@ -49,8 +48,12 @@ set(NAV_RUNTIME_DIRS
 
 option(NAV_BUILD_SIMULATION "Build simulation adapters" ON)
 if(NAV_BUILD_SIMULATION)
+  install(DIRECTORY configs/ DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/configs
+          PATTERN "robot" EXCLUDE)
   list(APPEND NAV_RUNTIME_DIRS scenarios)
   install(FILES regression_scenes.py DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+else()
+  list(APPEND NAV_RUNTIME_DIRS configs)
 endif()
 
 install(DIRECTORY ${NAV_RUNTIME_DIRS}

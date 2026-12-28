@@ -361,7 +361,7 @@ class SimToolApiTest(AgentServerTestCase):
         self.assertNotIn('stacks', payload)
         code, payload = request('POST', self.base + '/api/tasks/runs/run-missing-00000000/stop', {})
         self.assertEqual(code, 404, payload)
-        runs = Path(self.root) / 'data/scenario_runs'
+        runs = Path(self.root) / 'data/runs'
         runs.mkdir(parents=True, exist_ok=True)
         manual_id = 'run-manual-test-0001'
         (runs / (manual_id + '.json')).write_text(json.dumps({

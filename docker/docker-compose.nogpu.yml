@@ -22,9 +22,16 @@ services:
       - ../navigation:/opt/ros1-slam/navigation:ro
       - ../archive:/opt/ros1-slam/archive:ro
       - ../scripts:/opt/ros1-slam/scripts
-      - ../subprojects/console/console:/opt/ros1-slam/scripts/console:ro
+      - ../apps/sim_console:/opt/ros1-slam/apps/sim_console:ro
+      - ../targets/gazebo:/opt/ros1-slam/targets/gazebo:ro
+      - ../targets/mujoco:/opt/ros1-slam/targets/mujoco:ro
+      - ../deploy/profiles:/opt/ros1-slam/deploy/profiles:ro
+      - ../deploy/profiles:/home/ros1-slam/deploy/profiles:ro
+      - ../apps/sim_console:/opt/ros1-slam/scripts/console:ro
       - ../docker:/opt/ros1-slam/docker
-      - ../data:/opt/ros1-slam/data
+      - ../data/gazebo:/opt/ros1-slam/data/gazebo
+      - ../data/third_party_profiles:/opt/ros1-slam/data/third_party_profiles:ro
+      - ../data/maps/worlds:/opt/ros1-slam/data/maps/worlds:ro
       - ../opt:/opt/ros1-slam/opt
       - ../subprojects:/opt/ros1-slam/subprojects
       - ../note:/opt/ros1-slam/note

@@ -1,10 +1,12 @@
 # ros1-slam · 四足机器人 SLAM 与导航
 
-> 最新更新时间：2026-12-28 CST · 现行架构规划 v10
+> 最新更新时间：2026-12-29 CST · 现行架构规划 v10
 
 基于 ROS1/Noetic，面向 Lite3 四足机器人的激光建图、定位、规划、跟踪与安全仲裁。x86 用于 Gazebo 仿真、MuJoCo 实验和开发回归，Lite3 使用原生 ROS1 环境。
 
 **[v10 项目规划](note/计划书v10/README.md)** 给出四类导航组件、两套独立控制台、BT 和 Foxglove 的设计。可直接查[物理文件迁移表](note/计划书v10/22_物理路径与迁移.md)、[实施与验收](note/计划书v10/23_实施与验收.md)和[真机联测顺序](note/计划书v10/24_真机运行与现场联测.md)。下文描述已有代码，目标目录将分批迁移。
+
+[按目标交付与迁移](deploy/README.md)列出两套控制台、三份目标清单、原生源码导出和 x86 安装验证。Lite3 当前仅支持离线规划和保存草稿。
 
 ## 常用入口
 
@@ -23,7 +25,7 @@
 | --- | --- |
 | [`navigation/`](navigation/README.md) | Navigation 的目标源码根。公共契约、共享格集几何、机器人能力和轨迹校验已提供独立安装入口。 |
 | `ws/`（构建输出） | 源码全部在 `navigation/` 与仿真分仓；固定构建输出在 `/data/ros1-slam/ws/{build,devel,install,.profiles/x86_sim}`（`ROS1_SLAM_DATA_ROOT` 可改根）。不再使用按 build-key 的安装代际。 |
-| [`subprojects/simulation/`](subprojects/simulation/README.md) · [`subprojects/console/`](subprojects/console/README.md) | 仿真使用自己的 `ws/src/` 和构建入口，控制台单独维护。 |
+| [`subprojects/simulation/`](subprojects/simulation/README.md) · [`subprojects/console/`](subprojects/console/README.md) | Gazebo 使用独立仿真源码。仿真台迁入 `apps/sim_console`，现场台在 `apps/lite3_console`。 |
 | [`subprojects/locomotion_lab/assets/`](subprojects/locomotion_lab/assets/README.md) | M20 / Lite3 的 MuJoCo 只读资产（MJCF、URDF、网格、ONNX 策略），按机型分层、登记来源哈希；Gazebo 侧资产按类型见 [分类索引](subprojects/simulation/资产分类索引.md)。 |
 | [`docs/`](docs/README.md) · [`note/计划书v10/`](note/计划书v10/README.md) | 现有接口规格、目标架构和分平台验收计划。 |
 
@@ -65,7 +67,7 @@ roslaunch bringup mode_sim_bt.launch
 | 目的 | 命令或入口 |
 | --- | --- |
 | 查看 x86 仿真构建闭包（只读） | `bash docker/build.sh --plan` |
-| 查看 Lite3 构建闭包（只读） | `python3 -B scripts/build/target_workspace.py plan --target robot` |
+| 查看 Lite3 构建闭包（只读） | `python3 -B tooling/build/target_workspace.py plan --target robot` |
 | 在对应环境构建与安装 | [目标构建](tooling/build/README.md)说明固定工作区构建与 `--clean` 重建 |
 | 检查环境或运行单测 | `python3 scripts/dev/dev.py status` · `python3 scripts/dev/dev.py test` |
 | 跑本机快速集成或逐项门禁 | `python3 scripts/dev/dev.py verify integration --quick` · `python3 scripts/dev/dev.py gate` |

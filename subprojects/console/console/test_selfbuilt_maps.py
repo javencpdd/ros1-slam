@@ -100,14 +100,23 @@ def make_selfbuilt_fixture(root, map_id='selfbuilt_unit', version=1,
     root = Path(root)
     collection_dir, collection_ref = make_collection_map(root)
     map_rel = '%s/%s_v%d.json' % (selfbuilt_maps.GENERATED_REL, map_id, version)
-    task_rel = '%s/%s_v%d_task.json' % (selfbuilt_maps.GENERATED_REL, map_id, version)
+    task_rel = '%s/%s_v%d_task.json' % (selfbuilt_maps.TASKS_REL, map_id, version)
     app_rel = '%s/%s_v%d_bt_app.yaml' % (selfbuilt_maps.GENERATED_REL, map_id, version)
-    write_json(root / map_rel, map_payload(map_id, version))
+    source = selfbuilt_maps._resolve_collection_map(root, collection_ref)
+    world = selfbuilt_maps.world_spec('m1_world.world')
+    capture = selfbuilt_maps.capture_metadata(source, world)
+    mapping = map_payload(map_id, version)
+    mapping['source'] = dict(sha256=capture['sha256'],
+                             uri='pcd://map.pcd?decl=' + selfbuilt_maps.file_sha256(source['info_path']))
+    write_json(root / map_rel, mapping)
     write_json(root / task_rel, task_payload(map_id, version))
-    write_json(root / app_rel, app_payload(map_id, version, task_rel))
+    write_json(root / selfbuilt_maps.BT_APP_TEMPLATE, app_payload(map_id, version, task_rel))
+    write_json(root / app_rel, selfbuilt_maps._bt_app(root, map_id, version, world, task_rel))
     entry = {
         'map_id': map_id, 'version': version, 'path': map_rel, 'frame': 'map',
-        'surfaces': 1, 'sha256': 'a' * 64, 'label': 'mapped',
+        'surfaces': 1, 'sha256': selfbuilt_maps.file_sha256(root / map_rel), 'label': 'mapped',
+        'task_sha256': selfbuilt_maps.file_sha256(root / task_rel),
+        'app_sha256': selfbuilt_maps.file_sha256(root / app_rel), 'capture': capture,
     }
     if include_selfbuilt_meta:
         entry.update({
@@ -135,12 +144,14 @@ class PcdCollectionTests(unittest.TestCase):
             self.assertEqual([p['world'] for p in selfbuilt_maps.list_pcds(root)],
                              ['m1_world.world'])
             info_path = fixture['collection_dir'] / 'info.json'
-            valid_info = json.loads(info_path.read_text())
+            original = info_path.read_bytes()
+            valid_info = json.loads(original)
             for key in ('world', 'world_path', 'map_id', 'world_file'):
                 write_json(info_path, dict(valid_info, **{key: 'field'}))
                 self.assertEqual(selfbuilt_maps.list_pcds(root), [])
                 write_json(info_path, {k: v for k, v in valid_info.items() if k != key})
                 self.assertEqual(selfbuilt_maps.list_pcds(root), [])
+            info_path.write_bytes(original)
             registry = root / selfbuilt_maps.REGISTRY_REL
             entry = json.loads(registry.read_text())['maps'][0]
             self.assertTrue(selfbuilt_maps.gazebo_entry(root, entry))
@@ -170,7 +181,7 @@ class PcdCollectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             day = time.strftime('%Y%m%d')
-            staging_rel = 'data/console/saved_maps/mapping_save.pcd'
+            staging_rel = 'data/gazebo/saved_maps/mapping_save.pcd'
             staging = root / staging_rel
             for index in (1, 2):
                 staging.parent.mkdir(parents=True, exist_ok=True)
@@ -196,7 +207,7 @@ class PcdCollectionTests(unittest.TestCase):
                 self.assertEqual(saved['run_id'], 'run-%d' % index)
                 self.assertEqual(saved['frame_transform'], '0,0,0.45,0,15.0')
                 self.assertEqual(info['path'],
-                                 'data/maps/collections/m1_world/map%s%02d/map.pcd' % (day, index))
+                                 'data/gazebo/collections/m1_world/map%s%02d/map.pcd' % (day, index))
             staging.parent.mkdir(parents=True, exist_ok=True)
             staging.write_bytes(pcd_bytes(4))
             open_info = selfbuilt_maps.save_mapping_capture(
@@ -210,7 +221,7 @@ class PcdCollectionTests(unittest.TestCase):
     def test_list_pcds_and_catalog_group_by_world(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write_json(root / 'subprojects/console/console/world_registry.json', {
+            write_json(root / 'apps/sim_console/world_registry.json', {
                 'schema': 'v8-world-registry/v1',
                 'worlds': [{'id': 'm1_world', 'label': 'm1 世界（稀障平地）'},
                            {'id': 'open', 'label': 'two_floor_nav open'}],
@@ -281,7 +292,7 @@ class ConvertPcdTests(unittest.TestCase):
                 commands.append((argv, kwargs))
                 joined = argv[-1]
                 self.assertIn('map_from_pcd.py', joined)
-                self.assertIn('/data/maps/generated/.convert-', joined)
+                self.assertIn('/data/gazebo/generated/.convert-', joined)
                 for flag in ('--pcd-frame', 'camera_init', '--frame-transform',
                              '0,0,0.45,0,15.0', '--fill-gap-radius', '0.25',
                              '--absorb-near-floor', '0.30', '--start-x', '0',
@@ -375,7 +386,7 @@ class SceneAndRunTests(unittest.TestCase):
             self.assertEqual(scene['default_goal_pose'], [0.6, 0.6, 0.0, 0.0])
             self.assertTrue(scene['selfbuilt'])
             run_id = 'run-unit-01'
-            run_dir = root / 'data/console/scenario_runs' / run_id
+            run_dir = root / 'data/gazebo/runs' / run_id
             run_dir.mkdir(parents=True)
             task_rel, app_rel = selfbuilt_maps.prepare_run_inputs(
                 root, run_dir, run_id, {
@@ -385,8 +396,8 @@ class SceneAndRunTests(unittest.TestCase):
                     'goal_pose': [0.8, 0.7, 0.0, 45.0],
                     'task_id': 'free_nav_selfbuilt_unit_v1',
                 })
-            self.assertEqual(task_rel, 'data/console/scenario_runs/%s/task.json' % run_id)
-            self.assertEqual(app_rel, 'data/console/scenario_runs/%s/app.yaml' % run_id)
+            self.assertEqual(task_rel, 'data/gazebo/runs/%s/task.json' % run_id)
+            self.assertEqual(app_rel, 'data/gazebo/runs/%s/app.yaml' % run_id)
             task = json.loads((run_dir / 'task.json').read_text(encoding='utf-8'))
             self.assertEqual(task['start'], {'xyz': [0.2, 0.3, 0.0], 'yaw': 90.0})
             self.assertEqual(task['goal']['xyz'], [0.8, 0.7, 0.0])
@@ -397,7 +408,7 @@ class SceneAndRunTests(unittest.TestCase):
             app = json.loads((run_dir / 'app.yaml').read_text(encoding='utf-8'))
             self.assertEqual(app['task'], task_rel)
             self.assertIn(run_id, app['name'])
-            bad_dir = root / 'data/console/scenario_runs' / 'run-bad'
+            bad_dir = root / 'data/gazebo/runs' / 'run-bad'
             bad_dir.mkdir(parents=True)
             with self.assertRaises(selfbuilt_maps.SelfbuiltMapError):
                 selfbuilt_maps.prepare_run_inputs(
@@ -433,7 +444,7 @@ class SceneAndRunTests(unittest.TestCase):
             self.assertEqual(mapped['map_id'], 'selfbuilt_unit')
             self.assertEqual(mapped['map_version'], 1)
             self.assertEqual(mapped['world'], 'm1_world.world')
-            self.assertEqual(mapped['app'], 'data/maps/generated/selfbuilt_unit_v1_bt_app.yaml')
+            self.assertEqual(mapped['app'], 'data/gazebo/generated/selfbuilt_unit_v1_bt_app.yaml')
             self.assertEqual(mapped['initial_pose'], [0.5, 0.5, 0.0, 0.0])
             self.assertEqual(mapped['goal_pose'], [0.6, 0.6, 0.0, 0.0])
             selection = {'flow': 'free', 'test_type': 'navigation',

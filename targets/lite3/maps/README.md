@@ -1,6 +1,6 @@
 # Lite3 平地地图对 · 离线生成与复核
 
-> 最新更新时间：2026-12-28 CST。仅限历史回放、静态检查和巡航草稿。程序不连接 ROS、驱动或底盘，不修改激活版本。真实部署前按[现场联测计划](../../../note/计划书v10/24_真机运行与现场联测.md)验证。
+> 最新更新时间：2026-12-29 CST。仅限历史回放、静态检查和巡航草稿。程序不连接 ROS、驱动或底盘，不修改激活版本。真实部署前按[现场联测计划](../../../note/计划书v10/24_真机运行与现场联测.md)验证。
 
 ## 输入
 
@@ -29,7 +29,7 @@
 ```bash
 capture=data/lite3/captures/lite3_1007
 python3 -B targets/lite3/maps/build.py "$capture" lite3_real 6 --name 'Lite3 实采 · 历史场地'
-python3 -B navigation/platform/nav_platform/patrol_console/serve.py serve-pair lite3_real 6
+python3 -B apps/lite3_console/server.py serve-pair lite3_real 6
 ```
 
 两个命令均支持 `--store`。编辑台的 `--store` 必须放在子命令之前。已有 v6 时仅运行第二条，打开 `http://127.0.0.1:8791/`。重建需选择新版本或全新的存储目录。历史样本 v5 的跨格回波判断存在漏判，禁止用作规划依据，新入口拒绝缺少完整邻域检查记录的旧地图对。需从原件重建 v6。已有的 `sites/` 和 `patrols/` 不会被迁移或覆盖。

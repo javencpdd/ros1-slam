@@ -141,7 +141,7 @@ class ScenariosApiTest(AgentServerTestCase):
             'traversability_view': 'tm-4d2486bb29e16a51',
         }, catalog=catalog, root=REPO)
         plan = scenarios.build_dispatch(
-            req, root=REPO, data_dir=REPO / 'data/console',
+            req, root=REPO, data_dir=REPO / 'data/gazebo',
             run_id='run-20261221-view-plan', container_root='/opt/ros1-slam')
         self.assertIn('--traversability-view', plan['argv'])
         self.assertIn('--traversability-scenario', plan['argv'])
@@ -149,12 +149,12 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertEqual(plan['traversability_view']['view_id'], 'tm-4d2486bb29e16a51')
         two = dict(req, mode='execute', window_id='R232', port=11657)
         plan = scenarios.build_dispatch(
-            two, root=REPO, data_dir=REPO / 'data/console',
+            two, root=REPO, data_dir=REPO / 'data/gazebo',
             run_id='run-20261221-view-exec', container_root='/opt/ros1-slam')
         joined = ' '.join(plan['argv'])
         self.assertIn('/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/'
                       'two_floor_nav/maps/traversability/open.x86_sim.v1.json', joined)
-        self.assertIn('/opt/ros1-slam/navigation/platform/nav_platform/configs/robot/'
+        self.assertIn('/opt/ros1-slam/targets/gazebo/config/'
                       'lite3_x86_sim_policy.json', joined)
         bad_cases = [
             {'traversability_view': 'tm-missing'},
@@ -174,7 +174,7 @@ class ScenariosApiTest(AgentServerTestCase):
             'mode': 'execute', 'idempotency_key': 'scenario-key-p4',
         }, catalog=catalog, root=REPO)
         plan = scenarios.build_dispatch(
-            p4, root=REPO, data_dir=REPO / 'data/console', run_id='run-20261217-000001',
+            p4, root=REPO, data_dir=REPO / 'data/gazebo', run_id='run-20261217-000001',
             container_root='/opt/ros1-slam')
         joined = ' '.join(plan['argv'])
         self.assertIn('docker', plan['argv'][0])
@@ -186,7 +186,7 @@ class ScenariosApiTest(AgentServerTestCase):
                    bt_tree='navigate_with_planner.xml', mode='execute', window_id='win-1',
                    port=11657)
         plan = scenarios.build_dispatch(
-            two, root=REPO, data_dir=REPO / 'data/console', run_id='run-20261217-000002',
+            two, root=REPO, data_dir=REPO / 'data/gazebo', run_id='run-20261217-000002',
             container_root='/opt/ros1-slam')
         joined = ' '.join(plan['argv'])
         self.assertIn('--algorithm pct', joined)
@@ -203,7 +203,7 @@ class ScenariosApiTest(AgentServerTestCase):
             data.mkdir()
 
             def fake_build(normalized, root=None, data_dir=None, run_id=None, **kwargs):
-                runs = Path(data_dir) / 'scenario_runs'
+                runs = Path(data_dir) / 'runs'
                 return {
                     'host_dir': runs / run_id, 'log_path': runs / (run_id + '.log'),
                     'state_path': runs / (run_id + '.json'),

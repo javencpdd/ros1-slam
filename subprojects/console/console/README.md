@@ -1,9 +1,11 @@
 # 3D 任务台（P3 可视化/操作面）
 
-> 最新更新时间：2026-12-28 CST。
+> v10 A3 起使用仓库根 `apps/sim_console/server.py`。仿真入口与任务库见[按目标交付](../../../deploy/README.md)。旧路径保留兼容与开发测试。
 
-> 2026-11-13 从 `web/` 迁出。页面与静态资源在 `subprojects/console/console/ui/`，由宿主 agent 在
-> `:8780` 独立提供。官网 `web/` 只留文档。生成物 `ui/assets/data/`、`ui/assets/maps/` 不入库，刷新或生成后即生效。
+> 最新更新时间：2026-12-29 CST。
+
+> 2026-11-13 从 `web/` 迁出。页面与静态资源在 `apps/sim_console/ui/`，由宿主 agent 在
+> `:8780` 独立提供。官网 `web/` 只留文档。基准预览随仿真台发布，本地再生成的采集预览不应发布。
 
 ## 查看两层场景的规划进度
 
@@ -57,7 +59,7 @@ bash subprojects/console/console/start_agent.sh --start
 2026-12-20 起收敛（T-20261220-01 · Console 仅面向 x86 仿真测试）：
 - **删除公开作业栈与真机入口**：页面移除⑤作业栈页签及 stack 列表/日志/启停 UI；后端删除 `/api/stacks*` GET/POST 路由、`public_stack`、`local_only` 黑名单分支与 `goal_authority` 栈守卫；`stacks.json` 为内部 x86 仿真配置（`sim_m1`/`mapping_save`/`mapping_mux`/`mapping_drive`/`stairstudy`/`loc_sim_hdl`/`bag_record`；2026-12-23 移除 `sim_nist_s020x170` 与 `voxel_stream`），`ALLOWED_CONTAINERS` 仅 `ros1-slam-sim-viz`；`scan_real`（真机 L2）、`scan_flat`/`scan_ramp`、`mapping_m1`、`safety_mux`、`bt_console` 从 Console 退出（底层 launch/脚本仍保留，真机走作业单）。
 - **能力并入固定任务**：①固定任务新增 `sim_mapping_auto`（m1 走廊自动建图）、`sim_world_test_yard`（stairstudy/test_yard 观察）、`loc_sim_hdl`（HDL 仿真定位观察）；`sim_mapping_auto` 参数 world（仅 m1 两个走廊世界）/`duration_s`（5..300 s）/`record_bag`，执行 `sim_m1 + mapping_save + mapping_drive` 自动前进掉头并归档 PCD；任务到期自动按反序停止并落 `scenario_runs/<run>/result.json` 与日志，不判正式 PASS。
-- **自由测试按意图拆分（2026-12-22；2026-12-23 T-20261223-07 手动遥控细化）**：②自由场景拆为「自由导航测试」「自由建图测试」「自由定位测试」三张独立卡片，后端 `flow=free` 强制显式 `test_type=navigation|mapping|localization`，各类型独立字段校验与执行逻辑（`navigation` → `two_floor` BT 场景；`mapping` → 仅手动遥控：后端拒绝 `manual=false` 与 `duration_s`，执行 `sim_m1 + mapping_save + mapping_mux`（不启动 `mapping_drive`），由「③ 仿真机器人遥控」经 Console 后端 HTTP → `/api/teleop/cmd|estop` → rosbridge → 安全 mux app/estop 源驾驶，结束建图时保存 super_lio 原始 PCD 到 `data/maps/collections/<世界>/<mapYYYYMMDDNN>/`（`map.pcd` + `info.json`），可勾选 bag；`localization` 暂无适配器，统一拒绝且界面禁用按钮/参数）；`/api/tasks/catalog` 的 `free` 改为 `test_types/navigation/mapping/localization` 分区，旧的 `flow=free + task_type=tool` 载荷被拒绝。自动建图归①固定测试任务 `sim_mapping_auto`。Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改。
+- **自由测试按意图拆分（2026-12-22；2026-12-23 T-20261223-07 手动遥控细化）**：②自由场景拆为「自由导航测试」「自由建图测试」「自由定位测试」三张独立卡片，后端 `flow=free` 强制显式 `test_type=navigation|mapping|localization`，各类型独立字段校验与执行逻辑（`navigation` → `two_floor` BT 场景；`mapping` → 仅手动遥控：后端拒绝 `manual=false` 与 `duration_s`，执行 `sim_m1 + mapping_save + mapping_mux`（不启动 `mapping_drive`），由「③ 仿真机器人遥控」经 Console 后端 HTTP → `/api/teleop/cmd|estop` → rosbridge → 安全 mux app/estop 源驾驶，结束建图时保存 super_lio 原始 PCD 到 `data/gazebo/collections/<世界>/<mapYYYYMMDDNN>/`（`map.pcd` + `info.json`），可勾选 bag；`localization` 暂无适配器，统一拒绝且界面禁用按钮/参数）；`/api/tasks/catalog` 的 `free` 改为 `test_types/navigation/mapping/localization` 分区，旧的 `flow=free + task_type=tool` 载荷被拒绝。自动建图归①固定测试任务 `sim_mapping_auto`。Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改。
 - **范围**：Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
 
 2026-12-24 起新增（T-20261224-07）：
@@ -83,9 +85,9 @@ bash subprojects/console/console/start_agent.sh --start
       全局规划/局部规划算法、BT 树与可视化，下发 `test_type=navigation`；建图 `prebuilt_map` 与定位 `carrier` 是 Gazebo 预置地图/真值位姿绑定，不提供选择也不接入 BT 算法树（后端固定并拒绝其他值）；目标点也可在左侧与场景匹配的
       支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。自由/固定 `two_floor` 可用场景默认绑定 traversability view，使全局 route 接到 `local_native`（`route_execution`）；`local_native` 选 waypoint 时跳过 body-sweep 被 view 拒绝或落入静态障碍膨胀包络的点；`app_runner` 对持续 `E_LOCAL_NO_ROUTE`/`E_TRAV_VIEW_BLOCKED` 等拒绝在 2s 后提前失败，不再空等 app timeout。
     - 自由建图测试：建图配置（仅 `mapping_save`）、仿真世界、bag；无定时/自动行驶、无初始点/目标点/算法/BT，下发
-      `test_type=mapping`（`manual=true` 强制），执行 `sim_m1 + mapping_save + mapping_mux`（不启动 `mapping_drive`），开始后由「③ Gazebo 视图与遥控 → 仿真机器人遥控」手动驾驶（后端经 rosbridge 发布到安全 mux app/estop 源），点击「结束建图并保存」调用 `POST /api/tasks/runs/<run_id>/stop` 触发停止并自动保存到 `data/maps/collections/<世界>/mapYYYYMMDDNN/`，含 `map.pcd` 与 `info.json`（如 2026-12-01 第 1 张为 `collections/m1_world/map2026121101`）。
+      `test_type=mapping`（`manual=true` 强制），执行 `sim_m1 + mapping_save + mapping_mux`（不启动 `mapping_drive`），开始后由「③ Gazebo 视图与遥控 → 仿真机器人遥控」手动驾驶（后端经 rosbridge 发布到安全 mux app/estop 源），点击「结束建图并保存」调用 `POST /api/tasks/runs/<run_id>/stop` 触发停止并自动保存到 `data/gazebo/collections/<世界>/mapYYYYMMDDNN/`，含 `map.pcd` 与 `info.json`（如 2026-12-01 第 1 张为 `collections/m1_world/map2026121101`）。
       自动建图在①固定测试任务 `sim_mapping_auto`（仅 m1 走廊世界，`mapping_drive` 自动前进 2.5 m 后掉头返回，定时停止）。
-      页面独立「PCD 地图」卡片提供「PCD 地图 → 转为导航地图」：`POST /api/maps/convert` 读取所选 `<世界>/<mapYYYYMMDDNN>` 的 `info.json`/`map.pcd`，调用 `map_from_pcd.py` 离线转成 support_map、登记 `data/maps/registry.json`、生成 `_bt_app.yaml` 并刷新地图库；转换后的 `selfbuilt_*` 场景出现在自由导航测试中，
+      页面独立「PCD 地图」卡片提供「PCD 地图 → 转为导航地图」：`POST /api/maps/convert` 读取所选 `<世界>/<mapYYYYMMDDNN>` 的 `info.json`/`map.pcd`，调用 `map_from_pcd.py` 离线转成 support_map、登记 `data/gazebo/registry.json`、生成 `_bt_app.yaml` 并刷新地图库；转换后的 `selfbuilt_*` 场景出现在自由导航测试中，
       走 `kind=mapped_app`，由 `app_runner.py` 按所选 Support / PCT 与 local_native / SCAN 组合执行 BT 导航。两层世界保留上下层实测支撑面。自建地图在本机登记。
       自建图运行到达后返回 `status=done`、`execution_ok=true`、`acceptance_status=not_evaluated`、`success=null`。页面显示「已到达，未独立验收」。历史记录只凭退出码结束时显示「运行已结束，未独立验收」。
     - 自由定位测试：当前无通用适配器（`loc_sim_hdl` 仅为固定观察栈且 R5-01 发散阻塞在册），界面按钮/参数禁用，
@@ -96,7 +98,7 @@ bash subprojects/console/console/start_agent.sh --start
   （供固定任务初始定位位姿与自由场景随机目标），BT 图接线 `goal_meta_topic`/`goal_task_topic` 与
   `reference_type=path`，`layer1_fixture_inputs` 使 BT 链在仿真夹具下可运动。
 - **过程可视化**：勾选可视化后，`agent.py` 为隔离任务启动 `subprojects/console/console/live_telemetry.py`
-  （容器内 ROS master → `data/console/scenario_runs/<run>/live.json`，含 pose/global path/local trajectory/
+  （容器内 ROS master → `data/gazebo/runs/<run>/live.json`，含 pose/global path/local trajectory/
   `/nav/bt/status`）；页面 3D/Gazebo 视图按 400ms 轮询更新载体/路径与 BT 树节点状态；任务结束清理中继。
 - **旧接口兼容**：`/api/scenarios*` 与 `/api/r5/*` 仍保留供旧测试/脚本使用，但 `direct` 一律拒绝、two_floor 只走 BT；
   原 ⑦ R5 页签已合并到固定任务入口（R5 摘要仍可由 `/api/r5/summary` 读取）。
@@ -130,7 +132,7 @@ bash subprojects/console/console/start_agent.sh --start
   （出口判定/最新小节）并检查固定工作区 `R5_WORKSPACE`（默认 `/data/ros1-slam/ws`）的
   `.profiles/x86_sim/identity.json`、`install.ready.json` 与 `install/setup.bash`；`POST /api/r5/gate` 后台运行固定
   `python3 -B scripts/dev/dev.py gate`，`POST /api/r5/matrix` 后台运行
-  `scripts/verify/r5_install_matrix.sh --workspace <固定工作区> --evidence data/console/r5_runs/<run>/matrix`；
+  `scripts/verify/r5_install_matrix.sh --workspace <固定工作区> --evidence data/gazebo/r5_runs/<run>/matrix`；
   `GET /api/r5/runs` / `GET /api/r5/runs/<run_id>` 返回状态、原始 rc 与日志尾。同一时间只允许一个 R5 任务，
   不展示/选择安装代际；只展示原始读数，不改判据阈值、不伪造 PASS、不自动改写出口判定；真机/ARM NOT_RUN。
 
@@ -160,12 +162,12 @@ bash subprojects/console/console/start_agent.sh --start
 | 内部配置 | 对应任务 | 说明 |
 | --- | --- | --- |
 | `sim_m1` | ②手动自由建图 `mapping_save` / ①固定 `sim_mapping_auto` | m1_world + lidar/carrier，建图任务的前置 world |
-| `mapping_save` | ②手动自由建图 / ①固定 `sim_mapping_auto` | super_lio 默认，就绪判据含 `/cloud_registered` 实际消息；停机由适配层导出并由任务归档到 `data/maps/collections/<世界>/mapYYYYMMDDNN/`（`map.pcd` + `info.json`） |
+| `mapping_save` | ②手动自由建图 / ①固定 `sim_mapping_auto` | super_lio 默认，就绪判据含 `/cloud_registered` 实际消息；停机由适配层导出并由任务归档到 `data/gazebo/collections/<世界>/mapYYYYMMDDNN/`（`map.pcd` + `info.json`） |
 | `mapping_mux` | ②手动自由建图 `mapping_save` | `console_demo_mux.launch` 安全 mux：app/estop 源优先级、0.5 s 超时、20 Hz 限速（v≤1.0 m/s、ω≤1.0 rad/s）输出 `/cmd_vel`；固定自动建图不启动 |
 | `mapping_drive` | ①固定自动建图 `sim_mapping_auto`（仅 `m1_world`/`m1_world_v2`） | `/sim/odom_gt` 闭环前进 2.5 m 后掉头返回；停止时发零速，于 LIO 前停止；自由手动模式不启动 |
 | `stairstudy` | ①`sim_world_test_yard` | 统一测试场 `test_yard`（8 件单资产同场），可观察/录包（雷达话题 `/livox/lidar`） |
 | `loc_sim_hdl` | ①`loc_sim_hdl` | HDL 仿真定位观察（R5-01 发散阻塞在册，不代表定位通过），可录包 |
-| `bag_record` | 工具任务勾选 `record_bag` | 录到 `data/bags/`（lz4、分卷）；停机 agent 发 SIGINT 收尾写索引 |
+| `bag_record` | 工具任务勾选 `record_bag` | 录到 `data/gazebo/bags/`（lz4、分卷）；停机 agent 发 SIGINT 收尾写索引 |
 
 `scan_real`（真机装配 L2）、`scan_flat`/`scan_ramp`、`mapping_m1`、`safety_mux`、`bt_console` 不在 Console 中；
 真机 launch 与作业单保留在仓库 CLI 面，真机/ARM NOT_RUN。
@@ -183,9 +185,9 @@ bash subprojects/console/console/start_agent.sh --start
   标签、地图绑定和可启动栈绑定的唯一主源，分三类：`worlds` 8（Console 展示面）、
   `fixture_worlds` 9（`stair_lab_*` 单变量/blank 离线预检夹具，不展示、不绑栈/图）、
   `legacy_worlds` 4（遗留不展示：`m1_open_5m.world`、`ramp_nav/worlds/ramp.world`、
-  `ramp_scan.world`、原始 `nist_stairs_120.world`）。`subprojects/console/console/ops/build_world_scenes.py`、
-  `subprojects/console/console/ops/build_world_scenes.py` + `build_maps_index.py` 从 `worlds` 生成 `worlds.json` 与 `maps.json` 的 `world_id`（`build_maps_index.py` 另从 `data/maps/registry.json` 收录本地 `selfbuilt_*` 支撑图），
-  `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 17 个 `.world` 分类无遗漏。
+  `ramp_scan.world`、原始 `nist_stairs_120.world`）。`apps/sim_console/ops/build_world_scenes.py`、
+  `apps/sim_console/ops/build_world_scenes.py` + `build_maps_index.py` 从 `worlds` 生成 `worlds.json` 与 `maps.json` 的 `world_id`（`build_maps_index.py` 另从 `data/gazebo/registry.json` 收录本地 `selfbuilt_*` 支撑图），
+  `apps/sim_console/ops/test_world_registry.py` 校验三面一致与全部 17 个 `.world` 分类无遗漏。
 - **视图口径**：主画布是所选地图或参考预览的只读俯视预览；自由导航测试在左侧匹配支撑图上点击可回填目标点（`map_pick.js`，参考预览不可点击）；3D 实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
 - **页签**：页面按功能拆为 6 个板块：① 固定测试任务（two_floor / x86 观察任务 / R5）、
@@ -198,16 +200,16 @@ bash subprojects/console/console/start_agent.sh --start
 - **遥控（T-20261223-07）**：浏览器不直写 ROS；「③ 仿真机器人遥控」调用 Console 后端 `POST /api/teleop/cmd`（`run_id/linear/angular/seq`）、`POST /api/teleop/estop`（`run_id/on`），`GET /api/teleop/status` 只读状态。后端 `teleop.py` 仅在活跃手动自由建图（`free_mapping` + `manual=true`）时接受命令，校验数值/限幅（v≤1.0 m/s、ω≤1.0 rad/s）与序号，通过最小 stdlib WebSocket 客户端经 rosbridge 发布到安全 mux 的 `/robot/teleop/app_cmd_vel`（app 源）与 `/robot/safety/estop_cmd_vel`（急停源）；后端 deadman 0.5 s 与急停锁存/续发零速，停止/结束运行自动复位并发零速。固定自动建图不启动 mux，由 `mapping_drive` 直接写 `/cmd_vel`，本遥控链路不适用。
 - **可视化双模**：页面“可视后端”可切“网页内建（3D 实体）/ Foxglove 指引”；网页端只渲染实体世界/机器人位姿/路径，点云由 Foxglove 经 rosbridge `:9090` 查看（Rosbridge ROS1，不是 Foxglove WebSocket），布局模板见 [`docker/foxglove/`](../../../docker/foxglove/)。服务端体素/浏览器抽稀/实时点云订阅与 `/api/voxels/*` 已清除。
 - **地图生成/存图归属**：地图库由 `ops/build_world_scenes.py` + `ops/build_maps_index.py` 从
-  `world_registry.json` 与 `data/maps/registry.json` 的 `selfbuilt_*` 条目重新生成（页面“刷新地图库”调 agent `/api/maps/refresh` 重跑索引）。
+  `world_registry.json` 与 `data/gazebo/registry.json` 的 `selfbuilt_*` 条目重新生成（页面“刷新地图库”调 agent `/api/maps/refresh` 重跑索引）。
   「② 自由场景测试」的自由建图测试 `mapping_save`（super_lio 默认）停机时由 `super_lio_adapter`
-  导出原始 PCD 到 `data/console/saved_maps/mapping_save.pcd` 暂存，任务结束时由 Console 移到
-  `data/maps/collections/<世界>/mapYYYYMMDDNN/`（`map.pcd` + `info.json`；不依赖上游 save_map、不自动登记规划 registry；不再有常驻 `mapping_save` 栈）。
-- **自建地图转换与导航（2026-12-22）**：`GET /api/maps/pcds` 列出 `data/maps/collections/<世界>/mapYYYYMMDDNN/` 中的 PCD 地图（名校验 `mapYYYYMMDDNN`，每日每世界两位序号）；
+  导出原始 PCD 到 `data/gazebo/saved_maps/mapping_save.pcd` 暂存，任务结束时由 Console 移到
+  `data/gazebo/collections/<世界>/mapYYYYMMDDNN/`（`map.pcd` + `info.json`；不依赖上游 save_map、不自动登记规划 registry；不再有常驻 `mapping_save` 栈）。
+- **自建地图转换与导航（2026-12-22）**：`GET /api/maps/pcds` 列出 `data/gazebo/collections/<世界>/mapYYYYMMDDNN/` 中的 PCD 地图（名校验 `mapYYYYMMDDNN`，每日每世界两位序号）；
   `POST /api/maps/convert` 核对 `info.json` 中的世界、文件尺寸、PCD SHA-256 和坐标变换，再用临时目录调用容器内 `map_from_pcd.py`。两层世界使用 1.60 m 的支撑面上限和实测格，M1 继续使用平地提取参数。
   转换结果与 PCD 及坐标声明的哈希一致后，发布支撑图、任务和 BT 应用，再更新 registry。场景和运行记录会显示采集算法与来源。
   自由导航可组合 Support / PCT 与 local_native / SCAN。装配沿用 Gazebo 载体位姿。无通行性视图时，SCAN 使用全局路径和实时深度点云。需要在同一张图上验证 LIO 或重定位时，须使用有 LiDAR、IMU 和已核对坐标系的独立传感器装配。
-  `GET /api/maps/pcd-catalog` 按对应 Gazebo 地图分组列出 `data/maps/collections/<世界>/mapYYYYMMDDNN/map.pcd`（含本地绝对路径、目录、点数/字节/来源/`info.json`）；空目录返回 `worlds: []`。页面「PCD 地图」卡片的「PCD 目录」展示各组本地路径/目录与复制按钮，本地 Foxglove 桌面版可直接 Open file 打开这些 PCD，Foxglove 指引同步说明。
-  边界：只验证 x86 仿真（m1 走廊实测建图→转换→导航到达），真机/ARM NOT_RUN；转换参数为当前默认值，其他世界/几何需现场复核；自建产物在本地 `data/maps/generated`（Git 忽略），不自动提交。
+  `GET /api/maps/pcd-catalog` 按对应 Gazebo 地图分组列出 `data/gazebo/collections/<世界>/mapYYYYMMDDNN/map.pcd`（含本地绝对路径、目录、点数/字节/来源/`info.json`）；空目录返回 `worlds: []`。页面「PCD 地图」卡片的「PCD 目录」展示各组本地路径/目录与复制按钮，本地 Foxglove 桌面版可直接 Open file 打开这些 PCD，Foxglove 指引同步说明。
+  边界：只验证 x86 仿真（m1 走廊实测建图→转换→导航到达），真机/ARM NOT_RUN；转换参数为当前默认值，其他世界/几何需现场复核；自建产物在本地 `data/gazebo/generated`（Git 忽略），不自动提交。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
   `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。
 - **自建场景楼梯高度**：`two_floor_nav`（`open`）与 `demo_two_floor` 的楼梯单级高统一为 0.11 m（10 级，上层顶面 1.1 m）；统一测试场 `test_yard`、`stair_lab_*` 离线夹具和 NIST 离线回归夹具保持原级高。2026-12-23 按用户指令从 Console/Gazebo 清除 `blocked`、`ramp_scan10`、NIST 缩放/原始世界与相关任务/栈；离线 NIST model/support 文件保留供 framework 回归。

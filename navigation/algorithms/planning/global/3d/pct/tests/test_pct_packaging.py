@@ -48,7 +48,10 @@ class PackagingTest(unittest.TestCase):
         profiles = json.loads(PROFILES.read_text(encoding='utf-8'))
         self.assertIn('global_pct', profiles['local_packages'])
         for target in ('x86_sim', 'robot'):
-            self.assertIn('global_pct', profiles['targets'][target]['roots'])
+            name = profiles['targets'][target]['profile']
+            profile = json.loads((REPO / 'deploy/profiles' / (name + '.json')).read_text())
+            self.assertEqual(profile['catkin_target'], target)
+            self.assertIn('global_pct', profile['roots'])
 
     def test_package_declares_launch_install_and_no_external_gpl(self):
         package = ET.parse(PKG / 'package.xml').getroot()

@@ -136,6 +136,11 @@ class BuildEntrypointTests(unittest.TestCase):
         for name in ("slam", "slam-host", "sim", "sim-viz"):
             mounts = config["services"][name]["volumes"]
             binds = {item["target"]: item["source"] for item in mounts if item["type"] == "bind"}
+            self.assertNotIn("/opt/ros1-slam/data", binds)
+            for relative in ("data/gazebo", "data/maps/worlds", "data/third_party_profiles",
+                             "apps/sim_console", "targets/gazebo", "deploy/profiles"):
+                self.assertEqual(binds["/opt/ros1-slam/" + relative], str(ROOT / relative))
+            self.assertFalse(any("/data/lite3" in key for key in binds))
             for target, source in expected_binds.items():
                 self.assertEqual(binds.get(target), source, f"{name} {target}")
             volume_sources = {item["source"] for item in mounts if item["type"] == "volume"}

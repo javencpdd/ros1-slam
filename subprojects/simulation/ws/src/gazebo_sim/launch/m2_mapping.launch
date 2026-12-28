@@ -3,10 +3,10 @@
        显式 estimator:=faster_lio 保留为对比入口）。
        pcd_save:=true 时 super_lio 由 super_lio_adapter 项目侧导出（SIGINT 写 pcd_save_path，
        拒绝受管 data/maps 面）；faster_lio 对比入口沿用其原 pcd_save_path 行为。
-       Console mapping_save 显式指到 data/console/saved_maps/ 下（地图铁律：无 PCD 受管面）。 -->
+       Console mapping_save 显式指到 data/gazebo/saved_maps/ 下（地图铁律：无 PCD 受管面）。 -->
   <arg name="pcd_save" default="false"/>
-  <!-- T-20261215-05：pcd_save/path 可配置；Console mapping_save 显式指到 data/console/saved_maps/。 -->
-  <arg name="pcd_save_path" default="/home/ros1-slam/data/maps/lite3.pcd"/>
+  <!-- T-20261215-05：pcd_save/path 可配置；Console mapping_save 显式指到 data/gazebo/saved_maps/。 -->
+  <arg name="pcd_save_path" default="/opt/ros1-slam/data/gazebo/saved_maps/mapping_save.pcd"/>
   <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
   <group if="$(eval arg('estimator') == 'faster_lio')">
     <include file="$(find faster_lio_adapter)/launch/mapping.launch">
