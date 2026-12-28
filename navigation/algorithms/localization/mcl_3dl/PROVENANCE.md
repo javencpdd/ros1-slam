@@ -9,3 +9,5 @@
   (`transformPointCloudTF` in `src/mcl_3dl.cpp`), because the pinned builder image
   does not ship `ros-noetic-tf2-sensor-msgs`. No algorithm/parameter semantics changed.
 - Boundary: real-robot/ARM not verified; simulation only.
+
+- 2026-12-28 · 提交 54b596ef 调整 `CMakeLists.txt`，Lite3 包不再安装仅含测试和 RViz 演示的 launch 和 config，节点构建不变。

@@ -1,0 +1,46 @@
+"""Check the actual committed native archive, never a live robot."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+
+import package_lite3 as lite3
+
+
+class NativeExportTests(unittest.TestCase):
+    def test_committed_source_closure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle = root / 'source.tar.gz'
+            lite3.package(bundle)
+            with tarfile.open(bundle) as archive:
+                for member in archive:
+                    path = Path(member.name)
+                    self.assertTrue(member.isfile())
+                    self.assertFalse(path.is_absolute() or '..' in path.parts)
+                    self.assertIn(path.parts[0], {'LICENSE', 'navigation', 'tooling', 'scripts',
+                                                  'lite3-source.json'})
+                    self.assertFalse(set(path.parts) & {'docker', 'regression', 'verify', 'tests',
+                                                       'test', 'failtest', 'examples', 'training'})
+                    self.assertNotRegex(member.name.lower(),
+                                        r'gazebo|mujoco|kinematic3d_node|sim_adapter|go2_kinematic_sim'
+                                        r'|\.local\.|\.pcd$|/test_|_test\.|/mode_sim|dockerfile')
+                    file = root / path
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_bytes(archive.extractfile(member).read())
+            manifest = json.loads((root / 'lite3-source.json').read_text())
+            plan = lite3.plan(root)
+            self.assertEqual(manifest['packages'], [p['name'] for p in plan['packages']])
+            self.assertIn('nav_bt', manifest['packages'])
+            self.assertFalse(plan['tests_enabled'])
+            self.assertEqual(plan['extra_sources'], [])
+            subprocess.run([sys.executable, '-B', str(lite3.EDITOR / 'serve.py'), '--help'],
+                           cwd=root, env={'PATH': '/usr/bin:/bin'}, check=True,
+                           stdout=subprocess.DEVNULL)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,6 +1,6 @@
 # ros1-slam · 四足机器人 SLAM 与导航
 
-> 最新更新时间：2026-12-18 CST · 现行重构路线 v9.1
+> 最新更新时间：2026-12-28 CST · 现行重构路线 v9.1
 
 基于 ROS1/Noetic，面向 Lite3 四足机器人的激光建图、定位、规划、跟踪与安全仲裁。x86 用于 Gazebo 仿真、MuJoCo 实验和开发回归，Lite3 使用原生 ROS1 环境。
 
@@ -13,6 +13,7 @@
 | 当前源码、装配链与运行边界 | [项目架构与目录](note/架构/项目架构与目录.md) |
 | 任务、规划、定位及安全接口 | [公共接口契约](docs/contracts/README.md) · [可安装的 Schema 和校验器](navigation/interfaces/README.md) |
 | 构建、启动和调试 | [开发维护入口](note/开发维护入口.md) · [目标构建](tooling/build/README.md) · [Docker](docker/README.md) |
+| 多点巡航规划 | [Lite3 现场巡航规划台与原生源码包](navigation/platform/nav_platform/patrol_console/README.md) · [x86 Gazebo 任务台](subprojects/console/README.md) |
 | 仿真资产（M20 / Lite3 / Gazebo） | [MuJoCo 资产](subprojects/locomotion_lab/assets/README.md) · [Gazebo 资产分类索引](subprojects/simulation/资产分类索引.md) |
 | 工程规则、验收与历史证据 | [工程标准](note/架构/工程标准.md) · [版本成果与证据](note/进度/README.md) · [历史追溯](note/历史追溯入口.md) |
 

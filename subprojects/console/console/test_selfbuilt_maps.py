@@ -124,6 +124,27 @@ def make_selfbuilt_fixture(root, map_id='selfbuilt_unit', version=1,
 
 
 class PcdCollectionTests(unittest.TestCase):
+    def test_real_collections_and_mislabeled_sites_are_not_gazebo_scenes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_selfbuilt_fixture(root)
+            folder, _ = make_collection_map(root, 'field', 'open.world', 'map2026122201')
+            info = json.loads((folder / 'info.json').read_text())
+            info.update(world_file='warehouse.world', world_path='field')
+            write_json(folder / 'info.json', info)
+            self.assertEqual([p['world'] for p in selfbuilt_maps.list_pcds(root)],
+                             ['m1_world.world'])
+            registry = root / selfbuilt_maps.REGISTRY_REL
+            entry = json.loads(registry.read_text())['maps'][0]
+            self.assertTrue(selfbuilt_maps.gazebo_entry(root, entry))
+            for field, value in [('world', 'warehouse.world'), ('world_path', 'field'),
+                                 ('path', 'data/lite3/sites/lab.site.json'),
+                                 ('task', 'data/lite3/patrols/demo.patrol.json')]:
+                foreign = dict(entry, **{field: value})
+                write_json(registry, {'maps': [foreign]})
+                self.assertFalse(selfbuilt_maps.gazebo_entry(root, foreign))
+                self.assertEqual(selfbuilt_maps.selfbuilt_scenes(root), [])
+
     def test_world_and_collection_reference_validation(self):
         self.assertIn('m1_world.world', [w['id'] for w in selfbuilt_maps.sim_tools.MAPPING_WORLDS])
         with self.assertRaises(selfbuilt_maps.SelfbuiltMapError):

@@ -56,7 +56,8 @@ def read_site_archive(directory, map_id, version, name, root=ROOT):
                                        if k not in ('surface_id', 'z_reference', 'cells')}))
     site = dict(schema=SITE, name=name, survey=dict(id=map_id, revision=version, sha256=digest,
                 cloud=mapping['source']), cell_m=mapping['resolution'], origin=mapping['origin'],
-                size=mapping['extent'], layers=layers, obstacles=mapping.get('obstacles', []))
+                size=mapping['extent'], stacked=mapping['multiple_surfaces_per_xy'],
+                layers=layers, obstacles=mapping.get('obstacles', []))
     # Prove the conversion preserved all fields used by the planner.
     check(planner_map(site) == dict(mapping, obstacles=site['obstacles']), '现场图有不支持的字段')
     return site
@@ -79,7 +80,7 @@ def planner_map(site):
                  frame='map', kind='support_map', source=cloud, origin=site['origin'],
                  resolution=site['cell_m'], extent=site['size'], surfaces=layers,
                  cell_states=['free', 'occupied', 'unknown'], unknown_policy='unknown_not_traversable',
-                 multiple_surfaces_per_xy=True, obstacles=site['obstacles'])
+                 multiple_surfaces_per_xy=site['stacked'], obstacles=site['obstacles'])
     validator.validate('map', value, allow_obstacles=True)
     return value
 
