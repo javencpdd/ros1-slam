@@ -28,8 +28,8 @@ V8 = ROOT / 'note/进度/v8'
 V7 = ROOT / 'note/进度/v7'
 OUT = ROOT / 'note/编译'
 LEDGER04 = ROOT / 'note/04_配置改动diff.md'
-PLAN_DIRS = ['计划书v3', '计划书v4', '计划书v5', '计划书v6', '计划书v7', '计划书v8', '计划书v8.1', '计划书v9.1']
-CURRENT_PLAN = '计划书v9.1'
+PLAN_DIRS = ['计划书v3', '计划书v4', '计划书v5', '计划书v6', '计划书v7', '计划书v8', '计划书v8.1', '计划书v9.1', '计划书v10']
+CURRENT_PLAN = '计划书v10'
 
 # 人写文件：生成器永不触碰（命中即失败，防误覆盖）
 HUMAN_FILES = {
@@ -41,7 +41,7 @@ HUMAN_FILES = {
 }
 
 # 源规模期望值：对不上即视为前置缺失（不假绿）
-EXPECT = {'r_docs': 500, 'v7_files': 702, 'sec04': 593, 'plan_dirs': 8}
+EXPECT = {'r_docs': 500, 'v7_files': 702, 'sec04': 593, 'plan_dirs': 9}
 
 SPLIT_THRESHOLD = 120          # 单页批次行数超过此值则按里程碑拆页
 WP_RE = re.compile(r'V8-(\d{2})')
@@ -164,7 +164,7 @@ def build_index(docs: list[dict]) -> dict[str, str]:
               '正文提过但标题没写的不算，避免误归）。', '',
           '## 其它入口', '',
           '- [v7 索引](v7-索引.md) — v7 全部 702 件的四类分列与覆盖统计',
-          '- [计划书代际对照](../索引/计划书代际对照.md) — 八代计划书各是什么',
+          '- [计划书代际对照](../索引/计划书代际对照.md) — 查看各代计划书与当前入口',
           f'- [04 主题速查](../索引/04_配置改动diff_主题速查.md) — {EXPECT["sec04"]} 段按主题翻',
           '', '## 怎么用', '',
           '1. 先按问题选维度：某天 / 某模块 / 某里程碑 / 某工作包。',
@@ -345,7 +345,7 @@ def build_plans() -> dict[str, str]:
     if len(rows) != EXPECT['plan_dirs']:
         raise BuildError(f'计划书代数 {len(rows)} ≠ 期望 {EXPECT["plan_dirs"]}')
 
-    L = head('计划书代际对照（八代）',
+    L = head('计划书代际对照',
              '只列各代目录里已有的件数与 21 号件的原始标题；「解决什么」不代写。')
     L += ['| 代 | 件数 | 该代 21 号件标题（原文） | 状态 |', '| --- | --- | --- | --- |']
     for r in rows:
@@ -353,7 +353,7 @@ def build_plans() -> dict[str, str]:
         t = r['title'].replace('|', '／')[:110] or '（无 21 号件）'
         L.append(f'| [{r["dir"]}](../{r["dir"]}/) | {r["files"]} | {t} | {status} |')
     L += ['', '## 读法', '',
-          f'- 现行路线只看 **{CURRENT_PLAN}** 目录（README 与 21—25 号件）；其余为历史。',
+          f'- 现行路线只看 **{CURRENT_PLAN}** 目录（README 与 21—26 号件）；其余为历史。',
           '- 各代题目由原文抄录，不做归纳；要判断「那代解决什么」，读该代 21 号件正文。',
           '- 旧代的完整路径引用仍散在 `note/04` 与 `note/02` 里（合计 273 处），故本表不搬动任何文件。', '']
     return {'note/索引/计划书代际对照.md': '\n'.join(L)}

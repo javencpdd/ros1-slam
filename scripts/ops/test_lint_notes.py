@@ -3,7 +3,7 @@
 from pathlib import Path
 import unittest
 
-from lint_notes import document_timestamp
+from lint_notes import document_timestamp, in_current
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -32,10 +32,15 @@ class DocumentTimestampTest(unittest.TestCase):
         self.assertEqual(document_timestamp(page.read_text(encoding='utf-8'),
                                             str(page.relative_to(REPO))), '2026-11-05')
 
+    def test_only_current_plan_is_in_default_scan(self):
+        self.assertTrue(in_current('note/计划书v10/24_真机运行与现场联测.md'))
+        self.assertFalse(in_current('note/计划书v9.1/README.md'))
+        self.assertFalse(in_current('note/计划书v100/README.md'))
+
     def test_reads_maintenance_entry_metadata_after_scope_preamble(self):
         page = REPO / 'note/开发维护入口.md'
         self.assertEqual(document_timestamp(page.read_text(encoding='utf-8'),
-                                           str(page.relative_to(REPO))), '2026-12-07')
+                                           str(page.relative_to(REPO))), '2026-12-28')
 
     def test_ignores_timestamp_quoted_in_body_table(self):
         text = (

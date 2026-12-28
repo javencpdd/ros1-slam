@@ -1,10 +1,10 @@
 # ros1-slam · 四足机器人 SLAM 与导航
 
-> 最新更新时间：2026-12-28 CST · 现行重构路线 v9.1
+> 最新更新时间：2026-12-28 CST · 现行架构规划 v10
 
 基于 ROS1/Noetic，面向 Lite3 四足机器人的激光建图、定位、规划、跟踪与安全仲裁。x86 用于 Gazebo 仿真、MuJoCo 实验和开发回归，Lite3 使用原生 ROS1 环境。
 
-**计划、进度和下一步从 [v9.1 统一施工入口](note/计划书v9.1/README.md) 查阅。** 施工以已签发的 R0～R5、32 个原工作包及其前置和验收条件为准。当前优先建设 3D 导航架构，按组件迁移、构建和复验。
+**[v10 项目规划](note/计划书v10/README.md)** 给出四类导航组件、两套独立控制台、BT 和 Foxglove 的设计。可直接查[物理文件迁移表](note/计划书v10/22_物理路径与迁移.md)、[实施与验收](note/计划书v10/23_实施与验收.md)和[真机联测顺序](note/计划书v10/24_真机运行与现场联测.md)。下文描述已有代码，目标目录将分批迁移。
 
 ## 常用入口
 
@@ -25,9 +25,9 @@
 | `ws/`（构建输出） | 源码全部在 `navigation/` 与仿真分仓；固定构建输出在 `/data/ros1-slam/ws/{build,devel,install,.profiles/x86_sim}`（`ROS1_SLAM_DATA_ROOT` 可改根）。不再使用按 build-key 的安装代际。 |
 | [`subprojects/simulation/`](subprojects/simulation/README.md) · [`subprojects/console/`](subprojects/console/README.md) | 仿真使用自己的 `ws/src/` 和构建入口，控制台单独维护。 |
 | [`subprojects/locomotion_lab/assets/`](subprojects/locomotion_lab/assets/README.md) | M20 / Lite3 的 MuJoCo 只读资产（MJCF、URDF、网格、ONNX 策略），按机型分层、登记来源哈希；Gazebo 侧资产按类型见 [分类索引](subprojects/simulation/资产分类索引.md)。 |
-| [`docs/`](docs/README.md) · [`note/计划书v9.1/`](note/计划书v9.1/README.md) | 接口规格与技术入口在 `docs/`，签发设计、施工计划和实施进度集中在计划书目录。 |
+| [`docs/`](docs/README.md) · [`note/计划书v10/`](note/计划书v10/README.md) | 现有接口规格、目标架构和分平台验收计划。 |
 
-构建器从目标源码生成固定工作区 `ws/{build,devel,install}` 与源码视图 `ws/.profiles/<target>/src`；x86_sim 容器使用 `/opt/ros1-slam/ws/install` 固定安装树，不再生成按 build-key 的安装代际。签发设计以根 `configs/` 收敛跨组件实例配置，以 `releases/` 或可回取的外部存储管理发布物。过渡装配配置和各组件默认参数继续随实际组件维护。地图数据留在 `data/maps/` 或批准的资产存储。[构建部署设计](note/计划书v9.1/12_构建部署与依赖管理架构.md)
+构建器从目标源码生成固定工作区 `ws/{build,devel,install}` 与源码视图 `ws/.profiles/<target>/src`；x86_sim 容器使用 `/opt/ros1-slam/ws/install` 固定安装树，不再生成按 build-key 的安装代际。装配配置和组件默认参数随实际组件维护。现场资产在 `data/lite3/`，仿真地图按世界管理。目标部署见[安装目录和读写归属](note/计划书v10/22_物理路径与迁移.md#安装目录和读写归属)。
 
 `nav_bt` 已在隔离安装空间通过启动验证。196 主仓的 ROS 包和常驻部署仍使用 `nav_bt`，后续按实际调用方复验并切换。项目改好后，实际架构预览图放在 `docs/architecture/`。[BT 迁移证据](note/进度/00_专题/00_v9.1_BT命名与部署迁移验证_2026-12-03.md)
 
@@ -75,4 +75,4 @@ roslaunch bringup mode_sim_bt.launch
 
 ## 验收证据
 
-2026-11-24 的 P4 记录覆盖正常导航、障碍安全、定位失效和取消安全四项仿真场景。原图、机器判定、读数和复现条件见[历史 P4 专题](note/进度/00_专题/v8_map_loc_2026-11-24/README.md) §52。v9.1 的阶段验收和后续义务以[实施进度快照](note/计划书v9.1/README.md#实施进度快照)为入口。
+2026-11-24 的 P4 记录覆盖正常导航、障碍安全、定位失效和取消安全四项仿真场景。原图、机器判定、读数和复现条件见[历史 P4 专题](note/进度/00_专题/v8_map_loc_2026-11-24/README.md) §52。v9.1 的阶段验收和当时的未完项以[实施进度快照](note/计划书v9.1/README.md#实施进度快照)为入口。

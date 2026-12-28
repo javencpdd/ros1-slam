@@ -21,8 +21,8 @@ import v_project_standards as checker
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = 'tooling/skill/window-scheduler/SKILL.md'
 QUEUE = 'tooling/skill/window-scheduler/references/queue-format.md'
-SCHEDULE = 'note/计划书v9.1/25_v9.1执行与迁移规则.md'
-CURRENT_QUEUE = 'note/计划书v9.1/23_v9.1任务队列.md'
+SCHEDULE = 'note/计划书v10/25_执行与迁移规则.md'
+CURRENT_QUEUE = 'note/计划书v10/23_实施与验收.md'
 
 
 def copy_fixture(source_root, fixture_root):
@@ -74,9 +74,10 @@ class ProjectStandardsTests(unittest.TestCase):
         self.assertIn('不能用“状态不等于已验收”', (self.root / QUEUE).read_text())
         result = self.scan()
         self.assertEqual(0, result['rc'], result)
-        # 当前目录为 12 skill + 5 entry + 2 reference + 2 scoped_rules
-        # + pointer_index/standard/release_notes 各 1，共 24 项。
-        self.assertEqual(24, sum(result['coverage'].values()))
+        # 当前目录为 12 skill + 5 entry + 5 reference + 2 scoped_rules
+        # + pointer_index/standard/release_notes 各 1，共 27 项。
+        self.assertEqual(5, result['coverage']['reference'])
+        self.assertEqual(27, sum(result['coverage'].values()))
         self.assertEqual(5, result['coverage']['entry'])
         self.assertEqual(12, result['coverage']['skill'])
 
@@ -178,6 +179,17 @@ class ProjectStandardsTests(unittest.TestCase):
 
     def test_v81_cannot_be_selected_as_current_plan(self):
         self.expect_conflict('现行中心计划书为 v8.1。', 'legacy_plan')
+
+    def test_v91_cannot_be_selected_as_current_plan(self):
+        self.expect_conflict('现行计划书为 v9.1。', 'legacy_plan')
+
+    def test_existing_historical_plan_is_not_a_valid_current_pointer(self):
+        p = self.root / 'note/00_README.md'
+        p.write_text(p.read_text().replace('计划书v10/21_总体架构与组件.md',
+                                           '计划书v9.1/21_ros1-slam中心计划书-v9.1.md'))
+        result = self.scan()
+        self.assertEqual(5, result['rc'], result)
+        self.assertIn('current_pointer', [row['rule'] for row in result['issues']])
 
     def test_history_and_pointer_words_do_not_hide_old_stage(self):
         self.expect_conflict('历史指针仍按现行阶段 S0—S4 施工。', 'legacy_stage')
@@ -351,11 +363,11 @@ class ProjectStandardsTests(unittest.TestCase):
         self.assertEqual(9, self.scan()['rc'])
 
     def test_actual_pointer_target_must_exist(self):
-        (self.root / 'note/计划书v9.1/21_ros1-slam中心计划书-v9.1.md').unlink()
+        (self.root / 'note/计划书v10/21_总体架构与组件.md').unlink()
         self.assertEqual(9, self.scan()['rc'])
 
     def test_current_pointer_target_symlink_is_invalid_even_inside_root(self):
-        p = self.root / 'note/计划书v9.1/21_ros1-slam中心计划书-v9.1.md'
+        p = self.root / 'note/计划书v10/21_总体架构与组件.md'
         data = p.read_bytes()
         p.unlink()
         other = p.with_name('other.md')

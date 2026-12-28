@@ -1,6 +1,6 @@
 # 航点数据目录
 
-> 最新更新时间：2026-12-26 00:59:46 CST。本次按 R3-06H 迁移后实物核对，未录制航点、未启动任务。
+> 最新更新时间：2026-12-28 CST。此前按 R3-06H 迁移后实物核对，未录制航点、未启动任务。
 
 本目录目前只有本 README，没有航点 JSON。它是预留的数据目录，**任务工具不会自动从这里读写**。
 
@@ -13,4 +13,4 @@
 
 录制 JSON 的主要字段为 `order`、`robot_pose`（`pos_x/pos_y/pos_z`、`ori_x/ori_y/ori_z/ori_w`）及 `option`（三类步态布尔值）；准确格式以录制工具和 [TaskPoint](../../navigation/platform/task_tools/scripts/TaskPoint.py) 为准。
 
-导航平台应用使用另一套 task 契约与 map registry，入口见 [导航平台](../../navigation/platform/nav_platform/README.md)。本目录是否有 JSON 不表示地图、定位或真机任务已验收；当前地图准备和真机排程以[执行队列](../../note/计划书v9.1/23_v9.1任务队列.md)为准。
+导航平台应用使用另一套 task 契约与 map registry，入口见 [导航平台](../../navigation/platform/nav_platform/README.md)。本目录是否有 JSON 不表示地图、定位或真机任务已验收；后续地图准备与真机联测见[实施与验收](../../note/计划书v10/23_实施与验收.md)。
