@@ -28,11 +28,11 @@
 
 ```bash
 capture=data/lite3/captures/lite3_1007
-python3 -B targets/lite3/maps/build.py "$capture" lite3_real 5 --name 'Lite3 实采 · 历史场地'
-python3 -B navigation/platform/nav_platform/patrol_console/serve.py serve-pair lite3_real 5
+python3 -B targets/lite3/maps/build.py "$capture" lite3_real 6 --name 'Lite3 实采 · 历史场地'
+python3 -B navigation/platform/nav_platform/patrol_console/serve.py serve-pair lite3_real 6
 ```
 
-两个命令均支持 `--store`。编辑台的 `--store` 必须放在子命令之前。已有 v5 时仅运行第二条，打开 `http://127.0.0.1:8791/`。重建需选择新版本或全新的存储目录。已有的 `sites/` 和 `patrols/` 不会被迁移或覆盖。
+两个命令均支持 `--store`。编辑台的 `--store` 必须放在子命令之前。已有 v6 时仅运行第二条，打开 `http://127.0.0.1:8791/`。重建需选择新版本或全新的存储目录。历史样本 v5 的跨格回波判断存在漏判，禁止用作规划依据，新入口拒绝缺少完整邻域检查记录的旧地图对。需从原件重建 v6。已有的 `sites/` 和 `patrols/` 不会被迁移或覆盖。
 
 | 产物 | 职责 |
 | --- | --- |
@@ -52,7 +52,7 @@ python3 -B navigation/platform/nav_platform/patrol_console/serve.py serve-pair l
 
 ## x86 复测
 
-开发仓根运行 `python3 -B tests/acceptance/test_lite3_maps.py`。具备同一历史原件、旧处理件和实采档案时，额外执行下列核对。测试、历史文件、诊断截图均不进入 Lite3 包。
+开发仓根运行 `python3 -B tests/acceptance/test_lite3_maps.py`。具备同一历史原件、旧处理件和实采档案时，额外执行下列核对。此项仅在 x86 测试时使用 SciPy 的 cKDTree 独立检查同侧最近邻，不进入建图工具。测试、历史文件、诊断截图均不进入 Lite3 包。
 
 ```bash
 python3 -B tests/acceptance/lite3_history.py \

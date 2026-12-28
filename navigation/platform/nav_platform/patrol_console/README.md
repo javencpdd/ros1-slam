@@ -19,7 +19,7 @@ python3 -B scripts/build/target_workspace.py build --target robot --install
 
 ## 现场地图与巡航任务
 
-有实采合并点云时先按[离线平地工具](../../../../targets/lite3/maps/README.md)构建地图对。原生包包含工具，另需 NumPy。使用 `python3 -B navigation/platform/nav_platform/patrol_console/serve.py serve-pair lite3_real 5` 明确选择一对本地资产。缺失、跨版或损坏的先验、变换及质量记录会阻止加载或预览。导航草图可选点，原始近地和模拟旧裁剪仅检查回波。未核验的图不得用于运动。
+有实采合并点云时先按[离线平地工具](../../../../targets/lite3/maps/README.md)构建地图对。原生包包含工具，另需 NumPy。使用 `python3 -B navigation/platform/nav_platform/patrol_console/serve.py serve-pair lite3_real 6` 明确选择一对本地资产。缺失、跨版或损坏的先验、变换及质量记录会阻止加载或预览。导航草图可选点，原始近地和模拟旧裁剪仅检查回波。未核验的图不得用于运动。
 
 旧版 `serve` 只打开明确指定的 `data/lite3/sites/<名称>.site.json`。两种入口均不会枚举 `data/maps/registry.json`、仿真世界或通用任务库。可以用 `--store /绝对路径` 指定独立存储根，放在子命令之前。
 

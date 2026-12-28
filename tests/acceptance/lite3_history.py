@@ -35,6 +35,31 @@ def loop(survey, coords):
                                start=start, stops=stops, laps=2))
 
 
+def neighbour_audit(original, transform, quality):
+    """Independent nearest-neighbour oracle for the historical field of view."""
+    from scipy.spatial import cKDTree
+
+    xyz = original[:, :3] @ np.asarray(transform['rotation']).T + transform['translation_m']
+    ij = np.floor(xyz[:, :2] / .15 + 1e-9).astype(np.int64)
+    x0, y0, x1, y1 = quality['bounds_ij']
+    inside = ((ij[:, 0] >= x0) & (ij[:, 0] < x1) & (ij[:, 1] >= y0) & (ij[:, 1] < y1))
+    labels = {(i, j): state for i, j, state, *_ in quality['cells']}
+    z = xyz[:, 2]
+    totals = {}
+    for side, mask in [('above', (z > .035) & (z <= .60)), ('below', z < -.035)]:
+        points = xyz[inside & mask]
+        indices = ij[inside & mask]
+        require(len(points) > 1, '缺少邻域核对样本')
+        distances, _ = cKDTree(points).query(points, k=2)
+        confirmed = (distances[:, 1] <= .035) | (np.abs(points[:, 2]) >= .12)
+        cells_hit = set(map(tuple, indices[confirmed]))
+        allowed = {'obstacle'} if side == 'above' else {'lower_return', 'obstacle'}
+        bad = [cell for cell in cells_hit if labels[cell] not in allowed]
+        require(not bad, '同侧邻域遗漏 %s %s' % (side, sorted(bad)[:16]))
+        totals[side] = len(cells_hit)
+    return totals
+
+
 def inspect(raw_path, old_path, old_site, store):
     original, _, _ = read_cloud(raw_path, RAW)
     polished, _, _ = read_cloud(old_path, OLD)
@@ -52,10 +77,11 @@ def inspect(raw_path, old_path, old_site, store):
             '旧图裁剪对照不符')
     require({tuple(x) for x in np.floor(before[:, :2]/.15).astype(int)} == region, '原始覆盖变化')
 
-    survey = serve.open_pair(store, 'lite3_real', 5)
+    survey = serve.open_pair(store, 'lite3_real', 6)
     require(survey.site['survey']['cloud']['sha256'] == RAW and survey.site['cell_m'] == .15,
             '候选图实采来源或分辨率不符')
     transform = json.loads((survey.path.parent/'transform.json').read_bytes())
+    audited = neighbour_audit(original, transform, survey.quality)
     a, b, c = transform['floor_plane_z']
     xy = (np.array(sorted(region)) + .5)*.15
     xyz = np.column_stack((xy, xy @ [a, b] + c))
@@ -77,7 +103,8 @@ def inspect(raw_path, old_path, old_site, store):
         require('E_PLAN_GOAL_INVALID' in str(error), '旧点位被拒绝的原因变化')
     else:
         raise ValueError('旧样本中的不支持点仍被接受')
-    return dict(legacy=counts, floor_min_m=old_min, roi_v5=current, site_sha256=survey.digest,
+    return dict(legacy=counts, floor_min_m=old_min, roi_v6=current, audited=audited,
+                site_sha256=survey.digest,
                 visible_support=len(shown), visits=route['visits'], distance_m=route['distance_m'],
                 prior_points=survey.quality['prior_points'], legacy_goal_rejected=True)
 

@@ -97,6 +97,22 @@ class MapTests(unittest.TestCase):
         self.assertEqual(rasterize(xyz, yes, bounds)[:2], (free, blocked))
         self.assertEqual(sum(q['summary']['reasons'].values()), 24**2)
 
+    def test_confirmed_neighbour_still_vetoes_across_cell_boundary(self):
+        xyz = plane()[:, :3].copy()
+        xyz[:, 2] = 0.
+        for sign in (-1, 1):
+            for neighbour in ([[.155, .10, sign*.121]],
+                              [[.155, .10, sign*.105]] * 4):
+                points = np.vstack([xyz, [[.145, .10, sign*.105]], neighbour])
+                with self.subTest(sign=sign, count=len(neighbour)):
+                    free, blocked, q = rasterize(
+                        points, np.ones(len(points), bool), self.info['bounds_ij'])
+                    self.assertFalse({(0, 0), (1, 0)} & free)
+                    if sign > 0:
+                        self.assertEqual(blocked, {(0, 0), (1, 0)})
+                    else:
+                        self.assertEqual(q['summary']['reasons']['lower_return'], 2)
+
     def test_sparse_duplicates_do_not_make_a_surface(self):
         xyz = np.zeros((32, 3))
         with self.assertRaises(ValueError):
@@ -144,6 +160,23 @@ class MapTests(unittest.TestCase):
                 self.build(2)
         self.assertEqual(list(path.parent.iterdir()), [path])
         self.assertEqual((path/'manifest.json').read_bytes(), old)
+
+    def test_pre_fix_pair_cannot_be_opened_for_planning(self):
+        folder = self.build()
+        # Ordinary hash validation would accept an internally consistent old pair.
+        meta = json.loads((folder/'manifest.json').read_bytes())
+        for name in ('quality.json', 'surface.site.json'):
+            content = json.loads((folder/name).read_bytes())
+            if name == 'quality.json':
+                del content['neighbour_policy']
+            else:
+                content['quality_sha256'] = meta['files']['quality.json']
+            payload = bundle.canonical(content)
+            (folder/name).write_bytes(payload)
+            meta['files'][name] = bundle.digest(payload)
+        (folder/'manifest.json').write_bytes(bundle.canonical(meta))
+        with self.assertRaisesRegex(ValueError, '跨格'):
+            serve.open_pair(self.root, 'lab', 1)
 
     def test_bad_coordinate_transform_rejected_even_if_file_hash_refreshed(self):
         folder = self.build()

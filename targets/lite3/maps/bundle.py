@@ -80,6 +80,8 @@ def load_pair(folder, expected_id, version):
             contents[name] = json.loads(raw)
     site, transform, quality = (contents[k] for k in ('surface.site.json', 'transform.json',
                                                       'quality.json'))
+    require(quality.get('neighbour_policy') == 'all_same_side',
+            '草图缺少完整的跨格邻域核验，请使用原始点云构建新版本')
     key = digest(canonical(dict(capture=m['capture'], site_id=expected_id, version=version)))
     require(quality['pair_id'] == transform['pair_id'] == site['pair_id'] == key
             and site['survey']['id'] == expected_id and site['survey']['revision'] == version

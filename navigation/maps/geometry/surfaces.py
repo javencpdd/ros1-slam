@@ -77,26 +77,33 @@ def component_sizes(cells):
     return sorted(sizes, reverse=True)
 
 
-def _corroborated(xyz):
-    """Keep single large discontinuities and spatially corroborated low returns.
+def _corroborated(xyz, query):
+    """Check uncertain returns against all same-side neighbours.
 
-    Search adjacent 3D buckets as well, so a thin leg straddling two cells
-    does not disappear. Evaluate positive and negative residuals separately.
+    A return in a vetoed cell can still confirm a thin leg in a neighbouring
+    cell. Query heights are below SINGLE_RETURN, so more distant heights can
+    be excluded from the index without changing the 3D distance test.
     """
     from itertools import product
-    confirmed = np.abs(xyz[:, 2]) >= SINGLE_RETURN
     buckets = {}
     offsets = list(product((-1, 0, 1), repeat=3))
-    for k in np.flatnonzero(~confirmed):
+    candidates = np.flatnonzero(np.abs(xyz[:, 2]) <= SINGLE_RETURN + NEIGHBOUR_M)
+    keys = np.floor(xyz[candidates] / NEIGHBOUR_M).astype(np.int64)
+    for k, key in zip(candidates, keys):
+        buckets.setdefault(tuple(key), []).append(k)
+
+    def has_neighbour(k):
         point = xyz[k]
         x, y, z = np.floor(point / NEIGHBOUR_M).astype(int).tolist()
         for dx, dy, dz in offsets:
             for other in buckets.get((x+dx, y+dy, z+dz), ()):
-                delta = point - xyz[other]
-                if delta @ delta <= NEIGHBOUR_M**2:
-                    confirmed[other] = confirmed[k] = True
-        buckets.setdefault((x, y, z), []).append(k)
-    return confirmed
+                if other != k:
+                    delta = point - xyz[other]
+                    if delta @ delta <= NEIGHBOUR_M**2:
+                        return True
+        return False
+
+    return [k for k in np.flatnonzero(query) if has_neighbour(k)]
 
 
 def rasterize(xyz, legacy_keep, bounds):
@@ -131,10 +138,10 @@ def rasterize(xyz, legacy_keep, bounds):
     # Keep its count in the audit. Coherent evidence always vetoes.
     dense = (raw >= DENSE_SAMPLES) & (spread >= 3)
     def confirmed_cells(mask, counts):
-        veto = counts >= 4
-        isolated = mask & ~veto[ids]
-        hits = _corroborated(xyz[inside][isolated])
-        veto[ids[isolated][hits]] = True
+        veto = (counts >= 4) | (histogram(mask & (np.abs(z) >= SINGLE_RETURN)) > 0)
+        side_ids = ids[mask]
+        hits = _corroborated(xyz[inside][mask], ~veto[side_ids])
+        veto[side_ids[hits]] = True
         return veto
 
     raised = confirmed_cells(above, blocked)
@@ -174,6 +181,7 @@ def rasterize(xyz, legacy_keep, bounds):
                                     ground_band_m=BAND, obstacle_top_m=HEADROOM,
                                     min_samples=MIN_SAMPLES, min_quadrants=2,
                                     single_return_m=SINGLE_RETURN, neighbour_m=NEIGHBOUR_M,
+                                    neighbour_policy='all_same_side',
                                     dense_samples=DENSE_SAMPLES,
                                     columns=['i', 'j', 'status', 'ground', 'legacy_ground',
                                              'obstacle', 'below', 'mean_m', 'variance_m2'],
