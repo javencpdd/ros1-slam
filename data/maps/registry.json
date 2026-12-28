@@ -90,6 +90,28 @@
    "surfaces": 6,
    "sha256": "f3c1880619b34185577daa21c9acb547bb9313a7143ecded6ccdcb6bf98cf96e",
    "label": "recol v2 (z-scale restored 1.0) scan.pcd (pitch 15°)"
+  },
+  {
+   "map_id": "selfbuilt_m1_map2026122301",
+   "version": 1,
+   "path": "data/maps/generated/selfbuilt_m1_map2026122301_v1.json",
+   "frame": "map",
+   "surfaces": 1,
+   "sha256": "9d435f5959d08d1f687c5e902b7a79094e9bda21da45ef32455af42a073b2885",
+   "label": "自建地图 selfbuilt_m1_map2026122301（super_lio PCD）",
+   "selfbuilt": true,
+   "world": "m1_world.world",
+   "world_path": "subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/m1_world.world",
+   "task": "data/maps/generated/selfbuilt_m1_map2026122301_v1_task.json",
+   "bt_app": "data/maps/generated/selfbuilt_m1_map2026122301_v1_bt_app.yaml",
+   "capture": {
+    "id": "m1_world/map2026122301",
+    "algorithm": "super_lio",
+    "sha256": "12844af1de5035ed33cb19a72852a64fb001248f910c24adbb23ec9e24a29dcf",
+    "frame": "camera_init",
+    "frame_transform": "0,0,0.45,0,15.0"
+   },
+   "converted_at": "2026-12-27T00:31:34"
   }
  ]
 }
