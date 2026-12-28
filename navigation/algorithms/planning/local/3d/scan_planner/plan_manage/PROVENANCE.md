@@ -14,3 +14,4 @@
 - 真实轨迹发布（2026-12-23，提交 899e41ba）：`scripts/scan_local_bridge.py` 将 `publish_trajectory` 由复制参考路线改为发布实际执行的 B 样条采样轨迹（附控制点/knots/start_time/duration/traj_id/route identity/跟踪误差/安全门原因），参考路线独立保留 `reference_path`；不修改上游算法源码，不改变既有碰撞/过期/能力判据。
 
 - 2026-12-28 · 提交 8e985476 调整 `CMakeLists.txt`，Lite3 原生目标排除仿真或测试可执行文件，保留导航算法。
+- 文档同步（2026-12-28，提交 9c460b6d）：项目整合的 `README.md` 更新现行规划指针至 v10，算法、参数与许可保持原状。
