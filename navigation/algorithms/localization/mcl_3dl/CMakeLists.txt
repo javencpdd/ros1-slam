@@ -106,6 +106,10 @@ install(TARGETS mcl_3dl
 install(DIRECTORY include/${PROJECT_NAME}/
   DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
 )
-install(DIRECTORY launch config
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
-)
+# These directories contain only rostest inputs and the RViz demo.
+option(NAV_BUILD_SIMULATION "Build simulation adapters" ON)
+if(CATKIN_ENABLE_TESTING OR NAV_BUILD_SIMULATION)
+  install(DIRECTORY launch config
+    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+  )
+endif()

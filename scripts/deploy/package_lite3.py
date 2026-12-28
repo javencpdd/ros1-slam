@@ -17,7 +17,8 @@ EDITOR = Path('navigation/platform/nav_platform/patrol_console')
 EXCLUDE = re.compile(
     r'(?:^|/)(?:\.github|\.gitlab|doc|docs|test|tests|testing|verify|verification|smokes|'
     r'regression|scenarios|bench|benchmarks?|demos?|examples?|gtest|__pycache__)(?:/|$)'
-    r'|(?:docker|gazebo|mujoco|simulator|runtest|gtest|pytest|regression_scenes)'
+    r'|(?:docker|gazebo|mujoco|simulator|runtest|gtest|pytest|regression_scenes|failtest)'
+    r'|/fast_gicp/thirdparty/|/navigation_safety/tools/|/kinematic3d_node.py|/manifest_carrier3d.json'
     r'|(?:^|[/_.-])(?:sim|simulation|smoke|test|tests|rostest|unit_test|x86_sim|demo)(?:[/_.-]|$)'
     r'|\.bak(?:[.-]|$)|\.(?:bag|pcd|onnx|pyc)$', re.I)
 

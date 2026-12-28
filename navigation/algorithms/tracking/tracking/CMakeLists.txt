@@ -11,12 +11,16 @@ install(DIRECTORY .
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
   PATTERN "__pycache__" EXCLUDE
   PATTERN "tests" EXCLUDE
+  PATTERN "kinematic3d_node.py" EXCLUDE
   PATTERN "test_*.py" EXCLUDE
   PATTERN "*.pyc" EXCLUDE
   PATTERN "CMakeLists.txt" EXCLUDE
   PATTERN "package.xml" EXCLUDE)
 
-catkin_install_python(PROGRAMS
-  pose_mux_node.py
-  kinematic3d_node.py
+option(NAV_BUILD_SIMULATION "Build simulation adapters" ON)
+set(TRACKING_NODES pose_mux_node.py)
+if(NAV_BUILD_SIMULATION)
+  list(APPEND TRACKING_NODES kinematic3d_node.py)
+endif()
+catkin_install_python(PROGRAMS ${TRACKING_NODES}
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
