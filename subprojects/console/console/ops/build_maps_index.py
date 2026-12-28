@@ -26,6 +26,7 @@ from pathlib import Path
 import re
 import os
 import subprocess
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -33,6 +34,8 @@ from PIL import Image, ImageDraw
 from world_registry import load_registry, map_bindings
 
 CONSOLE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(CONSOLE))
+from selfbuilt_maps import gazebo_entry
 _P3 = CONSOLE.parent
 REPO = Path(os.environ.get('ROS1_SLAM_ROOT') or (_P3.parents[1])).resolve()
 SIM = (_P3.parent / 'simulation').resolve()
@@ -279,7 +282,7 @@ def maps():
     except (OSError, ValueError):
         map_registry = {}
     for entry in map_registry.get('maps', []) if isinstance(map_registry, dict) else []:
-        if not isinstance(entry, dict) or not entry.get('selfbuilt'):
+        if not gazebo_entry(REPO, entry):
             continue
         map_id = entry.get('map_id')
         if not isinstance(map_id, str) or not map_id.startswith('selfbuilt_') or map_id in existing_ids:
@@ -299,8 +302,8 @@ def maps():
             'notes': 'PCD 来源为 %s。用于 x86 仿真导航，静态未知区域不可通行。' % source,
             'navigable': True,
             'selfbuilt': True,
-            'world_id': None,
-            'world': '—',
+            'world_id': Path(entry['world']).stem,
+            'world': entry['world'],
             **info,
         })
         existing_ids.add(map_id)

@@ -47,6 +47,26 @@ def world_dir_id(world_id):
     return Path(str(world_id)).stem
 
 
+def gazebo_entry(root, entry):
+    """Only the artifacts produced for a registered Gazebo world belong here."""
+    if not isinstance(entry, dict) or entry.get('selfbuilt') is not True:
+        return False
+    try:
+        world = world_spec(entry.get('world'))
+    except SelfbuiltMapError:
+        return False
+    mid, version = entry.get('map_id'), entry.get('version')
+    if (entry.get('world_path') != world['path'] or not isinstance(mid, str)
+            or not MAP_ID_RE.fullmatch(mid) or type(version) is not int or version < 1):
+        return False
+    stem = '%s/%s_v%d' % (GENERATED_REL, mid, version)
+    for field, ext in [('path', '.json'), ('task', '_task.json'), ('bt_app', '_bt_app.yaml')]:
+        path = Path(root).resolve() / (stem + ext)
+        if entry.get(field) != stem + ext or path.resolve() != path:
+            return False
+    return True
+
+
 def _resolve_collection_map(root, ref):
     root = Path(root).resolve()
     if not isinstance(ref, str) or not ref.strip():
@@ -191,6 +211,9 @@ def list_pcds(root):
             ref = '%s/%s' % (world_path.name, folder.name)
             try:
                 resolved = _resolve_collection_map(root, ref)
+                world = world_spec(resolved['world_file'])
+                if world_dir_id(world['id']) != world_path.name:
+                    continue
             except SelfbuiltMapError:
                 continue
             info = resolved['info']
@@ -566,7 +589,7 @@ def selfbuilt_scenes(root):
         return []
     scenes = []
     for entry in payload.get('maps', []) if isinstance(payload, dict) else []:
-        if not isinstance(entry, dict) or not entry.get('selfbuilt'):
+        if not gazebo_entry(root, entry):
             continue
         map_id = entry.get('map_id')
         version = int(entry.get('version') or 0)
