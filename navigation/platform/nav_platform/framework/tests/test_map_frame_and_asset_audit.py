@@ -22,6 +22,15 @@ if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
 from nav_maps import registry as map_registry
 
 
+class DecoderTests(unittest.TestCase):
+    def test_shared_decoder_reads_xyz_by_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'frame.pcd'
+            path.write_text('FIELDS intensity z y x\nSIZE 4 4 4 4\nTYPE F F F F\n'
+                            'POINTS 1\nDATA ascii\n999 0.25 2 1\n')
+            self.assertEqual(map_from_pcd.read_pcd(path).tolist(), [[1., 2., .25]])
+
+
 class FrameDeclarationTests(unittest.TestCase):
     def test_identity_requires_explicit_acceptance(self):
         points = np.array([[1.0, 2.0, 3.0]])

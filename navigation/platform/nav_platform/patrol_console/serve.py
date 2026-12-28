@@ -5,9 +5,10 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import secrets
+import sys
 import threading
 
-from field import DATA, HERE, PATROL, Survey, check, read_site_archive
+from field import DATA, HERE, PATROL, ROOT, Survey, check, read_site_archive
 
 
 def write_new(path, obj):
@@ -52,7 +53,7 @@ def server(survey, drafts, port):
             if self.path == '/':
                 return self.send(200, page)
             if self.path == '/site':
-                return self.send(200, dict(site=survey.site, digest=survey.digest,
+                return self.send(200, dict(site=survey.site, digest=survey.digest, quality=survey.quality,
                                            schema=PATROL, height=survey.params['robot_height_m'], token=token))
             if self.path == '/drafts':
                 items = []
@@ -97,6 +98,17 @@ def server(survey, drafts, port):
     return ThreadingHTTPServer(('127.0.0.1', port), Editor)
 
 
+def open_pair(store, site_id, version):
+    # Imported only for the new explicit pair entry. Legacy archives can
+    # still be viewed on machines without the offline map builder.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from targets.lite3.maps.bundle import load_pair, pair_path
+
+    folder = pair_path(store, site_id, version)
+    return Survey(folder / 'surface.site.json', lambda: load_pair(folder, site_id, version))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--store', type=Path, default=DATA)
@@ -109,6 +121,10 @@ def main():
     run = actions.add_parser('serve', help='启动本机专用巡航编辑台')
     run.add_argument('site', help='现场图文件名（不含 .site.json）')
     run.add_argument('--port', type=int, default=8791)
+    pair = actions.add_parser('serve-pair', help='校验定位先验与导航草图，打开只读地图及巡航编辑台')
+    pair.add_argument('site_id')
+    pair.add_argument('version', type=int)
+    pair.add_argument('--port', type=int, default=8791)
     args = parser.parse_args()
     sites = args.store / 'sites'
     if args.action == 'import-site':
@@ -117,10 +133,13 @@ def main():
         write_new(path, value)
         print(path)
         return
-    check(Path(args.site).name == args.site, '请提供现场图名称')
-    path = sites / (args.site + '.site.json')
-    check(not path.is_symlink(), '请使用独立的现场图文件')
-    survey = Survey(path)
+    if args.action == 'serve-pair':
+        survey = open_pair(args.store, args.site_id, args.version)
+    else:
+        check(Path(args.site).name == args.site, '请提供现场图名称')
+        path = sites / (args.site + '.site.json')
+        check(not path.is_symlink(), '请使用独立的现场图文件')
+        survey = Survey(path)
     with server(survey, args.store / 'patrols', args.port) as http:
         print('Lite3 巡航规划 · http://127.0.0.1:%d/' % http.server_port, flush=True)
         http.serve_forever()
@@ -129,5 +148,7 @@ def main():
 if __name__ == '__main__':
     try:
         main()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit('无法打开现场图 · %s' % error)
     except KeyboardInterrupt:
         pass

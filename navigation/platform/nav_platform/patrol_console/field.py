@@ -96,11 +96,18 @@ def parameters():
 
 
 class Survey:
-    def __init__(self, path):
+    def __init__(self, path, pair_reader=None):
         self.path = path
         raw = path.read_bytes()
         self.digest = hashlib.sha256(raw).hexdigest()
         self.site = json.loads(raw)
+        self.pair_reader = pair_reader
+        self.quality = None
+        if pair_reader:
+            _, self.quality, digest = pair_reader()
+            check(digest == self.digest, '加载过程中现场图已变化')
+        else:
+            check('pair_id' not in self.site, '请用 serve-pair 加载整套现场地图')
         self.mapping = planner_map(self.site)
         self.heights = {s['surface_id']: s['z_reference'] for s in self.mapping['surfaces']
                         if s['traversability'] == 'supported'}
@@ -139,6 +146,9 @@ class Survey:
     def preview(self, task):
         check(hashlib.sha256(self.path.read_bytes()).hexdigest() == self.digest,
               '现场地图已更新，请重启编辑台并重新选点')
+        if self.pair_reader:
+            _, _, digest = self.pair_reader()
+            check(digest == self.digest, '现场地图对已更新，请重新核对')
         self.validate_draft(task)
         stops, laps, prev = task['stops'], task['laps'], task['start']
         start = self.pose(prev)

@@ -1,5 +1,7 @@
 # Lite3 现场巡航规划台
 
+> 最新更新时间：2026-12-28 CST。新增独立地图对入口，支持按格核对地面缺失。
+
 Lite3 运行独立的 Python 3 服务，操作员用浏览器选点。服务只规划和保存草稿，不连接 ROS，不访问底盘，也不提供执行、遥控或启停接口。开发机上的 Gazebo 任务台有自己的进程、界面、地图列表和任务格式。
 
 ## 准备源码
@@ -17,7 +19,9 @@ python3 -B scripts/build/target_workspace.py build --target robot --install
 
 ## 现场地图与巡航任务
 
-运行时只打开明确指定的 `data/lite3/sites/<名称>.site.json`，不会枚举 `data/maps/registry.json`、仿真世界或通用任务库。可以用 `--store /绝对路径` 指定独立存储根，放在子命令之前。
+有实采合并点云时先按[离线平地工具](../../../../targets/lite3/maps/README.md)构建地图对。原生包包含工具，另需 NumPy。使用 `python3 -B navigation/platform/nav_platform/patrol_console/serve.py serve-pair lite3_real 5` 明确选择一对本地资产。缺失、跨版或损坏的先验、变换及质量记录会阻止加载或预览。导航草图可选点，原始近地和模拟旧裁剪仅检查回波。未核验的图不得用于运动。
+
+旧版 `serve` 只打开明确指定的 `data/lite3/sites/<名称>.site.json`。两种入口均不会枚举 `data/maps/registry.json`、仿真世界或通用任务库。可以用 `--store /绝对路径` 指定独立存储根，放在子命令之前。
 
 首次迁移已有的实采支撑图时，使用现场档案自己的登记文件。以下为历史档案例子，实际目录、图号和版本以现场为准。源码包不附带样例地图。只接受 `data/maps/real_*/` 内有文件校验值、PCD 来源、map 系和实测栅格的 v3 支撑图。导入不会修改原档案，已有同名现场图不会被覆盖。导入者需核对采集地点及来源，文件校验只能验证登记一致性。
 

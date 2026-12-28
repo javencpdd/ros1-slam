@@ -13,7 +13,6 @@ import argparse
 import fcntl
 import hashlib
 import math
-import io
 import json
 import re
 import stat
@@ -134,43 +133,12 @@ def frame_uri_text(meta):
 
 
 def read_pcd(path):
-    raw = Path(path).read_bytes()
-    header, position = {}, 0
-    while True:
-        end = raw.find(b'\n', position)
-        if end < 0:
-            raise ValueError('PCD header has no DATA line')
-        line = raw[position:end].decode('ascii', 'ignore').strip()
-        position = end + 1
-        if not line or line.startswith('#'):
-            continue
-        parts = line.split()
-        if parts[0].upper() == 'DATA':
-            data_type = parts[1].lower()
-            break
-        header[parts[0].upper()] = parts[1:]
-    count = int(header['POINTS'][0])
-    fields = header['FIELDS']
-    sizes = [int(value) for value in header['SIZE']]
-    types = header['TYPE']
-    counts = [int(value) for value in header['COUNT']]
-    if data_type == 'ascii':
-        table = np.loadtxt(io.BytesIO(raw[position:]), usecols=(0, 1, 2), ndmin=2)
-        return np.asarray(table, dtype=float)
-    if data_type != 'binary':
-        raise ValueError('unsupported PCD DATA type: ' + data_type)
-    formats = {'F': '<f4', 'U': '<u4', 'I': '<i4'}
-    names, formats_list, offsets, offset = [], [], [], 0
-    for name, size, kind, repeat in zip(fields, sizes, types, counts):
-        names.append(name)
-        formats_list.append(formats[kind] if size == 4 else ('<f8' if kind == 'F' else '<u8'))
-        offsets.append(offset)
-        offset += size * repeat
-    dtype = np.dtype({'names': names, 'formats': formats_list,
-                      'offsets': offsets, 'itemsize': offset})
-    table = np.frombuffer(raw[position:position + count * dtype.itemsize],
-                          dtype=dtype, count=count)
-    return np.column_stack([table['x'], table['y'], table['z']]).astype(float)
+    # Keep the simulation-specific world, frame and registration steps here.
+    # The field mapper uses the same decoder without importing this module.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from navigation.maps.geometry.pointcloud import read_cloud
+    return read_cloud(path, with_intensity=False)[0]
 
 
 def prepare(points, voxel, drop_self, z_min, z_max, x_min, x_max, y_min, y_max,

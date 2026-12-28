@@ -23,6 +23,10 @@ aside{padding:18px;display:flex;flex-direction:column;gap:15px}aside .bar{paddin
 .tag{color:#fff;font-weight:bold;text-align:center;padding:2px;background:#137b71;border-radius:6px}.stop:first-child .tag{background:#986000}
 #info{padding:12px;color:#146459;background:#eef8f5;border-radius:8px;overflow-wrap:anywhere}#info.error{color:#9c311b;background:#fff1e9}
 #actions{margin-top:auto}.group{gap:5px}.row button.fill{font-weight:600;padding:11px 4px}
+[hidden]{display:none!important}
+#inspect{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 18px 12px}
+#inspect button{font-size:13px;padding:6px 10px}#inspect button[aria-pressed=true]{background:#116c60;color:#fff;border-color:#116c60}
+#stats{font-size:13px;color:#385558}#coords{max-width:calc(100% - 167px);line-height:1.55}
 @media(max-width:900px){main{grid-template-columns:1fr}canvas{height:52vh}#stops{max-height:none}aside{padding:14px}}
 @media(max-width:440px){header span{font-size:11px}main{margin:10px 6px}.stop{grid-template-columns:23px 1fr 50px 49px 24px 24px 24px}}
 </style>
@@ -30,12 +34,24 @@ aside{padding:18px;display:flex;flex-direction:column;gap:15px}aside .bar{paddin
 <main>
 <section>
 <div class="bar"><div><b id="site">读取现场地图…</b><div class="muted" id="meta"></div></div><select aria-label="支撑面" id="layer"></select></div>
+<div id="inspect" hidden>
+ <div role="group" class="group" aria-label="查看地面证据">
+  <button data-view="map" aria-pressed="true">导航草图</button>
+  <button data-view="raw" aria-pressed="false">原始近地</button>
+  <button data-view="cut" aria-pressed="false">模拟旧裁剪</button>
+ </div>
+ <span id="stats"></span>
+</div>
 <div id="chart"><canvas id="map" aria-label="实测栅格地图，首次点击设置起点，再点击添加巡航点"></canvas>
 <div id="coords">拖动平移 · 滚轮缩放</div>
 <div id="zoom" class="group"><button id="plus">＋</button><button id="minus">−</button><button id="fit">复位</button></div></div>
-<footer><span><i style="background:#76b8b0"></i>实测支撑面</span><span><i style="background:#d78366"></i>障碍物</span>
+<footer id="legend"><span><i style="background:#76b8b0"></i>实测支撑面</span><span><i style="background:#d78366"></i>障碍物</span>
 <span><i style="background:#11292f"></i>未知</span><span><i style="background:#0c9978"></i>全局预览</span>
 <span class="muted" id="tip"></span></footer>
+<footer id="evidence" hidden><span><i style="background:#76b8b0"></i>近地回波</span>
+<span id="lost"><i style="background:#f1b854"></i>裁剪后无回波</span>
+<span><i style="background:#11292f"></i>无近地观测</span>
+<span class="muted">仅检查采样覆盖，回到导航草图选点</span></footer>
 </section>
 <aside>
 <div class="bar"><h2>多点任务</h2><select id="history" aria-label="打开已保存的任务"><option>已保存的任务</option></select></div>
@@ -51,6 +67,20 @@ aside{padding:18px;display:flex;flex-direction:column;gap:15px}aside .bar{paddin
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), pen=canvas.getContext('2d');
 let data, site, stops=[], routes=[], historyItems=[], replaceStart=false, pending=false;
+const observations=new Map();
+let view='map';
+const statusName={support:'支撑',obstacle:'障碍',unobserved:'缺测',lower_return:'低处回波',sparse:'采样不足',conflict:'观测冲突'};
+function showView(mode){
+ view=mode;
+ const q=data.quality, s=q.summary;
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===mode));
+ $('legend').hidden=mode!=='map';$('evidence').hidden=mode==='map';$('lost').hidden=mode!=='cut';
+ $('stats').textContent=mode==='map'?"支撑 "+s.support+' · 障碍 '+s.obstacle+' · 未知 '+s.unknown+' 格':
+   mode==='raw'?'原始近地回波覆盖 '+s.observed_floor+' 格':
+   '旧下限 '+q.legacy_z_min_m.toFixed(3)+' m · 失去回波 '+(s.observed_floor-s.legacy_floor)+' 格';
+ $('coords').textContent='移动指针查看栅格证据';
+ draw()
+}
 let scale=1, cx=0, cy=0, drag=null, revision=0;
 const layer=()=>site.layers.find(s=>s.id===$('layer').value);
 function message(text,err=false){$('info').textContent=text;$('info').className=err?'error':''}
@@ -73,15 +103,23 @@ function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
  canvas.width=w*dpr;canvas.height=h*dpr;pen.scale(dpr,dpr);
  const s=layer(),r=site.cell_m;
- pen.fillStyle='#76b8b0';
- for(const [y,x,n] of s.rows){
-   const [a,b]=screen(x*r,(y+1)*r);
-   pen.fillRect(a,b,n*r*scale+.3,r*scale+.3)
- }
- pen.fillStyle='#d78366';
- for(const box of site.obstacles){
-   const l=box.min,u=box.max;if(u[2]<=s.z||l[2]>s.z+data.height)continue;
-   pen.fillRect(...screen(l[0],u[1]),(u[0]-l[0])*scale,(u[1]-l[1])*scale)
+ if(view!=='map'){
+   for(const [x,y,,raw,old] of observations.values()){
+     if(!raw)continue;
+     pen.fillStyle=view==='cut'&&!old?'#f1b854':'#76b8b0';
+     pen.fillRect(...screen(x*r,(y+1)*r),r*scale+.3,r*scale+.3)
+   }
+ }else{
+   pen.fillStyle='#76b8b0';
+   for(const [y,x,n] of s.rows){
+     const [a,b]=screen(x*r,(y+1)*r);
+     pen.fillRect(a,b,n*r*scale+.3,r*scale+.3)
+   }
+   pen.fillStyle='#d78366';
+   for(const box of site.obstacles){
+     const l=box.min,u=box.max;if(u[2]<=s.z||l[2]>s.z+data.height)continue;
+     pen.fillRect(...screen(l[0],u[1]),(u[0]-l[0])*scale,(u[1]-l[1])*scale)
+   }
  }
  pen.strokeStyle='#ffffff22';pen.lineWidth=1;pen.beginPath();
  const step=10**Math.ceil(Math.log10(30/scale));
@@ -92,6 +130,7 @@ function draw(){
    const b=screen(0,y)[1];pen.moveTo(0,b);pen.lineTo(w,b)
  }
  pen.stroke();
+ if(view!=='map')return;
  for(const route of routes){
    pen.beginPath();let active=false;
    for(const [x,y,,id] of route){
@@ -145,11 +184,17 @@ canvas.onpointermove=e=>{
    if(Math.hypot(dx,dy)>4)drag.moved=true;
    if(drag.moved){cx=drag.cx-dx/scale;cy=drag.cy+dy/scale;draw()}
  }
- $('coords').textContent=xy({cell:cell(e)}).map(v=>v.toFixed(3)).join(' , ')+' m'
+ const pos=cell(e), entry=observations.get(pos.join(','));
+ let text=xy({cell:pos}).map(v=>v.toFixed(3)).join(' , ')+' m';
+ if(entry){
+   const [,,status,raw,old,high,low]=entry;
+   text+=' · '+statusName[status]+' · 近地 '+raw+' / 旧裁剪后 '+old+' · 上方 '+high+' / 下方 '+low
+ }
+ $('coords').textContent=text
 };
 canvas.onpointercancel=()=>drag=null;
 canvas.onpointerup=e=>{
- const click=drag&&!drag.moved;drag=null;if(!click)return;
+ const click=drag&&!drag.moved;drag=null;if(!click||view!=='map')return;
  const [x,y]=cell(e);
  if(!layer().rows.some(([j,i,n])=>j===y&&x>=i&&x<i+n))return message('这个格子没有实测支撑，请重新选点。',true);
  const point={layer:layer().id,cell:[x,y],yaw_deg:0,dwell_s:0};
@@ -182,7 +227,7 @@ async function submit(save){
    const result=await res.json();if(!res.ok)throw Error(result.error||'请重新加载页面');
    if(result.saved)await historyList();
    if(rev!==revision)return;
-   routes=result.paths;draw();
+   routes=result.paths;if(data.quality)showView('map');else draw();
    message((save?'已保存新任务':'全局路径可达')+' · '+result.visits+' 次到访 · 约 '+result.distance_m+' m · 停留 '+result.dwell_s+' s')
  }catch(e){if(rev===revision)message(e.message,true)}
  finally{pending=false;$('save').disabled=$('preview').disabled=false}
@@ -192,6 +237,13 @@ async function boot(){
  data=await (await fetch('/site')).json();site=data.site;
  $('site').textContent=site.name;$('meta').textContent=site.survey.id+' / v'+site.survey.revision+' · '+site.cell_m+' m/格';
  for(const s of site.layers)if(s.properties.traversability==='supported')$('layer').add(new Option(s.id+' · '+s.z.toFixed(2)+' m',s.id));
+ if(data.quality){
+   $('inspect').hidden=false;
+   $('meta').textContent+=' · 离线候选'+(data.quality.calibration_recorded?'':' · 缺标定记录');
+   for(const row of data.quality.cells)observations.set(row[0]+','+row[1],row);
+   for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>showView(b.dataset.view);
+   showView('map')
+ }
  fit();render();window.addEventListener('resize',fit);await historyList()
 }
 boot().catch(e=>message('读取现场图失败 · '+e.message,true));

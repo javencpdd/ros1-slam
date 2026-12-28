@@ -11,8 +11,14 @@ import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-TOOLS = ('scripts/build/target_workspace.py', 'tooling/build/profiles.json',
-         'scripts/env.sh', 'scripts/ros1_slam.env', 'LICENSE')
+# The field mapper is a standalone CLI, not a Catkin package. Ship only
+# production code, never the captures, diagnostics, or acceptance fixtures.
+MAP_FILES = ('navigation/maps/geometry/pointcloud.py', 'navigation/maps/geometry/surfaces.py',
+             'targets/lite3/maps/build.py', 'targets/lite3/maps/bundle.py',
+             'targets/lite3/maps/localization_prior.py')
+BUILDER = 'scripts/build/target_workspace.py'
+TOOLS = (BUILDER, 'tooling/build/profiles.json', 'scripts/env.sh',
+         'scripts/ros1_slam.env', 'LICENSE') + MAP_FILES
 EDITOR = Path('navigation/platform/nav_platform/patrol_console')
 EXCLUDE = re.compile(
     r'(?:^|/)(?:\.github|\.gitlab|doc|docs|test|tests|testing|verify|verification|smokes|'
@@ -44,7 +50,7 @@ def keep(path, packages):
 
 def plan(root):
     env = dict(os.environ, ROS1_SLAM_EXTERNAL_ROOTS='')
-    raw = subprocess.check_output([sys.executable, '-B', TOOLS[0], 'plan', '--target', 'robot'],
+    raw = subprocess.check_output([sys.executable, '-B', BUILDER, 'plan', '--target', 'robot'],
                                   cwd=root, env=env, text=True)
     return json.loads(raw)
 
@@ -87,6 +93,9 @@ def package(target):
                 directory.rmdir()
         if before != plan(src) or before['tests_enabled']:
             raise ValueError('changed robot plan')
+        for filename in MAP_FILES:
+            if Path(filename) not in files:
+                raise ValueError('missing field mapping module: ' + filename)
         for item in ('field.py', 'serve.py', 'index.html'):
             if EDITOR / item not in files:
                 raise ValueError('missing Lite3 patrol console: ' + item)

@@ -21,8 +21,11 @@ class NativeExportTests(unittest.TestCase):
                     path = Path(member.name)
                     self.assertTrue(member.isfile())
                     self.assertFalse(path.is_absolute() or '..' in path.parts)
-                    self.assertIn(path.parts[0], {'LICENSE', 'navigation', 'tooling', 'scripts',
-                                                  'lite3-source.json'})
+                    if path.parts[0] == 'targets':
+                        self.assertIn(member.name, lite3.MAP_FILES)
+                    else:
+                        self.assertIn(path.parts[0], {'LICENSE', 'navigation', 'tooling', 'scripts',
+                                                      'lite3-source.json'})
                     self.assertFalse(set(path.parts) & {'docker', 'regression', 'verify', 'tests',
                                                        'test', 'failtest', 'examples', 'training'})
                     self.assertNotRegex(member.name.lower(),
@@ -31,6 +34,11 @@ class NativeExportTests(unittest.TestCase):
                     file = root / path
                     file.parent.mkdir(parents=True, exist_ok=True)
                     file.write_bytes(archive.extractfile(member).read())
+            for name in lite3.MAP_FILES:
+                self.assertTrue((root / name).is_file(), name)
+            subprocess.run([sys.executable, '-B', 'targets/lite3/maps/build.py', '--help'],
+                           cwd=root, env={'PATH': '/usr/bin:/bin'}, check=True,
+                           stdout=subprocess.DEVNULL)
             manifest = json.loads((root / 'lite3-source.json').read_text())
             plan = lite3.plan(root)
             self.assertEqual(manifest['packages'], [p['name'] for p in plan['packages']])
