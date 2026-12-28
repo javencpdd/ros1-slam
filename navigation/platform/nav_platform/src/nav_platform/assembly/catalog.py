@@ -18,13 +18,16 @@ ROUTE = (STRING, 'v9.route/1')
 INTERFACES = {
     'mapping': ('pointcloud', {'points': CLOUD, 'imu': 'sensor_msgs/Imu'},
                 {'odometry': ODOM, 'point_cloud2': CLOUD}),
-    'global_localization': ('pcd_prior', {'points': CLOUD}, {}),
+    'global_localization': ('pcd_prior', {'points': CLOUD, 'imu': 'sensor_msgs/Imu', 'prior': CLOUD}, {}),
     'global_planner': ('support_map/v1', {'map': MAP, 'start': POSE, 'goal': POSE},
-                       {'path': 'nav_msgs/Path', 'route': ROUTE}),
+                       {'path': 'nav_msgs/Path', 'route': ROUTE, 'status': STRING}),
     'local_planner': ('support_map/v1', {'map': MAP, 'pose': POSE, 'goal': POSE,
-                                        'route': ROUTE, 'cancel': STRING},
+                                        'route': ROUTE, 'cancel': STRING, 'obstacles': STRING,
+                                        'localization': 'std_msgs/Bool',
+                                        'waypoint_stream': (STRING, 'v9.waypoint_stream/1'),
+                                        'trajectory_ref': (STRING, 'v9.trajectory/1')},
                       {'cmd': 'geometry_msgs/TwistStamped', 'trajectory': STRING,
-                       'cancel_ack': STRING}),
+                       'cancel_ack': STRING, 'status': STRING}),
 }
 
 
@@ -61,17 +64,34 @@ def _validate(meta, manifest):
     capability, inputs, outputs = INTERFACES[role]
     if meta['map_capability'] != capability:
         raise ValueError('map capability mismatch: ' + role)
+    if role == 'global_localization':
+        # An odometry pose and a covariance-stamped pose have different input contracts.
+        if meta.get('pose_output') == 'odom':
+            outputs = {'odom': ODOM}
+        elif meta.get('pose_output') == 'pose':
+            inputs = dict(inputs, odom=ODOM)
+            outputs = {'pose': 'geometry_msgs/PoseWithCovarianceStamped'}
+        else:
+            raise ValueError('unknown localization interface')
+    optional = {'inputs': {}, 'outputs': {}}
+    if role == 'local_planner':
+        optional = {'inputs': {'gait_desired': STRING, 'chassis_status': STRING},
+                    'outputs': {'cmd_twist': 'geometry_msgs/Twist'}}
     for direction, required in [('inputs', inputs), ('outputs', outputs)]:
-        ports = {p['name']: (p['type'], p.get('schema')) for p in manifest['ports'][direction]}
-        for name, expected in required.items():
+        ports = {p['name']: p for p in manifest['ports'][direction]}
+        if required.keys() - ports.keys():
+            raise ValueError('missing interface: %s.%s' % (role, direction))
+        topics = set()
+        for name, port in ports.items():
+            expected = required.get(name, optional[direction].get(name))
             contract = (expected, None) if isinstance(expected, str) else expected
-            if ports.get(name) != contract or not any(
-                    p['name'] == name and p.get('topic') for p in manifest['ports'][direction]):
+            topic = port.get('topic', '')
+            if (not re.fullmatch(r'/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*', topic)
+                    or topic in topics or (port['type'], port.get('schema')) != contract
+                    or (role == 'global_localization' and direction == 'inputs'
+                        and name == 'odom' and topic != '/prediction')):
                 raise ValueError('wrong interface: %s.%s.%s' % (role, direction, name))
-    if role == 'global_localization' and not (
-            ports.get('odom') == (ODOM, None)
-            or ports.get('pose') == ('geometry_msgs/PoseWithCovarianceStamped', None)):
-        raise ValueError('wrong interface: localization output')
+            topics.add(topic)
 
 
 def _assets(root, meta, manifest):

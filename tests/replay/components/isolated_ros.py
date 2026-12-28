@@ -79,7 +79,7 @@ def cloud(raw, frame):
     return msg
 
 
-def estimator(prefix, package, meta):
+def estimator(prefix, package, meta, inputs, topic):
     import rospy
     import yaml
     params = meta['overrides']
@@ -89,6 +89,9 @@ def estimator(prefix, package, meta):
         config = yaml.safe_load((prefix / meta['config']).read_text())
         if package == 'faster_lio_adapter':
             config['publish']['scan_publish_en'] = params['publish/scan_publish_en']
+            config['path_save_en'] = params['path_save_en']
+            # run_mapping_online writes this relative to ROS_HOME on SIGINT.
+            (Path.cwd() / 'Log').mkdir()
         path = Path.cwd() / 'mapping.yaml'
         path.write_text(yaml.safe_dump(config))
         return ['roslaunch', '--wait', str(prefix / meta['entry']), 'config:=' + str(path),
@@ -99,34 +102,54 @@ def estimator(prefix, package, meta):
         return ['rosrun', 'nodelet', 'nodelet', 'standalone', 'hdl_localization/HdlLocalizationNodelet',
                 '__name:=hdl_probe', '_use_global_localization:=false',
                 '_odom_child_frame_id:=' + params['odom_child_frame_id'],
-                '_reg_method:=NDT_OMP', '/velodyne_points:=/rslidar_points',
-                '/gpsimu_driver/imu_data:=/livox/imu']
+                '_reg_method:=NDT_OMP']
     if package != 'mcl_3dl_adapter':
         raise ValueError('no estimator binding')
     config = yaml.safe_load((prefix / meta['config']).read_text())['mcl_3dl']
     config.update(params)
     rospy.set_param('/mcl_3dl', config)
-    return [str(prefix / 'lib/mcl_3dl/mcl_3dl'), '__name:=mcl_3dl', 'cloud:=/rslidar_points',
-            'odom:=/prediction', 'imu/data:=/livox/imu', 'mapcloud:=/globalmap',
-            'amcl_pose:=/mcl_3dl/amcl_pose']
+    return [str(prefix / 'lib/mcl_3dl/mcl_3dl'), '__name:=mcl_3dl', 'cloud:=' + inputs['points'],
+            'odom:=' + inputs['odom'], 'imu/data:=' + inputs['imu'], 'mapcloud:=' + inputs['prior'],
+            'amcl_pose:=' + topic]
 
 
-def estimate(prefix, package, meta, case):
+def read_trajectory(path, count):
+    """Require an actual complete trajectory even when the process exits zero."""
+    if not path.is_file():
+        raise ValueError('missing Faster-LIO trajectory')
+    lines = path.read_text().splitlines()
+    if not lines or lines[0] != '#timestamp x y z q_x q_y q_z q_w':
+        raise ValueError('invalid trajectory header')
+    rows = [[float(value) for value in line.split()] for line in lines[1:]]
+    if (len(rows) != count or count < 2
+            or any(len(row) != 8 or not all(map(math.isfinite, row)) for row in rows)
+            or any(a[0] >= b[0] for a, b in zip(rows, rows[1:]))):
+        raise ValueError('invalid or incomplete Faster-LIO trajectory')
+    return rows
+
+
+def estimate(prefix, package, row, case, artifacts):
     import rospy
     from geometry_msgs.msg import PoseWithCovarianceStamped
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import Imu, PointCloud2
+    meta = row['component']
+    ports = row['manifest']['ports']
+    inputs = {p['name']: p['topic'] for p in ports['inputs']}
+    outputs = {p['name']: p['topic'] for p in ports['outputs']}
     mapping = meta['role'] == 'mapping'
     hdl = package == 'hdl_localization'
-    lidar = rospy.Publisher('/rslidar_points', PointCloud2, queue_size=5)
-    imu = rospy.Publisher('/livox/imu', Imu, queue_size=100)
-    odom = rospy.Publisher('/prediction', Odometry, queue_size=10)
-    prior_pub = rospy.Publisher('/globalmap', PointCloud2, latch=True, queue_size=1)
+    lidar = rospy.Publisher(inputs['points'], PointCloud2, queue_size=5)
+    imu = rospy.Publisher(inputs['imu'], Imu, queue_size=100)
+    if not mapping:
+        prior_pub = rospy.Publisher(inputs['prior'], PointCloud2, latch=True, queue_size=1)
+        if not hdl:
+            odom = rospy.Publisher(inputs['odom'], Odometry, queue_size=10)
     observations, scans, status = [], [], []
-    topic = '/Odometry' if mapping else '/odom' if hdl else '/mcl_3dl/amcl_pose'
+    topic = outputs['odometry' if mapping else meta['pose_output']]
     rospy.Subscriber(topic, Odometry if mapping or hdl else PoseWithCovarianceStamped, observations.append)
     if mapping:
-        rospy.Subscriber('/cloud_registered', PointCloud2, lambda m: scans.append(m.width * m.height))
+        rospy.Subscriber(outputs['point_cloud2'], PointCloud2, lambda m: scans.append(m.width * m.height))
     if hdl:
         from hdl_localization.msg import ScanMatchingStatus
         rospy.Subscriber('/status', ScanMatchingStatus, status.append)
@@ -139,7 +162,7 @@ def estimate(prefix, package, meta, case):
     prediction = Odometry(child_frame_id=frame)
     prediction.header.frame_id = 'odom'
     prediction.pose.pose.orientation.w = 1.
-    with process(estimator(prefix, package, meta)) as node:
+    with process(estimator(prefix, package, meta, inputs, topic)) as node:
         wait_for(lambda: lidar.get_num_connections() and imu.get_num_connections(),
                  'missing lidar/imu subscriber', node)
         if not mapping:
@@ -156,6 +179,8 @@ def estimate(prefix, package, meta, case):
             prior = cloud(points(case, prior=True), 'map')
             prior.header.stamp = rospy.Time.now()
             wait_for(prior_pub.get_num_connections, 'missing prior subscriber', node)
+            if not hdl:
+                wait_for(odom.get_num_connections, 'missing prediction subscriber', node)
             prior_pub.publish(prior)
         time.sleep(.6)
         ratio = case['imu_hz'] // case['hz']
@@ -168,7 +193,7 @@ def estimate(prefix, package, meta, case):
             imu.publish(accel)
             if tick % ratio == 0:
                 prediction.header.stamp = scan.header.stamp = accel.header.stamp
-                if not mapping:
+                if not mapping and not hdl:
                     odom.publish(prediction)
                 lidar.publish(scan)
         time.sleep(.4)
@@ -186,6 +211,13 @@ def estimate(prefix, package, meta, case):
         stats.update(registered_scans=len(scans), registered_points=sum(scans))
         if not sum(scans):
             return stats, 'no registered cloud'
+        if package == 'faster_lio_adapter':
+            try:
+                rows = read_trajectory(Path('Log/traj.txt'), len(poses))
+            except (OSError, ValueError) as exc:
+                return stats, str(exc)
+            artifacts['trajectory_t_xyz_xyzw'] = rows
+            stats['archived_poses'] = len(rows)
     elif hdl:
         stats.update(converged=sum(s.has_converged for s in status), matches=len(status))
         if not status or not status[-1].has_converged or not status[-1].inlier_fraction > 0:

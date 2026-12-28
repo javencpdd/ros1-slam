@@ -81,6 +81,12 @@
     "type": "sensor_msgs/Imu",
     "required": false,
     "topic": "/gpsimu_driver/imu_data"
+   },
+   {
+    "name": "prior",
+    "type": "sensor_msgs/PointCloud2",
+    "required": false,
+    "topic": "/globalmap"
    }
   ],
   "outputs": [

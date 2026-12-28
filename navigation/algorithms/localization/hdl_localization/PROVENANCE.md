@@ -11,4 +11,4 @@
 - 迁移：R4-07I-2 自 `ws/src/20_localization/hdl_localization` 迁入。
 - 2026-12-26：随活动第三方源码去特殊分类迁入 `navigation/algorithms/localization/hdl_localization`；源码字节未改。
 
-- 2026-12-28 · T-20261228-04 在 `components/` 登记离线回放接口，`CMakeLists.txt` 随包安装，保留上游求解与控制行为。
+- 2026-12-28 · T-20261228-04 · 提交 `7640a44e` 在 `components/` 登记离线回放接口，`CMakeLists.txt` 随包安装，保留上游求解与控制行为。

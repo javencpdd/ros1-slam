@@ -95,6 +95,44 @@ class InstalledCatalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'disconnected route'):
             self.lock()
 
+    def test_localization_contracts(self):
+        for key in ('nav.localization.mcl_3dl', 'nav.fw.hdl_nodelet_group'):
+            self.lock([key])
+            row = self.real[key]
+            path = (self.root / row['path']).with_name(row['component']['manifest'])
+            original = path.read_bytes()
+            for direction, ports in row['manifest']['ports'].items():
+                for i, port in enumerate(ports):
+                    for fault in ('type', 'topic'):
+                        with self.subTest(provider=key, port=port['name'], fault=fault):
+                            data = json.loads(original)
+                            changed = data['ports'][direction][i]
+                            if fault == 'type':
+                                changed['type'] = 'std_msgs/String'
+                            else:
+                                changed.pop('topic')
+                            path.write_text(json.dumps(data))
+                            with self.assertRaisesRegex(ValueError, 'wrong interface'):
+                                api.index(self.root, 'x86_sim')
+            path.write_bytes(original)
+        self.change('nav.localization.mcl_3dl', lambda m: next(p for p in m['ports']['inputs']
+                                                               if p['name'] == 'odom').update(topic='/sim/odom_gt'))
+        with self.assertRaisesRegex(ValueError, 'wrong interface'):
+            api.index(self.root, 'x86_sim')
+
+    def test_faster_trajectory_must_be_written(self):
+        from isolated_ros import read_trajectory
+        path = self.root / 'traj.txt'
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            read_trajectory(path, 2)
+        head = '#timestamp x y z q_x q_y q_z q_w\n1 0 0 0 0 0 0 1\n'
+        path.write_text(head + '2 0 0 0 0 0 0 1\n')
+        self.assertEqual(len(read_trajectory(path, 2)), 2)
+        for bad in ('', '1 0 0 0 0 0 0 1', '2 nan 0 0 0 0 0 1', '2 0'):
+            path.write_text(head + bad)
+            with self.assertRaisesRegex(ValueError, 'incomplete'):
+                read_trajectory(path, 2)
+
     def test_conflicting_tf_parent(self):
         self.change(self.local_id, lambda m: m['ownership'].update(
             tf_edges=[dict(parent='other', child='body')]))

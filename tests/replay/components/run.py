@@ -32,14 +32,14 @@ def worker(prefix, key, output):
     lock = lock_replay(prefix, [key], session=uuid.uuid4().hex,
                        input_sha256=digest(case), issued_ms=start)
     result = dict(id=key, lock_sha256=lock['lock_sha256'], valid_until_ms=lock['expires_ms'],
-                  status='INVALID', reason=None, quality={}, enabled=False)
+                  status='INVALID', reason=None, quality={}, artifacts={}, enabled=False)
     signal.signal(signal.SIGALRM, interrupt)
     signal.signal(signal.SIGTERM, interrupt)
     signal.alarm((meta['budget_ms'] + 999) // 1000)
     try:
         if meta['role'] in ('mapping', 'global_localization'):
             with private_master():
-                quality, reason = estimate(prefix, package, meta, case)
+                quality, reason = estimate(prefix, package, row, case, result['artifacts'])
         else:
             if package == 'scan_planner':
                 with private_master():
