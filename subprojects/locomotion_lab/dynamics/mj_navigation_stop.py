@@ -7,6 +7,8 @@ inside the global route's straight corridor; local XY is rotated into body XY,
 never projected onto X, and nonzero local Z is rejected.
 Ray bounds describe visible surfaces plus uncertainty, not unseen ground-truth size.
 """
+# Frozen offline comparison using the retired planner. Never a selectable
+# navigation backend or evidence for SCAN or a Lite3 rollout.
 import argparse
 import hashlib
 import json

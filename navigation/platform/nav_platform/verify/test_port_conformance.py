@@ -45,9 +45,9 @@ class PortConformanceTests(unittest.TestCase):
     def test_bt_graph_conforms_to_live_snapshot(self):
         result = port_conformance.check(self.report, self.catalog, self.truth)
         # The snapshot was recorded on the route-based simulation graph.
-        # Two optional alternative reference formats and the real gait pair
+        # Raw cloud, two alternative reference formats and the real gait pair
         # are deliberately unwired. Check that this is the *entire* difference.
-        inactive = {'waypoint_stream', 'trajectory_ref', 'gait_desired', 'chassis_status'}
+        inactive = {'cloud', 'waypoint_stream', 'trajectory_ref', 'gait_desired', 'chassis_status'}
         local = self.catalog['components']['nav.fw.scan_local']
         expected = [{'code': 'E_PORT_UNOBSERVED', 'at': 'local.' + p['name'], 'topic': p['topic']}
                     for p in local['inputs'] if p['name'] in inactive and p.get('required') is False]
@@ -55,7 +55,7 @@ class PortConformanceTests(unittest.TestCase):
         for edge in self.value['edges'] + self.value.get('external', []):
             self.assertNotIn(edge.get('to'), {v['at'] for v in expected})
         self.assertCountEqual(result['violations'], expected)
-        self.assertEqual(result['checked'], 49)
+        self.assertEqual(result['checked'], 50)
         for topic in ('/nav/local/cmd_vel_3d', '/nav/local/route', '/planning/bspline',
                       '/nav/local/trajectory', '/nav/local/status', '/nav/local/cancel_ack'):
             self.assertEqual(self.truth['topics'][topic]['publishers'], 1, topic)

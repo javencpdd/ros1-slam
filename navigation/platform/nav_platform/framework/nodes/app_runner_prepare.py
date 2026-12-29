@@ -151,11 +151,19 @@ def bind_selfbuilt_planners(graph, map_entry, task):
     instances = graph['instances']
     bt = instances['bt']['params']
     bt['goal_task_topic'] = '/nav/bt/goal_task'
+    bt.update(robot_id=graph['robot_id'], capability_version='selfbuilt_gazebo_kinematic_v1',
+              map_id=map_entry['map_id'], map_version=int(map_entry['version']))
     planner = instances['global']['params']
     planner['goal_task_topic'] = bt['goal_task_topic']
     local = instances['local']
     if local['component'] != 'nav.fw.scan_local':
         raise config.FrameworkError('E_EXEC_LOCAL', 'self-built map requires SCAN')
+    planner.update(require_route_binding=True, route_validity_s=60.0)
+    local['params'].update(route_robot_id=graph['robot_id'], goal_task_topic=bt['goal_task_topic'])
+    edges = graph['edges']
+    if not any(edge['from'] == 'global.route' and edge['to'] == 'local.route' for edge in edges):
+        edges.append({'from': 'global.route', 'to': 'local.route',
+                      'feedback': False, 'policy': {}, 'index': len(edges)})
     local['params']['tol_arrive'] = min(
         [0.20] + [float((goal.get('tolerance') or {}).get('position_m', 0.20))
                   for goal in mission.goals(task)])
@@ -445,7 +453,8 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         # No lidar on the kinematic Gazebo carrier. The SCAN bridge consumes
         # the declared simulation obstacle heartbeat and the support map.
         graph['instances']['local']['params']['sim_box_cloud'] = True
-    if fixture_inputs and resolved['map_entry'].get('selfbuilt') and not traversability_view:
+    if (fixture_inputs and not traversability_view and 'bt' in graph['instances']
+            and graph['instances']['global']['component'] == 'nav.fw.global3d_topic'):
         bind_selfbuilt_planners(graph, resolved['map_entry'], task)
     view_meta = None
     if traversability_view:

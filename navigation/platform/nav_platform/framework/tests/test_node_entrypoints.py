@@ -57,13 +57,16 @@ class NodeEntrypointTest(unittest.TestCase):
                         '%s 的 %s（%s）type=%r 带路径分隔符；roslaunch 只查顶层，必然 Cannot locate'
                         % (path.name, iid, inst['component'], node_type))
 
-    def test_shims_exist_for_the_three_algorithm_nodes(self):
+    def test_installed_planner_entrypoints(self):
+        self.assertFalse((REPO / 'navigation/algorithms/planning/local/3d/local_native/scripts/run_local_ros_node.py').exists())
         located = {
             'run_topic_node.py':
                 REPO / 'navigation/algorithms/planning/global/3d/support/scripts',
             'run_cmd3d_mux.py': REPO / 'navigation/algorithms/common/local_motion/scripts',
-            'run_local_ros_node.py':
-                REPO / 'navigation/algorithms/planning/local/3d/local_native/scripts',
+            'scan_local_bridge.py':
+                REPO / 'navigation/algorithms/planning/local/3d/scan_planner/plan_manage/scripts',
+            'scan_path_gate.py':
+                REPO / 'navigation/algorithms/planning/local/3d/scan_planner/plan_manage/scripts',
         }
         for name, scripts in located.items():
             with self.subTest(shim=name):

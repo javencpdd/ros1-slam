@@ -7,22 +7,22 @@
   C 动态障碍   同一障碍位置，扫速度，看安全距离随速度增长（fail-closed）
   D 正常通行   空旷场景，确认没有被误判成不可通行
 
-判定全部走 local_native 的真实函数（_swept_hit / dynamic_margin_extra），
-不复制一份判据，避免"回归测的是回归自己的实现"。
+离线仅验证 SCAN 出口碰撞保护。优化器在运动中是否响应，另见在线投障。
 """
 import argparse
 import json
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, 'navigation/platform/nav_platform/framework'))
-sys.path.insert(0, os.path.join(REPO, 'navigation/algorithms/planning/local/3d/local_native'))
+sys.path.insert(0, os.path.join(REPO, 'navigation/algorithms/planning/local/3d/scan_planner/plan_manage/scripts'))
 import dynamic_obstacles as do  # noqa: E402
-import local_native as native  # noqa: E402
+import scan_local_bridge as scan  # noqa: E402
 
 PARAMS = {
     'floor_z': 0.0, 'roi_forward_m': 6.0, 'roi_lateral_m': 3.0,
@@ -32,18 +32,8 @@ PARAMS = {
 # 被检验的细化开关：默认 0.45（已交付配置）。传 1.0 可做反控 —— 判定必须随之变 FAIL，
 # 否则说明"判定"根本没在看细化效果。
 REFINE_FILL = 0.45
-BASE_CFG = dict(radius_m=0.15, clearance_m=0.10, max_speed_mps=0.6,
-                height_m=0.35, reaction_s=0.10, brake_decel_mps2=1.0,
-                dynamic_margin_cap_m=0.30)
-
-
-def cfg(**over):
-    return native.Config(**dict(BASE_CFG, **over))
-
-
-def as_obstacle(box, active=(0.0, 1e9)):
-    return (tuple(box['min']), tuple(box['max']), (0.0, 0.0, 0.0), 0.0,
-            active[0], active[1])
+def cfg():
+    return SimpleNamespace(radius_m=0.30, clearance_m=0., height_m=0.30)
 
 
 def seg(x0, y0, x1, y1, z=0.0, duration=4.0):
@@ -51,12 +41,8 @@ def seg(x0, y0, x1, y1, z=0.0, duration=4.0):
 
 
 def blocked(segment, boxes, config, speed=None):
-    extra = native.dynamic_margin_extra(config, speed)
-    a, b = segment
-    for box in boxes:
-        if native._swept_hit(a, b, as_obstacle(box), config, margin_extra=extra):
-            return True
-    return False
+    return scan.swept_blocked(*segment, boxes, config.radius_m + config.clearance_m,
+                              config.height_m, speed)
 
 
 def min_gap(segment, boxes):
@@ -189,7 +175,7 @@ def scene_b_narrow():
     """扫净宽，找"实际能通过的最小净宽"，与 2*(radius+clearance+extra) 对照。"""
     config = cfg()
     speed = 0.25
-    extra = native.dynamic_margin_extra(config, speed)
+    extra = scan.brake_margin(speed)
     need = 2.0 * (config.radius_m + config.clearance_m + extra)
     smallest = None
     rows = []
@@ -216,7 +202,7 @@ def scene_c_dynamic():
     rows = []
     for speed in (0.05, 0.10, 0.20, 0.30, 0.40, 0.60):
         segment = seg(0.0, 0.0, 2.0, 0.0, duration=max(2.0 / speed, 1e-6))
-        rows.append([speed, round(native.dynamic_margin_extra(config, speed), 3),
+        rows.append([speed, round(scan.brake_margin(speed), 3),
                      blocked(segment, [box], config, speed=speed)])
     # 侧向绕行 1.0 m 的段，看它在各速度下是否仍可通过
     side = []
@@ -324,7 +310,7 @@ def main():
     print(json.dumps({'verdict': verdict['verdict'], **verdict}, ensure_ascii=False, indent=1))
     if args.out:
         with open(args.out, 'w') as stream:
-            stream.write(json.dumps({'results': results, 'judgement': verdict},
+            stream.write(json.dumps({'guard': 'scan_local_bridge.swept_blocked', 'results': results, 'judgement': verdict},
                                     ensure_ascii=False, indent=1) + '\n')
     # 失败必须非零退出：否则 CI/回归脚本会把 FAIL 当成功
     return 0 if verdict['verdict'] == 'PASS' else 1

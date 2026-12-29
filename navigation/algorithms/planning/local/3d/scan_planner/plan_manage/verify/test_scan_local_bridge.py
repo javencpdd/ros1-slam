@@ -72,6 +72,23 @@ class ScanLocalBridgeTests(unittest.TestCase):
         self.assertNotIn((3.0, 0.0, 0.0), points)
         self.assertIn((1.0, 0.0, 0.0), points)
 
+    def test_fixture_route_binding_and_box_expiry(self):
+        source = dict(map_id='floor', map_version=3)
+        cap = dict(robot_id='sim', capability_version='selfbuilt_gazebo_kinematic_v1')
+        route = dict(map=source, capability=cap)
+        self.assertIsNone(bridge.fixture_route_error(route, source, 'sim'))
+        self.assertEqual(bridge.fixture_route_error(route, source, 'other'), 'E_TRAV_POLICY_MISMATCH')
+        self.assertEqual(bridge.fixture_route_error(route, dict(source, map_version=4), 'sim'),
+                         'E_TRAV_MAP_MISMATCH')
+        box = dict(map=source, min=[.45, -.1, .2], max=[.6, .1, .4],
+                   velocity=[0, 0, 0], stamp=1., active_until=1.4)
+        for now in (1.5, 2.):
+            with self.assertRaises(ValueError):
+                bridge.moving_boxes([box], now, source, .7)
+        boxes = bridge.moving_boxes([box], 1.1, source, .7)
+        self.assertTrue(bridge.swept_blocked((0, 0, 0), (.1, 0, 0), boxes, .3, .4, .35))
+        self.assertFalse(bridge.swept_blocked((0, 0, 1), (.1, 0, 1), boxes, .3, .4, .35))
+
 
 if __name__ == '__main__':
     unittest.main()

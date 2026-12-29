@@ -34,6 +34,8 @@ instances:
     component: nav.fw.scan_local
     params:
       execution_domain: real_robot
+      double_cylinder_radius: 0.35
+      body_height: 0.436
       cloud_topic: /cloud_registered
       map_topic: /nav_support_map
       command_topic: /nav/local/cmd_vel_3d
@@ -142,6 +144,7 @@ edges:
   - {from: ultrasonic_guard.cap, to: mux.cap}
 external:
   - {to: ultrasonic_guard.us, type: std_msgs/Float64MultiArray, source: bridge}
+  - {to: local.cloud, type: sensor_msgs/PointCloud2, source: lidar}
   - {to: perception.cloud, type: sensor_msgs/PointCloud2, source: lidar}
   - {to: global.start, type: geometry_msgs/PoseStamped, source: localization}
   - {to: global.goal, type: geometry_msgs/PoseStamped, source: operator}

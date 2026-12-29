@@ -116,7 +116,44 @@ def static_obstacle_surface_points(mapping, center_xyz, max_range=5.0, spacing=0
     return sorted(points)
 
 
-def moving_boxes(boxes, now, mapping):
+def fixture_route_error(route, mapping, robot):
+    cap, source = route.get('capability') or {}, route.get('map') or {}
+    if cap.get('robot_id') != robot or cap.get('capability_version') != 'selfbuilt_gazebo_kinematic_v1':
+        return 'E_TRAV_POLICY_MISMATCH'
+    if not mapping or any(source.get(k) != mapping.get(k) for k in ('map_id', 'map_version')):
+        return 'E_TRAV_MAP_MISMATCH'
+    return None
+
+
+def brake_margin(speed, reaction_s=0.10, decel=1.0):
+    if speed is None or not math.isfinite(speed):
+        return 0.30
+    return min(0.30, abs(speed)*reaction_s + speed*speed/(2.0*decel))
+
+
+def swept_blocked(start, end, boxes, radius, height, speed):
+    """Segment vs. inflated world boxes. This is a final command guard, independent of the spline."""
+    reach = radius + brake_margin(speed)
+    for box in boxes:
+        first, last = 0., 1.
+        for i in range(3):
+            lo = box['min'][i] - (reach if i < 2 else height)
+            hi = box['max'][i] + (reach if i < 2 else 0.)
+            delta = end[i] - start[i]
+            if abs(delta) < 1e-10:
+                if not lo <= start[i] <= hi:
+                    break
+                continue
+            a, b = (lo-start[i])/delta, (hi-start[i])/delta
+            first, last = max(first, min(a, b)), min(last, max(a, b))
+            if first > last:
+                break
+        else:
+            return True
+    return False
+
+
+def moving_boxes(boxes, now, mapping, max_age=None):
     """Translate the Gazebo fixture's map-frame predictions to the current instant."""
     if not isinstance(boxes, list):
         raise ValueError('invalid obstacle heartbeat')
@@ -126,7 +163,9 @@ def moving_boxes(boxes, now, mapping):
         if any(ref[key] != mapping[key] for key in ('map_id', 'map_version')):
             raise ValueError('fixture map mismatch')
         delta = now - float(box['stamp'])
-        if not math.isfinite(delta) or delta < -.5:
+        if (not math.isfinite(delta) or delta < -.5 or
+                (max_age is not None and (delta > max_age or not
+                 float(box.get('active_from', now)) <= now <= float(box.get('active_until', now))))):
             raise ValueError('bad prediction stamp')
         moved = {k: [float(box[k][i])+float(box['velocity'][i])*delta
                      for i in range(3)] for k in ('min', 'max')}
@@ -970,7 +1009,7 @@ def main():
     goal_task_topic = str(rospy.get_param('~goal_task_topic', '/nav/local/goal_task') or '/nav/local/goal_task')
     bspline_topic = str(rospy.get_param('~bspline_topic', '/planning/bspline') or '/planning/bspline')
     max_input_age = float(rospy.get_param('~input_max_age_s', 1.0))
-    if not (max_input_age > 0.0):
+    if not (math.isfinite(max_input_age) and max_input_age > 0.0):
         raise ValueError('input_max_age_s must be positive')
     try:
         command_predict_s = float(rospy.get_param('~command_predict_s', 0.5))
@@ -1010,6 +1049,11 @@ def main():
     if sim_boxes and (rospy.get_param('~execution_domain', '') != 'simulation'
                       or not rospy.get_param('/use_sim_time', False)):
         raise ValueError('box cloud is restricted to Gazebo simulation')
+    p4_gate = _bool_param(rospy.get_param('~path_task_mode', False))
+    body_height = float(rospy.get_param('~body_height', .436))
+    guard_radius = max(.30, float(rospy.get_param('~double_cylinder_radius', .30)))
+    if not all(math.isfinite(v) and v > 0 for v in (body_height, guard_radius)):
+        raise ValueError('invalid SCAN envelope')
     cloud_stride = max(1, int(rospy.get_param('~cloud_stride', 3)))
     cloud_period = float(rospy.get_param('~cloud_period_s', 0.25))
     map_topic = str(rospy.get_param('~map_topic', '/nav_support_map') or '/nav_support_map')
@@ -1054,6 +1098,12 @@ def main():
     status_pub = rospy.Publisher(local_status_topic, String, queue_size=20)
     cancel_ack_pub = rospy.Publisher(cancel_ack_topic, String, queue_size=5)
 
+    from scan_path_gate import Match
+    route_robot = str(rospy.get_param('~route_robot_id', '') or '')
+    if route_robot and (not sim_boxes or traversability_view is not None or p4_gate):
+        raise ValueError('map-bound route is only for the private Gazebo fixture')
+    route_mode = bool(route_robot or traversability_view is not None)
+    atomic = Match(require_bt=False) if not route_mode and not p4_gate else None
     lock = threading.RLock()
     state = {
         'pose': None,
@@ -1104,6 +1154,9 @@ def main():
         'revoked_goal_seq': -1,
         'stop_latched': False,
         'stop_reason': None,
+        'atomic_mode': robot,
+        'boxes_at': -1e100,
+        'boxes': [],
         'pose_at': -1e100,
         'cloud_at': -1e100,
         'localization_at': -1e100,
@@ -1466,6 +1519,8 @@ def main():
                                 float(validity.get('valid_until', -1.0))):
             return 'E_TRAV_EXPIRED'
         cap = route.get('capability') or {}
+        if route_robot:
+            return fixture_route_error(route, state.get('mapping'), route_robot)
         vcap = view.get('capability') or {}
         if cap.get('robot_id') != vcap.get('robot_id') or cap.get('capability_version') != vcap.get('capability_version'):
             return 'E_TRAV_POLICY_MISMATCH'
@@ -1600,7 +1655,7 @@ def main():
         goal_xyz = (g.x, g.y, g.z)
         p = pose.pose.position
         pose_xyz = (p.x, p.y, p.z)
-        if traversability_view is not None:
+        if route_mode:
             if route is None:
                 _latch_route_error('E_TRAV_ROUTE_MISSING')
                 return
@@ -1696,7 +1751,7 @@ def main():
                 or duration <= 0.0 or not isinstance(control_points, list) \
                 or not isinstance(knots, list) or len(control_points) < 2:
             return
-        if traversability_view is not None:
+        if route_mode:
             if not route_points:
                 return
             reference_path = [[p[0], p[1], p[2]] for p in route_points]
@@ -1721,7 +1776,7 @@ def main():
         else:
             gate_reason = 'ok'
         payload = {
-            'map_version': 1,
+            'map_version': ((route or {}).get('map') or {}).get('map_version', 1),
             'reason': reason,
             'trajectory_kind': 'actual_bspline',
             'trajectory': trajectory,
@@ -1791,6 +1846,11 @@ def main():
             status = _stamp_status(stamp, now_ros, prior)
             if getattr(msg.header, 'frame_id', '') != frame:
                 status = 'reject'
+            if robot:
+                p, q = msg.pose.position, msg.pose.orientation
+                if (not all(math.isfinite(v) for v in (p.x, p.y, p.z, q.x, q.y, q.z, q.w))
+                        or abs(q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w - 1.) > .01):
+                    status = 'reject'
             if status != 'fresh':
                 if status == 'reject':
                     state['pose_invalid'] = True
@@ -1812,6 +1872,14 @@ def main():
             state['localization_ok'] = bool(msg.data)
             state['localization_at'] = time.monotonic()
             state['localization_ros_at'] = rospy.get_time()
+            if route_robot and not msg.data and state['goal'] is not None:
+                _hold('E_LOCAL_LOCALIZATION')
+            if atomic is not None:
+                atomic.receive('loc', bool(msg.data), state['localization_at'])
+                if not msg.data and state['goal'] is not None:
+                    revoke_atomic()
+                elif msg.data and atomic.task and not atomic.sent:
+                    dispatch_atomic()
 
     cloud_mailbox = {'entry': None}
     cloud_wake = threading.Event()
@@ -1849,11 +1917,15 @@ def main():
             support_z = min((float(layer.get('z_reference', p.z)) for layer in layers),
                             key=lambda value: abs(value - p.z), default=float(p.z))
             limits = (((traversability_view or {}).get('capability') or {}).get('limits') or {})
-            vertical_extent = float(limits.get('height_m') or 0.0) + float(
+            vertical_extent = float(limits.get('height_m') or body_height) + float(
                 limits.get('min_clearance_m') or 0.0)
             pts.extend(static_obstacle_surface_points(
                 mapping, (p.x, p.y, p.z), max_range=5.0, spacing=0.10,
                 z_range=(support_z, support_z + vertical_extent)))
+            if robot:
+                with lock:
+                    boxes = state['boxes']
+                pts.extend(static_obstacle_surface_points({'obstacles': boxes}, (p.x, p.y, p.z)))
         if not pts:
             return
         header = msg.header
@@ -1881,6 +1953,10 @@ def main():
                 rospy.logwarn_throttle(5.0, 'scan_local_bridge cloud forward failed: %s', error)
 
     def on_cloud(msg):
+        if not sim_boxes and (not msg.header.frame_id or not msg.width or not msg.height):
+            with lock:
+                state['cloud_invalid'] = True
+            return
         now_ros = rospy.get_time()
         stamp = _header_stamp(msg)
         with lock:
@@ -1943,7 +2019,13 @@ def main():
             return
         try:
             stamp = rospy.Time.now()
-            boxes = moving_boxes(json.loads(msg.data), stamp.to_sec(), mapping)
+            boxes = moving_boxes(json.loads(msg.data), stamp.to_sec(), mapping,
+                                 None if sim_boxes else max_input_age)
+            if not sim_boxes:
+                with lock:
+                    if state['mapping'] is mapping:
+                        state['boxes'], state['boxes_at'] = boxes, time.monotonic()
+                return
             pos = pose.pose.position
             points = static_obstacle_surface_points({'obstacles': boxes},
                                                      (pos.x, pos.y, pos.z))
@@ -1952,16 +2034,26 @@ def main():
             on_cloud(point_cloud2.create_cloud_xyz32(header, points))
         except (ValueError, KeyError, IndexError, TypeError, OverflowError) as exc:
             with lock:
-                state['cloud_invalid'] = True
-            rospy.logerr_throttle(2., 'invalid simulation obstacle input: %s', exc)
+                state['boxes_at'] = -1e100
+                if sim_boxes:
+                    state['cloud_invalid'] = True
+            rospy.logerr_throttle(2., 'invalid obstacle input: %s', exc)
 
     def on_map(msg):
-        if traversability_view is None and sim_boxes:
-            raw = json.loads(msg.data)
-            with lock:
-                state['mapping'] = raw.get('map',raw)
-            return
         if traversability_view is None:
+            try:
+                raw = json.loads(msg.data)
+                value = raw.get('map', raw)
+                if not value['map_id'] or value['map_version'] is None:
+                    raise ValueError('missing map identity')
+            except (ValueError, TypeError, AttributeError, KeyError):
+                value = None
+            with lock:
+                if state.get('mapping') != value:
+                    state['boxes_at'] = -1e100
+                    state['mapping'] = value
+                    if sim_boxes:
+                        state['cloud_invalid'] = True
             return
         try:
             raw = json.loads(msg.data)
@@ -2429,11 +2521,50 @@ def main():
                 and not stop_latched and not route_error:
             publish_trajectory('tracking')
 
+    def revoke_atomic():
+        atomic.revoke()
+        state.update(goal=None, path=None, stop_latched=True, cancelled=True)
+        _publish_zero()
+
+    def dispatch_atomic():
+        # Called under the same lock as cancel and command publication.
+        match = atomic.current(time.monotonic())
+        if not match:
+            state['goal'] = None
+            _publish_zero()
+            return
+        key, xyz = match
+        if key == atomic.sent:
+            return
+        path = Path()
+        path.header.frame_id, path.header.stamp = frame, rospy.Time.now()
+        for coords in atomic.path['poses']:
+            point = PoseStamped()
+            point.header = path.header
+            point.pose.position.x, point.pose.position.y, point.pose.position.z = coords
+            point.pose.orientation.w = 1.
+            path.poses.append(point)
+        state.update(path=path, stop_latched=False, route_error=None, task_goal_seq=key[0])
+        atomic.sent = key
+        on_goal(path.poses[key[3]], matched=True)
+
+    def on_atomic(msg, kind):
+        with lock:
+            state['atomic_mode'] = True
+            try:
+                atomic.receive(kind, json.loads(msg.data), time.monotonic())
+                dispatch_atomic()
+            except (ValueError, TypeError, IndexError, AttributeError, KeyError, OverflowError) as exc:
+                revoke_atomic()
+                rospy.logerr_throttle(2., 'invalid atomic SCAN reference: %s', exc)
+
     def on_global_path(msg):
-        if traversability_view is not None:
+        if route_mode:
             # View-bound SCAN must consume the identity/validity-bound Route.
             return
         with lock:
+            if atomic is not None and state['atomic_mode']:
+                return
             state['path'] = msg
             state['route_error'] = None
             has_goal = state['goal'] is not None
@@ -2447,14 +2578,14 @@ def main():
         scan_goal.pose = goal_msg.pose
         scan_goal_pub.publish(scan_goal)
 
-    def on_goal(msg):
+    def on_goal(msg, matched=False):
         with lock:
             route = state.get('route')
             identity = state.get('route_identity') or {}
             stop_latched = state.get('stop_latched')
             revoked = int(state.get('revoked_goal_seq', -1))
             route_points = list(state.get('route_points') or [])
-        if traversability_view is not None:
+        if route_mode:
             if route is None:
                 _latch_route_error('E_TRAV_ROUTE_MISSING')
                 return
@@ -2491,9 +2622,15 @@ def main():
             _publish_status(False, 'track')
             return
         with lock:
+            if atomic is not None and not matched and (state['atomic_mode'] or state['stop_latched']):
+                return
+            if msg.header.frame_id != frame:
+                return
             state['goal'] = msg
             state['arrived'] = False
             state['cancelled'] = False
+            state['stop_latched'] = False
+            state['route_error'] = None
         gate = _dynamic_error(None, msg, [])
         if gate:
             _latch_route_error(gate)
@@ -2508,7 +2645,7 @@ def main():
         _publish_status(False, 'track')
 
     def on_goal_task(msg):
-        if traversability_view is None:
+        if not route_mode:
             return
         try:
             payload = json.loads(msg.data)
@@ -2581,7 +2718,7 @@ def main():
             _publish_status(False, 'track')
 
     def on_route(msg):
-        if traversability_view is None:
+        if not route_mode:
             return
         try:
             payload = json.loads(msg.data)
@@ -2631,10 +2768,12 @@ def main():
             _latch_route_error(route_error)
             return
         mapping, exempt = _safety_context()
-        error = view_path_error(traversability_view, route_points, state['resolution'],
-                                view_index=state.get('view_index'),
-                                radius=sweep_radius, mapping=mapping,
-                                exempt_cells=exempt)
+        error = None
+        if traversability_view is not None:
+            error = view_path_error(traversability_view, route_points, state['resolution'],
+                                    view_index=state.get('view_index'),
+                                    radius=sweep_radius, mapping=mapping,
+                                    exempt_cells=exempt)
         if error:
             _latch_route_error(error)
             return
@@ -2751,9 +2890,15 @@ def main():
                     _hold(dynamic_error)
                 return
             route_ok = route is not None and not stop_latched
+        elif route_robot:
+            dynamic_error = _route_check(route, rospy.get_time())
+            if not task_identity_matches(route_identity, state.get('task_identity')):
+                dynamic_error = dynamic_error or 'E_REFERENCE_IDENTITY'
+            route_ok = (not dynamic_error and not stop_latched and not route_error
+                        and goal is not None and bool(route_points))
         else:
             dynamic_error = None
-            route_ok = (route_error is None and path is not None
+            route_ok = (route_error is None and not stop_latched and goal is not None and path is not None
                         and len(path.poses) >= 2)
         yaw = 0.0
         if pose is not None:
@@ -2850,9 +2995,23 @@ def main():
                         traversability_view, state.get('live_evaluation'),
                         state.get('live_runtime'), rospy.get_time(), time.monotonic(),
                         wall_lease=float(state.get('live_wall_lease') or max_input_age))
+            now = time.monotonic()
+            if not stop and not invalidated and (traversability_view is None or robot):
+                runtime_error = runtime_error or _inputs_fresh(now, rospy.get_time())
+                if not sim_boxes and (state.get('mapping') is None or now-state['boxes_at'] > max_input_age):
+                    runtime_error = runtime_error or 'E_LOCAL_OBSTACLES_STALE'
+                if atomic is not None and state['atomic_mode']:
+                    current = atomic.current(now)
+                    if not current or current[0] != atomic.sent:
+                        runtime_error = runtime_error or 'E_LOCAL_TASK_REVOKED'
+                if runtime_error == 'E_LOCAL_LOCALIZATION' and atomic is not None:
+                    revoke_atomic()
+                if not runtime_error and not sim_boxes and pose is not None:
+                    p = pose.pose.position
+                    if swept_blocked((p.x, p.y, p.z), (p.x+vx*.35, p.y+vy*.35, p.z),
+                                     state['boxes'], guard_radius, body_height, math.hypot(vx, vy)):
+                        runtime_error = 'E_LOCAL_OBSTACLE'
             if robot and not stop and not invalidated:
-                now = time.monotonic()
-                runtime_error = _inputs_fresh(now, rospy.get_time())
                 gait = gait_hold.update(state['desired'], state['gait'], state['gait_at'], now)
                 if (not state['desired'] or state['gait'] != state['desired']
                         or state['gait_at'] is None
@@ -2860,7 +3019,7 @@ def main():
                         or gait['hold']):
                     runtime_error = runtime_error or 'E_LOCAL_GAIT_HOLD'
                 if (not math.isfinite(math.hypot(vx, vy)) or math.hypot(vx, vy) > robot_limit
-                        or state['pose'] is not pose or goal is None):
+                        or msg.linear.z != 0. or state['pose'] is not pose or goal is None):
                     runtime_error = runtime_error or 'E_LOCAL_COMMAND_INVALID'
             if invalidated or runtime_error:
                 vx = vy = 0.0
@@ -2890,6 +3049,8 @@ def main():
 
     def on_cancel(msg):
         with lock:
+            if atomic is not None:
+                atomic.revoke()
             ident = state.get('route_identity') or {}
             seq = int(ident.get('goal_seq') or state.get('task_goal_seq') or 0)
             state['cancelled'] = True
@@ -2962,18 +3123,22 @@ def main():
     rospy.Subscriber(localization_topic, Bool, on_localization, queue_size=5)
     if sim_boxes:
         from std_msgs.msg import Header
-        rospy.Subscriber('/nav/local/obstacles', String, on_boxes, queue_size=1)
     else:
         rospy.Subscriber(cloud_topic, PointCloud2, on_cloud, queue_size=2)
+    if sim_boxes or traversability_view is None or robot:
+        rospy.Subscriber('/nav/local/obstacles', String, on_boxes, queue_size=1)
+    if atomic is not None:
+        rospy.Subscriber(global_path_topic + '_task', String, on_atomic, callback_args='path', queue_size=5)
+        rospy.Subscriber(goal_task_topic, String, on_atomic, callback_args='task', queue_size=5)
     rospy.Subscriber(global_path_topic, Path, on_global_path, queue_size=2)
-    rospy.Subscriber(goal_topic, PoseStamped, on_goal, queue_size=5)
+    if not route_robot:
+        rospy.Subscriber(goal_topic, PoseStamped, on_goal, queue_size=5)
     rospy.Subscriber(scan_cmd_topic, Twist, on_scan_cmd, queue_size=20)
     rospy.Subscriber(arrived_topic, Bool, on_arrived, queue_size=5)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=5)
     rospy.Subscriber(bspline_topic, Bspline, on_bspline, queue_size=5)
-    if traversability_view is not None or sim_boxes:
-        rospy.Subscriber(map_topic, String, on_map, queue_size=1)
-    if traversability_view is not None:
+    rospy.Subscriber(map_topic, String, on_map, queue_size=1)
+    if route_mode:
         rospy.Subscriber(route_topic, String, on_route, queue_size=5)
         rospy.Subscriber(goal_task_topic, String, on_goal_task, queue_size=5)
     if require_live:

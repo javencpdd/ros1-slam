@@ -15,6 +15,8 @@
 | [SCAN 桥接配置](../../../../robots/bringup/launch/scan_local_graph.launch) | 局部规划、路径跟踪、点云与步态联锁与墙钟兜底参数 |
 | [lite3_robot_v2.json](lite3_robot_v2.json) | Lite3 `robot.v2` declared capability profile 模板：12 cm 台阶、15° 坡、不规则起伏 ≤3 cm、平地基线；`declared + prohibited`，无项目实测证据，不得直接作为组合/运动判据 |
 
+真机图仅做离线装配检查。启用前须在现场验证配准点云来源、坐标系与时间戳，确认与先验图一致。SCAN 需要带任务编号的原子路径和航点，裸目标不能解锁真机。取消或定位失效后须发新任务。当前不具备真机巡航验收结论。
+
 模板要求每机使用被忽略的 `robot_real_3d.local.app.yaml`；地图/registry/task 在 `data/maps/real_lite3_20261103/`，不入 Git，各主机可能不同。app 与 graph 显式声明 `execution_mode: real_robot`、`robot_id: robot`；旧本机覆盖若缺这两字段，真实入口会拒绝，不会从 backend 或 --real 推断。复制 app 后按本机资产改 map_id/version/路径，不能照旧指标推断文件现状。统一 registry 模板见[registry.template.json](../../../../../data/maps/registry.template.json)。
 
 shell 环境由 `scripts/env.sh` 导出 ROS1_SLAM_ROOT，可读本机 local.env；Python [paths.py](../../src/nav_platform/assembly/paths.py) 优先用已导出的环境变量，再从仓目录标识/git 回退推导仓根，不直接加载 shell env 文件。仓库位置不能硬编码为某台机器路径。
@@ -24,7 +26,8 @@ shell 环境由 `scripts/env.sh` 导出 ROS1_SLAM_ROOT，可读本机 local.env�
 ```text
 map → global Path → path_goal（末点）→ local goal
 TF/odom → carrier pose/localization ────→ local
-点云 → perception obstacles ──────────→ local
+/rslidar_points → perception obstacles → SCAN 速度保护
+/cloud_registered → SCAN 局部规划点云输入
 local plain Twist → /cmd_vel_raw → safe_cmd_vel_mux → /cmd_vel
 前超声 → speed_cap ───────────────────→ mux
 map + global Path + carrier pose → gait_guard → /nav/chassis/gait → local（先停车）

@@ -52,6 +52,7 @@
    "route_topic": "/nav/local/route",
    "goal_task_topic": "/nav/local/goal_task",
    "sim_box_cloud": "false",
+   "route_robot_id": "",
    "path_task_mode": "false",
    "finish_dist": "0.15",
    "tol_arrive": "0.20",
@@ -81,6 +82,12 @@
     "name": "goal",
     "type": "geometry_msgs/PoseStamped",
     "topic": "/nav/local/goal"
+   },
+   {
+    "name": "cloud",
+    "type": "sensor_msgs/PointCloud2",
+    "topic": "/cloud_registered",
+    "required": false
    },
    {
     "name": "obstacles",

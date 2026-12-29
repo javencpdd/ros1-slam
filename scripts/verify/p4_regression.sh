@@ -116,8 +116,8 @@ reinit_and_check_localization() {
     hdl) ;;
     *) say "[place] LOC_BACKEND=${LOC_BACKEND}：跳过 HDL 初始化/收敛检查"; return 0 ;;
   esac
-  if ! timeout 5 rostopic pub -1 /initialpose geometry_msgs/PoseWithCovarianceStamped \
-    "{header: {frame_id: map}, pose: {pose: {position: {x: $x, y: $y, z: 0.0}, orientation: {w: 1.0}}, covariance: [0.25,0,0,0,0,0, 0,0.25,0,0,0,0, 0,0,0,0.25,0,0, 0,0,0,0.25,0,0, 0,0,0,0,0.25,0, 0,0,0,0,0,0.25]}}" >/dev/null 2>&1; then
+  if ! timeout 12 rostopic pub -1 /initialpose geometry_msgs/PoseWithCovarianceStamped \
+    "{header: {frame_id: map}, pose: {pose: {position: {x: $x, y: $y, z: 0.0}, orientation: {w: 1.0}}, covariance: [0.25,0,0,0,0,0, 0,0.25,0,0,0,0, 0,0,0,0.25,0,0, 0,0,0,0.25,0,0, 0,0,0,0,0.25,0, 0,0,0,0,0,0.25]}}" >> "$EV_ROOT/initialpose.log" 2>&1; then
     say '[place] /initialpose 发布失败：定位未被重置，拒绝继续'
     return 1
   fi
@@ -289,9 +289,8 @@ case_obstacle() {
   send_goal_once "$GOAL_X" "$GOAL_Y" "$EV_ROOT/obstacle_goal_once.json" || \
     say '[obstacle] WARN 目标未被 BT 受理（见 obstacle_goal_once.log）' &
   local gp=$!
-  sleep 6
   python3 $REPO/scripts/verify/obstacle_inmotion_probe.py \
-    --pose-topic "${POSE_TOPIC:-/hdl_odom}" \
+    --goal-x "$GOAL_X" --goal-y "$GOAL_Y" \
     --out "$EV_ROOT/obstacle_inmotion.json" > "$EV_ROOT/obstacle_inmotion.log" 2>&1
   wait $gp 2>/dev/null
   cat "$EV_ROOT/obstacle_inmotion.json" 2>/dev/null

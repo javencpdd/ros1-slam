@@ -271,7 +271,12 @@ def scan_plan(prefix, meta, case):
     nodes = launch.findall('.//node')
     if len(nodes) != 1 or nodes[0].get('type') != 'scan_planner_node' or launch.findall('.//include'):
         raise ValueError('expected single isolated planner')
-    height = float(launch.find(".//param[@name='grid_map/body_height']").get('value'))
+    value = launch.find(".//param[@name='grid_map/body_height']").get('value')
+    if value == '$(arg body_height)':
+        value = launch.find("./arg[@name='body_height']").get('default')
+    height = float(value)
+    if not math.isfinite(height) or height <= 0.0:
+        raise ValueError('invalid SCAN body height')
     args = ['roslaunch', '--wait', str(params), 'is_real_world:=false', 'navi_mode:=3',
             'sensor_type:=lidar', 'body_pose_topic:=/quad_0/body_pose', 'sensor_pose_topic:=/sensor',
             'cloud_topic:=/cloud', 'cloud_is_world:=true', 'depth_topic:=/unused',

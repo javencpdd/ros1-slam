@@ -111,7 +111,10 @@ def main():
     for role in ([args.role] if args.role else INTERFACES):
         rows = sorted((row for row in providers.values() if row['component']['role'] == role),
                       key=lambda row: row['component']['preference'])
-        if [r['component']['preference'] for r in rows][:2] != [1, 2]:
+        if role == 'local_planner':
+            if [(r['id'], r['component']['preference']) for r in rows] != [('nav.fw.scan_local', 1)]:
+                raise SystemExit('local replay requires SCAN as the sole provider')
+        elif [r['component']['preference'] for r in rows][:2] != [1, 2]:
             raise SystemExit('missing preferred or comparison candidate: ' + role)
         case = make_case(prefix, role)
         report['inputs'][role] = dict(sha256=digest(case), case=case)

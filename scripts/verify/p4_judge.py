@@ -113,6 +113,11 @@ def judge_obstacle(root):
     online = load(root, 'obstacle_inmotion.json')
     if not data:
         return 'INVALID', '缺 obstacle.json', '-'
+    if data.get('guard') != 'scan_local_bridge.swept_blocked':
+        return 'INVALID', '缺 SCAN 出口保护证据', '-'
+    if online and (not online.get('route_bound') or not online.get('spawned')
+                   or not online.get('deleted') or online.get('verdict') == 'INVALID'):
+        return 'INVALID', '缺有效路径投障', online.get('reason', '-')
     judgement = data.get('judgement') or data
     verdict = judgement.get('verdict')
     per = judgement.get('per_scene') or {}

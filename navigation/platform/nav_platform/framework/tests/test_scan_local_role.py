@@ -45,6 +45,16 @@ class ScanLocalRoleTests(unittest.TestCase):
         with self.assertRaisesRegex(FrameworkError, 'unknown local algorithm'):
             apply_graph_overrides(graph, REPO, local='local_native')
 
+    def test_real_domain_cannot_default_to_simulation(self):
+        catalog = load_components(str(MANIFESTS))
+        for name in ('graph_3d_robot.yaml', 'graph_3d_robot_bt.yaml'):
+            graph = load_graph(PLATFORM / 'configs/robot' / name, catalog)
+            graph_mod.check(graph, catalog)
+            self.assertIn('local.cloud', {x['to'] for x in graph['external']})
+            del graph['instances']['local']['params']['execution_domain']
+            with self.assertRaisesRegex(FrameworkError, 'SCAN execution domain'):
+                graph_mod.check(graph, catalog)
+
 
 if __name__ == '__main__':
     unittest.main()

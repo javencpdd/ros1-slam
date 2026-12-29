@@ -59,7 +59,7 @@ class DeclarationTests(unittest.TestCase):
         digests = {c['digest'] for c in result['combos']}
         self.assertEqual(len(digests), 2)  # 组合间摘要互异（换后端可区分）
         for combo in result['combos']:
-            self.assertEqual(combo['wires'], 20)        # 3D 底栈接线数固定
+            self.assertEqual(combo['wires'], 21)        # 包含 SCAN 配准点云
             self.assertEqual(combo['loss_records'], 2)  # SCAN 的转层抽稀与高度剖面限制
         # 2026-12-16：2D 控制器移除后无第二个同角色组件可构造双控负例；
         # 未声明/未知 id 等负控由 test_undeclared_rejected 与适配器层用例承担。

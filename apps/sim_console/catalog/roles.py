@@ -38,7 +38,7 @@ _ROLE_ALGORITHMS = {
         ('pct', 'PCT 断层（CPU 版）', ('nav.fw.global_pct',)),
     ),
     'local': (
-        ('scan_planner', 'scan_planner（SCAN 局部）', ('nav.local_planner.scan_planner',)),
+        ('scan_planner', 'scan_planner（SCAN 局部）', ('nav.fw.scan_local',)),
     ),
 }
 

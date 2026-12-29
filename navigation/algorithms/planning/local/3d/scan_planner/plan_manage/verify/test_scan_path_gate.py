@@ -54,6 +54,19 @@ class PathGateTests(unittest.TestCase):
             self.ready(gate, 2)
             self.assertEqual(gate.current(.3)[0][0], 2)
 
+    def test_atomic_path_without_bt_matches_and_revokes(self):
+        gate = Match(require_bt=False)
+        gate.receive('loc', True, .1)
+        gate.receive('path', self.path, .1)
+        gate.receive('task', self.task, .1)
+        self.assertEqual(gate.current(.2)[1], (1, 0, 0))
+        gate.receive('path', dict(self.path, poses=[[0, 0, float('nan')], [1, 0, 0]]), .3)
+        self.assertIsNone(gate.current(.4))
+        gate.receive('cancel', {}, .5)
+        gate.receive('path', self.path, .6)
+        gate.receive('task', self.task, .6)
+        self.assertIsNone(gate.current(.7))
+
 
 if __name__ == '__main__':
     unittest.main()

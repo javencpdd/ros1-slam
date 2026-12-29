@@ -9,6 +9,7 @@
   <arg name="chassis_status_stale_s" default="1.5"/>
   <arg name="sim_box_cloud" default="false"/>
   <arg name="path_task_mode" default="false"/>
+  <arg name="route_robot_id" default=""/>
   <arg name="finish_dist" default="0.15"/>
   <arg name="tol_arrive" default="0.20"/>
   <arg name="frame" default="map"/>
@@ -55,6 +56,10 @@
   <node pkg="scan_planner" type="scan_local_bridge.py" name="scan_local_bridge" output="screen">
     <param name="frame" value="$(arg frame)"/>
     <param name="map_topic" value="$(arg map_topic)"/>
+    <param name="body_height" value="$(arg body_height)"/>
+    <param name="double_cylinder_radius" value="$(arg double_cylinder_radius)"/>
+    <param name="path_task_mode" value="$(arg path_task_mode)"/>
+    <param name="route_robot_id" value="$(arg route_robot_id)" type="str"/>
     <param name="gait_hold_enable" value="$(arg gait_hold_enable)"/>
     <param name="gait_desired_topic" value="$(arg gait_desired_topic)"/>
     <param name="chassis_status_topic" value="$(arg chassis_status_topic)"/>

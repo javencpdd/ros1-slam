@@ -211,6 +211,9 @@ def check_component(instance, component, execution_context=None, load_yaml=None)
     if value['robot_id'] is not None and value['robot_id'] != resolved['robot_id']:
         raise FrameworkError('E_EXEC_ROBOT', component['id'] + ': robot binding mismatch')
     params = effective_params(instance, component, load_yaml)
+    if (component['id'] == 'nav.fw.scan_local'
+            and params.get('execution_domain', 'simulation') != resolved['execution_mode']):
+        raise FrameworkError('E_EXEC_MODE', 'SCAN execution domain must match the graph')
     if component['id'] == 'nav.boundary.adapter':
         if resolved['execution_mode'] != 'simulation':
             raise FrameworkError('E_EXEC_MODE', 'UDP boundary currently supports simulation only')

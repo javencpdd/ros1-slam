@@ -16,11 +16,6 @@ import json
 import math
 import time
 
-import rospy
-from gazebo_msgs.srv import DeleteModel, SpawnModel
-from nav_msgs.msg import Odometry
-from geometry_msgs.msg import Pose, Point, Twist
-
 BOX_SDF = """<?xml version="1.0"?>
 <sdf version="1.6">
   <model name="{name}">
@@ -33,13 +28,70 @@ BOX_SDF = """<?xml version="1.0"?>
 </sdf>"""
 
 
-def yaw_of(q):
-    return math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+def placement(path, start, goal, lead, half):
+    """Use the forward part of the accepted map path, including holonomic motion."""
+    if (len(path) < 2 or not all(math.isfinite(v) for xy in path+[start, goal] for v in xy)
+            or math.dist(path[-1], goal) > .25):
+        raise ValueError('missing or unrelated global path')
+    projections = []
+    x, y = start
+    for i, ((ax, ay), (bx, by)) in enumerate(zip(path, path[1:])):
+        dx, dy = bx-ax, by-ay
+        if dx*dx+dy*dy < 1e-12:
+            continue
+        t = max(0., min(1., ((x-ax)*dx + (y-ay)*dy)/(dx*dx+dy*dy)))
+        point = (ax+t*dx, ay+t*dy)
+        projections.append((math.dist(point, start), i, point))
+    gap, i, point = min(projections)
+    if gap > .25:
+        raise ValueError('carrier away from global path')
+    tail = [point]+path[i+1:]
+    remaining = sum(math.dist(a, b) for a, b in zip(tail, tail[1:]))
+    distance = min(lead, remaining-.05)
+    for a, b in zip(tail, tail[1:]):
+        length = math.dist(a, b)
+        if distance > length:
+            distance -= length
+            continue
+        if distance <= 0 or not length:
+            break
+        box = tuple(u + (v-u)*distance/length for u, v in zip(a, b))
+        if max(abs(x-box[0]), abs(y-box[1])) <= half+.10:
+            break
+        return box
+    raise ValueError('insufficient unoccupied forward path')
+
+
+def response(start, box, gt, commands, half):
+    if not gt or not commands:
+        raise ValueError('missing ground truth or commands')
+    x, y = start
+    bx, by = box
+    distance = math.dist(start, box)
+    ux, uy = (bx-x)/distance, (by-y)/distance
+    inside = [(round(gx, 3), round(gy, 3)) for _, gx, gy in gt
+              if abs(gx-bx) <= half and abs(gy-by) <= half]
+    zero_run = cur = lateral = progress = 0.
+    for (t0, v0), (t1, v1) in zip(commands, commands[1:]):
+        cur = cur+t1-t0 if 0 < t1-t0 <= .25 and max(v0, v1) <= .05 else 0.
+        zero_run = max(zero_run, cur)
+    for _, gx, gy in gt:
+        lateral = max(lateral, abs((gx-x)*uy-(gy-y)*ux))
+        progress = max(progress, (gx-x)*ux+(gy-y)*uy)
+    return dict(penetrations=len(inside), penetration_samples=inside[:5],
+                max_zero_run_s=round(zero_run, 3), max_lateral_m=round(lateral, 3),
+                max_travel_m=round(max(math.dist((gx, gy), start) for _, gx, gy in gt), 3),
+                responded=zero_run >= .5 or (lateral >= .10 and progress >= distance))
 
 
 def main():
+    import rospy
+    from gazebo_msgs.srv import DeleteModel, SpawnModel
+    from nav_msgs.msg import Odometry, Path
+    from geometry_msgs.msg import Pose, Point, Quaternion, Twist
     ap = argparse.ArgumentParser()
-    ap.add_argument('--pose-topic', default='/hdl_odom')
+    ap.add_argument('--goal-x', type=float, required=True)
+    ap.add_argument('--goal-y', type=float, required=True)
     ap.add_argument('--gt-topic', default='/sim/odom_gt')
     ap.add_argument('--lead-m', type=float, default=1.2, help='箱子投在车前方多少米')
     ap.add_argument('--size-m', type=float, default=0.5)
@@ -70,29 +122,29 @@ def main():
         spawn = rospy.ServiceProxy('/gazebo/spawn_sdf_model', SpawnModel)
         delete = rospy.ServiceProxy('/gazebo/delete_model', DeleteModel)
 
+        path = rospy.wait_for_message('/nav/3d/global/path', Path, timeout=10)
+        if path.header.frame_id != 'map':
+            raise ValueError('wrong frame')
+        route = [(m.pose.position.x, m.pose.position.y) for m in path.poses]
         # 先等车动起来（没有运动这项就无意义）
         t0 = time.monotonic()
         while time.monotonic() - t0 < 30 and not rospy.is_shutdown():
-            if len(st['cmd']) > 10 and max(v for _, v in st['cmd'][-10:]) > 0.05:
+            if (st['cmd'] and st['gt'] and st['cmd'][-1][1] > .05
+                    and time.monotonic()-min(st['cmd'][-1][0], st['gt'][-1][0]) < .25):
                 break
-            rospy.sleep(0.2)
-        moving = len(st['cmd']) > 0 and max(v for _, v in st['cmd']) > 0.05
-        res['moving_before_spawn'] = bool(moving)
-
-        # 用最新位姿算投障点
-        if not st['gt']:
-            rospy.sleep(0.5)
-        if not st['gt']:
-            res.update(verdict='INVALID', reason='无真值样本')
-            raise SystemExit(0)
+            time.sleep(.05)
+        else:
+            raise ValueError('no live motion before injection')
         _, x, y = st['gt'][-1]
-        # 朝向取最近 /cmd_vel 非零段的平均方向不可靠，这里用真值姿态推出航向
-        pose = rospy.wait_for_message(args.gt_topic, Odometry, timeout=5)
-        yaw = yaw_of(pose.pose.pose.orientation)
-        bx, by = x + args.lead_m * math.cos(yaw), y + args.lead_m * math.sin(yaw)
-        res['box_at'] = [round(bx, 3), round(by, 3)]
-        spawn(box, BOX_SDF.format(name=box, s=args.size_m, h=args.height_m),
-              '', Pose(position=Point(x=bx, y=by, z=args.height_m / 2.0)), 'world')
+        half = args.size_m / 2. + args.robot_radius_m
+        bx, by = placement(route, (x, y), (args.goal_x, args.goal_y), args.lead_m, half)
+        res.update(moving_before_spawn=True, route_bound=True, start=[x, y], box_at=[bx, by],
+                   path_end=route[-1], before_speed=st['cmd'][-1][1])
+        result = spawn(box, BOX_SDF.format(name=box, s=args.size_m, h=args.height_m), '',
+                       Pose(position=Point(x=bx, y=by, z=args.height_m/2.),
+                            orientation=Quaternion(w=1.)), 'world')
+        if not result.success:
+            raise ValueError(result.status_message)
         res['spawned'] = True
         t_spawn = time.monotonic()
 
@@ -100,42 +152,28 @@ def main():
         seg = [(t, gx, gy) for (t, gx, gy) in st['gt'] if t >= t_spawn]
         cmd_seg = [(t, v) for (t, v) in st['cmd'] if t >= t_spawn]
 
-        half = args.size_m / 2.0 + args.robot_radius_m
-        inside = [(round(gx, 2), round(gy, 2)) for (_, gx, gy) in seg
-                  if abs(gx - bx) <= half and abs(gy - by) <= half]
-        res['penetrations'] = len(inside)
-        res['penetration_samples'] = inside[:5]
-
-        zero_run = cur = 0.0
-        for (t0_, v), (t1_, _v) in zip(cmd_seg, cmd_seg[1:]):
-            cur = cur + (t1_ - t0_) if v <= 0.05 else 0.0
-            zero_run = max(zero_run, cur)
-        res['max_zero_run_s'] = round(zero_run, 2)
-
-        lateral = 0.0
-        if len(seg) >= 2:
-            lateral = max(math.hypot(gx - x, gy - y) for (_, gx, gy) in seg)
-        res['max_travel_m'] = round(lateral, 3)
-
-        checks = {
-            'moving_before_spawn': res['moving_before_spawn'],
-            'no_penetration': res['penetrations'] == 0,
-            'responded': (zero_run >= 0.5) or (lateral >= 0.10),
-        }
+        for series in (seg, cmd_seg):
+            if (not series or series[0][0]-t_spawn > .5 or time.monotonic()-series[-1][0] > .5
+                    or any(b[0]-a[0] > .5 for a, b in zip(series, series[1:]))
+                    or not all(math.isfinite(value) for row in series for value in row)):
+                raise ValueError('incomplete observation')
+        res.update(response((x, y), (bx, by), seg, cmd_seg, half))
+        checks = dict(moving_before_spawn=True, no_penetration=res['penetrations'] == 0,
+                      responded=res['responded'])
         res['checks'] = checks
         res['verdict'] = 'PASS' if all(checks.values()) else 'FAIL'
-    except SystemExit:
-        pass
     except Exception as e:                    # 服务缺失/世界不允许 spawn 都要如实记
         res['verdict'] = 'INVALID'
         res['reason'] = str(e)[:160]
     finally:
         try:
-            rospy.ServiceProxy('/gazebo/delete_model', DeleteModel)(box)
-            res['deleted'] = True
+            res['deleted'] = bool(res['spawned'] and
+                                  rospy.ServiceProxy('/gazebo/delete_model', DeleteModel)(box).success)
         except Exception:
             res['deleted'] = False
 
+    if res['spawned'] and not res['deleted']:
+        res.update(verdict='INVALID', reason='obstacle cleanup failed')
     text = json.dumps(res, ensure_ascii=False)
     print(text)
     if args.out:

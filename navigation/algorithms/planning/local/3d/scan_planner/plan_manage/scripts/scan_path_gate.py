@@ -14,7 +14,8 @@ def identity(data):
 
 
 class Match:
-    def __init__(self):
+    def __init__(self, require_bt=True):
+        self.require_bt = require_bt
         self.path = self.task = self.sent = None
         self.revoked = 0
         self.sent_at = None
@@ -68,15 +69,19 @@ class Match:
             setattr(self,name,data)
 
     def current(self, now):
-        if (not self.active or self.last_loc is None or now-self.last_loc > 1.
-                or self.last_bt is None or now-self.last_bt > 1.5 or not self.path or not self.task):
+        if self.last_loc is None or now-self.last_loc > 1. or not self.path or not self.task:
             return None
         key = identity(self.path)
-        if key != identity(self.task) or self.active != key[0] or key[0] <= self.revoked:
+        if self.require_bt and (self.last_bt is None or now-self.last_bt > 1.5 or self.active != key[0]):
+            return None
+        if key != identity(self.task) or key[0] <= self.revoked:
             return None
         index = self.task['waypoint_index']
         pts = self.path['poses']
-        if index >= len(pts) or len(pts[index]) != 3:
+        if (not isinstance(pts, list) or len(pts) < 2 or index >= len(pts)
+                or self.path.get('frame', 'map') != 'map'
+                or not all(isinstance(p, (list, tuple)) and len(p) == 3 and
+                           all(type(v) in (float, int) and math.isfinite(v) for v in p) for p in pts)):
             return None
         xyz = tuple(self.task[k] for k in 'xyz')
         if any(not math.isfinite(v) or not math.isfinite(p) or abs(v-p)>1e-5 for v,p in zip(xyz,pts[index])):

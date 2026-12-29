@@ -75,7 +75,7 @@ def _validate(meta, manifest):
             raise ValueError('unknown localization interface')
     optional = {'inputs': {}, 'outputs': {}}
     if role == 'local_planner':
-        optional = {'inputs': {'gait_desired': STRING, 'chassis_status': STRING},
+        optional = {'inputs': {'cloud': CLOUD, 'gait_desired': STRING, 'chassis_status': STRING},
                     'outputs': {'cmd_twist': 'geometry_msgs/Twist'}}
     for direction, required in [('inputs', inputs), ('outputs', outputs)]:
         ports = {p['name']: p for p in manifest['ports'][direction]}
