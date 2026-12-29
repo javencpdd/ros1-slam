@@ -1,0 +1,905 @@
+{
+  "reviewed_commit": "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f",
+  "before": "eb146921",
+  "sources": {
+    "scripts/verify/collision_regression.py": {
+      "eb146921": "31b8d783c7597bc28d3735c13fef1f77c797fb60ff3fb7138feea9788aecddd6",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "a7c9b358634faed420c17c38f9590ec24287399c26c91402e5f3684dc09516d5"
+    },
+    "scripts/verify/graph_readiness.py": {
+      "eb146921": "3af72cc0e6988108d7190f42c4a713ee7768ffaef71ebe632dd989610a306e37",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "aeb4d1e8ce71b846a375ac7e0361c667b467c8758d6bafabb86c1e27a77d11b8"
+    },
+    "scripts/verify/motion_interrupt_probe.py": {
+      "eb146921": "e0d5d32ddf7566aa441b69d1d06160e1e2b2cc745ff254b6ebe21face6c20e4d",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "8f829b4f6373ccd7354d7c91e36e55ad318efbaf69fc8770abe5188af3a90342"
+    },
+    "scripts/verify/obstacle_inmotion_probe.py": {
+      "eb146921": "a886055f7a091fcdd7b79d985155dbd7ac742cef56a62158313df98db32409ea",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "2e999435c86536a7c1f96d1e4cff6b1306fdddb1943babcea8ab34c9e721f279"
+    },
+    "scripts/verify/p4_judge.py": {
+      "eb146921": "195f60e624000d806a463770d2eaf088932a3b50dab3974f981eeab0e83e93e7",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "ac50359de67b1d2cbe3e75fcf7d865e900fc4c880c3d6240d3cc5aef5fb18e3c"
+    },
+    "scripts/verify/p4_regression.sh": {
+      "eb146921": "3388df16ea035f8cf0b3b1a9f387ca103b7caba1318567eeefde0f073750062c",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "a9003ef67f426f76877d9b349df63111e32841b73019d4b00fcb882e3f515e94"
+    },
+    "tests/acceptance/gazebo/hdl.py": {
+      "eb146921": "5d1d58d548d129c1b961a9c459e8157f102aaef6dc8b22ed191b9b0662409f11",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "d899c125836b3c5cd341b30f6563b573a00cfc215a4b8ba6278a2885f47ca2ce"
+    },
+    "tests/acceptance/gazebo/patrol_run.py": {
+      "eb146921": "fdc12dcd72d8be954fb6fd9d85fc56a3601b5c333b48b9b986cd87a78c26ecb7",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "771f58a012742201ce945d7e1dbb921c248e90a757454d92eed889016b6a6867"
+    },
+    "tests/acceptance/gazebo/sensors.py": {
+      "eb146921": "2f446e400ab3d63d2eae77fb5fbfe5f8e32f139552b82e7b4fb4603ecdaeff2f",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "3df7c7a58a8c87d81ce74359b971d58526f3764089b5118f3f048826f719c2e4"
+    },
+    "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/validation.py": {
+      "eb146921": "3c6150260bbab0cf43c61f17747635d59e8052a87123b8a3139930ca3c133499",
+      "1c2bfefd92a22b5750787b3fe21f95be1bbaf83f": "7d5ed9370166f99cf70c2a2bb7b41651c3e63a1f9610615a9013e475caabfb1e"
+    }
+  },
+  "sha256": {
+    "logs/p4suite06/hdl/summary.json": "a8fcef034b80113e24dda8540d4decf35917664f99413a6c96b218fc3685b7c8",
+    "logs/p4suite06/hdl/p4/run.log": "5c0b9f4e71bbd5759a79b694b9122ea3ce5f28dbe5ec347fb4168c938b312266",
+    "logs/p4suite06/hdl/p4/cancel.json": "8a439b5067f8e272141b800da1f3c7a83ac20140804ade35da26adb4ae944970",
+    "logs/p4suite06/hdl/p4/cancel_goal_once.json": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e",
+    "logs/p4suite06/hdl/p4/cancel_replay.json": "d7354035234fdcef38c258fde4b99ae5f981bfd9e557a2a961ba4a80ff4ea1f9",
+    "logs/p4suite06/hdl/p4/loc_goal_once.json": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e",
+    "logs/p4suite06/hdl/p4/loc_rearm.json": "cf876336a0462bcafe075959b42171998e5a174af69a7338cc888b1324b0ac29",
+    "logs/p4suite06/hdl/p4/loc_rearm_goal_once.json": "8bb45ad7b59a982125d0b8f070ab96c9e78cf036e28120b7e8bad0d13fbe0789",
+    "logs/p4suite06/hdl/p4/loc_rearm_nav.json": "e782b26ec9ca364d634a5ee9118f42fcd523a8a437901986e6f8a4f0e63e93e2",
+    "logs/p4suite06/hdl/p4/loc_recovery.json": "78a999a120f564b5718be0bf76355e4c76dfff8dded4d722be0e172ea26399ef",
+    "logs/p4suite06/hdl/p4/loc_stop.json": "a26270b8150b78d03a47e9b0555466d528000a0efae0836585751685bb5ce38e",
+    "logs/p4suite06/hdl/p4/nav_arrival.json": "8d410be27ceecae1b94f8d355ee832ef9c5e34fc6e56fc4d67f703b1ffe4ad61",
+    "logs/p4suite06/hdl/p4/nav_goal_once.json": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e",
+    "logs/p4suite06/hdl/p4/nav_probe.json": "a2de37194306e81d8e65df45c3f1bcc2851eaf4d324e88b02f7605b604813f91",
+    "logs/p4suite06/hdl/p4/obstacle.json": "8b0b6ac5e185bbff15fac8caffe21ff53a8dea8003e6838ba0ea6cb0b88a2c01",
+    "logs/p4suite06/hdl/p4/obstacle_goal_once.json": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e",
+    "logs/p4suite06/hdl/p4/obstacle_inmotion.json": "794eaa1b8ff3d926939b89142dbfb82e21aed8bdc25a02fb04b01d3cc2d849e4",
+    "gazebo/runs/run-g1-scanlaps10/result.json": "d40e3119318e8a194241817d6cbd4dc5753e24f714efa38b86cc5e887cd6d02f",
+    "gazebo/runs/run-g1-scanlaps10/released.json": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114",
+    "gazebo/runs/run-g1-scanlaps10/patrol.json": "555bb54efe36804ef3fcb3e88ddfa1f70598ac8ac3b5e4077c389a7f4c31828a",
+    "gazebo/runs/run-g1-scanlaps10/projection.json": "760e083eef8c4d4df46984d4433b550e02d584990b7d4b53277bac8b9d9251cd",
+    "gazebo/runs/run-g1-scanlaps10/result.trace.json": "ef0575dac6f4c94ce297edff498417937482ea20ffd24023a2678b6223bfffa1",
+    "logs/build05/compare.json": "8f57e28d3c4c005dde31d0622a83da385d8e1c3e552e9749c57862cfd400bc00",
+    "logs/gate01/run.log": "dc5cef6cf4075c4fef624ac9325c195375d2d459edf12bd05d919867c87977cc",
+    "logs/checkclean01/run.log": "4e4b690b35b20ea2de5c699b91c3a629c3a456e1d7b473513635286482081be8",
+    "logs/framework07/run.log": "f0f1b760ddec8702f6b7a5026cf9e48478188ad4fce83f13c2b8297b9bdffd95",
+    "logs/a2clean01/run.log": "510f114706d14087fbd55b97efa62529a29f04698f706db8bd1848e115067c06",
+    "logs/probe03/run.log": "5e523fab115eec596160e2ca8dd40fc95808f70ffc3d9d71a54163a9d7f14131",
+    "logs/p4suite04/hdl/p4/obstacle_inmotion.json": "ad65ee9681b69e5fe6bc448ac3551decd208fc7770c5dee5547a50681d577f08",
+    "gazebo/runs/run-g1-scanlaps07/result.json": "95df369d8ecff8c8ba84f269e89ef604a7479bb51e6c15febe3ca734358c0eb9",
+    "gazebo/runs/run-g1-scanlaps08/result.json": "82a528a97734a48f139db8edcdf382a09142b0362934797310bbf20685eed74f",
+    "gazebo/runs/run-g1-scanlaps09/result.preflight.log": "85b91c80091471ad6c7308fc8df7d40833eeae6f907691127987e39112969551"
+  },
+  "reports": {
+    "logs/p4suite06/hdl/summary.json": {
+      "window": "T20261229-SCAN-mapping",
+      "sources": {
+        "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt.yaml": "aa627e48f2c146fb47fa57bd9024a02ca8c9f79857ba54634b8ae63b4184c606",
+        "navigation/platform/nav_bt/trees/navigate_scan_hdl.xml": "e28e88a8ae5c879905cde358f0ea0017085066f0d612264a8c6259f8e25e04a3",
+        "data/maps/generated/m1_world_v1.json": "92cfecc8bc98b6f3ec06a814fe43d2d27be99f0de1f493a471d04d60d471d2c4"
+      },
+      "ok": true,
+      "rc": 0,
+      "processes": {
+        "master": {
+          "pid": 570,
+          "argv": [
+            "rosmaster",
+            "--core",
+            "-p",
+            "11657"
+          ],
+          "exit": 0
+        },
+        "loc_sim_hdl": {
+          "pid": 581,
+          "argv": [
+            "roslaunch",
+            "bringup",
+            "mode_sim_hdl.launch",
+            "map_name:=priors/c095da20d324fc9c6a788402ba3e0582b515e486950db2833d3f02e1bcff1e94"
+          ],
+          "exit": 0
+        }
+      },
+      "released": true,
+      "counts": {
+        "/gazebo/model_states": 381666,
+        "/livox/imu": 76347,
+        "/sim/odom_gt": 19085,
+        "/rslidar_points": 3618,
+        "/hdl_odom": 3618,
+        "/hdl_odom_gated": 3521
+      }
+    },
+    "logs/p4suite06/hdl/p4/cancel.json": {
+      "mode": "cancel",
+      "motion_seen": true,
+      "cmd_frames": 1869,
+      "hold_s": 26.0,
+      "cmd_samples": 1869,
+      "gt_samples": 688,
+      "ack_count": 1,
+      "ack_last": "1:all:operator",
+      "ack_latency_wall_s": 1.665,
+      "max_speed": 0.058,
+      "nonzero_frames": 53,
+      "last_nonzero_wall_s": 1.667,
+      "zero_window_wall_s": 26.045,
+      "max_speed_after": 0.0,
+      "inject_wall_s": 1.611,
+      "stop_delay_s": 0.056,
+      "inject_to_last_nonzero_s": 0.056,
+      "moving_at_inject": true,
+      "moving_at_inject_anchor": true,
+      "gt_coast_after_inject_m": 0.0022,
+      "gt_travel_after_m": 0.0013,
+      "anchor_sim_s": 363.514,
+      "zero_window_sim_s": 8.98,
+      "gt_move_within_2s_sim_m": 0.0013,
+      "gt_covers_2s_sim": true,
+      "gt_move_within_5s_sim_m": 0.0013,
+      "gt_covers_5s_sim": true,
+      "gt_move_within_10s_sim_m": 0.0013,
+      "gt_covers_10s_sim": false,
+      "nav_nodes_after": 9,
+      "gazebo_alive": true,
+      "hdl_alive": true
+    },
+    "logs/p4suite06/hdl/p4/cancel_goal_once.json": {
+      "accepted": true,
+      "verdict": "accepted",
+      "attempts": 1,
+      "queued_only": false,
+      "depth_before": 0,
+      "seq_before": 0,
+      "seq_after": 1,
+      "queue_depth": 0,
+      "goal": [
+        -0.85,
+        -1.25,
+        0.0
+      ]
+    },
+    "logs/p4suite06/hdl/p4/cancel_replay.json": {
+      "path_task_conns": 2,
+      "cancel_conns": 3,
+      "seed_mission": 2,
+      "mission_base": 1,
+      "seed_replies": [
+        {
+          "ok": true,
+          "generation": 3,
+          "rejected_stale": 0,
+          "mission": 2,
+          "revoked_mission": 1,
+          "poses": 6,
+          "index": 1,
+          "remaining_m": 1.198,
+          "goal": [
+            -0.1,
+            -1.25,
+            0.0
+          ],
+          "frame": "map"
+        }
+      ],
+      "seeded": true,
+      "replay_replies": [
+        {
+          "ok": false,
+          "reason": "task_revoked",
+          "mission_id": 2,
+          "revoked_mission": 2,
+          "mission": 2
+        }
+      ],
+      "replay_rejected": true,
+      "replay_accepted_badly": false,
+      "fresh_replies": [
+        {
+          "ok": true,
+          "generation": 4,
+          "rejected_stale": 0,
+          "mission": 3,
+          "revoked_mission": 2,
+          "poses": 6,
+          "index": 1,
+          "remaining_m": 1.202,
+          "goal": [
+            -0.1,
+            -1.25,
+            0.0
+          ],
+          "frame": "map"
+        }
+      ],
+      "fresh_accepted": true,
+      "pass": true
+    },
+    "logs/p4suite06/hdl/p4/loc_goal_once.json": {
+      "accepted": true,
+      "verdict": "accepted",
+      "attempts": 1,
+      "queued_only": false,
+      "depth_before": 0,
+      "seq_before": 0,
+      "seq_after": 1,
+      "queue_depth": 0,
+      "goal": [
+        -0.85,
+        -1.25,
+        0.0
+      ]
+    },
+    "logs/p4suite06/hdl/p4/loc_rearm.json": {
+      "task_identity": true,
+      "nonzero_speed": true,
+      "real_travel": true,
+      "bt_reached": true,
+      "rearmed": true,
+      "speed_frames": 1160,
+      "travel_m": 1.3933,
+      "gt_travel_m": 1.3609,
+      "meta_msgs": 5,
+      "reason": "new task from formal entry"
+    },
+    "logs/p4suite06/hdl/p4/loc_rearm_goal_once.json": {
+      "accepted": true,
+      "verdict": "accepted",
+      "attempts": 1,
+      "queued_only": true,
+      "depth_before": 0,
+      "seq_before": 1,
+      "seq_after": 1,
+      "queue_depth": 1,
+      "goal": [
+        -0.85,
+        -1.25,
+        0.0
+      ]
+    },
+    "logs/p4suite06/hdl/p4/loc_rearm_nav.json": {
+      "duration_s": 140.0,
+      "goal": [
+        -0.85,
+        -1.25
+      ],
+      "pose_topic": "/hdl_odom_gated",
+      "cmd_frames": 6828,
+      "speed_frames": 1160,
+      "max_speed_mps": 0.2526,
+      "bt_arrived": true,
+      "bt_goal_seq": 2,
+      "bt_current_seq": 2,
+      "bt_outcome": "reached",
+      "bt_path_state": "ready",
+      "max_cmd_gap_s": 0.024,
+      "est_start": [
+        -0.0517,
+        -0.0665,
+        -0.0019
+      ],
+      "est_end": [
+        -0.8531,
+        -1.2063,
+        0.0005
+      ],
+      "est_travel_m": 1.3933,
+      "est_dist_to_goal_m": 0.0438,
+      "initial_dist_to_goal_m": 1.428,
+      "gt_travel_m": 1.3609,
+      "gt_dist_to_goal_m": 0.1061,
+      "checks": {
+        "nonzero_speed": true,
+        "travel_half_of_initial": true,
+        "arrived": true,
+        "bt_reached": true,
+        "sampling_continuous": true,
+        "est_gt_travel_agree": true,
+        "gt_arrived": true
+      },
+      "verdict": "PASS"
+    },
+    "logs/p4suite06/hdl/p4/loc_recovery.json": {
+      "seconds": 10.0,
+      "pose_msgs": 26,
+      "gt_samples": 162,
+      "cmd_samples": 498,
+      "moved_m": 0.0,
+      "max_speed_mps": 0.0,
+      "max_gt_gap_s": 0.22,
+      "max_cmd_gap_s": 0.021,
+      "tol_m": 0.05,
+      "checks": {
+        "pose_resumed": true,
+        "no_remotion": true,
+        "sampling_coverage": true
+      },
+      "pass": true
+    },
+    "logs/p4suite06/hdl/p4/loc_stop.json": {
+      "mode": "stop",
+      "motion_seen": true,
+      "cmd_frames": 1888,
+      "hold_s": 24.0,
+      "cmd_samples": 1888,
+      "gt_samples": 721,
+      "ack_count": 0,
+      "max_speed": 0.116,
+      "nonzero_frames": 85,
+      "last_nonzero_wall_s": 1.836,
+      "zero_window_wall_s": 24.553,
+      "max_speed_after": 0.0,
+      "inject_wall_s": 2.381,
+      "hdl_last_wall_s": 1.132,
+      "hdl_msgs": 44,
+      "stop_delay_s": 0.705,
+      "inject_to_last_nonzero_s": -0.545,
+      "moving_at_inject": true,
+      "moving_at_inject_anchor": true,
+      "gt_coast_after_inject_m": 0.023,
+      "gt_travel_after_m": 0.0015,
+      "anchor_sim_s": 230.834,
+      "zero_window_sim_s": 9.12,
+      "gt_move_within_2s_sim_m": 0.0015,
+      "gt_covers_2s_sim": true,
+      "gt_move_within_5s_sim_m": 0.0015,
+      "gt_covers_5s_sim": true,
+      "gt_move_within_10s_sim_m": 0.0015,
+      "gt_covers_10s_sim": false,
+      "nav_nodes_after": 9,
+      "gazebo_alive": true,
+      "hdl_alive": true
+    },
+    "logs/p4suite06/hdl/p4/nav_arrival.json": {
+      "pose_topic": "/hdl_odom_gated",
+      "pose_type": "nav_msgs/Odometry",
+      "goal": [
+        -0.85,
+        -1.25
+      ],
+      "est_to_goal_m": 0.024,
+      "gt_to_goal_m": 0.08,
+      "est_gt_gap_m": 0.077,
+      "bt_goal_seq": 1,
+      "bt_current_seq": 1,
+      "bt_outcome": "reached",
+      "verdict": "PASS"
+    },
+    "logs/p4suite06/hdl/p4/nav_goal_once.json": {
+      "accepted": true,
+      "verdict": "accepted",
+      "attempts": 1,
+      "queued_only": false,
+      "depth_before": 0,
+      "seq_before": 0,
+      "seq_after": 1,
+      "queue_depth": 0,
+      "goal": [
+        -0.85,
+        -1.25,
+        0.0
+      ]
+    },
+    "logs/p4suite06/hdl/p4/nav_probe.json": {
+      "duration_s": 140.0,
+      "goal": [
+        -0.85,
+        -1.25
+      ],
+      "pose_topic": "/hdl_odom_gated",
+      "cmd_frames": 6730,
+      "speed_frames": 1159,
+      "max_speed_mps": 0.28,
+      "bt_arrived": true,
+      "bt_goal_seq": 1,
+      "bt_current_seq": 1,
+      "bt_outcome": "reached",
+      "bt_path_state": "ready",
+      "max_cmd_gap_s": 0.029,
+      "est_start": [
+        -0.0113,
+        -0.0434,
+        0.002
+      ],
+      "est_end": [
+        -0.8737,
+        -1.2369,
+        0.0035
+      ],
+      "est_travel_m": 1.4725,
+      "est_dist_to_goal_m": 0.0271,
+      "initial_dist_to_goal_m": 1.469,
+      "gt_travel_m": 1.4272,
+      "gt_dist_to_goal_m": 0.0803,
+      "checks": {
+        "nonzero_speed": true,
+        "travel_half_of_initial": true,
+        "arrived": true,
+        "bt_reached": true,
+        "sampling_continuous": true,
+        "est_gt_travel_agree": true,
+        "gt_arrived": true
+      },
+      "verdict": "PASS"
+    },
+    "logs/p4suite06/hdl/p4/obstacle.json": {
+      "guard": "scan_local_bridge.swept_blocked",
+      "results": [
+        {
+          "scene": "A_complex_real_frame",
+          "boxes_before": 1,
+          "boxes_after": 7,
+          "segments": 216,
+          "passable_before": 195,
+          "passable_after": 195,
+          "pass_rate_before": 0.903,
+          "pass_rate_after": 0.903,
+          "min_gap_before_m": 1.796,
+          "min_gap_after_m": 1.796
+        },
+        {
+          "scene": "A2_lshape_controlled",
+          "boxes_before": 1,
+          "boxes_after": 2,
+          "area_before_m2": 3.572,
+          "area_after_m2": 0.837,
+          "probe_segment": [
+            [
+              2.0,
+              1.0
+            ],
+            [
+              2.0,
+              2.5
+            ]
+          ],
+          "truly_free": true,
+          "blocked_before": true,
+          "blocked_after": false,
+          "false_block_removed": true
+        },
+        {
+          "scene": "B_narrow_corridor",
+          "required_clearance_m": 0.713,
+          "smallest_passable_gap_m": 0.75,
+          "margin_over_required_m": 0.037,
+          "sweep": [
+            [
+              0.2,
+              false
+            ],
+            [
+              0.25,
+              false
+            ],
+            [
+              0.3,
+              false
+            ],
+            [
+              0.35,
+              false
+            ],
+            [
+              0.4,
+              false
+            ],
+            [
+              0.45,
+              false
+            ],
+            [
+              0.5,
+              false
+            ],
+            [
+              0.55,
+              false
+            ],
+            [
+              0.6,
+              false
+            ],
+            [
+              0.65,
+              false
+            ],
+            [
+              0.7,
+              false
+            ],
+            [
+              0.75,
+              true
+            ],
+            [
+              0.8,
+              true
+            ],
+            [
+              0.85,
+              true
+            ],
+            [
+              0.9,
+              true
+            ],
+            [
+              0.95,
+              true
+            ],
+            [
+              1.0,
+              true
+            ],
+            [
+              1.05,
+              true
+            ],
+            [
+              1.1,
+              true
+            ],
+            [
+              1.15,
+              true
+            ],
+            [
+              1.2,
+              true
+            ],
+            [
+              1.25,
+              true
+            ],
+            [
+              1.3,
+              true
+            ],
+            [
+              1.35,
+              true
+            ],
+            [
+              1.4,
+              true
+            ]
+          ]
+        },
+        {
+          "scene": "C_dynamic_obstacle",
+          "head_on_by_speed": [
+            [
+              0.05,
+              0.006,
+              true
+            ],
+            [
+              0.1,
+              0.015,
+              true
+            ],
+            [
+              0.2,
+              0.04,
+              true
+            ],
+            [
+              0.3,
+              0.075,
+              true
+            ],
+            [
+              0.4,
+              0.12,
+              true
+            ],
+            [
+              0.6,
+              0.24,
+              true
+            ]
+          ],
+          "side_pass_by_speed": [
+            [
+              0.05,
+              true
+            ],
+            [
+              0.2,
+              true
+            ],
+            [
+              0.6,
+              true
+            ]
+          ],
+          "blocked_when_speed_unknown": true
+        },
+        {
+          "scene": "D_open_space",
+          "passable_no_obstacles": true,
+          "passable_far_obstacle": true
+        }
+      ],
+      "judgement": {
+        "verdict": "PASS",
+        "per_scene": {
+          "A_complex_real_frame": "PASS",
+          "A2_lshape_controlled": "PASS",
+          "B_narrow_corridor": "PASS",
+          "C_dynamic_obstacle": "PASS",
+          "D_open_space": "PASS"
+        },
+        "checks": {
+          "A_complex_real_frame": "pass_rate_after 0.903 >= before 0.903",
+          "A2_lshape_controlled": "blocked_before=True blocked_after=False",
+          "B_narrow_corridor": "smallest_passable 0.750 >= required 0.713",
+          "C_dynamic_obstacle": "extra_monotone=True failclosed=True",
+          "D_open_space": "open=True far=True"
+        }
+      }
+    },
+    "logs/p4suite06/hdl/p4/obstacle_goal_once.json": {
+      "accepted": true,
+      "verdict": "accepted",
+      "attempts": 1,
+      "queued_only": false,
+      "depth_before": 0,
+      "seq_before": 0,
+      "seq_after": 1,
+      "queue_depth": 0,
+      "goal": [
+        -0.85,
+        -1.25,
+        0.0
+      ]
+    },
+    "logs/p4suite06/hdl/p4/obstacle_inmotion.json": {
+      "lead_m": 1.2,
+      "size_m": 0.5,
+      "spawned": true,
+      "moving_before_spawn": true,
+      "route_bound": true,
+      "start": [
+        0.039789392457333546,
+        -0.054145536592352134
+      ],
+      "box_at": [
+        -0.7232108299642381,
+        -0.9232108299642381
+      ],
+      "path_end": [
+        -0.85,
+        -1.25
+      ],
+      "before_speed": 0.058293526161009836,
+      "local_reasons": {
+        "track": 321,
+        "E_LOCAL_WAIT_BOUND_SPLINE": 75,
+        "E_LOCAL_CLOUD_CLEARANCE": 605,
+        "E_LOCAL_OBSTACLES_STALE": 3
+      },
+      "min_expanded_box_margin_m": 0.225,
+      "penetrations": 0,
+      "penetration_samples": [],
+      "max_zero_run_s": 8.314,
+      "max_lateral_m": 0.02,
+      "max_travel_m": 0.142,
+      "responded": true,
+      "checks": {
+        "moving_before_spawn": true,
+        "no_penetration": true,
+        "responded": true
+      },
+      "verdict": "PASS",
+      "deleted": true
+    },
+    "gazebo/runs/run-g1-scanlaps10/result.json": {
+      "app_rc": 0,
+      "preflight_rc": 0,
+      "ok": true,
+      "validation": {
+        "command_integral_max_xy_error_m": 0.051127166505802284,
+        "command_integral_max_z_error_m": 0.0,
+        "command_samples": 2730,
+        "four_foot_physics": "NOT_TESTED",
+        "gazebo_samples": 2530,
+        "generated_map_constraints": {
+          "obstacle_segments": 6700,
+          "support_samples": 6720
+        },
+        "global_corridor_following": "ESTABLISHED: observed execution <= 0.35 m and local plan horizon <= 0.60 m from global route",
+        "global_paths": 4,
+        "local_plans": 14,
+        "local_route_bindings": 14,
+        "max_bound_local_route_deviation_m": 0.48114459147088035,
+        "max_command_gap_s": 0.19380595203256235,
+        "max_global_route_deviation_m": 1.4735080513306187e-05,
+        "max_local_plan_route_deviation_m": 0.48114459147088035,
+        "max_model_gap_s": 0.20545608701650053,
+        "max_pose_gap_s": 0.18825224199099466,
+        "obstacle_radius_m": 0.46359300000000003,
+        "ok": true,
+        "paired": 2458,
+        "pose_samples": 2458,
+        "scope": "declared-map Gazebo kinematic planning; no physical gait",
+        "trace_map_path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json",
+        "visited_height_levels": [
+          10
+        ]
+      },
+      "validation_error": null
+    },
+    "gazebo/runs/run-g1-scanlaps10/released.json": {
+      "released": true,
+      "rc": 0
+    },
+    "gazebo/runs/run-g1-scanlaps10/patrol.json": {
+      "schema": "gazebo.patrol/v1",
+      "name": "run-g1-scanlaps10",
+      "world": {
+        "schema": "gazebo.world/v1",
+        "world": "open.world",
+        "map_id": "two_floor_nav",
+        "map_version": 1,
+        "world_sha256": "5c4a94bc9c5c3a75dc3b156633e97dc8f941d9fe9becd0194855051ba82a5ec2",
+        "selection": {},
+        "inputs_sha256": "baf0b69be6684c7fae6d2c0e983c9a3d2b2a69c7a7647978de2cefca1735d30d"
+      },
+      "initial_pose": [
+        -5.1,
+        1.1,
+        1.1,
+        0.0
+      ],
+      "route": {
+        "waypoints": [
+          {
+            "pose": [
+              -7.1,
+              1.1,
+              1.1,
+              0.0
+            ],
+            "dwell_s": 1.0
+          },
+          {
+            "pose": [
+              -5.1,
+              1.1,
+              1.1,
+              0.0
+            ],
+            "dwell_s": 2.0
+          }
+        ],
+        "laps": 2
+      }
+    },
+    "gazebo/runs/run-g1-scanlaps10/projection.json": {
+      "stage": "arrived",
+      "goal_index": 4,
+      "goals_total": 4,
+      "lap": 2,
+      "point": 2,
+      "confirmed": true,
+      "terminal": true,
+      "pose": [
+        -5.160323249691743,
+        1.100012080110309,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "safety": "stopped",
+      "localization": "truth"
+    },
+    "logs/build05/compare.json": {
+      "same": 1481,
+      "only_before": [
+        "share/nav_platform/framework/fixtures/configs/local_native.yaml",
+        "share/nav_platform/framework/fixtures/configs/local_native_3d_stairs.yaml",
+        "share/nav_platform/framework/fixtures/configs/local_native_app.yaml",
+        "share/nav_platform/framework/fixtures/configs/local_native_app_mapped.yaml",
+        "share/nav_platform/framework/fixtures/configs/local_native_app_mapped_assocdiag.yaml",
+        "share/nav_platform/framework/fixtures/configs/local_native_app_mapped_m2.yaml",
+        "share/nav_platform/framework/fixtures/configs/local_native_app_mapped_m2_r401c.yaml",
+        "share/nav_platform/framework/fixtures/configs/local_native_sem.yaml",
+        "share/nav_platform/framework/smokes/local_native_graph_smoke.py"
+      ],
+      "only_after": [],
+      "changed": [
+        ".rosinstall",
+        "lib/pkgconfig/nav_platform.pc",
+        "share/nav_platform/README.md",
+        "share/nav_platform/adapters/README.md",
+        "share/nav_platform/cmake/nav_platformConfig.cmake",
+        "share/nav_platform/framework/README.md",
+        "share/nav_platform/framework/fixtures/manifests/README.md",
+        "share/nav_platform/probe_mode3/README.md",
+        "share/nav_platform/registry/data/manifests/README.md"
+      ]
+    },
+    "logs/p4suite04/hdl/p4/obstacle_inmotion.json": {
+      "lead_m": 1.2,
+      "size_m": 0.5,
+      "spawned": true,
+      "moving_before_spawn": true,
+      "route_bound": true,
+      "start": [
+        0.03725924635032574,
+        -0.05576271744898684
+      ],
+      "box_at": [
+        -0.7409069579923744,
+        -0.9409069579923746
+      ],
+      "path_end": [
+        -0.85,
+        -1.25
+      ],
+      "before_speed": 0.05022631278476319,
+      "penetrations": 185,
+      "penetration_samples": [
+        [
+          -0.326,
+          -0.391
+        ],
+        [
+          -0.327,
+          -0.392
+        ],
+        [
+          -0.328,
+          -0.393
+        ],
+        [
+          -0.329,
+          -0.394
+        ],
+        [
+          -0.331,
+          -0.396
+        ]
+      ],
+      "max_zero_run_s": 7.173,
+      "max_lateral_m": 0.062,
+      "max_travel_m": 0.567,
+      "responded": true,
+      "checks": {
+        "moving_before_spawn": true,
+        "no_penetration": false,
+        "responded": true
+      },
+      "verdict": "FAIL",
+      "deleted": true
+    },
+    "gazebo/runs/run-g1-scanlaps07/result.json": {
+      "app_rc": 0,
+      "preflight_rc": 0,
+      "ok": false,
+      "validation": null,
+      "validation_error": "Gazebo model observations do not cover the complete pose interval"
+    },
+    "gazebo/runs/run-g1-scanlaps08/result.json": {
+      "app_rc": 0,
+      "preflight_rc": 0,
+      "ok": false,
+      "validation": null,
+      "validation_error": "Gazebo model observations do not cover the complete pose interval"
+    }
+  }
+}
