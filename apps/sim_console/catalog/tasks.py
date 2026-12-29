@@ -16,9 +16,9 @@ import sim_tools
 
 ROLE_ORDER = algorithm_catalog.ROLE_ORDER
 TWO_FLOOR_WINDOWS = {
-    'upstairs': 'T20261229-G1-upstairs',
-    'downstairs': 'T20261229-G1-downstairs',
-    'upper_detour': 'T20261229-G1-upper_detour',
+    'upstairs': 'T20261229-SCAN-upstairs',
+    'downstairs': 'T20261229-SCAN-downstairs',
+    'upper_detour': 'T20261229-SCAN-upper_detour',
 }
 BT_TREES = ('navigate_with_planner.xml',)
 def _scenario_options(scenario_id, role):
@@ -120,7 +120,7 @@ def _two_floor_params(case, default_pose):
         {'id': 'global', 'label': '全局规划算法', 'type': 'select',
          'options': GLOBAL_OPTIONS, 'default': 'support'},
         {'id': 'local', 'label': '局部规划算法', 'type': 'select',
-         'options': LOCAL_OPTIONS, 'default': 'local_native'},
+         'options': LOCAL_OPTIONS, 'default': 'scan_planner'},
         {'id': 'initial_pose', 'label': '初始定位位姿（x,y,z,yaw）', 'type': 'pose',
          'default': default_pose, 'help': '不能自动定位的算法以此位姿为初值；可自动定位的算法自动定位'},
         {'id': 'bt_tree', 'label': 'BT 编排树', 'type': 'select',
@@ -216,7 +216,7 @@ def free_catalog(root=None):
             'scene': 'two_floor_open',
             'initial_pose': [5.0, 1.0, 0.0, 0.0],
             'goal_pose': [-5.9, 1.1, 1.1, 0.0],
-            'algorithms': {'global': 'support', 'local': 'local_native'},
+            'algorithms': {'global': 'support', 'local': 'scan_planner'},
             'bt_tree': 'navigate_with_planner.xml',
             'visualize': True,
         },

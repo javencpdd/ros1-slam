@@ -32,14 +32,14 @@ python3 -B "$cases/run.py" "$A2_PREFIX" --output "$work/run"
 | Super-LIO、Faster-LIO | `nav.odometry.super_lio`、`nav.odometry.faster_lio` | registry，补齐点云、建图角色及 TF 所有权 |
 | HDL NDT、MCL-3DL | `nav.fw.hdl_nodelet_group`、`nav.localization.mcl_3dl` | 前者保留 framework 入口，后者新增 |
 | Support、PCT | `nav.fw.global3d_topic`、`nav.fw.global_pct` | 前者保留两个入口，后者保留 framework 入口 |
-| local_native、SCAN | `nav.fw.local_native`、`nav.fw.scan_local` | 前者保留两个入口，后者保留 framework 入口 |
+| SCAN | `nav.fw.scan_local` | framework、registry 共用同一清单，局部规划只有这一项 |
 
-旧目录是源码相对链接，安装和 Lite3 源码导出时转为普通文件。`local_native` 默认 `twist_topic` 为空，统一声明保留标签及实际默认输出。需要原始速度的其他专用声明单独保留。上述表格仅记录迁移，不被程序读取。原框架的其他角色、组合及历史证据继续按原入口使用。
+当前安装清单共七项。源码目录以相对链接引用清单，安装时转为普通文件。更换旧安装时需要干净前缀，避免旧的组件声明和可执行文件残留。
 
 ## 测了什么
 
 - 建图与定位各自使用同输入的静止房间。每帧 32 线、180 个方位，有逐点相对时间，IMU 200 Hz。建图用 40 帧，需至少两个位姿和非空配准点云。Faster-LIO 在独立工作目录启用轨迹存储。回放核对文件头、单调时间、有限值和位姿条数，完整记录写入 `artifacts.trajectory_t_xyz_xyzw`。定位用 16 帧和独立偏移半个方位采样间隔的先验。初始位姿和静止里程计预测为单位变换。HDL 还检查末帧收敛和内点，MCL 检查协方差对角线。两种定位接口均验证点云、IMU、先验和位姿输出的类型及话题。MCL 单独接收 `/prediction` 里程计，禁用真值输入。最大离原点距离用于观察静止误差。
-- 全局和局部用安装内同一张 0.1 m 平地支撑图，起点为原点，目标沿 X 正向 1.5 m，无动态障碍。全局调用 Support、PCT 的求解入口。局部调用 local_native 的规划内核，SCAN 由同一地面生成观测与直线参考，单独运行规划节点并按节点声明的机体高度把 B 样条采样还原到地面。检查有限非零路径及终点误差不超过一格。
+- 全局和局部用安装内同一张 0.1 m 平地支撑图，起点为原点，目标沿 X 正向 1.5 m，无动态障碍。全局调用 Support、PCT 的求解入口。局部使用 SCAN， 由同一地面生成观测与直线参考，单独运行规划节点并按节点声明的机体高度把 B 样条采样还原到地面。检查有限非零路径及终点误差不超过一格。
 - 每个 ROS 用例独占一个回环 master，核对 PID 后才初始化节点，退出时关闭子进程。没有启动控制器、导航服务或运动桥。算法结果通过 `lock_replay` 和 `check_result` 校验会话、版本、输入、结果状态与时间窗。运行目录不从历史 PASS 推导运动资格，所有候选均保持 `enabled=false`。
 
 此处没有测移动中的累积漂移、现场定位精度、动态避障、闭环到达、停止距离、ARM64 或真实底盘。现场与 Gazebo 的正式组合需要各自后续证据。

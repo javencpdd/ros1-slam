@@ -66,10 +66,9 @@ instances:
       max_speed_mps: 1.5
       gate_m: 0.8
   - id: local
-    component: nav.fw.local_native
-    namespace: /nav/3d/local
-    config: ../configs/local_native_app_mapped.yaml
+    component: nav.fw.scan_local
     params:
+      tol_arrive: 0.15
       cancel_topic: /nav/local/cancel
       cancel_ack_topic: /nav/local/cancel_ack
   - id: mux3d

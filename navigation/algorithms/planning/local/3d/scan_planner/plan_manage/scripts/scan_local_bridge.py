@@ -116,6 +116,27 @@ def static_obstacle_surface_points(mapping, center_xyz, max_range=5.0, spacing=0
     return sorted(points)
 
 
+def moving_boxes(boxes, now, mapping):
+    """Translate the Gazebo fixture's map-frame predictions to the current instant."""
+    if not isinstance(boxes, list):
+        raise ValueError('invalid obstacle heartbeat')
+    result = []
+    for box in boxes:
+        ref = box['map']
+        if any(ref[key] != mapping[key] for key in ('map_id', 'map_version')):
+            raise ValueError('fixture map mismatch')
+        delta = now - float(box['stamp'])
+        if not math.isfinite(delta) or delta < -.5:
+            raise ValueError('bad prediction stamp')
+        moved = {k: [float(box[k][i])+float(box['velocity'][i])*delta
+                     for i in range(3)] for k in ('min', 'max')}
+        if not all(math.isfinite(v) for corner in moved.values() for v in corner) or any(
+                a > b for a,b in zip(moved['min'], moved['max'])):
+            raise ValueError('invalid box')
+        result.append(moved)
+    return result
+
+
 def yaw_from_quat(x, y, z, w):
     return math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
 
@@ -278,6 +299,12 @@ def bspline_route_slice(route_points, points, pose_xyz, goal_xyz, body_height=No
         return (xy * xy + vertical * vertical, abs(index - pose_index))
 
     start_index = min(range(lower, upper), key=score)
+    # A terminal horizon may start closer to the last node than the
+    # penultimate one. Keep the final support segment for projection even
+    # when both nearest indices coincide. Never fabricate a new surface.
+    # Grid centre and exact goal can differ only by floating-point roundoff.
+    while start_index > 0 and _distance_xyz(nodes[start_index][:3], goal_xyz) <= 1e-6:
+        start_index -= 1
     return reference_route_slice(route_points, nodes[start_index][:3], goal_xyz)
 
 
@@ -362,7 +389,15 @@ def project_points_to_route(view, route_slice, points, resolution, view_index=No
                 t = min(1.0, max(0.0, t))
             progress = float(index) + t
             if progress + 1e-9 < previous:
-                continue
+                # At the last segment the spline can settle a few
+                # millimetres backwards. Keep the same surface assignment and
+                # progress, but pass actual XY to every obstacle/support check.
+                # Bound drift from the high-water mark, not sample-to-sample.
+                if (index != len(nodes) - 2 or a[3] != b[3] or denom <= 1e-18
+                        or (previous - progress) * math.sqrt(denom) > min(.005, .05 * res)):
+                    continue
+                progress = previous
+                t = previous - index
             qx, qy = a[0] + t * dx, a[1] + t * dy
             distance = math.hypot(px - qx, py - qy)
             candidate = (distance, progress, index, t)
@@ -963,6 +998,18 @@ def main():
     arrived_topic = rospy.get_param('~arrived_topic', '/robot/scan/arrived')
     cancel_topic = rospy.get_param('~cancel_topic', '/nav/local/cancel')
     cancel_ack_topic = rospy.get_param('~cancel_ack_topic', '/nav/local/cancel_ack')
+    domain = rospy.get_param('~execution_domain', 'simulation')
+    robot = domain == 'real_robot'
+    if domain not in ('simulation', 'real_robot'):
+        raise ValueError('unknown SCAN execution domain')
+    if robot and (rospy.get_param('/use_sim_time', False)
+                  or not _bool_param(rospy.get_param('~gait_hold_enable', False))
+                  or local_twist_topic != '/cmd_vel_raw'):
+        raise ValueError('robot SCAN requires the real clock, gait hold and chassis mux')
+    sim_boxes = _bool_param(rospy.get_param('~sim_box_cloud', False))
+    if sim_boxes and (rospy.get_param('~execution_domain', '') != 'simulation'
+                      or not rospy.get_param('/use_sim_time', False)):
+        raise ValueError('box cloud is restricted to Gazebo simulation')
     cloud_stride = max(1, int(rospy.get_param('~cloud_stride', 3)))
     cloud_period = float(rospy.get_param('~cloud_period_s', 0.25))
     map_topic = str(rospy.get_param('~map_topic', '/nav_support_map') or '/nav_support_map')
@@ -1073,6 +1120,44 @@ def main():
     sweep_radius = view_sweep_radius(traversability_view)
     live_module = None
     live_feed = None
+    if robot:
+        # Reuse the installed chassis handshake. Real graphs must have tracking.
+        import importlib.util
+        from pathlib import Path as FilePath
+        spec = importlib.util.spec_from_file_location(
+            'gait_switch', FilePath(__file__).resolve().parents[1] / 'tracking/gait_switch.py')
+        gait_switch = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gait_switch)
+        gait_hold = gait_switch.GaitSwitchHold(
+            settle_s=rospy.get_param('~gait_hold_settle_s'),
+            timeout_s=rospy.get_param('~gait_hold_timeout_s'),
+            status_stale_s=rospy.get_param('~chassis_status_stale_s'))
+        robot_limit = float(rospy.get_param('~max_vel'))
+        stale_limit = float(rospy.get_param('~chassis_status_stale_s'))
+        if not math.isfinite(robot_limit) or robot_limit <= 0:
+            raise ValueError('invalid SCAN speed cap')
+        state.update(desired=None, gait=None, gait_at=None)
+
+        def on_gait(msg):
+            with lock:
+                state['desired'] = msg.data.strip() or None
+
+        def on_chassis(msg):
+            try:
+                status = json.loads(msg.data)
+                gait = status.get('gait')
+                if not isinstance(gait, str) or not gait.strip():
+                    raise ValueError('invalid gait')
+                if status.get('speed') is not None and not math.isfinite(status['speed']):
+                    raise ValueError('invalid speed')
+            except (ValueError, TypeError, AttributeError):
+                gait = None
+            with lock:
+                state.update(gait=gait, gait_at=time.monotonic() if gait else None)
+
+        rospy.Subscriber(rospy.get_param('~gait_desired_topic'), String, on_gait, queue_size=1)
+        rospy.Subscriber(rospy.get_param('~chassis_status_topic'), String, on_chassis, queue_size=1)
+
     live_feed_lock = threading.RLock()
     if require_live:
         _, live_module = _load_view_module()
@@ -1104,6 +1189,13 @@ def main():
         try:
             with lock:
                 shared = {key: state.get(key) for key in LIVE_DIAGNOSTIC_FIELDS}
+                route = state.get('route')
+                identity = state.get('route_identity')
+                if route and identity:
+                    revision = state['route_revision']
+                    payload.update(mission_id=identity['goal_seq'], latched=state['stop_latched'],
+                                   reference=dict(identity=identity, route_id=route['route_id'],
+                                                  revision=revision, path_revision=revision))
             payload['live'] = live_diagnostics(
                 shared, traversability_view, require_live,
                 now=rospy.get_time(), wall_now=time.monotonic())
@@ -1842,7 +1934,33 @@ def main():
         cloud_mailbox['entry'] = (msg, transform)
         cloud_wake.set()
 
+    def on_boxes(msg):
+        # The simulator publishes a map-frame heartbeat even when no objects
+        # move. A missing source must expire through the normal cloud watchdog.
+        with lock:
+            mapping, pose = state.get('mapping'), state.get('pose')
+        if not mapping or pose is None:
+            return
+        try:
+            stamp = rospy.Time.now()
+            boxes = moving_boxes(json.loads(msg.data), stamp.to_sec(), mapping)
+            pos = pose.pose.position
+            points = static_obstacle_surface_points({'obstacles': boxes},
+                                                     (pos.x, pos.y, pos.z))
+            header = Header(stamp=stamp, frame_id=frame)
+            # forward_cloud adds support-map geometry for this floor.
+            on_cloud(point_cloud2.create_cloud_xyz32(header, points))
+        except (ValueError, KeyError, IndexError, TypeError, OverflowError) as exc:
+            with lock:
+                state['cloud_invalid'] = True
+            rospy.logerr_throttle(2., 'invalid simulation obstacle input: %s', exc)
+
     def on_map(msg):
+        if traversability_view is None and sim_boxes:
+            raw = json.loads(msg.data)
+            with lock:
+                state['mapping'] = raw.get('map',raw)
+            return
         if traversability_view is None:
             return
         try:
@@ -2732,6 +2850,18 @@ def main():
                         traversability_view, state.get('live_evaluation'),
                         state.get('live_runtime'), rospy.get_time(), time.monotonic(),
                         wall_lease=float(state.get('live_wall_lease') or max_input_age))
+            if robot and not stop and not invalidated:
+                now = time.monotonic()
+                runtime_error = _inputs_fresh(now, rospy.get_time())
+                gait = gait_hold.update(state['desired'], state['gait'], state['gait_at'], now)
+                if (not state['desired'] or state['gait'] != state['desired']
+                        or state['gait_at'] is None
+                        or now - state['gait_at'] > stale_limit
+                        or gait['hold']):
+                    runtime_error = runtime_error or 'E_LOCAL_GAIT_HOLD'
+                if (not math.isfinite(math.hypot(vx, vy)) or math.hypot(vx, vy) > robot_limit
+                        or state['pose'] is not pose or goal is None):
+                    runtime_error = runtime_error or 'E_LOCAL_COMMAND_INVALID'
             if invalidated or runtime_error:
                 vx = vy = 0.0
                 stop = True
@@ -2749,9 +2879,14 @@ def main():
             cmd_pub.publish(out)
             if twist_pub is not None:
                 tw = Twist()
-                tw.linear.x, tw.linear.y, tw.linear.z = vx, vy, 0.0
+                # Map-frame velocity drives the kinematic carrier. The physical
+                # mux consumes body-frame Twist and always receives gated zeros.
+                if robot and not stop:
+                    tw.linear.x, tw.linear.y = rotate_xy(vx, vy, -yaw)
+                elif not robot:
+                    tw.linear.x, tw.linear.y = out.twist.linear.x, out.twist.linear.y
                 twist_pub.publish(tw)
-            _publish_status(stop, reason, velocity=[vx, vy, 0.0])
+            _publish_status(stop, reason, velocity=[out.twist.linear.x, out.twist.linear.y, 0.0])
 
     def on_cancel(msg):
         with lock:
@@ -2825,15 +2960,20 @@ def main():
 
     rospy.Subscriber(pose_topic, PoseStamped, on_pose, queue_size=20)
     rospy.Subscriber(localization_topic, Bool, on_localization, queue_size=5)
-    rospy.Subscriber(cloud_topic, PointCloud2, on_cloud, queue_size=2)
+    if sim_boxes:
+        from std_msgs.msg import Header
+        rospy.Subscriber('/nav/local/obstacles', String, on_boxes, queue_size=1)
+    else:
+        rospy.Subscriber(cloud_topic, PointCloud2, on_cloud, queue_size=2)
     rospy.Subscriber(global_path_topic, Path, on_global_path, queue_size=2)
     rospy.Subscriber(goal_topic, PoseStamped, on_goal, queue_size=5)
     rospy.Subscriber(scan_cmd_topic, Twist, on_scan_cmd, queue_size=20)
     rospy.Subscriber(arrived_topic, Bool, on_arrived, queue_size=5)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=5)
     rospy.Subscriber(bspline_topic, Bspline, on_bspline, queue_size=5)
-    if traversability_view is not None:
+    if traversability_view is not None or sim_boxes:
         rospy.Subscriber(map_topic, String, on_map, queue_size=1)
+    if traversability_view is not None:
         rospy.Subscriber(route_topic, String, on_route, queue_size=5)
         rospy.Subscriber(goal_task_topic, String, on_goal_task, queue_size=5)
     if require_live:

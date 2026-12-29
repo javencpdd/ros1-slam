@@ -53,9 +53,9 @@ def build_view(tmp):
     return mapping, view, map_path, view_path
 
 
-def graph_for(map_path, view, component='nav.fw.local_native', route=True):
+def graph_for(map_path, view, component='nav.fw.scan_local', route=True):
     profile = json.loads(PROFILE.read_text(encoding='utf-8'))
-    local_params = {'route_execution': True, 'robot_id': profile['robot_id'],
+    local_params = {'robot_id': profile['robot_id'],
                     'capability_version': view['capability']['capability_version']}
     edges = [{'from': 'global.path', 'to': 'local.goal'}]
     if route:
@@ -116,7 +116,7 @@ class TraversabilityPreflightTests(unittest.TestCase):
                        'params': {'map_topic': '/nav_support_map', 'budget': 5000,
                                   'traversability_view_json': '/tmp/v.json',
                                   'require_traversability_view': True}},
-            'local': {'id': 'local', 'component': 'nav.fw.local_native',
+            'local': {'id': 'local', 'component': 'nav.fw.scan_local',
                       'params': {'map_topic': '/nav_support_map',
                                  'traversability_view_json': '/tmp/v.json',
                                  'require_traversability_view': True}}}}
@@ -162,7 +162,7 @@ class TraversabilityPreflightTests(unittest.TestCase):
             self.assertTrue(any(edge.get('from') == 'global.route'
                                 and edge.get('to') == 'local.route'
                                 for edge in graph['edges']))
-            self.assertTrue(graph['instances']['local']['params']['route_execution'])
+            self.assertGreater(graph['instances']['local']['params']['body_height'], 0)
             graph = graph_for(map_path, view)
             graph['execution_mode'] = 'real_robot'
             with self.assertRaises(FrameworkError) as raised:

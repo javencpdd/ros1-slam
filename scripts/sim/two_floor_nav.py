@@ -168,7 +168,7 @@ def input_kind(app_path, initial_pose, goal_pose):
 
 
 def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_pose=None,
-              app_path=None, local='local_native', traversability_view=None,
+              app_path=None, local='scan_planner', traversability_view=None,
               traversability_profile=None, traversability_policy=None,
               traversability_scenario=None):
     different = scene.check_artifacts()
@@ -176,7 +176,7 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
         raise ValueError('scene artifacts differ from source: ' + ', '.join(different))
     if algorithm not in ('support', 'pct'):
         raise ValueError('unsupported global algorithm: ' + str(algorithm))
-    if local not in ('local_native', 'scan_planner'):
+    if local not in ('scan_planner',):
         raise ValueError('unsupported local algorithm: ' + str(local))
     bt_tree = validate_bt_tree(bt_tree)
     custom, _pose_override, _external_app = input_kind(
@@ -287,7 +287,7 @@ def _preflight_env():
 
 def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactive=False,
                  rviz=False, window_id=None, algorithm='support', bt_tree=None,
-                 initial_pose=None, goal_pose=None, local='local_native',
+                 initial_pose=None, goal_pose=None, local='scan_planner',
                  traversability_view=None, traversability_profile=None,
                  traversability_policy=None, traversability_scenario=None,
                  app_path=None, observe=False, crossing=False, disconnect_bt=False):
@@ -436,7 +436,7 @@ def main():
     parser.add_argument('--timeout-s', type=float)
     parser.add_argument('--window-id')
     parser.add_argument('--algorithm', choices=('support', 'pct'), default='support')
-    parser.add_argument('--local', choices=('local_native', 'scan_planner'), default='local_native')
+    parser.add_argument('--local', choices=('scan_planner',), default='scan_planner')
     parser.add_argument('--traversability-view', default=None)
     parser.add_argument('--traversability-profile', default=None)
     parser.add_argument('--traversability-policy', default=None)

@@ -92,10 +92,10 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertNotIn('mapping', nav['algorithms'])
         self.assertNotIn('localization', nav['algorithms'])
         self.assertEqual(nav['defaults']['algorithms'],
-                         {'global': 'support', 'local': 'local_native'})
+                         {'global': 'support', 'local': 'scan_planner'})
         self.assertTrue(nav['defaults']['visualize'])
         self.assertEqual({opt['id'] for opt in nav['algorithms']['local']},
-                         {'local_native', 'scan_planner'})
+                         {'scan_planner',})
         self.assertEqual(nav['bt_trees'], [{'id': 'navigate_with_planner.xml',
                                             'name': 'navigate_with_planner.xml',
                                             'label': 'navigate_with_planner.xml'}])
@@ -118,7 +118,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'flow': 'fixed', 'idempotency_key': 'key-fixed-up-01',
             'task_id': 'two_floor_upstairs',
             'params': {
-                'global': 'PCT 断层（CPU 版）', 'local': 'local_native',
+                'global': 'PCT 断层（CPU 版）', 'local': 'scan_planner',
                 'localization': 'carrier', 'initial_pose': '5.0,1.0,0.2,0.0',
                 'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
             },
@@ -129,9 +129,9 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(req['case'], 'upstairs')
         self.assertEqual(req['algorithm'], 'pct')
         self.assertEqual(req['roles'], {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                                        'global': 'pct', 'local': 'local_native'})
+                                        'global': 'pct', 'local': 'scan_planner'})
         self.assertEqual(req['bt_tree'], 'navigate_with_planner.xml')
-        self.assertEqual(req['window_id'], 'T20261229-G1-upstairs')
+        self.assertEqual(req['window_id'], 'T20261229-SCAN-upstairs')
         self.assertEqual(req['initial_pose'], [5.0, 1.0, 0.2, 0.0])
         self.assertTrue(req['visualize'])
         self.assertEqual(req['task_kind'], 'fixed')
@@ -245,12 +245,12 @@ class TestTasksApiTest(AgentServerTestCase):
         prepared = test_tasks.prepare_dispatch({
             'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-free-fixed-01',
             'scene': 'two_floor_open',
-            'algorithms': {'global': 'support', 'local': 'local_native'},
+            'algorithms': {'global': 'support', 'local': 'scan_planner'},
         }, root=REPO)
         self.assertTrue(prepared['scenario_request']['visualize'])
         self.assertEqual(prepared['scenario_request']['roles'],
                          {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                          'global': 'support', 'local': 'local_native'})
+                          'global': 'support', 'local': 'scan_planner'})
         opted_out = test_tasks.prepare_dispatch({
             'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-free-fixed-off-01',
             'scene': 'two_floor_open', 'visualize': False,
@@ -262,7 +262,7 @@ class TestTasksApiTest(AgentServerTestCase):
                     'flow': 'free', 'test_type': 'navigation',
                     'idempotency_key': 'key-free-fixed-bad-' + role,
                     'scene': 'two_floor_open',
-                    'algorithms': {'global': 'support', 'local': 'local_native', role: bad},
+                    'algorithms': {'global': 'support', 'local': 'scan_planner', role: bad},
                 }, root=REPO)
 
     def test_prepare_free_scenario_by_names_and_ids(self):
@@ -271,7 +271,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'scene': 'two_floor_open', 'initial_pose': [-6.0, 1.0, 1.1, 0.0],
             'goal_pose': [5.1, 1.1, 0.0, 0.0],
             'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                           'global': 'PCT 断层（CPU 版）', 'local': 'local_native'},
+                           'global': 'PCT 断层（CPU 版）', 'local': 'scan_planner'},
             'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
         }, root=REPO)
         req = prepared['scenario_request']
@@ -280,7 +280,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(req['algorithm'], 'pct')
         self.assertEqual(req['initial_pose'], [-6.0, 1.0, 1.1, 0.0])
         self.assertEqual(req['goal_pose'], [5.1, 1.1, 0.0, 0.0])
-        self.assertEqual(req['window_id'], 'T20261229-G1-upstairs')
+        self.assertEqual(req['window_id'], 'T20261229-SCAN-upstairs')
         self.assertTrue(req['visualize'])
         self.assertRegex(req['traversability_view'], r'^tm-[0-9a-f]{16}$')
 
@@ -290,7 +290,7 @@ class TestTasksApiTest(AgentServerTestCase):
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0002', 'task_id': 'r5_gate',
              'params': {'unknown': 1}},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0003', 'task_id': 'two_floor_upstairs',
-             'params': {'global': 'missing', 'local': 'local_native', 'localization': 'carrier',
+             'params': {'global': 'missing', 'local': 'scan_planner', 'localization': 'carrier',
                         'initial_pose': '5,1,0,0', 'bt_tree': 'navigate_with_planner.xml',
                         'visualize': False}},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0003b', 'task_id': 'retired_task'},
@@ -361,7 +361,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'scene': 'two_floor_open', 'initial_pose': [5, 1, 0, 0],
             'goal_pose': [-5.9, 1.1, 1.1, 0],
             'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                           'global': 'support', 'local': 'local_native'},
+                           'global': 'support', 'local': 'scan_planner'},
             'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
         }, root=REPO)
         normalized = scenarios.validate_request(req['scenario_request'], root=REPO)

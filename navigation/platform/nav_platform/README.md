@@ -17,7 +17,7 @@
 | [adapters](adapters/README.md) | 消息匹配、信息损失声明、定位跟踪/租约与 A6 恢复接口 |
 | representation（R3-03 已迁 `navigation/maps` 与 `navigation/algorithms/perception/semantic`） | 多层支撑图、真实格集、版本/增量/持久化、语义地图与 ROS 查询 |
 | planner（R3-01/R3-SPATIAL 已迁 `navigation/algorithms/planning/global/3d/support`） | 支撑图有界 A*、障碍/净空、ROS 服务和话题接口 |
-| local_planner（R3-02 已迁 `navigation/algorithms/planning/local/3d/local_native`） / [validator](validator/README.md) | 原生三维局部规划、三维命令与安全仲裁接口、独立轨迹/跟踪检查 |
+| [SCAN](../../algorithms/planning/local/3d/scan_planner/plan_manage/) / [validator](validator/README.md) | 局部规划、B 样条跟踪与轨迹验证 |
 | [boundary](src/nav_platform/adapters/boundary/README.md) | UDP 命令/遥测适配、仿真端点、记录与回放 |
 | [scenarios](scenarios/README.md) / [probe_mode3](probe_mode3/README.md) | SC01—SC14 定义与独立评价；SCAN 接缝数学探针 |
 | [configs/robot](configs/robot/README.md) | Lite3 app/graph/局部配置模板与现场边界 |
@@ -46,7 +46,7 @@ python3 -B navigation/platform/nav_platform/framework/nodes/app_runner.py \
 ```bash
 python3 -B navigation/platform/nav_platform/contracts/test_contracts.py
 python3 -B navigation/algorithms/planning/global/3d/support/tests/test_support_planner.py
-python3 -B navigation/algorithms/planning/local/3d/local_native/tests/test_local_native.py
+python3 -B navigation/algorithms/planning/local/3d/scan_planner/plan_manage/verify/test_scan_local_bridge.py
 python3 -B navigation/platform/nav_platform/framework/tests/test_preflight.py
 ```
 
@@ -56,6 +56,6 @@ python3 -B navigation/platform/nav_platform/framework/tests/test_preflight.py
 
 命名端口 graph/Assembly 已有三维全局/局部规划、地图增量和仿真载体入口；2D 导航栈已随 R3-06F 退役并从注册声明/启动链清理。Gazebo 运动学 carrier、Gazebo 动态方盒和 MuJoCo 四足接触实验各有独立范围，见[架构说明](../../../note/架构/项目架构与目录.md)。
 
-旧注册表 `registry/data/manifests/` 中的 SCAN 与 3D 组件条目主要用于声明、组合与接线检查：这些声明**未接入**命名端口图的实际启动，不能凭登记即计为运行支持。framework 中另有安全仲裁/测试替身组件；2D DWA/TEB/NavFn/MBF 导航栈及已退役的 2D 声明条目已清理。
+局部规划选择 `scan_planner`，装配 ID 为 `nav.fw.scan_local`。组件注册、安装和启动共用相同清单。历史算法 `local_native` 仅保留源码和回归样例。兼容包 `local_planning` 只安装航点转发器。真机模板与 Gazebo 各自验收。
 
 NDT 包 [ndt_odom_monitor](../../algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 更名迁入定位域）仍仅为 monitor，不承担连续导航定位。formal、真机与各 A 项状态统一查[进度](../../../note/进度/README.md)，本文件不签署验收。

@@ -295,6 +295,22 @@ def validate_trace_map(metadata, app_result, task):
     return scene_map, None
 
 
+def _scan_support_path(path, reference):
+    """SCAN samples describe the body. Check the footprint on the bound support layer.
+
+    The raw 3D curve separately passes the corridor, collision and spline checks.
+    Preserve XY exactly, including any detour over unknown or obstructed cells.
+    """
+    result = []
+    for x, y, z in path:
+        nearest = min(reference, key=lambda p: math.hypot(x - p[0], y - p[1]))
+        floor = nearest[2]
+        require(floor - .10 <= z <= floor + scene.HEIGHT + .10,
+                'SCAN body outside support height envelope')
+        result.append((x, y, floor))
+    return result
+
+
 def validate_generated_map_constraints(map_value, series):
     """Independently sweep observed/planned motion against generated map v3."""
     resolution = float(map_value.get('resolution') or 0.0)
@@ -378,12 +394,20 @@ def validate_local_route_identity(map_value, mission_goals, grouped):
     bindings = []
     for event in grouped['local_trajectory']:
         payload = event['payload']
-        created_at = float(payload['created_at'])
+        scan = payload.get('trajectory_kind') == 'actual_bspline'
+        created_at = float(payload['start_time'] if scan else payload['created_at'])
         candidates = [item for item in records
                       if item['valid_from'] - .05 <= created_at < item['valid_until']
                       and item['event']['wall_monotonic'] <= event['wall_monotonic'] + .50]
         require(candidates, 'local trajectory lacks a contemporaneous route identity')
         selected = max(candidates, key=lambda item: item['valid_from'])
+        if scan:
+            route = selected['event']['payload']
+            require(payload.get('route_id') == selected['route_id']
+                    and payload.get('route_identity') == route.get('identity'),
+                    'SCAN trajectory bound to wrong local route')
+            require([xyz(p) for p in payload['reference_path']] == selected['points'],
+                    'SCAN reference differs from bound route')
         planned = _timed_trajectory(payload)
         deviation = route_deviation(planned, [selected['points']])
         require(deviation <= LOCAL_PLAN_ROUTE_CORRIDOR_M,
@@ -634,7 +658,14 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
                 'local trajectory left global route corridor (%.3f m > %.3f m)' %
                 (deviation, LOCAL_PLAN_ROUTE_CORRIDOR_M))
         if payload.get('trajectory_kind') == 'actual_bspline':
-            _validate_bspline_trajectory(payload, check_path, start, goal)
+            leg_start, leg_goal = start, goal
+            if len(mission_goals) > 1:
+                seq = (payload.get('route_identity') or {}).get('goal_seq')
+                require(type(seq) is int and 1 <= seq <= len(mission_goals),
+                        'SCAN trajectory has no ordered mission goal')
+                leg_start = routes[seq - 1][0]
+                leg_goal = xyz(mission_goals[seq - 1]['xyz'])
+            _validate_bspline_trajectory(payload, check_path, leg_start, leg_goal)
         else:
             _validate_local_native_trajectory(payload)
         check_path(planned)
@@ -654,8 +685,13 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     route_bindings = []
     if route_identity:
         route_bindings = validate_local_route_identity(map_value, mission_goals, grouped)
-        local_paths = [_timed_trajectory(event['payload'])
-                       for event in grouped['local_trajectory']]
+        local_paths = []
+        for event in grouped['local_trajectory']:
+            payload = event['payload']
+            path = _timed_trajectory(payload)
+            if payload.get('trajectory_kind') == 'actual_bspline':
+                path = _scan_support_path(path, payload['reference_path'])
+            local_paths.append(path)
         generated_map_result = validate_generated_map_constraints(
             map_value,
             [('pose', points), ('gazebo_model', observed_model_points)]

@@ -42,7 +42,8 @@ class Visits:
     pending = None
     reason = 'ready'
 
-    def __init__(self, record, target, port, lease_ms):
+    def __init__(self, record, target, port, lease_ms, reference_points):
+        self.reference_points = reference_points
         self.record, self.target, self.port = record, target, port
         self.clock, self.emit, self.state = record.clock, record.emit, record.state
         self.lease_ms = lease_ms
@@ -115,20 +116,22 @@ class Visits:
             self.emit('global_ready', path_state='ready', stage='local_planning',
                       **{'global': 'ready', 'local': 'planning'})
         elif name == 'Follow':
-            import local_native
+            # This port replays task sequencing without a running ROS planner.
+            # Label only the SCAN input reference, never a computed local trajectory.
             try:
-                result = local_native.plan(self.target.mapping, s['pose'][:3], self.path[-1][:3],
-                                           now=self.clock()/1000.)
-                require(result['ok'] and len(result['trajectory']) >= 2, result['reason'])
+                valid_until = self.clock()/1000. + 1.
+                reference = self.reference_points(self.path, s['pose'][:3], self.path[-1][:3])
+                require(len(reference) >= 2 and all(vector(list(p), 3) for p in reference),
+                        'invalid_scan_reference')
             except Exception:
                 self.emit('local_failed', **{'local': 'failed'})
                 raise
-            self.emit('candidate', **{'local': 'candidate'})
+            self.emit('reference_ready', **{'local': 'reference_only'})
             self.dispatch = dict(self._identity(), dispatch_id=uuid.uuid4().hex)
             command = dict(identity=self.dispatch, path=self.path, goal=self.goal,
-                           trajectory=result['trajectory'], valid_until=result['valid_until'])
+                           reference=reference, valid_until=valid_until)
             self.check(True)
-            require(self.clock()/1000. < result['valid_until'], 'stale_candidate')
+            require(self.clock()/1000. < valid_until, 'stale_reference')
             self.sent_at = self.clock()
             self.port.dispatch(command)
             append(self.record.path / 'route.jsonl', command)

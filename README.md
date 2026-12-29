@@ -42,7 +42,7 @@
 | 组件 | 职责与验证范围 |
 | --- | --- |
 | BT 编排（`nav_bt`） | 管理目标、任务流程、取消与恢复。停止分支发布 Safety 停止请求。 |
-| 局部执行（`local_native`） | 消费规划参考，结合位姿时效、支撑和净空检查产出候选速度。公共 Route 接线和真实 Trajectory 生产能力随 R3-02 验证。 |
+| 局部执行（[SCAN](navigation/algorithms/planning/local/3d/scan_planner/plan_manage/README.md)） | 唯一运行候选为 `scan_planner`（`nav.fw.scan_local`）。以全局路径为参考，生成 B 样条和跟踪速度。P4 通过航点门控，two_floor 巡航绑定各段路线与支撑面。 |
 | 安全仲裁（Safety） | 独立处理许可、撤权、停止和候选命令。在 R2-06 验收组合里，`safety_core` 是最终 `/cmd_vel` 的唯一写者。 |
 
 组件接线以实际 graph、manifest、launch 和配置为准。[控制链验收](note/进度/00_专题/00_v9.1_R2-06_正式L1复核_五轮_2026-12-02.md) · [局部规划接续核验](note/进度/00_专题/00_v9.1_R3-02_接续核验_2026-12-03.md)
@@ -52,7 +52,7 @@
 | 类型 | 位置 |
 | --- | --- |
 | 传统启动 | [`bringup/launch/`](navigation/robots/bringup/launch/) 的 `mode_sim_bt.launch`（3D 主链入口）、`mode_mapping.launch`、`mode_localize.launch`；2D 导航 launch 已随 R3-06F 退役 |
-| 装配图和本机模板 | [`nav_platform/configs/robot/`](navigation/platform/nav_platform/configs/robot/) 的 `graph_3d_robot_bt.yaml`、`local_native.yaml` |
+| 装配图和本机模板 | [`nav_platform/configs/robot/`](navigation/platform/nav_platform/configs/robot/) 的 `graph_3d_robot_bt.yaml` 与 [SCAN 启动参数](navigation/robots/bringup/launch/scan_local_graph.launch) |
 | 组件声明与仿真 app | [manifest 目录](navigation/platform/nav_platform/framework/fixtures/manifests/) · [app 目录](navigation/platform/nav_platform/framework/fixtures/apps/) |
 | 地图与本机覆盖 | [地图登记模板](data/maps/registry.template.json)。各机独立维护地图与 `*.local.app.yaml`。 |
 

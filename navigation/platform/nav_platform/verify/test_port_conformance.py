@@ -22,8 +22,9 @@ from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph  # noqa: E402
 import port_conformance  # noqa: E402
 
-TRUTH = HERE / 'port_truth.json'
-GRAPH = PLATFORM / 'framework' / 'fixtures' / 'graphs' / 'graph_3d_gazebo_bt.yaml'
+TRUTH = HERE / 'port_truth_scan.json'
+GRAPH = (PLATFORM.parents[2] / 'subprojects/simulation/ws/src/gazebo_sim/'
+         'scenarios/two_floor_nav/graphs/navigation_bt.yaml')
 CATALOG = PLATFORM / 'framework' / 'fixtures' / 'manifests'
 
 
@@ -43,8 +44,21 @@ class PortConformanceTests(unittest.TestCase):
 
     def test_bt_graph_conforms_to_live_snapshot(self):
         result = port_conformance.check(self.report, self.catalog, self.truth)
-        self.assertTrue(result['ok'], result['violations'])
-        self.assertGreaterEqual(result['checked'], 30)
+        # The snapshot was recorded on the route-based simulation graph.
+        # Two optional alternative reference formats and the real gait pair
+        # are deliberately unwired. Check that this is the *entire* difference.
+        inactive = {'waypoint_stream', 'trajectory_ref', 'gait_desired', 'chassis_status'}
+        local = self.catalog['components']['nav.fw.scan_local']
+        expected = [{'code': 'E_PORT_UNOBSERVED', 'at': 'local.' + p['name'], 'topic': p['topic']}
+                    for p in local['inputs'] if p['name'] in inactive and p.get('required') is False]
+        self.assertEqual(len(expected), len(inactive))
+        for edge in self.value['edges'] + self.value.get('external', []):
+            self.assertNotIn(edge.get('to'), {v['at'] for v in expected})
+        self.assertCountEqual(result['violations'], expected)
+        self.assertEqual(result['checked'], 49)
+        for topic in ('/nav/local/cmd_vel_3d', '/nav/local/route', '/planning/bspline',
+                      '/nav/local/trajectory', '/nav/local/status', '/nav/local/cancel_ack'):
+            self.assertEqual(self.truth['topics'][topic]['publishers'], 1, topic)
 
     def test_declared_type_mismatch_is_caught(self):
         catalog = copy.deepcopy(self.catalog)
@@ -85,7 +99,7 @@ class PortConformanceTests(unittest.TestCase):
         # Both sides of the edge agree on Twist, so the pairwise graph check
         # passes; the live topic is TwistStamped, so conformance must fail.
         catalog = copy.deepcopy(self.catalog)
-        command_port(catalog['components']['nav.fw.local_native'], 'outputs', 'cmd')['type'] = 'geometry_msgs/Twist'
+        command_port(catalog['components']['nav.fw.scan_local'], 'outputs', 'cmd')['type'] = 'geometry_msgs/Twist'
         command_port(catalog['components']['nav.fw.cmd3d_mux'], 'inputs', 'cmd')['type'] = 'geometry_msgs/Twist'
         report = graph.check(self.value, catalog)
         result = port_conformance.check(report, catalog, self.truth)

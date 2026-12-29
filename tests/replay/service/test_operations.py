@@ -55,8 +55,9 @@ class Services(unittest.TestCase):
                     self.assertEqual(s.state['tracking'], 'active')
                     self.feedback(s, 'arrived')
                     self.assertEqual(s.state['stage'], 'executing')
-                    # Transport follows actual local_native samples, not the requested goal.
-                    for p in port.commands[-1]['trajectory'][1:]:
+                    # Isolated transport follows the SCAN reference. Gazebo tests the real spline.
+                    self.assertNotIn('trajectory', port.commands[-1])
+                    for p in port.commands[-1]['reference'][1:]:
                         port.pose = list(p[:3])+[0.]
                         port.now += 5
                         s.poll()

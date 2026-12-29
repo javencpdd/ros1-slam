@@ -78,6 +78,8 @@ def _pkg_rel(value):
 # 否则会像 2026-11-23 那样把 mux 的**输出**当成它的输入：nav.fw.cmd3d_mux 的端口 `cmd` 在输入侧
 # 读 `cmd_topic`、在输出侧读 `output_topic`，混用会给载体生成 /cmd_vel→/nav/local/cmd_vel_3d 的错误 remap。
 PORT_PARAM_OVERRIDES = {
+    ('nav.fw.scan_local', 'cmd', 'outputs'): 'command_topic',
+    ('nav.fw.scan_local', 'cmd_twist', 'outputs'): 'twist_topic',
     ('nav.fw.cmd3d_mux', 'cmd', 'outputs'): 'output_topic',
     ('nav.fw.local_native_raw', 'cmd', 'outputs'): 'command_topic',
     ('nav.fw.local_native_raw', 'cmd_twist', 'outputs'): 'twist_topic',

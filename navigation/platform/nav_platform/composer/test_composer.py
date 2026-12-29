@@ -1,6 +1,6 @@
 """composer 测试：结构检测四族＋正例，负例理由码逐例对账。
 
-正例组合取自 3D 在册 manifest（faster_lio＋localization＋map_file＋global3d_topic＋local_native＋safety）；
+正例组合取自 3D 在册 manifest（faster_lio＋localization＋map_file＋global3d_topic＋scan_local＋safety）；
 负例优先用真实组合（重复角色/缺依赖），TF/命令冲突用临时目录注入。
 """
 import json
@@ -21,7 +21,7 @@ from nav_platform.assembly import composer as comp  # noqa: E402
 MDIR = HERE.parent / 'registry' / 'data' / 'manifests'
 STACK = ['nav.odometry.faster_lio', 'nav.global_localization',
          'nav.fw.map_file', 'nav.fw.global3d_topic',
-         'nav.fw.local_native', 'nav.safety_arbiter']
+         'nav.fw.scan_local', 'nav.safety_arbiter']
 
 
 def reason(store, ids):
@@ -41,7 +41,7 @@ class ComposerTests(unittest.TestCase):
         """PCT 不声明目标层选择：需要指定目标层的任务必须被 Assembly 拒绝。"""
         fstore = comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
         ids = ['nav.fw.sensors', 'nav.fw.faster_lio', 'nav.fw.map3d',
-               'nav.fw.global_pct', 'nav.fw.local_native']
+               'nav.fw.global_pct', 'nav.fw.scan_local']
         with self.assertRaises(comp.ComposerError) as ctx:
             comp.compose(fstore, ids, require_goal_layer=True)
         self.assertEqual(ctx.exception.code, 'E_COMP_GOAL_LAYER')
@@ -55,7 +55,7 @@ class ComposerTests(unittest.TestCase):
         """Support（global3d）声明 goal_layer_selection=true，可承担指定目标层任务。"""
         fstore = comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
         ids = ['nav.fw.sensors', 'nav.fw.faster_lio', 'nav.fw.map3d',
-               'nav.fw.global3d', 'nav.fw.local_native']
+               'nav.fw.global3d', 'nav.fw.scan_local']
         result = comp.compose(fstore, ids, require_goal_layer=True)
         self.assertTrue(any(item['check'] == 'goal_layer_selection'
                             and item['component'] == 'nav.fw.global3d'
@@ -67,11 +67,11 @@ class ComposerTests(unittest.TestCase):
     def _fixture_store(self):
         return comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
 
-    def test_reference_route_served_by_local_native(self):
-        """Support 真实生产者（global3d_topic）产 v9.route/1，被 local_native 声明消费。"""
+    def test_reference_route_served_by_scan_local(self):
+        """Support 真实生产者（global3d_topic）产 v9.route/1，被 scan_local 声明消费。"""
         store = self._fixture_store()
         ids = ['nav.fw.sensors', 'nav.fw.faster_lio', 'nav.fw.map3d',
-               'nav.fw.global3d_topic', 'nav.fw.local_native']
+               'nav.fw.global3d_topic', 'nav.fw.scan_local']
         result = comp.compose(store, ids, require_goal_layer=True)
         item = next(i for i in result['compatibility'] if i['check'] == 'reference_types')
         self.assertEqual(item['produced'], {'v9.route/1': ['nav.fw.global3d_topic']})
@@ -89,7 +89,7 @@ class ComposerTests(unittest.TestCase):
         result = comp.compose(self.store, STACK)
         self.assertTrue(result['ok'])
         self.assertEqual(len(result['components']), 6)
-        self.assertIn('nav.fw.local_native', result['declared_only'])
+        self.assertIn('nav.fw.scan_local', result['declared_only'])
         self.assertEqual(result['command_topics']['/cmd_vel'], 'nav.safety_arbiter')
         self.assertIn('/nav/local/cmd_vel_3d', result['command_topics'])
 
@@ -139,7 +139,7 @@ class ComposerTests(unittest.TestCase):
         def mutate(d):
             if d['id'] == 'nav.fw.map_file':
                 d['ownership']['tf_edges'] = [{'parent': 'map', 'child': 'odom'}]
-            if d['id'] == 'nav.fw.local_native':
+            if d['id'] == 'nav.fw.scan_local':
                 d['ownership']['tf_edges'] = [{'parent': 'world', 'child': 'odom'}]
         code, detail = reason(self._mutated(mutate), STACK)
         self.assertEqual(code, 'E_COMP_TF_DUP')
@@ -149,7 +149,7 @@ class ComposerTests(unittest.TestCase):
         def mutate(d):
             if d['id'] == 'nav.fw.map_file':
                 d['ownership']['tf_edges'] = [{'parent': 'odom', 'child': 'map'}]
-            if d['id'] == 'nav.fw.local_native':
+            if d['id'] == 'nav.fw.scan_local':
                 d['ownership']['tf_edges'] = [{'parent': 'map', 'child': 'odom'}]
         code, detail = reason(self._mutated(mutate), STACK)
         self.assertEqual(code, 'E_COMP_TF_CYCLE')
@@ -184,9 +184,9 @@ class ComposerTests(unittest.TestCase):
         self.assertEqual(result['adapters'], [])
 
     def test_map_supply_negative(self):
-        """3D 组合要求 support_map/v1；若把 local_native 端口改问 occupancy_grid 且无生产者则拒绝。"""
+        """3D 组合要求 support_map/v1；若把 scan_local 端口改问 occupancy_grid 且无生产者则拒绝。"""
         def mutate(d):
-            if d['id'] == 'nav.fw.local_native':
+            if d['id'] == 'nav.fw.scan_local':
                 d['dimensions'] = 2
                 for port in d['ports']['inputs'] + d['ports']['outputs']:
                     if port.get('schema') == 'support_map/v1':
@@ -197,7 +197,7 @@ class ComposerTests(unittest.TestCase):
 
     def test_kinematics_not_applicable_motion_role(self):
         def mutate(d):
-            if d['id'] == 'nav.fw.local_native':
+            if d['id'] == 'nav.fw.scan_local':
                 d['capability']['kinematics'] = 'not_applicable'
         code, detail = reason(self._mutated(mutate), STACK)
         self.assertEqual(code, 'E_COMP_KINEMATICS')
@@ -209,7 +209,7 @@ class ComposerTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp)
         for f in MDIR.glob('manifest_*.json'):
             data = json.loads(f.read_text())
-            if data['id'] == 'nav.fw.local_native':
+            if data['id'] == 'nav.fw.scan_local':
                 data['roles'] = ['local_planner']
                 data['capability']['kinematics'] = 'differential'
             (Path(tmp) / f.name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
@@ -234,16 +234,16 @@ class ComposerTests(unittest.TestCase):
         first = comp.lock(self.store, STACK)
         second = comp.lock(self.store, list(reversed(STACK)))  # 选择序不得影响锁
         self.assertEqual(first, second)
-        noisy = comp.lock(self.store, STACK + ['nav.fw.local_native'])  # 重复选择同理
+        noisy = comp.lock(self.store, STACK + ['nav.fw.scan_local'])  # 重复选择同理
         self.assertEqual(first['digest'], noisy['digest'])
         self.assertEqual(len(first['digest']), 64)
         payload = {k: v for k, v in first.items() if k != 'digest'}
         canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
         self.assertEqual(first['digest'], hashlib.sha256(canonical.encode()).hexdigest())
         manifests = first['manifests']
-        self.assertTrue(manifests['nav.fw.local_native']['declared_only'] is True)
-        self.assertEqual(manifests['nav.fw.local_native']['sha256'],
-                         self.store.get('nav.fw.local_native')['sha256'])
+        self.assertTrue(manifests['nav.fw.scan_local']['declared_only'] is True)
+        self.assertEqual(manifests['nav.fw.scan_local']['sha256'],
+                         self.store.get('nav.fw.scan_local')['sha256'])
 
     def test_cli_lock_and_reject(self):
         import tempfile
@@ -255,7 +255,7 @@ class ComposerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
             verdict = json.loads(result.stdout)
             self.assertEqual(verdict['ok'], True)
-            self.assertIn('nav.fw.local_native', verdict['declared_only'])
+            self.assertIn('nav.fw.scan_local', verdict['declared_only'])
             saved = json.loads(out.read_text())
             self.assertEqual(saved['digest'], verdict['digest'])
             self.assertEqual(saved['lock_version'], 1)

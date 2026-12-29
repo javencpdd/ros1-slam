@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 from targets.gazebo.operations import tools
 from targets.gazebo.maps.collections import localization_prior
 
-WINDOW = 'T20261229-G1-mapping'
+WINDOW = 'T20261229-SCAN-mapping'
 PORTS = (11657, 11658)
 
 

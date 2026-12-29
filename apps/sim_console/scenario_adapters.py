@@ -10,13 +10,13 @@ SUPPORTED = {
         'mapping': ('prebuilt_map',),
         'localization': ('carrier',),
         'global': ('support', 'pct'),
-        'local': ('local_native', 'scan_planner'),
+        'local': ('scan_planner',),
     },
     'p4_hdl': {
         'mapping': ('prebuilt_map',),
         'localization': ('hdl',),
         'global': ('support',),
-        'local': ('local_native',),
+        'local': ('scan_planner',),
     },
 }
 

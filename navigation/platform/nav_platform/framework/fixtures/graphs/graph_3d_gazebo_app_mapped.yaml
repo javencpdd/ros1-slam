@@ -27,9 +27,9 @@ instances:
       goal_topic: /nav/local/goal
       status_topic: /nav/3d/path_goal/status
   - id: local
-    component: nav.fw.local_native
-    namespace: /nav/3d/local
-    config: ../configs/local_native_app_mapped.yaml
+    component: nav.fw.scan_local
+    params:
+      tol_arrive: 0.15
   - id: mux3d
     component: nav.fw.cmd3d_mux
     namespace: /nav/3d/mux

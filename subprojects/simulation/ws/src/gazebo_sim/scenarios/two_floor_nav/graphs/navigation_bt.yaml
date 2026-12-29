@@ -43,7 +43,7 @@
         "path_topic": "/nav/3d/global/path",
         "path_status_topic": "/nav/3d/global/status",
         "out_goal_topic": "/nav/local/goal",
-        "stop_topic": "/robot/teleop/app_cmd_vel",
+        "stop_request_topic": "/nav/safety/stop",
         "cancel_input_topic": "/nav/bt/cancel",
         "cancel_topic": "/nav/local/cancel",
         "cancel_ack_topic": "/nav/local/cancel_ack",
@@ -61,9 +61,7 @@
     },
     {
       "id": "local",
-      "component": "nav.fw.local_native",
-      "namespace": "/nav/3d/local",
-      "config": "../configs/local.yaml",
+      "component": "nav.fw.scan_local",
       "params": {
         "cancel_topic": "/nav/local/cancel",
         "cancel_ack_topic": "/nav/local/cancel_ack"

@@ -5,23 +5,28 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import yaml
 
 from sensors import ROOT, WINDOW, Window, gate, idle, wait
 
 
 def inputs(out):
-    fixtures = ROOT/'note/进度/00_专题/00_v9.1_R5-01_T12_HDL_2026-12-16/fixtures'
-    graph = fixtures/'graph_3d_m1_world_hdl_bt_gated.yaml'
+    graph = ROOT/'navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt.yaml'
     support = ROOT/'data/maps/generated/m1_world_v1.json'
-    config = fixtures/'local_native_app_mapped.yaml'
-    text = graph.read_text().replace('config: ../configs/local_native_app_mapped.yaml',
-                                     'config: '+os.path.relpath(config, out))
-    if 'lio_topic: /hdl_odom_gated' not in text or str(support.relative_to(ROOT)) not in text:
-        raise ValueError('unexpected P4 graph')
+    tree = ROOT/'navigation/platform/nav_bt/trees/navigate_scan_hdl.xml'
+    spec = yaml.safe_load(graph.read_text())
+    nodes = {i['id']: i for i in spec['instances']}
+    if nodes['local']['component'] != 'nav.fw.scan_local' or not nodes['local']['params']['path_task_mode']:
+        raise ValueError('P4 requires SCAN atomic path goals')
+    # Same M1 fixture and constraints as the T12 gated experiment.
+    nodes['map']['params']['map_json'] = str(support.relative_to(ROOT))
+    nodes['global']['params'].update(robot_radius_m=.25, robot_height_m=.35,
+                                     min_clearance_m=.45, budget=20000)
+    nodes['loc']['params']['lio_topic'] = '/hdl_odom_gated'
     with (out/'graph.yaml').open('x') as stream:
-        stream.write(text)
+        yaml.safe_dump(spec, stream, sort_keys=False)
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in [graph, config, support]}
+            for p in [graph, tree, support]}
 
 
 def run(out):

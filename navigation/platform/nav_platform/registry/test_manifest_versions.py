@@ -77,7 +77,7 @@ class ManifestVersionTests(unittest.TestCase):
         store = reg.Registry().load_dir(V1)
         # 2026-12-16：移除 3 件 2D apt 声明、补 3 件 3D 在册声明 ⇒ 13 件。
         self.assertEqual(len(store.entries), 13)
-        entry = store.get('nav.fw.local_native')
+        entry = store.get('nav.fw.scan_local')
         self.assertIn('io', entry)
         self.assertEqual(entry['io']['map_schema'], 'support_map/v1')
 

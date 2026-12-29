@@ -65,11 +65,11 @@
   "license": "Proprietary",
   "build_entry": "catkin（global_planning）"
  },
- "nav.fw.local_native": {
-  "source": "navigation/algorithms/planning/local/3d/local_native/ros_node.py",
+ "nav.fw.scan_local": {
+  "source": "navigation/algorithms/planning/local/3d/scan_planner/plan_manage/scripts/scan_local_bridge.py",
   "version": "0.1.0",
-  "license": "Proprietary",
-  "build_entry": "catkin（local_planning）"
+  "license": "见 plan_manage/PROVENANCE.md",
+  "build_entry": "catkin（scan_planner）"
  },
  "nav.odometry.super_lio": {
   "source": "navigation/algorithms/mapping/super_lio（＋basic）",

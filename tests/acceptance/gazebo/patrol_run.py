@@ -27,7 +27,7 @@ def task(name, key):
         one, two = [-5.9, 1.1, 1.1, 0], one
     free = dict(flow='free', idempotency_key=key, test_type='navigation',
                 scene='two_floor_open', initial_pose=start, visualize=True,
-                algorithms={'global': 'support', 'local': 'local_native'})
+                algorithms={'global': 'support', 'local': 'scan_planner'})
     if name == 'free':
         return dict(free, goal_pose=one)
     return dict(free, patrol=dict(laps=1 if name == 'cross' else 2, waypoints=[

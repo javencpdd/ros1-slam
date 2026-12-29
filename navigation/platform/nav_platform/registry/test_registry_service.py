@@ -39,7 +39,7 @@ class RuntimeTests(unittest.TestCase):
         status, result = self.request('/components?tag=indoor&role=controller')
         self.assertEqual(status, 200)
         self.assertEqual({e['id'] for e in result['components']},
-                         {'nav.fw.local_native'})
+                         {'nav.fw.scan_local'})
         self.assertTrue(all(e['evidence']['claimed_only'] for e in result['components']))
         self.assertEqual(len(result['registry_digest']), 64)
 

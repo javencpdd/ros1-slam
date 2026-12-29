@@ -1,0 +1,371 @@
+{
+ "schema": "nav_port_truth/v1",
+ "source": "rostopic list -v, Gazebo two_floor laps, run-g1-scanlaps04 11657, 2026-12-30 CST",
+ "topics": {
+  "/clock": {
+   "publishers": 1,
+   "subscribers": 13,
+   "type": "rosgraph_msgs/Clock"
+  },
+  "/cmd_vel": {
+   "publishers": 1,
+   "subscribers": 2,
+   "type": "geometry_msgs/Twist"
+  },
+  "/cmd_vel_raw": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "geometry_msgs/Twist"
+  },
+  "/gazebo/link_states": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "gazebo_msgs/LinkStates"
+  },
+  "/gazebo/model_states": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "gazebo_msgs/ModelStates"
+  },
+  "/gazebo/parameter_descriptions": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "dynamic_reconfigure/ConfigDescription"
+  },
+  "/gazebo/parameter_updates": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "dynamic_reconfigure/Config"
+  },
+  "/gazebo/performance_metrics": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "gazebo_msgs/PerformanceMetrics"
+  },
+  "/gazebo/set_link_state": {
+   "publishers": 0,
+   "subscribers": 1,
+   "type": "gazebo_msgs/LinkState"
+  },
+  "/gazebo/set_model_state": {
+   "publishers": 0,
+   "subscribers": 1,
+   "type": "gazebo_msgs/ModelState"
+  },
+  "/grid_map/depth_cloud": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "sensor_msgs/PointCloud2"
+  },
+  "/grid_map/occupancy": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "sensor_msgs/PointCloud2"
+  },
+  "/grid_map/occupancy_inflate": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "sensor_msgs/PointCloud2"
+  },
+  "/grid_map/sensor_pose_extrinsic": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "nav_msgs/Odometry"
+  },
+  "/grid_map/sliding_map_bbox": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "visualization_msgs/Marker"
+  },
+  "/grid_map/terrain_step": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "std_msgs/String"
+  },
+  "/grid_map/unknown": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "sensor_msgs/PointCloud2"
+  },
+  "/initial_path": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "nav_msgs/Path"
+  },
+  "/nav/3d/carrier/status": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/3d/global/goal": {
+   "publishers": 1,
+   "subscribers": 2,
+   "type": "geometry_msgs/PoseStamped"
+  },
+  "/nav/3d/global/path": {
+   "publishers": 1,
+   "subscribers": 5,
+   "type": "nav_msgs/Path"
+  },
+  "/nav/3d/global/path_meta": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "std_msgs/String"
+  },
+  "/nav/3d/global/path_task": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "std_msgs/String"
+  },
+  "/nav/3d/global/start": {
+   "publishers": 2,
+   "subscribers": 3,
+   "type": "geometry_msgs/PoseStamped"
+  },
+  "/nav/3d/global/status": {
+   "publishers": 1,
+   "subscribers": 3,
+   "type": "std_msgs/String"
+  },
+  "/nav/3d/mux/status": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/3d/viz/local_path": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "nav_msgs/Path"
+  },
+  "/nav/3d/viz/markers": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "visualization_msgs/MarkerArray"
+  },
+  "/nav/bt/cancel": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/bt/events": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/bt/goal": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "geometry_msgs/PoseStamped"
+  },
+  "/nav/bt/goal_mission": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/bt/goal_policy": {
+   "publishers": 0,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/bt/goal_task": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "std_msgs/String"
+  },
+  "/nav/bt/lease": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "std_msgs/Bool"
+  },
+  "/nav/bt/status": {
+   "publishers": 1,
+   "subscribers": 2,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/cancel": {
+   "publishers": 1,
+   "subscribers": 2,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/cancel_ack": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/cmd_vel_3d": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "geometry_msgs/TwistStamped"
+  },
+  "/nav/local/goal": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "geometry_msgs/PoseStamped"
+  },
+  "/nav/local/goal_meta": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/goal_task": {
+   "publishers": 1,
+   "subscribers": 3,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/localization_ok": {
+   "publishers": 1,
+   "subscribers": 3,
+   "type": "std_msgs/Bool"
+  },
+  "/nav/local/obstacles": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/pose": {
+   "publishers": 1,
+   "subscribers": 5,
+   "type": "geometry_msgs/PoseStamped"
+  },
+  "/nav/local/route": {
+   "publishers": 1,
+   "subscribers": 2,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/status": {
+   "publishers": 1,
+   "subscribers": 2,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/terrain_observation": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/terrain_observation_snapshot": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/String"
+  },
+  "/nav/local/trajectory": {
+   "publishers": 1,
+   "subscribers": 3,
+   "type": "std_msgs/String"
+  },
+  "/nav/safety/stop": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "std_msgs/String"
+  },
+  "/nav_map_status": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "std_msgs/String"
+  },
+  "/nav_support_map": {
+   "publishers": 1,
+   "subscribers": 4,
+   "type": "std_msgs/String"
+  },
+  "/planning/bspline": {
+   "publishers": 1,
+   "subscribers": 2,
+   "type": "scan_planner/Bspline"
+  },
+  "/planning/data_display": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "scan_planner/DataDisp"
+  },
+  "/planning/go2_execution_frozen": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/Bool"
+  },
+  "/robot/scan/arrival_dist": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "std_msgs/Float32"
+  },
+  "/robot/scan/arrived": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/Bool"
+  },
+  "/robot/supervisor/hold": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "std_msgs/Bool"
+  },
+  "/rosout": {
+   "publishers": 13,
+   "subscribers": 1,
+   "type": "rosgraph_msgs/Log"
+  },
+  "/rosout_agg": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "rosgraph_msgs/Log"
+  },
+  "/scan_local/cloud_world": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "sensor_msgs/PointCloud2"
+  },
+  "/scan_local/cmd_vel": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "geometry_msgs/Twist"
+  },
+  "/scan_local/odom": {
+   "publishers": 1,
+   "subscribers": 3,
+   "type": "nav_msgs/Odometry"
+  },
+  "/scan_planner/goal": {
+   "publishers": 1,
+   "subscribers": 1,
+   "type": "geometry_msgs/PoseStamped"
+  },
+  "/scan_planner_node/a_star_list": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "visualization_msgs/Marker"
+  },
+  "/scan_planner_node/global_list": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "visualization_msgs/Marker"
+  },
+  "/scan_planner_node/goal_point": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "visualization_msgs/Marker"
+  },
+  "/scan_planner_node/init_list": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "visualization_msgs/Marker"
+  },
+  "/scan_planner_node/optimal_list": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "visualization_msgs/Marker"
+  },
+  "/scan_planner_node/self_inflation": {
+   "publishers": 1,
+   "subscribers": 0,
+   "type": "visualization_msgs/Marker"
+  },
+  "/tf": {
+   "publishers": 2,
+   "subscribers": 1,
+   "type": "tf2_msgs/TFMessage"
+  },
+  "/tf_static": {
+   "publishers": 0,
+   "subscribers": 1,
+   "type": "tf2_msgs/TFMessage"
+  }
+ }
+}

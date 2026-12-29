@@ -40,7 +40,9 @@ INTERFACES = {
 }
 
 # include 型实例：launch 文件 → 该 launch 真正跑起来的节点名
-INCLUDE_NODES = {}
+INCLUDE_NODES = {'scan_local_graph.launch': [
+    '/scan_local_bridge', '/scan_planner_node', '/scan_local/closed_loop_controller',
+    '/scan_arrival_monitor']}
 
 # 地图这类 latch 负载必须带的字段（判"有效地图"而不是"有字节"）
 LATCHED_KEYS = {
@@ -126,14 +128,29 @@ def main():
     rc, out = run(['rosnode', 'list'])
     nodes = [x.strip() for x in out.splitlines() if x.strip().startswith('/')]
 
+    interfaces = dict(INTERFACES)
     results, ok_all = [], True
     for inst in instances:
         iid = inst.get('id')
         launch = inst.get('launch') or {}
         if launch.get('kind') == 'include':
             lf = os.path.basename(launch.get('launch_file') or '')
-            want = INCLUDE_NODES.get(lf, [])
+            want = list(INCLUDE_NODES.get(lf, []))
+            if lf == 'scan_local_graph.launch' and iid == 'local':
+                args = dict(launch.get('args', {}))
+                args.update(inst.get('params', {}))
+                gated = str(args.get('path_task_mode', False)).lower() == 'true'
+                if gated:
+                    want.append('/nav/3d/p4_scan_goal')
+                writer = '/nav/3d/p4_scan_goal' if gated else '/scan_local_bridge'
+                interfaces[iid] = [('/nav/local/status','heartbeat',['/scan_local_bridge'],1),
+                                   ('/nav/local/cmd_vel_3d','stream',[writer],5)]
             missing = [n for n in want if n not in nodes]
+            for name in want:
+                if name not in missing:
+                    code, response = run(['rosnode', 'ping', '-c', '1', name], timeout=5)
+                    if code or 'reply' not in response.lower():
+                        missing.append(name)
             ok = bool(want) and not missing
             why = 'ok' if ok else ('未登记该 include 的真实节点' if not want
                                    else '缺节点 %s' % missing)
@@ -160,7 +177,7 @@ def main():
         ok_all = ok_all and alive
 
     topic_rec = []
-    for iid, specs in INTERFACES.items():
+    for iid, specs in interfaces.items():
         if not any(r['instance'] == iid for r in results):
             continue
         for topic, kind, allowed, need in specs:

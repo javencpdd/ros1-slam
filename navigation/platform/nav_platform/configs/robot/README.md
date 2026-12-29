@@ -12,7 +12,7 @@
 | --- | --- |
 | [robot_real_3d.app.yaml](robot_real_3d.app.yaml) | navigation_app/v1；map=lite3_real@4，backend=robot，carrier=TF，引用本机 registry/task |
 | [graph_3d_robot.yaml](graph_3d_robot.yaml) | map、global、path_goal、local、ultrasonic_guard、mux、perception、gait_guard、carrier 共9实例 |
-| [local_native.yaml](local_native.yaml) | 局部搜索、包络/能力、心跳、话题与墙钟兜底参数 |
+| [SCAN 桥接配置](../../../../robots/bringup/launch/scan_local_graph.launch) | 局部规划、路径跟踪、点云与步态联锁与墙钟兜底参数 |
 | [lite3_robot_v2.json](lite3_robot_v2.json) | Lite3 `robot.v2` declared capability profile 模板：12 cm 台阶、15° 坡、不规则起伏 ≤3 cm、平地基线；`declared + prohibited`，无项目实测证据，不得直接作为组合/运动判据 |
 
 模板要求每机使用被忽略的 `robot_real_3d.local.app.yaml`；地图/registry/task 在 `data/maps/real_lite3_20261103/`，不入 Git，各主机可能不同。app 与 graph 显式声明 `execution_mode: real_robot`、`robot_id: robot`；旧本机覆盖若缺这两字段，真实入口会拒绝，不会从 backend 或 --real 推断。复制 app 后按本机资产改 map_id/version/路径，不能照旧指标推断文件现状。统一 registry 模板见[registry.template.json](../../../../../data/maps/registry.template.json)。
@@ -39,13 +39,13 @@ carrier保留TF/odom的原非零源stamp；frame/child必须匹配配置map/base
 
 ## 配置值与来源边界
 
-local_native.yaml 当前速度上限0.5 m/s、半径0.35 m、高0.436 m、台阶0.15 m、坡度40°、clearance0.10 m、support_tol0.05 m。这些是配置采用值；手册几何/声明能力不能代替装载后实测，也不是 tested/allowed robot profile 的自动证明。
+两张真机模板均使用 `nav.fw.scan_local`。默认输入为地图系 `/cloud_registered`，默认速度上限 0.40 m/s。局部命令保留地图系，底盘收到的是经过步态联锁的机体系 `/cmd_vel_raw`。本轮只验证离线装配。实机输入的坐标系、底盘反馈、停车距离和足迹仍需现场标定与验证。P4 的航点转换与 two_floor 的障碍框只适用于仿真。
 
 [生产mux配置](../../../../platform/navigation_safety/config/cmd_vel_mux.yaml) 当前恒20 Hz，线性上限0.5 m/s、角速度1.0 rad/s；cap required=true，cap过期退到0.1 m/s。它没有把超声缺失解释为正常全速，也不是所有失效均停车：超声缺失的现行策略是低速限制。
 
 图中超声前方 index=0：≤0.3 m cap0，≤0.8 m cap0.1，≥1.2 m恢复0.5（迟滞），过期按 fail_cap 限到0.1。gait_guard 前视1.5 m、进入1.0 m/退出1.5 m，超出声明台阶上限拒绝；它产生步态请求，不证明底盘已执行。
 
-换步态改为「先停稳再切」：gait_guard 在期望步态变化时立即发布；之后在 5 s 窗口内、且载体位姿连续 0.5 s 稳定在 3 cm 以内时，按 2 Hz 重发（底盘桥只在 ≤0.10 m/s 时接受，且不会自己重试）；真机 graph 的 local 打开 gait_hold_enable，收到变化即输出零速，直到 `/nav/chassis/status` 的 gait 与期望一致并持续 0.5 s 才恢复跟踪。状态超过 1.5 s 不新鲜或保持超过 5 s 都继续零速并在 `/nav/local/status` 报 gait_switch_status_stale／gait_switch_timeout，不会自动放行。停车由 enter_m 1.0 m 触发，实际停点取决于检测延迟与底盘减速度，均未实测。
+换步态改为「先停稳再切」：gait_guard 在期望步态变化时立即发布；之后在 5 s 窗口内、且载体位姿连续 0.5 s 稳定在 3 cm 以内时，按 2 Hz 重发（底盘桥只在 ≤0.10 m/s 时接受，且不会自己重试）；真机 graph 的 local 打开 gait_hold_enable，收到变化即输出零速，直到 `/nav/chassis/status` 的 gait 与期望一致并持续 0.5 s 才恢复跟踪。状态超过 1.5 s 不新鲜或保持超过 5 s 都继续零速并在 `/nav/local/status` 报 E_LOCAL_GAIT_HOLD，不会自动放行。停车由 enter_m 1.0 m 触发，实际停点取决于检测延迟与底盘减速度，均未实测。
 
 mode_navigation.launch（历史入口；当前 bringup launch 集无此文件，真机合链待 R4-06/R5） 的 enable_motion 缺省false；只在显式打开时启动 ros2qnx。ros2qnx 节点自身 guard 缺省关闭，而该 launch 的 chassis_guard 缺省true并传入节点，两者不可混为“所有入口默认开/关”。现场服务和厂商链行为须以目标机原件与授权窗为准。
 

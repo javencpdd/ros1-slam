@@ -30,7 +30,7 @@ class InstalledCatalog(unittest.TestCase):
                 asset.write_bytes(b'test fixture')
         api.index(self.root, 'x86_sim')
         self.global_id = 'nav.fw.global3d_topic'
-        self.local_id = 'nav.fw.local_native'
+        self.local_id = 'nav.fw.scan_local'
         self.good = [self.global_id, self.local_id]
 
     def lock(self, selection=None, session='one'):
@@ -48,10 +48,14 @@ class InstalledCatalog(unittest.TestCase):
 
     def test_installed_candidates(self):
         self.assertIn(self.prefix, Path(api.__file__).resolve().parents)
-        self.assertEqual(len(self.real), 8)
+        self.assertEqual(len(self.real), 7)
+        self.assertNotIn('nav.fw.local_native', self.real)
+        with self.assertRaises(KeyError):
+            self.lock([self.global_id, 'nav.fw.local_native'])
         for role in api.INTERFACES:
             pair = [r for r in self.real.values() if r['component']['role'] == role]
-            self.assertEqual(sorted(r['component']['preference'] for r in pair), [1, 2])
+            self.assertEqual(sorted(r['component']['preference'] for r in pair),
+                             [1] if role == 'local_planner' else [1, 2])
         for row in self.real.values():
             self.assertFalse(row['replay_blockers'])
             self.assertFalse(row['enabled'])

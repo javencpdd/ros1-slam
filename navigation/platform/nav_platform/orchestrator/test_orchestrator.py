@@ -186,7 +186,7 @@ class LifecycleTests(unittest.TestCase):
         store = comp.load(HERE.parent / 'registry' / 'data' / 'manifests')
         ids = ['nav.odometry.faster_lio', 'nav.global_localization',
                'nav.fw.map_file', 'nav.fw.global3d_topic',
-               'nav.fw.local_native', 'nav.safety_arbiter']
+               'nav.fw.scan_local', 'nav.safety_arbiter']
         lock = comp.lock(store, ids)
         specs = []
         for cid in ids:
@@ -199,7 +199,7 @@ class LifecycleTests(unittest.TestCase):
         runners = {s.id: orch.SimulatedRunner(s) for s in specs}
         engine.start(task, runners)
         record = engine.complete(task, runners)
-        self.assertEqual(record[0]['id'], 'nav.fw.local_native')
+        self.assertEqual(record[0]['id'], 'nav.fw.scan_local')
         self.assertEqual(record[-1]['id'], 'nav.safety_arbiter')
         self.assertEqual(task.state, orch.TaskState.COMPLETED)
 

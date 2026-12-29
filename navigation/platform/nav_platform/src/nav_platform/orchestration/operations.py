@@ -36,11 +36,17 @@ class Operations:
         # Mapping and prior localization own overlapping odometry resources.
         # Resolve separately, start the second phase only after sealing the first.
         phases = {}
-        selections = dict(target.estimators, planning=['nav.fw.global3d_topic', 'nav.fw.local_native'])
+        selections = dict(target.estimators, planning=['nav.fw.global3d_topic', 'nav.fw.scan_local'])
         for phase, selection in selections.items():
             lock = lock_replay(prefix, selection, session=phase, issued_ms=clock(),
                                input_sha256=digest(target.identity))
             phases[phase] = lock['providers']
+        # Only load the SCAN reference adapter from the verified, locked install.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'scan_local_bridge', prefix / 'lib/scan_planner/scan_local_bridge.py')
+        bridge = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bridge)
         resolved = dict(identity=target.identity, phases=phases, sources=target.sources,
                         clock='monotonic_ms',
                         input_timeout_ms=1000, stop_timeout_ms=2000, mode=port.mode,
@@ -57,7 +63,7 @@ class Operations:
             if tree:
                 tree.close()
             raise
-        self.visits = Visits(self.record, target, port, self.expires)
+        self.visits = Visits(self.record, target, port, self.expires, bridge.reference_points)
         self.session, self.state = self.record.session, self.record.state
         self.requests = {}
         self.preview = self.ref = self.draft = self.capture = None

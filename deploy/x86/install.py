@@ -117,7 +117,10 @@ if '/*FRAMES*/[]' not in Path('navigation/platform/nav_observation/views/timelin
 if prefix not in Path(catalog.__file__).resolve().parents:
     raise ValueError('loaded source catalog')
 rows = catalog.catalog(prefix)
-if len(rows) != 8 or any(r['replay_blockers'] or r['target'] != 'x86_sim' for r in rows.values()):
+expected = {'nav.odometry.super_lio', 'nav.odometry.faster_lio',
+            'nav.fw.hdl_nodelet_group', 'nav.localization.mcl_3dl',
+            'nav.fw.global3d_topic', 'nav.fw.global_pct', 'nav.fw.scan_local'}
+if set(rows) != expected or any(r['replay_blockers'] or r['target'] != 'x86_sim' for r in rows.values()):
     raise ValueError('incomplete offline components')
 sys.path.insert(0, 'apps/sim_console')
 import server, algorithm_catalog, scenarios, test_tasks

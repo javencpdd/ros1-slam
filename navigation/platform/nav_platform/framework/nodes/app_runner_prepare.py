@@ -73,8 +73,7 @@ CARRIER_COMPONENTS = {'gazebo': 'nav.fw.gazebo_carrier3d',
 _TREE_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.xml$')
 ALGORITHM_COMPONENTS = {'support': 'nav.fw.global3d_topic',
                         'pct': 'nav.fw.global_pct'}
-LOCAL_COMPONENTS = {'local_native': 'nav.fw.local_native',
-                    'scan_planner': 'nav.fw.scan_local'}
+LOCAL_COMPONENTS = {'scan_planner': 'nav.fw.scan_local'}
 TRAVERSABILITY_PARAM_NAMES = (
     'traversability_view_json', 'traversability_profile_json',
     'traversability_policy_json', 'traversability_scenario',
@@ -138,27 +137,12 @@ def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None, local=None)
         target = LOCAL_COMPONENTS.get(local)
         if target is None:
             raise config.FrameworkError('E_EXEC_LOCAL', 'unknown local algorithm %r' % local)
-        locals_ = [inst for inst in graph['instances'].values()
-                   if inst.get('id') == 'local'
-                   or str(inst.get('component', '')).startswith('nav.fw.local')]
-        if len(locals_) != 1:
-            raise config.FrameworkError('E_EXEC_LOCAL', 'app graph has no single local planner instance')
-        instance = locals_[0]
-        if local == 'scan_planner':
-            if instance.get('component') != target:
-                old = instance.get('params') or {}
-                allowed = {'frame', 'map_topic', 'pose_topic', 'goal_topic', 'localization_topic',
-                           'command_topic', 'twist_topic', 'trajectory_topic', 'status_topic',
-                           'cancel_topic', 'cancel_ack_topic', 'cloud_topic',
-                           *TRAVERSABILITY_PARAM_NAMES}
-                instance['component'] = target
-                instance.pop('config', None)
-                instance['namespace'] = None
-                instance['params'] = {key: value for key, value in old.items() if key in allowed}
-        elif not str(instance.get('component', '')).startswith('nav.fw.local_native'):
-            raise config.FrameworkError(
-                'E_EXEC_LOCAL', 'local algorithm %s requires a matching graph fixture (current %s)' %
-                (local, instance.get('component')))
+        instance = graph['instances'].get('local')
+        if not instance or instance.get('component') != target:
+            raise config.FrameworkError('E_EXEC_LOCAL', 'SCAN requires a matching graph fixture')
+    for instance in graph['instances'].values():
+        if instance.get('component') in ('nav.fw.local_native', 'nav.fw.local_native_raw'):
+            raise config.FrameworkError('E_EXEC_LOCAL', 'retired local planner, select a SCAN graph')
     return graph
 
 
@@ -170,22 +154,11 @@ def bind_selfbuilt_planners(graph, map_entry, task):
     planner = instances['global']['params']
     planner['goal_task_topic'] = bt['goal_task_topic']
     local = instances['local']
-    if local['component'] != 'nav.fw.local_native':
-        return
-    # A self-built map has no declared Lite3 capability view. The binding
-    # identifies the existing Gazebo kinematic configuration used in this run.
-    identity = {'robot_id': graph['robot_id'], 'capability_version': 'selfbuilt_gazebo_kinematic_v1'}
-    bt.update(identity, map_id=map_entry['map_id'], map_version=int(map_entry['version']))
-    planner.update(require_route_binding=True, route_validity_s=60.0)
-    local['params'].update(identity, route_execution=True, route_min_goal_m=0.4)
-    # The controller must satisfy the task tolerance before it latches arrival.
-    local['params']['experimental_config/goal_tolerance_m'] = min(
+    if local['component'] != 'nav.fw.scan_local':
+        raise config.FrameworkError('E_EXEC_LOCAL', 'self-built map requires SCAN')
+    local['params']['tol_arrive'] = min(
         [0.20] + [float((goal.get('tolerance') or {}).get('position_m', 0.20))
                   for goal in mission.goals(task)])
-    edges = graph['edges']
-    if not any(edge['from'] == 'global.route' and edge['to'] == 'local.route' for edge in edges):
-        edges.append({'from': 'global.route', 'to': 'local.route',
-                      'feedback': False, 'policy': {}, 'index': len(edges)})
 
 
 TRAVERSABILITY_PARAMS = ('traversability_view_json', 'traversability_profile_json',
@@ -287,39 +260,22 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
                                     'global component has no traversability view consumer')
     local = locals_[0]
     local_component = str(local.get('component', ''))
-    is_native = local_component.startswith('nav.fw.local_native')
-    is_scan = local_component == 'nav.fw.scan_local'
-    if not (is_native or is_scan):
+    if local_component != 'nav.fw.scan_local':
         raise config.FrameworkError('E_TRAV_PREFLIGHT', 'unsupported local consumer for view')
-    local_params = local.get('params', {})
+    local_params = local.setdefault('params', {})
     cap = view.get('capability') or {}
-    if is_native:
-        if (local_params.get('robot_id') not in (None, cap.get('robot_id'))
-                or local_params.get('capability_version') not in (
-                    None, cap.get('capability_version'))):
-            raise config.FrameworkError('E_TRAV_ROBOT_MISMATCH',
-                                        'local node robot/capability identity differs from view')
-        local_params['route_execution'] = True
-        local_params['robot_id'] = cap.get('robot_id')
-        local_params['capability_version'] = cap.get('capability_version')
-        local_params.setdefault('route_min_goal_m', 0.4)
-        edges = graph.setdefault('edges', [])
-        if not any(str(edge.get('from', '')).endswith('.route')
-                   and str(edge.get('to', '')).endswith('.route') for edge in edges):
-            edges.append({'from': 'global.route', 'to': 'local.route',
-                          'feedback': False, 'policy': {}, 'index': len(edges)})
-    else:
-        local_params.setdefault('map_topic', '/nav_support_map')
-        envelope = _scan_envelope_from_view(view)
-        local_params.update(envelope)
-        edges = graph.setdefault('edges', [])
-        if not any(str(edge.get('from', '')).endswith('.route')
-                   and str(edge.get('to', '')).endswith('.route') for edge in edges):
-            edges.append({'from': 'global.route', 'to': 'local.route',
-                          'feedback': False, 'policy': {}, 'index': len(edges)})
-    # Bind BT/planner identity to the same map and capability view for both
-    # local_native and scan_local consumers so the BT emits reference-bound
-    # goal tasks that global planners can turn into verified routes.
+    if any(local_params.get(k) not in (None, cap.get(k))
+           for k in ('robot_id', 'capability_version')):
+        raise config.FrameworkError('E_TRAV_ROBOT_MISMATCH',
+                                    'local node robot/capability identity differs from view')
+    local_params.setdefault('map_topic', '/nav_support_map')
+    local_params.update(_scan_envelope_from_view(view))
+    edges = graph.setdefault('edges', [])
+    if not any(edge.get('from') == 'global.route' and edge.get('to') == 'local.route'
+               for edge in edges):
+        edges.append({'from': 'global.route', 'to': 'local.route',
+                      'feedback': False, 'policy': {}, 'index': len(edges)})
+    # BT, global route and SCAN must refer to the same map and capability.
     source_map = ((view.get('source') or {}).get('support_map') or {})
     for inst in instances.values():
         if inst.get('component') == 'nav.fw.bt_console':
@@ -485,6 +441,10 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         if instance['component'] == 'nav.fw.bt_console' and instance['params'].get('tree_file'):
             instance['params']['tree_file'] = str(app_config._path(instance['params']['tree_file'], root))
     apply_graph_overrides(graph, root, bt_tree=bt_tree, algorithm=algorithm, local=local)
+    if fixture_inputs and graph['instances'].get('local', {}).get('component') == 'nav.fw.scan_local':
+        # No lidar on the kinematic Gazebo carrier. The SCAN bridge consumes
+        # the declared simulation obstacle heartbeat and the support map.
+        graph['instances']['local']['params']['sim_box_cloud'] = True
     if fixture_inputs and resolved['map_entry'].get('selfbuilt') and not traversability_view:
         bind_selfbuilt_planners(graph, resolved['map_entry'], task)
     view_meta = None

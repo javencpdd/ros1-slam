@@ -114,6 +114,11 @@ def main():
     rospy.Subscriber('/nav/local/cancel_ack', String, on_ack, queue_size=20)
     rospy.Subscriber(anchor_topic, Odometry, on_hdl, queue_size=50)
 
+    # Connect before waiting for motion. Connecting after the sample adds
+    # variable simulation time and can shift injection into final deceleration.
+    pub = (rospy.Publisher('/nav/bt/cancel', String, queue_size=5)
+           if args.mode == 'cancel' else None)
+
     # 2) 等首帧非零（车真的动了）
     t0 = time.monotonic()
     while not rospy.is_shutdown() and state['first'] is None:
@@ -131,11 +136,13 @@ def main():
 
         # ★注入必须"此刻仍在动"★：local 是**步进式**的（默认 0.3 m 一步，步与步之间会停），
         # "首帧非零 + 固定延迟"很容易落在两步之间的静止段（实测 cancel 项因此连报两轮 INVALID）。
-        # 闸门放在**真正动手之前**（不能放在建 publisher 之前：那 0.3 s 就足够跨过静止段）。
+        # 取消必须已经连通，且最新采样仍在运动。
         _t_wait = time.monotonic()
         while not rospy.is_shutdown():
             _last = state.get('last_nonzero_w')
-            if _last is not None and time.monotonic() - _last <= 0.25:
+            if (_last is not None and time.monotonic() - _last <= 0.25
+                    and (pub is None or (pub.get_num_connections() > 0 and samples
+                                         and samples[-1]['v'] >= args.on_speed))):
                 break
             if time.monotonic() - _t_wait > args.wait_motion_s:
                 print('WARN 等不到"仍在运动"的注入窗口（继续按现状注入）', flush=True)
@@ -152,8 +159,9 @@ def main():
             subprocess.call(args.action.split())
             act = args.action
         else:
-            pub = rospy.Publisher('/nav/bt/cancel', String, queue_size=5)
-            rospy.sleep(0.3)
+            state['moving_at_action'] = bool(
+                state['moving_at_action'] and pub.get_num_connections() > 0
+                and samples and samples[-1]['v'] >= args.on_speed)
             text = '1:all:operator'
             pub.publish(String(data=text))
             # ★时刻要打在**第一帧取消真正发出**的那一刻★：原来打在"发完两帧之后"，

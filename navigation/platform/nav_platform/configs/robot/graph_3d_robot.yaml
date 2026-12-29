@@ -31,10 +31,10 @@ instances:
       goal_topic: /nav/local/goal
       status_topic: /nav/3d/path_goal/status
   - id: local
-    component: nav.fw.local_native_raw
-    namespace: /nav/3d/local
-    config: local_native.yaml
+    component: nav.fw.scan_local
     params:
+      execution_domain: real_robot
+      cloud_topic: /cloud_registered
       map_topic: /nav_support_map
       command_topic: /nav/local/cmd_vel_3d
       twist_topic: /cmd_vel_raw

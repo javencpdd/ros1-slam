@@ -74,32 +74,15 @@
     <param name="goal_topic" value="/nav/local/goal"/>
   </node>
 
-  <!-- 8) 局部规划器：无 twist 镜像（平面镜像的 vz 门槛不适用于坡面爬升），
-       命令走 /nav/local/cmd（TwistStamped，3D）直驱 kinematic 载体。 -->
-  <node pkg="local_planning" type="run_local_ros_node.py" name="local_planner" output="screen">
-    <param name="pose_topic" value="/nav/local/pose"/>
-    <param name="goal_topic" value="/nav/local/goal"/>
-    <param name="map_topic" value="/nav_support_map"/>
-    <param name="command_topic" value="/nav/local/cmd"/>
-    <!-- 显式置空：不写这行时会吃到平地栈残留在 param 服务器里的
-         twist_topic=(cmd 话题)（roslaunch 只增不删），twist 镜像被启用后
-         坡面爬升的 vz 分量必触发 E_LOCAL_VERTICAL_UNSUPPORTED 并锁死。 -->
-    <param name="twist_topic" value=""/>
-    <!-- 滚动短视界：horizon 2s（搜索深度 4 步、单次 plan ~150ms；默认 6s 时
-         单次 ~5s 远超 validity 0.75s sim 时钟，算完即过期＝E_LOCAL_EXPIRED 循环、
-         载体永远不动）。validity 3s 覆盖 RTF~0.45 + worker 计算延迟。
-         support_tol 收紧到 0.02：坡面切片层差 0.06，0.25 会让 surface_at 把
-         ramp 上的点错解析成列表靠前的 ground（假 E_TRAJ_TRANSITION 锁死在
-         z=0.18）。µm 贯穿由载体 snap 吸附（snap_m 0.05）兜底，不靠 tol。 -->
-    <rosparam param="experimental_config">{support_tol_m: 0.02, horizon_s: 2.0, validity_s: 3.0}</rosparam>
-    <!-- 仿真时钟-位姿顺序竞态：50 Hz 位姿偶尔带“未来戳”（/clock 与 /pose 跨话题
-         到达顺序），守卫判 E_POSE_FUTURE 就丢弃轨迹并重规划；实测 452 次事件
-         ≈141 s 行程的 87%。放行 0.01 s 的时钟追赶（代码守卫只允许未配 profile
-         的仿真，真机 profile 会被 simulation_pose_clock_wait 拒）。
-         A/B：arrival_start→reached 141.2 s→44.7 s，E_LOCAL_CLOCK 6170→0、
-         track 11.7%→56%；上限=command_latency_bound_s(0.01)。 -->
-    <param name="sim_pose_clock_wait_s" value="0.01"/>
-  </node>
+  <!-- The sandbox publishes the support map, obstacle heartbeat and /global_path. -->
+  <group>
+    <remap from="/nav/3d/global/path" to="/global_path"/>
+    <include file="$(find bringup)/launch/scan_local_graph.launch">
+      <arg name="command_topic" value="/nav/local/cmd"/>
+      <arg name="twist_topic" value=""/>
+      <arg name="sim_box_cloud" value="true"/>
+    </include>
+  </group>
 
   <!-- 9) 编排层：Nav2 式 BT + goal gate。 -->
   <group if="$(arg enable_bt)">

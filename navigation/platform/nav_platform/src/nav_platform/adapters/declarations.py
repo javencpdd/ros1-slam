@@ -24,7 +24,6 @@ from nav_platform.adapters import io_match  # noqa: E402
 ADAPTER_LOSSES = {
     'nav.fw.global3d_topic': [],
     'nav.fw.map_file': [],
-    'nav.fw.local_native': [],
     'nav.local_planner.scan_planner': [
         {'kind': 'transition_loss',
          'description': '0.5 m 3D 抽稀吞掉短于 0.5 m 的转层（离线弦悬空 0.2 m；运行时坡脚悬空 0.298 m）',
@@ -43,6 +42,9 @@ ADAPTER_LOSSES = {
     'nav.local_planner.scan': [],
     'nav.simulator.gazebo': [],
 }
+
+# The framework bridge uses the same SCAN planner and inherits its limitations.
+ADAPTER_LOSSES['nav.fw.scan_local'] = ADAPTER_LOSSES['nav.local_planner.scan_planner']
 
 
 def losses(store, component_ids):
@@ -64,12 +66,12 @@ def losses(store, component_ids):
     return report
 
 
-# 组合样例矩阵：3D 底栈（map_file + Support topic + local_native + safety_arbiter）×定位双后端。
+# 组合样例矩阵：3D 底栈（map_file + Support topic + scan_local + safety_arbiter）×定位双后端。
 # 2026-12-16：DWA/GlobalPlanner/NavFn/map_server.apt 随 2D 残留清理移除，矩阵改用 3D 在册组件。
 BASE = ['nav.odometry.faster_lio', 'nav.global_localization', 'nav.fw.map_file',
-        'nav.fw.global3d_topic', 'nav.fw.local_native', 'nav.safety_arbiter']
+        'nav.fw.global3d_topic', 'nav.fw.scan_local', 'nav.safety_arbiter']
 AXIS_LOCALIZATION = ('nav.global_localization', 'nav.global_localization.hdl')
-AXIS_CONTROLLER = ('nav.fw.local_native',)
+AXIS_CONTROLLER = ('nav.fw.scan_local',)
 
 
 def matrix(store):

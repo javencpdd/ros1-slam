@@ -227,14 +227,16 @@ class GraphWiringTest(unittest.TestCase):
                     edge[key] = 'bt.a.' + edge[key][len('bt.'):]
         nodes, includes = render_graph(graph)          # check/render 必须接受带点实例 ID
         self.assertIn(render_mod._name('bt.a'), nodes, '带点实例 ID 未出现在渲染结果里')
-        goal_remaps = [r for r in nodes['local']['remaps'] if r[0] == '/nav/local/goal']
-        self.assertEqual([('/nav/local/goal', '/nav/local/goal')], goal_remaps,
-                         '带点实例 ID 下局部目标被 remap 到别处 ⇒ 端口名切错了')
+        local = includes['$(find bringup)/launch/scan_local_graph.launch']
+        self.assertEqual(local['goal_topic'], '/nav/local/goal')
+        self.assertEqual(local['twist_topic'], '/cmd_vel_raw')
+        self.assertEqual(local['execution_domain'], 'real_robot')
+        self.assertEqual(local['gait_hold_enable'], 'true')
         self.assertEqual([], problems(graph, nodes, includes))
 
     def test_known_param_name_exceptions_do_not_drift(self):
         """渲染器只认 `<port>_topic`；已知例外若被改值，remap 会按默认名空转。"""
-        local_man = json.loads((MANIFESTS / 'manifest_local_native_raw.json').read_text())
+        local_man = json.loads((MANIFESTS / 'manifest_scan_local.json').read_text())
         defaults = {p['name']: p.get('topic')
                     for d in ('inputs', 'outputs') for p in local_man['ports'][d]}
         for path in SUPPORTED:

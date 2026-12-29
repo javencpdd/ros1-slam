@@ -10,7 +10,7 @@ MANIFESTS = FRAMEWORK / 'fixtures/manifests'
 sys.path.insert(0, str(FRAMEWORK / 'nodes'))
 sys.path.insert(0, str(PLATFORM / 'src'))
 
-from nav_platform.assembly.config import load_components, load_graph  # noqa: E402
+from nav_platform.assembly.config import FrameworkError, load_components, load_graph  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
 from app_runner_prepare import apply_graph_overrides  # noqa: E402
 
@@ -38,14 +38,12 @@ class ScanLocalRoleTests(unittest.TestCase):
         manifest = catalog['components']['nav.fw.scan_local']
         self.assertIn('real_robot', manifest['execution']['modes'])
 
-    def test_real_robot_bt_graph_keeps_raw_local_native_variant(self):
+    def test_retired_local_selector_rejected(self):
         catalog = load_components(str(MANIFESTS))
         graph = load_graph(
             PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml', catalog)
-        apply_graph_overrides(graph, REPO, local='local_native')
-        report = graph_mod.check(graph, catalog)
-        self.assertEqual(report['execution_mode'], 'real_robot')
-        self.assertEqual(report['instances']['local']['component'], 'nav.fw.local_native_raw')
+        with self.assertRaisesRegex(FrameworkError, 'unknown local algorithm'):
+            apply_graph_overrides(graph, REPO, local='local_native')
 
 
 if __name__ == '__main__':

@@ -70,17 +70,15 @@
     <param name="goal_topic" value="/nav/local/goal"/>
   </node>
 
-  <!-- 7) 局部规划器：位姿 + 局部目标 + 支撑图 -> 3D cmd；twist 镜像投 /cmd_vel_raw
-       （单写者链：local_planner -> /cmd_vel_raw -> m2_cmd_relay -> /cmd_vel）。
-       support_tol_m 放宽到 0.25：方盒载体位姿 z≈0.11 与支撑面 z_reference=0 的差
-       属"脚底接触高度带"本意，与退役件同值。 -->
-  <node pkg="local_planning" type="run_local_ros_node.py" name="local_planner" output="screen">
-    <param name="pose_topic" value="/nav/local/pose"/>
-    <param name="goal_topic" value="/nav/local/goal"/>
-    <param name="map_topic" value="/nav_support_map"/>
-    <param name="twist_topic" value="$(arg local_twist_topic)"/>
-    <rosparam param="experimental_config">{support_tol_m: 0.25}</rosparam>
-  </node>
+  <!-- The sandbox publishes the support map, obstacle heartbeat and /global_path. -->
+  <group>
+    <remap from="/nav/3d/global/path" to="/global_path"/>
+    <include file="$(find bringup)/launch/scan_local_graph.launch">
+      <arg name="command_topic" value="/nav/local/cmd"/>
+      <arg name="twist_topic" value="$(arg local_twist_topic)"/>
+      <arg name="sim_box_cloud" value="true"/>
+    </include>
+  </group>
 
   <!-- 8) 编排层：BT（demo profile 只含接线；物理量在树 XML 端口）。
        arrival_topic 必须在这一层透传：bt_console 的私有参数只能经 bt_console.launch 的 arg 送进去，

@@ -2,6 +2,8 @@
 
 > 最新更新时间：2026-12-29 CST。对应 [v10 A4](../../../note/计划书v10/23_实施与验收.md)。只在 x86 Noetic 开发环境运行。设备端包不包含本目录。
 
+隔离服务对两种目标都锁定 SCAN，传输夹具只跟随经 SCAN 桥裁剪的 `reference`。它验证任务顺序、停止和回执。实时 B 样条轨迹及到达情况由 Gazebo 单独验证。
+
 ## 复现
 
 在具备完整源码的开发容器里从仓根运行。若用分目录挂载，请先在容器临时目录展开同一提交的完整副本。以下命令使用全新工作区和全新结果目录，保留原始失败。
@@ -14,7 +16,7 @@ python3 -B tooling/build/target_workspace.py build --target gazebo \
   --workspace "$work/ws" --jobs 2 --install >"$work/build.log" 2>&1
 export A4_PREFIX="$work/ws/install" A4_OUTPUT="$work/results"
 source "$A4_PREFIX/setup.bash"
-export PYTHONPATH="$A4_PREFIX/lib/global_planning:$A4_PREFIX/lib/local_planning:$PYTHONPATH"
+export PYTHONPATH="$A4_PREFIX/lib/global_planning:$PYTHONPATH"
 mkdir "$A4_OUTPUT"
 python3 -B tests/replay/service/test_operations.py >"$A4_OUTPUT/suite.log" 2>&1
 for domain in lite3 gazebo; do

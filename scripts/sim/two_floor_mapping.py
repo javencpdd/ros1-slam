@@ -659,7 +659,7 @@ def run_failure_probe(out, mission, port, window_id, timeout_s):
     summary = two_floor_nav.execute_case(
         'upper_detour', output, port=port, timeout_s=timeout_s,
         window_id=window_id, app_path=mission['app'], algorithm='support',
-        local='local_native')
+        local='scan_planner')
     app_result = json.loads(output.with_suffix('.app.json').read_text(encoding='utf-8'))
     trace = json.loads(output.with_suffix('.trace.json').read_text(encoding='utf-8'))
     task = json.loads(Path(mission['task']).read_text(encoding='utf-8'))
@@ -679,7 +679,7 @@ def run_mission(out, mission, port, window_id, timeout_s):
     return two_floor_nav.execute_case(
         'upper_detour', output, port=port, timeout_s=timeout_s,
         window_id=window_id, app_path=mission['app'], algorithm='support',
-        local='local_native')
+        local='scan_planner')
 
 
 def finalize_acquisition_report(out, report, completed, stop_errors, min_band_points=500):

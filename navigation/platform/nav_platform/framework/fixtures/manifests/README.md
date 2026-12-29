@@ -31,7 +31,7 @@
 ## 与 registry 侧的关系
 
 `registry/data/manifests/`（13 件 `nav.*`）是 registry 服务与 CLI 的默认目录，
-现读 id 交集为 `nav.fw.carrier`、`nav.fw.global3d_topic`、`nav.fw.local_native`、`nav.fw.map_file` 4 件。
+现读 id 交集为 `nav.fw.carrier`、`nav.fw.global3d_topic`、`nav.fw.scan_local`、`nav.fw.map_file` 4 件。
 详见 [`registry/data/manifests/README.md`](../../../registry/data/manifests/README.md)。
 
 ## 改这里的注意事项

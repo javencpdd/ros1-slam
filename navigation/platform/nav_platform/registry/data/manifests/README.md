@@ -25,7 +25,7 @@
 | 消费方 | registry 服务、registry 层测试 | `app_runner.py` 等运行装配路径 |
 | schema | v3 | v3 |
 
-现读 id 交集为 4 件：`nav.fw.carrier`、`nav.fw.global3d_topic`、`nav.fw.local_native`、`nav.fw.map_file`。
+现读 id 交集为 4 件：`nav.fw.carrier`、`nav.fw.global3d_topic`、`nav.fw.scan_local`、`nav.fw.map_file`。
 `test_registry.py::test_cross_catalog_only_shares_carrier_and_versions_agree`
 把这条关系锁住了：交集清单不得自行变化，且交集内同一 id 的 `schema_version` 必须两侧相同。
 

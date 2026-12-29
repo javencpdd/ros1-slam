@@ -1103,8 +1103,8 @@ def main(observer_factory=None):
                         help='override bt_console tree_file with a validated trees/*.xml name')
     parser.add_argument('--algorithm', choices=('support', 'pct'), default=None,
                         help='override global planner component (support/pct)')
-    parser.add_argument('--local', choices=('local_native', 'scan_planner'), default=None,
-                        help='override local planner component (local_native/scan_planner)')
+    parser.add_argument('--local', choices=('scan_planner',), default=None,
+                        help='override local planner component (scan_planner)')
     parser.add_argument('--traversability-view', default=None,
                         help='exact traversability_map/v1 JSON to bind (x86 simulation only)')
     parser.add_argument('--traversability-profile', default=None)

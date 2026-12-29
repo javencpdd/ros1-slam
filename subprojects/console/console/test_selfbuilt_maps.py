@@ -434,7 +434,7 @@ class SceneAndRunTests(unittest.TestCase):
                 'idempotency_key': 'key-selfbuilt-nav-01',
                 'scene': 'selfbuilt_unit_v1',
                 'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                               'global': 'support', 'local': 'local_native'},
+                               'global': 'support', 'local': 'scan_planner'},
             }, root=root)
             self.assertEqual(prepared['kind'], 'mapped_app')
             self.assertEqual(prepared['test_type'], 'navigation')
@@ -450,7 +450,7 @@ class SceneAndRunTests(unittest.TestCase):
             selection = {'flow': 'free', 'test_type': 'navigation',
                          'idempotency_key': 'key-selfbuilt-nav-02', 'scene': 'selfbuilt_unit_v1'}
             for global_planner in ('support', 'pct'):
-                for local_planner in ('local_native', 'scan_planner'):
+                for local_planner in ('scan_planner',):
                     selection['algorithms'] = {'global': global_planner, 'local': local_planner}
                     request = test_tasks.prepare_dispatch(selection, root=root)['mapped_request']
                     self.assertEqual(request['roles'], {

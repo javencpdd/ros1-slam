@@ -3,6 +3,7 @@
 - 上游：SCAN/ego-planner 系 `plan_manage`，ROS 包名 `scan_planner`；package 版本 0.0.0，许可字段随原件（TODO）。
 - 本仓导入：`39ebbd85`（五包原样拷入）。
 - 本仓补丁：
+  - T-20261229-03 将 SCAN 设为局部规划唯一候选，随包安装 P4 航点门控。桥接增加仿真场景障碍输入、终点支撑段保留和真机步态联锁。未调整 SCAN 求解器。
   - `9a45b524a35b53938528beccfc9933853c3bb2bf`：`launch/lio_relay.launch` 移除恒等 `body→base_link` 静态边；与车辆动态 `odom→base_link` 形成双父，删除后与 `lio_relay_sim.launch` 的单父边界一致。
 - 迁移：R4-07I-3 自 `ws/src/30_3rd/plan_manage` 同字节迁入；本文件为唯一新增件。
 - 内迁：2026-12-17 T-20261217-05 自仓外 `third_party/navigation/vendored/30_3rd/plan_manage` 同字节迁入 `navigation/algorithms/planning/local/3d/scan_planner/plan_manage`；49 件基线保持全等，本文件新增记录不改基线。

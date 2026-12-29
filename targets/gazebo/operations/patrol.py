@@ -12,7 +12,7 @@ from targets.gazebo.maps import world
 from targets.gazebo.maps.collections import local, TASKS_REL
 
 PATROL = 'gazebo.patrol/v1'
-WINDOW_ID = 'T20261229-G1-upstairs'
+WINDOW_ID = 'T20261229-SCAN-upstairs'
 MAX_GOALS = 16  # nav_bt pending queue, including all repetitions
 MIN_DWELL = 1  # 2 Hz BT outcome stream, also the default XML dwell
 MAX_DWELL = 30

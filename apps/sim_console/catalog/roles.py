@@ -17,7 +17,7 @@ DEFAULT_ROLES = {
     'mapping': 'prebuilt_map',
     'localization': 'carrier',
     'global': 'support',
-    'local': 'local_native',
+    'local': 'scan_planner',
 }
 
 # id -> (label, manifest component ids or adapter reference)
@@ -38,7 +38,6 @@ _ROLE_ALGORITHMS = {
         ('pct', 'PCT 断层（CPU 版）', ('nav.fw.global_pct',)),
     ),
     'local': (
-        ('local_native', 'local_native（3D 步进规划）', ('nav.fw.local_native',)),
         ('scan_planner', 'scan_planner（SCAN 局部）', ('nav.local_planner.scan_planner',)),
     ),
 }

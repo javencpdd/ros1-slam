@@ -51,8 +51,6 @@ def plan(prefix, package, case):
         import support_planner as engine
     elif package == 'global_pct':
         import pct_planner as engine
-    elif package == 'local_planning':
-        import local_native as engine
     else:
         raise ValueError('no offline planner binding')
     result = engine.plan(case['mapping'], case['start'], case['goal'])

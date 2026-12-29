@@ -166,7 +166,7 @@ class RegistryTests(unittest.TestCase):
         """核心格 13 份真实 manifest 全部过契约校验，provenance 全量挂载零缺口。
 
         2026-12-16：2D 声明（DWA/TEB/GlobalPlanner/map_server.apt）清理移除，
-        换成 3D 在册声明 map_file/global3d_topic/local_native；总数 13、tested 1 不变。
+        换成 3D 在册声明 map_file/global3d_topic/scan_local；总数 13、tested 1 不变。
         """
         r = reg.Registry().load_dir(HERE / 'data' / 'manifests')
         r.load_provenance(HERE / 'data' / 'provenance_core.json')
@@ -177,7 +177,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(sep['tested'], ['nav.local_planner.scan_planner'])
         self.assertEqual(len(sep['declared']), 12)
         self.assertEqual(sorted(e['id'] for e in r.by_role('controller')),
-                         ['nav.fw.local_native'])
+                         ['nav.fw.scan_local'])
         scan = r.get('nav.local_planner.scan_planner')
         self.assertEqual(scan['io']['map_schema'], 'not_applicable')
         self.assertTrue(scan['evidence']['reports'])
@@ -257,7 +257,7 @@ class RegistryTests(unittest.TestCase):
         fside = catalog(HERE.parent / 'framework' / 'fixtures' / 'manifests')
         shared = set(rside) & set(fside)
         self.assertEqual(shared, {'nav.fw.carrier', 'nav.fw.global3d_topic',
-                                  'nav.fw.local_native', 'nav.fw.map_file'},
+                                  'nav.fw.scan_local', 'nav.fw.map_file'},
                          f'跨界组件清单变化，需同步两侧版本：{sorted(shared)}')
         for ident in sorted(shared):
             self.assertEqual(

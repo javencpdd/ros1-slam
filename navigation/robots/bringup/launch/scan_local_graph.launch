@@ -1,4 +1,16 @@
 <launch>
+  <!-- PathGoal3D sends atomic waypoints. Only this simulation profile uses
+       a separate command gate. View-bound routes stay inside the SCAN bridge. -->
+  <arg name="gait_hold_enable" default="false"/>
+  <arg name="gait_desired_topic" default="/nav/chassis/gait"/>
+  <arg name="chassis_status_topic" default="/nav/chassis/status"/>
+  <arg name="gait_hold_settle_s" default="0.5"/>
+  <arg name="gait_hold_timeout_s" default="5.0"/>
+  <arg name="chassis_status_stale_s" default="1.5"/>
+  <arg name="sim_box_cloud" default="false"/>
+  <arg name="path_task_mode" default="false"/>
+  <arg name="finish_dist" default="0.15"/>
+  <arg name="tol_arrive" default="0.20"/>
   <arg name="frame" default="map"/>
   <arg name="map_topic" default="/nav_support_map"/>
   <arg name="pose_topic" default="/nav/local/pose"/>
@@ -29,17 +41,36 @@
   <arg name="double_cylinder_offset" default="0.12"/>
   <arg name="body_height" default="0.30"/>
 
+  <node if="$(arg path_task_mode)" name="p4_scan_goal" ns="/nav/3d"
+        pkg="scan_planner" type="scan_path_gate.py" required="true" output="screen">
+    <param name="execution_domain" value="$(arg execution_domain)"/>
+    <param name="command_topic" value="$(arg command_topic)"/>
+    <param name="cancel_topic" value="$(arg cancel_topic)"/>
+    <param name="goal_task_topic" value="$(arg goal_task_topic)"/>
+    <param name="localization_topic" value="$(arg localization_topic)"/>
+  </node>
+
   <param name="body_pose_topic" value="/scan_local/odom" type="str"/>
 
   <node pkg="scan_planner" type="scan_local_bridge.py" name="scan_local_bridge" output="screen">
     <param name="frame" value="$(arg frame)"/>
     <param name="map_topic" value="$(arg map_topic)"/>
+    <param name="gait_hold_enable" value="$(arg gait_hold_enable)"/>
+    <param name="gait_desired_topic" value="$(arg gait_desired_topic)"/>
+    <param name="chassis_status_topic" value="$(arg chassis_status_topic)"/>
+    <param name="gait_hold_settle_s" value="$(arg gait_hold_settle_s)"/>
+    <param name="gait_hold_timeout_s" value="$(arg gait_hold_timeout_s)"/>
+    <param name="chassis_status_stale_s" value="$(arg chassis_status_stale_s)"/>
+    <param name="sim_box_cloud" value="$(arg sim_box_cloud)" type="bool"/>
     <param name="pose_in_topic" value="$(arg pose_topic)"/>
     <param name="cloud_in_topic" value="$(arg cloud_topic)"/>
-    <param name="goal_in_topic" value="$(arg goal_topic)"/>
+    <param unless="$(arg path_task_mode)" name="goal_in_topic" value="$(arg goal_topic)"/>
+    <param if="$(arg path_task_mode)" name="goal_in_topic" value="/p4/scan_goal"/>
     <param name="localization_topic" value="$(arg localization_topic)"/>
-    <param name="local_cmd_topic" value="$(arg command_topic)"/>
-    <param name="local_twist_topic" value="$(arg twist_topic)"/>
+    <param unless="$(arg path_task_mode)" name="local_cmd_topic" value="$(arg command_topic)"/>
+    <param if="$(arg path_task_mode)" name="local_cmd_topic" value="/p4/scan_cmd"/>
+    <param unless="$(arg path_task_mode)" name="local_twist_topic" value="$(arg twist_topic)"/>
+    <param if="$(arg path_task_mode)" name="local_twist_topic" value="" type="str"/>
     <param name="local_trajectory_topic" value="$(arg trajectory_topic)"/>
     <param name="local_status_topic" value="$(arg status_topic)"/>
     <param name="cancel_topic" value="$(arg cancel_topic)"/>
@@ -62,7 +93,7 @@
   <group>
     <remap from="/move_base_simple/goal" to="/scan_planner/goal"/>
   <include file="$(find scan_planner)/launch/scan_advanced_param_base.xml">
-    <arg name="is_real_world" value="false"/>
+    <arg name="is_real_world" value="$(eval arg('execution_domain') == 'real_robot')"/>
     <arg name="navi_mode" value="$(arg navi_mode)"/>
     <arg name="sensor_type" value="lidar"/>
     <arg name="body_pose_topic" value="/scan_local/odom"/>
@@ -89,14 +120,14 @@
   <param name="/scan_local/closed_loop_controller/max_vx" value="$(arg max_vel)" type="double"/>
   <param name="/scan_local/closed_loop_controller/max_vy" value="$(arg max_vel)" type="double"/>
   <param name="/scan_local/closed_loop_controller/max_vyaw" value="1.0" type="double"/>
-  <param name="/scan_local/closed_loop_controller/finish_dist" value="0.15" type="double"/>
+  <param name="/scan_local/closed_loop_controller/finish_dist" value="$(arg finish_dist)" type="double"/>
   <node pkg="scan_planner" name="closed_loop_controller" type="closed_loop_controller" ns="scan_local" output="screen">
     <remap from="planning/bspline" to="/planning/bspline"/>
     <remap from="planning/go2_execution_frozen" to="/planning/go2_execution_frozen"/>
   </node>
 
   <node pkg="scan_planner" name="scan_arrival_monitor" type="scan_arrival_monitor.py" output="screen">
-    <param name="tol_arrive" value="0.20"/>
+    <param name="tol_arrive" value="$(arg tol_arrive)"/>
     <param name="settle_s" value="1.0"/>
     <param name="pose_topic" value="/scan_local/odom"/>
     <param name="goal_topic" value="/scan_planner/goal"/>

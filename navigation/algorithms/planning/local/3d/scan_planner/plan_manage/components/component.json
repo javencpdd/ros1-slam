@@ -2,7 +2,7 @@
   "schema": "navigation.component/1",
   "manifest": "manifest_scan_local.json",
   "role": "local_planner",
-  "preference": 2,
+  "preference": 1,
   "targets": [
     "x86_sim"
   ],
@@ -11,7 +11,10 @@
   "entry": "share/bringup/launch/scan_local_graph.launch",
   "dependencies": [
     "lib/scan_planner/scan_planner_node",
-    "lib/scan_planner/scan_local_bridge.py"
+    "lib/scan_planner/scan_local_bridge.py",
+    "lib/scan_planner/scan_path_gate.py",
+    "lib/scan_planner/closed_loop_controller",
+    "lib/scan_planner/scan_arrival_monitor.py"
   ],
   "config": "share/scan_planner/launch/advanced_param.xml",
   "health": "/nav/local/status",

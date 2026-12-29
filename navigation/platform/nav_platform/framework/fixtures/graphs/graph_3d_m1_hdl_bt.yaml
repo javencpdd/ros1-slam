@@ -43,15 +43,13 @@ instances:
     component: nav.fw.bt_console
     namespace: /nav/bt
     params:
-      tree_file: navigation/platform/nav_bt/trees/navigate_with_planner.xml
+      tree_file: navigation/platform/nav_bt/trees/navigate_scan_hdl.xml
       goal_topic: /nav/bt/goal
       pose_topic: /nav/local/pose
       planner_goal_topic: /nav/3d/global/goal
       path_topic: /nav/3d/global/path
       path_status_topic: /nav/3d/global/status
-      # 不再直接写 /nav/local/goal：local_native 是步进式的（一个 goal 走一步 max_step_m），
-      # BT 的 FollowPath 是 SyncActionNode 只发一次，之后进 wait_arrival 就不再发，
-      # 结果车只走 0.30 m 就停。改由 path_goal3d 沿全局路径逐点下发。
+      # 沿全局路径逐点下发，SCAN 按原子任务标识接收。
       out_goal_topic: /nav/bt/out_goal
       stop_request_topic: /nav/safety/stop
       cancel_input_topic: /nav/bt/cancel
@@ -110,15 +108,15 @@ instances:
       goal_topic: /nav/local/goal
       status_topic: /nav/3d/path_goal/status
   - id: local
-    component: nav.fw.local_native
-    namespace: /nav/3d/local
-    config: ../configs/local_native_app_mapped.yaml
+    component: nav.fw.scan_local
     params:
+      cloud_topic: /aligned_points
+      path_task_mode: true
+      input_max_age_s: 0.7
+      tol_arrive: 0.07
+      finish_dist: 0.04
       cancel_topic: /nav/local/cancel
       cancel_ack_topic: /nav/local/cancel_ack
-      # 任务身份校验：goal 的 header.seq 携带上游代次，只有严格更新的代次才能接管。
-      # 这样"旧任务带着新 timestamp 回来"也进不来（时间戳不是身份）。
-      require_goal_seq: true
   - id: mux3d
     component: nav.fw.cmd3d_mux
     namespace: /nav/3d/mux

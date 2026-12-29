@@ -83,14 +83,18 @@ endif()
 add_executable(go2_gait_publisher src/go2_gait_publisher.cpp)
 target_link_libraries(go2_gait_publisher ${catkin_LIBRARIES})
 
+install(TARGETS scan_planner_node closed_loop_controller
+        RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 catkin_install_python(PROGRAMS
   scripts/scan_arrival_monitor.py
   scripts/scan_local_bridge.py
+  scripts/scan_path_gate.py
   scripts/scan_cloud_ground_filter.py
   scripts/scan_cloud_ground_segment.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 install(DIRECTORY launch scripts
-        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+        PATTERN "__pycache__" EXCLUDE PATTERN "*.pyc" EXCLUDE)
 if(CATKIN_ENABLE_TESTING)
   install(DIRECTORY verify
           DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
