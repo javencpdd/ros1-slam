@@ -1,0 +1,18 @@
+<root main_tree_to_execute="PatrolLeg">
+  <BehaviorTree ID="PatrolLeg">
+    <Fallback name="patrol_leg">
+      <Sequence name="cancel">
+        <Cancelled name="cancelled"/>
+        <Stop name="stop"/>
+      </Sequence>
+      <Sequence name="visit">
+        <Localized name="check_localization"/>
+        <Plan name="request_path"/>
+        <Follow name="follow_path"/>
+        <Arrival name="wait_arrival"/>
+        <Stop name="stop"/>
+        <Dwell name="dwell_at_goal"/>
+      </Sequence>
+    </Fallback>
+  </BehaviorTree>
+</root>

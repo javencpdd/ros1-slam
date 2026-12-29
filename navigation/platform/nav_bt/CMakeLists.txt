@@ -20,6 +20,13 @@ include_directories(${catkin_INCLUDE_DIRS}
   /opt/btcpp_v3/include
   /opt/ros1-slam/opt/btcpp_v3/include)
 
+add_library(patrol_tree SHARED src/patrol_tree.cpp)
+target_compile_features(patrol_tree PRIVATE cxx_std_14)
+target_link_libraries(patrol_tree BT::behaviortree_cpp_v3 Threads::Threads)
+set_target_properties(patrol_tree PROPERTIES
+  INSTALL_RPATH "/opt/btcpp_v3/lib:/opt/ros1-slam/opt/btcpp_v3/lib")
+install(TARGETS patrol_tree LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION})
+
 add_executable(bt_console src/bt_console.cpp)
 target_include_directories(bt_console PRIVATE
   /opt/ros/noetic/include

@@ -128,7 +128,8 @@ def read_trajectory(path, count):
     return rows
 
 
-def estimate(prefix, package, row, case, artifacts):
+def estimate(prefix, package, row, case, artifacts, *, measurement=None,
+             prior_cloud=None, seed=None):
     import rospy
     from geometry_msgs.msg import PoseWithCovarianceStamped
     from nav_msgs.msg import Odometry
@@ -154,7 +155,7 @@ def estimate(prefix, package, row, case, artifacts):
         from hdl_localization.msg import ScanMatchingStatus
         rospy.Subscriber('/status', ScanMatchingStatus, status.append)
     frame = 'rslidar' if mapping else 'base_link'
-    scan = cloud(points(case), frame)
+    scan = cloud(measurement if measurement is not None else points(case), frame)
     accel = Imu()
     accel.header.frame_id = frame
     accel.orientation.w = 1.
@@ -176,12 +177,23 @@ def estimate(prefix, package, row, case, artifacts):
             tf.header.stamp = rospy.Time.now()
             tf.transform.rotation.w = 1.
             predictor.sendTransform(tf)
-            prior = cloud(points(case, prior=True), 'map')
+            prior = cloud(prior_cloud if prior_cloud is not None else points(case, prior=True), 'map')
             prior.header.stamp = rospy.Time.now()
             wait_for(prior_pub.get_num_connections, 'missing prior subscriber', node)
             if not hdl:
                 wait_for(odom.get_num_connections, 'missing prediction subscriber', node)
             prior_pub.publish(prior)
+            if seed is not None:
+                init = rospy.Publisher('/initialpose', PoseWithCovarianceStamped, queue_size=1)
+                wait_for(init.get_num_connections, 'missing seed subscriber', node)
+                msg = PoseWithCovarianceStamped()
+                msg.header.frame_id, msg.header.stamp = 'map', rospy.Time.now()
+                p = msg.pose.pose
+                p.position.x, p.position.y, p.position.z, yaw = seed['pose']
+                p.orientation.w, p.orientation.z = math.cos(yaw / 2), math.sin(yaw / 2)
+                for i, v in enumerate(seed['variance']):
+                    msg.pose.covariance[7 * i] = v
+                init.publish(msg)
         time.sleep(.6)
         ratio = case['imu_hz'] // case['hz']
         start = time.monotonic()
@@ -207,6 +219,15 @@ def estimate(prefix, package, row, case, artifacts):
     if not all(map(math.isfinite, distances)):
         return stats, 'nonfinite pose'
     stats['max_radius_m'] = round(max(distances), 6)
+    if measurement is not None:
+        p = observations[-1].pose.pose
+        q = p.orientation
+        artifacts['last_pose'] = [p.position.x, p.position.y, p.position.z, q.x, q.y, q.z, q.w]
+    if seed is not None:
+        p = observations[-1].pose.pose
+        q = p.orientation
+        stats['pose'] = [p.position.x, p.position.y, p.position.z,
+                         math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))]
     if mapping:
         stats.update(registered_scans=len(scans), registered_points=sum(scans))
         if not sum(scans):

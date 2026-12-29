@@ -46,7 +46,11 @@ class NativeExportTests(unittest.TestCase):
                     file = root / path
                     file.parent.mkdir(parents=True, exist_ok=True)
                     file.write_bytes(archive.extractfile(member).read())
-            for name in lite3.MAP_FILES:
+            for name in lite3.MAP_FILES + lite3.FIELD_FILES + (
+                    'navigation/platform/nav_observation/src/nav_observation/projector.py',
+                    'navigation/platform/nav_bt/src/patrol_tree.cpp',
+                    'navigation/platform/nav_bt/trees/headless/patrol_leg.xml',
+                    'navigation/platform/nav_platform/src/nav_platform/orchestration/operations.py'):
                 self.assertTrue((root / name).is_file(), name)
             old = lite3.PLATFORM / 'registry/data/manifests/manifest_local_native.json'
             canonical = 'navigation/algorithms/planning/local/3d/local_native/components'

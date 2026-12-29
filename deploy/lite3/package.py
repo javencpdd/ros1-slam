@@ -19,7 +19,8 @@ MAP_FILES = ('navigation/maps/geometry/pointcloud.py', 'navigation/maps/geometry
              'targets/lite3/maps/localization_prior.py')
 FIELD_FILES = ('targets/lite3/paths.py', 'targets/lite3/migrate.py', 'targets/lite3/maps/site.py',
                'targets/lite3/maps/import_site.py', 'targets/lite3/operations/patrol.py',
-               'targets/lite3/operations/preview.py')
+               'targets/lite3/operations/preview.py', 'targets/lite3/operations/service.py',
+               'targets/lite3/operations/admission.py', 'targets/lite3/operations/execution_adapter.py')
 EDITOR = Path('apps/lite3_console')
 PLATFORM = Path('navigation/platform/nav_platform')
 BUILDER = 'tooling/build/target_workspace.py'
