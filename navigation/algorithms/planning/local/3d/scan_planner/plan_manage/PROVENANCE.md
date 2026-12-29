@@ -18,3 +18,9 @@
 - 文档同步（2026-12-28，提交 9c460b6d）：项目整合的 `README.md` 更新现行规划指针至 v10，算法、参数与许可保持原状。
 
 - 2026-12-28 · T-20261228-04 · 提交 `7640a44e` 在 `components/` 登记离线回放接口，`CMakeLists.txt` 随包安装，保留上游求解与控制行为。
+
+## T-20261229-03 · SCAN 唯一局部规划入口
+
+- `14fd0e65` 在 `CMakeLists.txt`、`components/`、`scripts/scan_path_gate.py` 与 `scripts/scan_local_bridge.py` 安装 P4 航点门，接入场景障碍、终点支撑和步态联锁。`63dcc434` 补齐组件端口及上述两脚本的原子任务与失效检查。
+- `3bc24337` 更新 `scripts/scan_local_bridge.py`，增加 HDL 配准点云近场制动，避免仅依赖框检测时停得过晚。
+- `212ce265` 修改 `CMakeLists.txt`，增加 `msg/BoundSpline.msg` 与 `msg/BoundCommand.msg`。在 `include/plan_manage/scan_replan_fsm.h`、`src/scan_replan_fsm.cpp` 和 `src/closed_loop_controller.cpp` 逐级传递参考路径时间、轨迹编号和起始时间。`scripts/scan_local_bridge.py` 核对曲线与命令，和 `scripts/scan_path_gate.py` 一起撤销换图前的任务，防止旧控制输出用于新任务。保留原 B 样条观察话题。

@@ -36,6 +36,21 @@ class PathGateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.receive('path', invalid, .4)
 
+    def test_in_flight_new_goal_cannot_accept_recent_command_from_old_goal(self):
+        gate = Match()
+        self.ready(gate)
+        old = gate.current(.1)
+        gate.sent, gate.sent_at = old[0], 10.
+        self.assertTrue(gate.allows_command(old, 10., 10.01))
+        gate.receive('task', dict(self.task, waypoint_index=2, y=2), .2)
+        current = gate.current(.2)
+        gate.sent, gate.sent_at = current[0], 11.
+        self.assertFalse(gate.allows_command(current, 10., 11.01))
+        self.assertFalse(gate.allows_command(old, 11., 11.01))
+        self.assertTrue(gate.allows_command(current, 11., 11.01))
+        gate.revoke()
+        self.assertFalse(gate.allows_command(current, 11., 11.02))
+
     def test_map_change_revokes_p4_sequence(self):
         gate = Match(require_map=True)
         self.ready(gate)

@@ -1103,6 +1103,8 @@ def main():
     scan_goal_pub = rospy.Publisher(scan_goal_topic, PoseStamped, queue_size=5)
     initial_path_pub = rospy.Publisher(initial_path_topic, Path, queue_size=2, latch=True)
     cmd_pub = rospy.Publisher(local_cmd_topic, TwistStamped, queue_size=20)
+    goal_command_pub = (rospy.Publisher('/p4/bound_command', BoundCommand, queue_size=4)
+                        if p4_gate else None)
     twist_pub = (rospy.Publisher(local_twist_topic, Twist, queue_size=20)
                  if local_twist_topic else None)
     trajectory_pub = rospy.Publisher(local_trajectory_topic, String, queue_size=5)
@@ -1246,11 +1248,25 @@ def main():
         p = pose.pose.position
         return (p.x, p.y, p.z)
 
+    def _emit_command(out, goal=None, sample=None):
+        # Keep /p4/scan_cmd observable. Only the private goal-bound envelope
+        # may reach the P4 gate, including while a new goal is in flight.
+        if goal_command_pub is not None:
+            bound = BoundCommand()
+            bound.stamp = out.header.stamp
+            if goal is not None and sample is not None:
+                bound.reference_stamp = goal.header.stamp
+                bound.trajectory_start = sample.trajectory_start
+                bound.traj_id = sample.traj_id
+                bound.twist = out.twist
+            goal_command_pub.publish(bound)
+        cmd_pub.publish(out)
+
     def _publish_zero():
         zero = TwistStamped()
         zero.header.frame_id = frame
         zero.header.stamp = rospy.Time.now()
-        cmd_pub.publish(zero)
+        _emit_command(zero)
         if twist_pub is not None:
             twist_pub.publish(Twist())
 
@@ -2920,7 +2936,7 @@ def main():
         zero = TwistStamped()
         zero.header.frame_id = frame
         zero.header.stamp = rospy.Time.now()
-        cmd_pub.publish(zero)
+        _emit_command(zero)
         if twist_pub is not None:
             twist_pub.publish(Twist())
         publish_trajectory('arrived')
@@ -3132,7 +3148,7 @@ def main():
                               or state.get('route_error')
                               or 'E_LOCAL_TASK_REVOKED')
                 out.twist.linear.x = out.twist.linear.y = out.twist.linear.z = 0.0
-            cmd_pub.publish(out)
+            _emit_command(out, goal, sample)
             if twist_pub is not None:
                 tw = Twist()
                 # Map-frame velocity drives the kinematic carrier. The physical
@@ -3169,7 +3185,7 @@ def main():
             out = TwistStamped()
             out.header.frame_id = frame
             out.header.stamp = rospy.Time.now()
-            cmd_pub.publish(out)
+            _emit_command(out)
             if twist_pub is not None:
                 twist_pub.publish(Twist())
             cancel_ack_pub.publish(msg)

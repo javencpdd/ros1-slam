@@ -82,6 +82,10 @@ class Match:
                     return
             setattr(self,name,data)
 
+    def allows_command(self, match, reference_stamp, stamp):
+        return bool(match and match[0] == self.sent and self.sent_at is not None
+                    and reference_stamp == self.sent_at and stamp > self.sent_at)
+
     def current(self, now):
         if self.require_map and self.mapping is None:
             return None
@@ -108,6 +112,7 @@ class Match:
 def main():
     import rospy
     from std_msgs.msg import Bool, String
+    from scan_planner.msg import BoundCommand
     from geometry_msgs.msg import PoseStamped, TwistStamped
     rospy.init_node('p4_scan_goal')
     if (rospy.get_param('~execution_domain', '') != 'simulation'
@@ -135,32 +140,37 @@ def main():
                 key, xyz = match
                 g = PoseStamped()
                 g.header.stamp = rospy.Time.now()
+                if state.sent_at is not None and g.header.stamp <= state.sent_at:
+                    commands.publish(TwistStamped())
+                    return
                 g.header.frame_id = 'map'
                 g.pose.position.x,g.pose.position.y,g.pose.position.z = xyz
                 g.pose.orientation.w = 1.
+                hold = TwistStamped()
+                hold.header = g.header
+                commands.publish(hold)
                 goals.publish(g)
                 state.sent = key
                 state.sent_at = g.header.stamp
                 rospy.loginfo('P4 SCAN target %s at %s',key,xyz)
                 return
             if name == 'cmd':
-                stamp = msg.header.stamp
-                twist = msg.twist
-                if (match and match[0] == state.sent and stamp > state.sent_at
-                        and 0 <= (rospy.Time.now() - stamp).to_sec() <= 0.25
-                        and all(math.isfinite(v) for axis in (twist.linear, twist.angular)
+                out = TwistStamped()
+                out.header.stamp = rospy.Time.now()
+                out.header.frame_id = 'map'
+                if (state.allows_command(match, msg.reference_stamp, msg.stamp)
+                        and 0 <= (out.header.stamp - msg.stamp).to_sec() <= .25
+                        and all(math.isfinite(v) for axis in (msg.twist.linear, msg.twist.angular)
                                 for v in (axis.x, axis.y, axis.z))):
-                    commands.publish(msg)
-                else:
-                    stop = TwistStamped()
-                    stop.header = msg.header
-                    commands.publish(stop)
+                    out.header.stamp = msg.stamp
+                    out.twist = msg.twist
+                commands.publish(out)
 
     for topic, typ, name in [
         (rospy.get_param('~map_topic', '/nav_support_map'), String, 'map'),
         ('/nav/3d/global/path_task',String,'path'), (rospy.get_param('~goal_task_topic'),String,'task'),
         (rospy.get_param('~localization_topic'),Bool,'loc'), ('/nav/bt/status',String,'bt'),
-        (rospy.get_param('~cancel_topic'),String,'cancel'), ('/p4/scan_cmd',TwistStamped,'cmd')]:
+        (rospy.get_param('~cancel_topic'),String,'cancel'), ('/p4/bound_command',BoundCommand,'cmd')]:
         rospy.Subscriber(topic,typ,update,callback_args=name,queue_size=10)
     rospy.spin()
 
