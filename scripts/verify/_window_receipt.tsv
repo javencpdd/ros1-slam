@@ -164,3 +164,6 @@ T20261229-SCAN-upstairs	note/进度/00_专题/00_T-20261229-03_SCAN切换/window
 T20261229-SCAN-downstairs	note/进度/00_专题/00_T-20261229-03_SCAN切换/windows	sim	two_floor_nav case=downstairs orchestrator=bt task=T-20261229-03 preflight=original_required scope=g1_fixed_patrol_faults
 T20261229-SCAN-upper_detour	note/进度/00_专题/00_T-20261229-03_SCAN切换/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261229-03 preflight=original_required scope=g1_fixed_patrol_faults
 T20261229-SCAN-mapping	note/进度/00_专题/00_T-20261229-03_SCAN切换/windows	sim	gazebo mapping localization p4_hdl task=T-20261229-03 preflight=original_required scope=scan_isolated_sensor_regression
+T20261230-PCT-upstairs	note/进度/00_专题/00_T-20261230-01_原生PCT/windows	sim	two_floor_nav case=upstairs orchestrator=bt task=T-20261230-01 preflight=original_required scope=pct_native_scan
+T20261230-PCT-downstairs	note/进度/00_专题/00_T-20261230-01_原生PCT/windows	sim	two_floor_nav case=downstairs orchestrator=bt task=T-20261230-01 preflight=original_required scope=pct_native_scan
+T20261230-PCT-upper_detour	note/进度/00_专题/00_T-20261230-01_原生PCT/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261230-01 preflight=original_required scope=pct_native_scan

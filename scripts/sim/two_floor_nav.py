@@ -340,6 +340,10 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
         raise ValueError('custom app config missing: ' + str(app_path))
     # Pose overrides, when requested, are already materialized into the input
     # app/task above; the app path must never be overwritten by plan_case.
+    # The preview and the live process must select the same engine, even
+    # if the external CUDA mount is absent. Fail before starting Gazebo.
+    if algorithm == 'pct':
+        os.environ.setdefault('NAV_PCT_ENGINE', 'native')
     plan = plan_case(case, algorithm, bt_tree, initial_pose=None, goal_pose=None,
                      app_path=app_path, local=local,
                      traversability_view=traversability_view,
@@ -389,6 +393,8 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
               'preflight_rc': checked.returncode, 'app_rc': app_rc,
               'files': {key: str(value) for key, value in paths.items()},
               'offline_plan': {'map_sha256': plan['map_sha256'], 'task': plan['task']}}
+    if algorithm == 'pct':
+        result['offline_plan']['tomograms'] = [r['tomogram'] for r in plan['global_routes']]
     try:
         if app_rc != 0:
             raise validation.ValidationError('unexpected app subprocess return code: ' + str(app_rc))

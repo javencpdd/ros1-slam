@@ -58,4 +58,6 @@ def plan(prefix, package, case):
         raise ValueError(result['reason'])
     stats = measure_path(result.get('path', result.get('trajectory')), case['goal'])
     stats['expansions'] = result['expansions']
+    if package == 'global_pct':
+        stats['tomogram'] = result['tomogram']
     return stats

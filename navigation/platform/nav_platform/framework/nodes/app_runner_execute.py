@@ -55,7 +55,8 @@ class LiveFixturePublisher:
     """Emit a latched geometry snapshot only on first/changed geometry and a light heartbeat."""
 
     def __init__(self, protocol, template, publisher_generation,
-                 capability_version=None):
+                 capability_version=None, *, static_geometry=False):
+        self.static_geometry = static_geometry
         self.protocol = protocol
         self.template = template
         self.publisher_generation = publisher_generation
@@ -66,15 +67,17 @@ class LiveFixturePublisher:
         self.seq = 0
 
     def next_messages(self, stamp):
-        digest = self.protocol.geometry_digest(self.template)
+        # The Gazebo fixture is built once from a fixed view. Its snapshot
+        # owns a deep copy. Dynamic publishers still recheck every revision.
         snapshot_message = None
-        if self.snapshot is None or digest != self.digest:
+        if self.snapshot is None or (not self.static_geometry and
+                                     self.protocol.geometry_digest(self.template) != self.digest):
             self.version += 1
             self.snapshot = self.protocol.build_live_snapshot(
                 self.template, self.publisher_generation,
                 capability_version=self.capability_version,
                 snapshot_version=self.version)
-            self.digest = digest
+            self.digest = self.snapshot['snapshot_digest']
             snapshot_message = self.snapshot
         self.seq += 1
         heartbeat = self.protocol.build_live_heartbeat(
@@ -257,6 +260,20 @@ def quiesce_before_stop(hold_pub, bool_type, real, sleep=time.sleep):
     if not real and hold_pub is not None:
         hold_pub.publish(bool_type(data=True))
         sleep(.15)
+
+
+def deferred_message_type(raw_type, message_type):
+    """Keep ROS type negotiation, decode large frames only after the trace rate gate."""
+    class Deferred(raw_type):
+        __slots__ = ()
+        _type = message_type._type
+        _md5sum = message_type._md5sum
+        _full_text = message_type._full_text
+
+        def decode(self):
+            return message_type().deserialize(self._buff)
+
+    return Deferred
 
 
 def trace_observer(trace, kind, convert, ros_clock, wall_clock=time.monotonic, period_s=0.):
@@ -762,7 +779,12 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                         trace.record('clock', {'stamp': message.clock.to_sec()}, rospy.Time.now().to_sec(), at)
                         clock_last['at'] = at
                 rospy.Subscriber('/clock', Clock, on_clock, queue_size=100)
-                def model_value(message):
+                # /gazebo/model_states can arrive on every physics step. Avoid
+                # constructing all world poses and twists for discarded frames.
+                raw_states = deferred_message_type(rospy.AnyMsg, ModelStates)
+
+                def model_value(raw):
+                    message = raw.decode()
                     name = app['carrier'].get('model_name', 'app_carrier')
                     if name not in message.name:
                         return {'present': False, 'model': name}
@@ -772,7 +794,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                             'xyz': [pose.position.x, pose.position.y, pose.position.z],
                             'linear': [message.twist[i].linear.x, message.twist[i].linear.y,
                                        message.twist[i].linear.z]}
-                rospy.Subscriber('/gazebo/model_states', ModelStates,
+                rospy.Subscriber('/gazebo/model_states', raw_states,
                                  observe('gazebo_model', model_value, period_s=.02), queue_size=1)
         start_pub = rospy.Publisher('/nav/3d/global/start', PoseStamped, queue_size=1, latch=True)
         goal_topic = app.get('goal_topic', '/nav/3d/global/goal')
@@ -838,7 +860,8 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         live_last = [0.0]
         live_fixture_publisher = (
             LiveFixturePublisher(live_protocol, live_template, live_generation,
-                                 capability_version=live_capability_version)
+                                 capability_version=live_capability_version,
+                                 static_geometry=with_gazebo)
             if live_protocol is not None and live_template is not None else None)
         def publish_live_fixture():
             if live_pub is None or live_fixture_publisher is None:

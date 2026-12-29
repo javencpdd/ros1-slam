@@ -11,6 +11,8 @@
   "entry": "share/global_pct/launch/pct_stack.launch",
   "dependencies": [
     "lib/global_pct/pct_planner.py",
+    "lib/global_pct/pct_native.py",
+    "lib/global_pct/pct_node.py",
     "lib/global_pct/run_pct_node.py"
   ],
   "config": "manifest:launch.args",

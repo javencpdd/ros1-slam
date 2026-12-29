@@ -1,11 +1,4 @@
-"""Clean-room, CPU-only PCT-style tomographic global planner (T-20261217-01).
-
-This is a project-native layered tomogram planner inspired by the published
-PCT idea (per-XY vertical layers + bounded search over layers), not a copy of
-the external GPLv2 implementation.  It consumes the project's support_map
-contract, exposes an independent ``plan()`` API, and can attach the shared
-``v9.route/1`` envelope (backend ``pct``).
-"""
+"""PCT support-map contract, native worker integration and CPU reference search."""
 import copy
 import heapq
 import math
@@ -166,8 +159,13 @@ def build_tomogram(mapping, resolution=None):
 def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
          min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
          goal_surface_id=None, start_surface_id=None, transition_cost=0.1,
-         traversability_map=None, _body_sweep=False):
+         traversability_map=None, _body_sweep=False, *, engine=None):
     """Plan on a layered tomogram.  Returns a dict with path/transitions/diagnostics."""
+    if engine is None:
+        # Standalone tests and historical replay can use the dependency-free implementation.
+        engine = os.environ.get('NAV_PCT_ENGINE', 'native' if Path('/opt/pct-native').is_dir() else 'cpu')
+    if engine not in ('native', 'cpu'):
+        raise PlannerError('E_PLAN_INPUT', 'unknown PCT engine')
     if isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
         raise PlannerError('E_PLAN_INPUT', 'budget must be a positive integer')
     if not _finite(transition_cost) or transition_cost < 0:
@@ -504,103 +502,140 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
             out.append((nxt, math.dist(a, b) + transition_cost))
         return out
 
-    goal_xyz = xyz(goal_node)
-    open_heap = [(math.dist(xyz(start_node), goal_xyz), 0.0, start_node)]
-    came, g_score = {}, {start_node: 0.0}
-    expansions = 0
-    while open_heap:
-        if cancel is not None and cancel():
-            raise PlannerError('E_PLAN_CANCELLED', 'tomogram search cancelled at expansion %d' % expansions)
-        _, g, node = heapq.heappop(open_heap)
-        if node == goal_node:
-            chain = []
-            cur = node
-            while cur is not None:
-                chain.append(cur)
-                cur = came.get(cur)
-            chain.reverse()
-            path = []
-            for index, item in enumerate(chain):
-                sid, ix, iy = item
-                if index == 0:
-                    x, y, z = float(start[0]), float(start[1]), layers[sid]['z']
-                elif index == len(chain) - 1:
-                    x, y, z = float(goal[0]), float(goal[1]), layers[sid]['z']
-                else:
-                    x, y, z = xyz(item)
-                path.append((x, y, z, sid))
-            edge_kinds = {}
-            for sid, layer in layers.items():
-                for edge in layer['surface'].get('edges', []):
-                    edge_kinds.setdefault((sid, edge.get('to')), edge.get('kind', 'step'))
-            transitions = []
-            for index in range(1, len(path)):
-                if path[index][3] != path[index - 1][3]:
-                    key = (path[index - 1][3], path[index][3])
-                    transitions.append({'from_index': index - 1, 'to_index': index,
-                                        'from_surface': key[0], 'to_surface': key[1],
-                                        'kind': edge_kinds.get(key, 'terrain')})
-            length = sum(math.dist(a[:3], b[:3]) for a, b in zip(path, path[1:]))
-            result = {
-                'ok': True, 'backend': 'pct', 'path': path, 'transitions': transitions,
-                'expansions': expansions, 'length': round(length, 6),
-                'map_id': mapping.get('map_id'), 'map_version': mapping.get('map_version'),
-                'frame': tomogram['frame'], 'resolution': resolution,
-                'tomogram': tomogram['stats'],
-                'policy': {'min_clearance_m': min_clearance_m,
-                           'robot_radius_m': robot_radius_m,
-                           'robot_height_m': robot_height_m,
-                           'obstacle_count': len(obstacles)},
-            }
-            if traversability_map is not None:
-                try:
-                    verify_route_path(traversability_map, result['path'], resolution)
-                except MapError as error:
-                    raise PlannerError(error.code, str(error))
-                if sweep_radius > 0:
-                    try:
-                        verify_route_path(
-                            traversability_map, result['path'], resolution,
-                            radius=sweep_radius, exempt_cells=view_index.static_box_cells)
-                    except MapError as error:
-                        if not _body_sweep:
-                            try:
-                                safe = plan(
-                                    mapping, start, goal, budget=budget, cancel=cancel,
-                                    resolution=resolution, min_clearance_m=min_clearance_m,
-                                    robot_radius_m=robot_radius_m, robot_height_m=robot_height_m,
-                                    goal_surface_id=goal_surface_id,
-                                    start_surface_id=start_surface_id,
-                                    transition_cost=transition_cost,
-                                    traversability_map=traversability_map, _body_sweep=True)
-                            except PlannerError:
-                                pass
-                            else:
-                                safe['body_sweep_reroute'] = True
-                                return safe
-                        else:
-                            raise PlannerError(error.code, str(error))
-                result['traversability'] = {
-                    'schema': traversability_map.get('schema'),
-                    'view_id': traversability_map.get('view_id'),
-                    'content_sha256': traversability_map.get('content_sha256'),
-                    'capability_version': (traversability_map.get('capability') or {}).get('capability_version'),
-                }
-            return result
-        expansions += 1
-        if expansions > budget:
-            raise PlannerError('E_PLAN_BUDGET_EXCEEDED',
-                               'expanded %d over budget %d' % (expansions, budget))
-        for nxt, step in neighbors(node):
-            ng = g + step
-            if ng < g_score.get(nxt, float('inf')) - 1e-12:
-                g_score[nxt] = ng
-                came[nxt] = node
-                heapq.heappush(open_heap, (ng + math.dist(xyz(nxt), goal_xyz), ng, nxt))
-    raise PlannerError('E_PLAN_NO_ROUTE',
-                       'no PCT tomogram route from %s to %s (expanded %d)' %
-                       (start_node, goal_node, expansions))
+    def cpu_search():
+        goal_xyz = xyz(goal_node)
+        open_heap = [(math.dist(xyz(start_node), goal_xyz), 0.0, start_node)]
+        came, g_score = {}, {start_node: 0.0}
+        expansions = 0
+        while open_heap:
+            if cancel is not None and cancel():
+                raise PlannerError('E_PLAN_CANCELLED', 'tomogram search cancelled at expansion %d' % expansions)
+            _, g, node = heapq.heappop(open_heap)
+            if node == goal_node:
+                chain = []
+                cur = node
+                while cur is not None:
+                    chain.append(cur)
+                    cur = came.get(cur)
+                chain.reverse()
+                return chain, expansions
+            expansions += 1
+            if expansions > budget:
+                raise PlannerError('E_PLAN_BUDGET_EXCEEDED',
+                                   'expanded %d over budget %d' % (expansions, budget))
+            for nxt, step in neighbors(node):
+                ng = g + step
+                if ng < g_score.get(nxt, float('inf')) - 1e-12:
+                    g_score[nxt] = ng
+                    came[nxt] = node
+                    heapq.heappush(open_heap, (ng + math.dist(xyz(nxt), goal_xyz), ng, nxt))
+        raise PlannerError('E_PLAN_NO_ROUTE',
+                           'no PCT tomogram route from %s to %s (expanded %d)' %
+                           (start_node, goal_node, expansions))
 
+    proposal = None
+    if engine == 'native':
+        import pct_native
+        chain, expansions, metrics, proposal = pct_native.search(
+            layers, cells, bridges, start_node, goal_node, resolution, min_clearance_m,
+            budget, transition_cost, cancel, neighbors)
+        tomogram['stats'].update(metrics)
+    else:
+        chain, expansions = cpu_search()
+        tomogram['stats']['engine'] = 'cpu'
+    path = []
+    for index, item in enumerate(chain):
+        sid, ix, iy = item
+        if index == 0:
+            x, y, z = float(start[0]), float(start[1]), layers[sid]['z']
+        elif index == len(chain) - 1:
+            x, y, z = float(goal[0]), float(goal[1]), layers[sid]['z']
+        else:
+            x, y, z = xyz(item)
+        path.append((x, y, z, sid))
+    if engine == 'native':
+        if len(chain) == 1 and tuple(start[:2]) != tuple(goal[:2]):
+            path.append((*map(float, goal[:2]), layers[goal_node[0]]['z'], goal_node[0]))
+        def valid_segments(points):
+            for a, b in zip(points, points[1:]):
+                if not obstacle_free(a[:3], b[:3]):
+                    return False
+                if a[3] == b[3]:
+                    if not segment_has_clearance(a[:3], b[:3], a[2]):
+                        return False
+                elif not portal_has_clearance(a[:3], b[:3], a[3], b[3]):
+                    return False
+            return True
+
+        optimized = pct_native.optimized_path(proposal, chain, path, resolution)
+        if optimized and valid_segments(optimized):
+            path = optimized
+            tomogram['stats']['path_source'] = 'pct_gpmp'
+        elif valid_segments(path):
+            tomogram['stats']['path_source'] = 'pct_astar'
+        else:
+            raise PlannerError('E_PLAN_NO_ROUTE', 'unsafe PCT endpoint connector')
+        if cancel and cancel():
+            raise PlannerError('E_PLAN_CANCELLED', 'PCT output cancelled')
+    edge_kinds = {}
+    for sid, layer in layers.items():
+        for edge in layer['surface'].get('edges', []):
+            edge_kinds.setdefault((sid, edge.get('to')), edge.get('kind', 'step'))
+    transitions = []
+    for index in range(1, len(path)):
+        if path[index][3] != path[index - 1][3]:
+            key = (path[index - 1][3], path[index][3])
+            transitions.append({'from_index': index - 1, 'to_index': index,
+                                'from_surface': key[0], 'to_surface': key[1],
+                                'kind': edge_kinds.get(key, 'terrain')})
+    length = sum(math.dist(a[:3], b[:3]) for a, b in zip(path, path[1:]))
+    result = {
+        'ok': True, 'backend': 'pct', 'path': path, 'transitions': transitions,
+        'expansions': expansions, 'length': round(length, 6),
+        'map_id': mapping.get('map_id'), 'map_version': mapping.get('map_version'),
+        'frame': tomogram['frame'], 'resolution': resolution,
+        'tomogram': tomogram['stats'],
+        'policy': {'min_clearance_m': min_clearance_m,
+                   'robot_radius_m': robot_radius_m,
+                   'robot_height_m': robot_height_m,
+                   'obstacle_count': len(obstacles)},
+    }
+    if traversability_map is not None:
+        try:
+            verify_route_path(traversability_map, result['path'], resolution)
+        except MapError as error:
+            raise PlannerError(error.code, str(error))
+        if sweep_radius > 0:
+            try:
+                verify_route_path(
+                    traversability_map, result['path'], resolution,
+                    radius=sweep_radius, exempt_cells=view_index.static_box_cells)
+            except MapError as error:
+                if not _body_sweep:
+                    try:
+                        safe = plan(
+                            mapping, start, goal, budget=budget, cancel=cancel,
+                            resolution=resolution, min_clearance_m=min_clearance_m,
+                            robot_radius_m=robot_radius_m, robot_height_m=robot_height_m,
+                            goal_surface_id=goal_surface_id,
+                            start_surface_id=start_surface_id,
+                            transition_cost=transition_cost,
+                            traversability_map=traversability_map, _body_sweep=True, engine=engine)
+                    except PlannerError:
+                        if engine == 'native':
+                            raise
+                    else:
+                        safe['body_sweep_reroute'] = True
+                        return safe
+                else:
+                    raise PlannerError(error.code, str(error))
+        result['traversability'] = {
+            'schema': traversability_map.get('schema'),
+            'view_id': traversability_map.get('view_id'),
+            'content_sha256': traversability_map.get('content_sha256'),
+            'capability_version': (traversability_map.get('capability') or {}).get('capability_version'),
+        }
+    return result
 
 def reference_route(result, mapping, identity, revision=1, frame=None):
     identity = route_contract.reference_identity(identity, 'path')
@@ -647,15 +682,15 @@ def reference_route(result, mapping, identity, revision=1, frame=None):
 
 def plan_request(map_value, start, goal, budget=20000, cancel=None,
                  min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
-                 goal_surface_id=None, start_surface_id=None, traversability_map=None):
+                 goal_surface_id=None, start_surface_id=None, traversability_map=None, *, engine=None):
     return plan(map_value, tuple(start), tuple(goal), budget=budget, cancel=cancel,
                 min_clearance_m=min_clearance_m, robot_radius_m=robot_radius_m,
                 robot_height_m=robot_height_m, goal_surface_id=goal_surface_id,
-                start_surface_id=start_surface_id, traversability_map=traversability_map)
+                start_surface_id=start_surface_id, traversability_map=traversability_map, engine=engine)
 
 
-def plan_reference(request, identity, revision=1, cancel=None, *, clock=None,
-                   default_validity_s=None):
+def plan_with_reference(request, identity, revision=1, cancel=None, *, clock=None,
+                        default_validity_s=None, engine=None):
     identity = route_contract.reference_identity(identity, 'path')
     mapping = request['map']
     if mapping.get('schema_version') not in (2, 3):
@@ -666,8 +701,11 @@ def plan_reference(request, identity, revision=1, cancel=None, *, clock=None,
         raise route_contract.RouteError('E_REFERENCE_MAP', 'request does not match loaded map')
     deadline = None
     observed_at = identity['created_at']
-    if 'deadline_s' in identity:
-        deadline = observed_at + identity['deadline_s']
+    if 'deadline_s' in identity or default_validity_s is not None:
+        validity = identity.get('deadline_s', default_validity_s)
+        if not _finite(validity) or validity <= 0:
+            raise route_contract.RouteError('E_REFERENCE_CLOCK', 'invalid validity interval')
+        deadline = observed_at + validity
         if not callable(clock) or not math.isfinite(deadline):
             raise route_contract.RouteError('E_REFERENCE_CLOCK',
                                             'finite deadline needs a clock')
@@ -698,12 +736,17 @@ def plan_reference(request, identity, revision=1, cancel=None, *, clock=None,
                           robot_height_m=request.get('robot_height_m'),
                           goal_surface_id=request.get('goal_surface_id'),
                           start_surface_id=request.get('start_surface_id'),
-                          traversability_map=request.get('traversability_map'))
+                          traversability_map=request.get('traversability_map'), engine=engine)
+    if cancelled():
+        raise PlannerError('E_PLAN_CANCELLED', 'reference cancelled')
     out = reference_route(result, mapping, identity, revision)
-    if deadline is not None:
+    if deadline is not None and 'outcome' not in out:
         out['validity'] = {'valid_from': observed_at, 'valid_until': deadline}
-    elif default_validity_s is not None:
-        out['validity'] = {'valid_from': observed_at,
-                           'valid_until': observed_at + float(default_validity_s)}
         route_contract.validate_reference_route(out)
-    return out
+    return result, out
+
+
+def plan_reference(request, identity, revision=1, cancel=None, *, clock=None,
+                   default_validity_s=None, engine=None):
+    return plan_with_reference(request, identity, revision, cancel, clock=clock,
+                               default_validity_s=default_validity_s, engine=engine)[1]

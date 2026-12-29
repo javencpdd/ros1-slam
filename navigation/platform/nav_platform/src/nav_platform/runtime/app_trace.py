@@ -10,7 +10,10 @@ class Trace:
     def __init__(self, metadata, limit=250000):
         self.metadata = dict(metadata)
         self.limit = limit
-        self.events = []
+        # Gazebo creates many short-lived lists per frame. Keep the checked
+        # serialization so later GC passes don't revisit every past sample.
+        self._encoded = self.metadata.get('backend') == 'gazebo'
+        self._events = []
         self.errors = []
         self.overflow = False
         self.lock = threading.Lock()
@@ -20,17 +23,17 @@ class Trace:
         try:
             event = {'kind': kind, 'payload': payload, 'ros_time': float(ros_time),
                      'wall_monotonic': time.monotonic() if wall_time is None else float(wall_time)}
-            json.dumps(event, allow_nan=False)
+            encoded = json.dumps(event, allow_nan=False)
             if not all(math.isfinite(event[k]) for k in ('ros_time', 'wall_monotonic')):
                 raise ValueError('nonfinite capture clock')
         except (TypeError, ValueError) as error:
             self.error(kind, error)
             return
         with self.lock:
-            if len(self.events) >= self.limit:
+            if len(self._events) >= self.limit:
                 self.overflow = True
             else:
-                self.events.append(event)
+                self._events.append(encoded if self._encoded else event)
 
     def error(self, kind, error):
         with self.lock:
@@ -39,9 +42,12 @@ class Trace:
 
     def snapshot(self):
         with self.lock:
-            return {'schema': 'navigation_app_trace/v1', 'metadata': self.metadata,
-                    'events': list(self.events), 'errors': list(self.errors),
-                    'overflow': self.overflow, 'capture_ok': not self.errors and not self.overflow}
+            result = {'schema': 'navigation_app_trace/v1', 'metadata': self.metadata,
+                      'events': list(self._events), 'errors': list(self.errors),
+                      'overflow': self.overflow, 'capture_ok': not self.errors and not self.overflow}
+        if self._encoded:
+            result['events'] = [json.loads(line) for line in result['events']]
+        return result
 
     def write(self, path):
         value = self.snapshot()

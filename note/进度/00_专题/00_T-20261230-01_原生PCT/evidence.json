@@ -1,0 +1,727 @@
+{
+  "base": "../simexp/pct_native_1230",
+  "upstream": "35cd73fd82bcd51bc538429294af7646b2a09815",
+  "runs": {
+    "run-g1-pctcross01": {
+      "acceptance": false,
+      "error": "Gazebo model observations do not cover the complete pose interval",
+      "preflight": 0,
+      "max_gap_s": 0.382774,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_astar",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 24.823808670043945,
+            "t_simp": 20.033151626586914,
+            "t_trav": 2.574399948120117
+          },
+          "transitions": 11
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 19.709407806396484,
+            "t_simp": 46.00956726074219,
+            "t_trav": 4.9258880615234375
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -7.039152599188643,
+        1.1000638792667492,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 6
+      },
+      "sha256": {
+        "result.trace.json": "7d58d04b13b541a7eaae4d3fde970ff17a9a9a1cbf1667f45094ae538c2f6bad",
+        "result.json": "ceecbfd07cc0d0d9b31926065393d7c10c03369101798574f2e18b3483ff6214",
+        "projection.json": "6dc3e452f761fdd07a6f25a379352526c6dd8eccfd8023ae7b58d43d056aad58",
+        "released.json": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+      }
+    },
+    "run-g1-pctcross02": {
+      "acceptance": false,
+      "error": "Gazebo model observations do not cover the complete pose interval",
+      "preflight": 0,
+      "max_gap_s": 0.389268,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_astar",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 13.153792381286621,
+            "t_simp": 21.94211196899414,
+            "t_trav": 3.5021440982818604
+          },
+          "transitions": 11
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 10.591296195983887,
+            "t_simp": 15.424256324768066,
+            "t_trav": 2.2523839473724365
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -7.044607868560653,
+        1.1000273732048043,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 6
+      },
+      "sha256": {
+        "result.trace.json": "7bc0d0452f32d8b0c040ddfecbbc4611e1c9f58ed526652a422408ed25a2dd2c",
+        "result.json": "5e3b2402d6ca94cedd487f72b8db43e184add2ddd194bf4800f9b3f15ce30305",
+        "projection.json": "a1d617112a20f1440604777403f57b4a853447d44f13aec2a248bd86e8d461f6",
+        "released.json": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+      }
+    },
+    "run-g1-pctcross03": {
+      "acceptance": false,
+      "error": "Gazebo model observations do not cover the complete pose interval",
+      "preflight": 0,
+      "max_gap_s": 0.439331,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_astar",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 15.83187198638916,
+            "t_simp": 30.138368606567383,
+            "t_trav": 3.5676159858703613
+          },
+          "transitions": 11
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 14.7391996383667,
+            "t_simp": 22.56608009338379,
+            "t_trav": 5.459936141967773
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -7.041448220350312,
+        1.0999517293781962,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 6
+      },
+      "sha256": {
+        "result.trace.json": "000c65c315c47a62563e33c11c2e8038b356c6c0392f70615c4bf543b3c5a8b5",
+        "result.json": "aef256e5c69468564c6ba62c059e5a17b3f8761b2b5c954c58e2dc12be261fa3",
+        "projection.json": "f8dd53cedbf85096efda447ad41f7b55d6db9c9def204456aa0b325401af676f",
+        "released.json": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+      }
+    },
+    "run-g1-pctcross04": {
+      "acceptance": false,
+      "error": "Gazebo model observations do not cover the complete pose interval",
+      "preflight": 0,
+      "max_gap_s": 0.353052,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_astar",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 21.266176223754883,
+            "t_simp": 20.901567459106445,
+            "t_trav": 2.342911958694458
+          },
+          "transitions": 11
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 17.04275131225586,
+            "t_simp": 31.248031616210938,
+            "t_trav": 4.014016151428223
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -7.039885871202476,
+        1.100030630259305,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 6
+      },
+      "sha256": {
+        "result.trace.json": "c79e9d65864d5aa810835d23d129842fb72693eb711d77310b700f6b95f9f447",
+        "result.json": "c9964a6e3e778d39bd1b2b59a2bba328c472a6ce950961c1790a2a541647c4ce",
+        "projection.json": "3f9004b7beb35fbdc073ddc154acfa80562e6c9b6578232adfc5cbd9cccd846d",
+        "released.json": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+      }
+    },
+    "run-g1-pctcross05": {
+      "acceptance": true,
+      "error": null,
+      "preflight": 0,
+      "max_gap_s": 0.162586,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_astar",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 12.615263938903809,
+            "t_simp": 17.923295974731445,
+            "t_trav": 2.601151943206787
+          },
+          "transitions": 11
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 18.379392623901367,
+            "t_simp": 30.963136672973633,
+            "t_trav": 3.570143938064575
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -7.034898166771724,
+        1.1000761591913386,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 0
+      },
+      "sha256": {
+        "result.trace.json": "071eb44a44cb751cd1df23a898e5bd36751f8ace3b39902a24df7d4d78e251f0",
+        "result.json": "381cc0d3e296646077d435417035cfddeded29822017934655fffb27f2a7e610",
+        "projection.json": "be9eae2076bef4a0066c625f89b86552208304770110486ee2d16c47d8460c37",
+        "released.json": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+      }
+    },
+    "run-g1-pctlaps01": {
+      "acceptance": true,
+      "error": null,
+      "preflight": 0,
+      "max_gap_s": 0.158606,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [],
+      "status": [
+        {
+          "seq": null,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 15.631327629089355,
+            "t_simp": 27.03705596923828,
+            "t_trav": 3.3195199966430664
+          },
+          "transitions": 0
+        },
+        {
+          "seq": null,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 10.590047836303711,
+            "t_simp": 14.845760345458984,
+            "t_trav": 2.3720641136169434
+          },
+          "transitions": 0
+        },
+        {
+          "seq": null,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 11.622624397277832,
+            "t_simp": 18.706432342529297,
+            "t_trav": 2.9655039310455322
+          },
+          "transitions": 0
+        },
+        {
+          "seq": null,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 11.514944076538086,
+            "t_simp": 23.73017692565918,
+            "t_trav": 2.742271900177002
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -5.181576390482302,
+        1.1000185740395494,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 0
+      },
+      "sha256": {
+        "result.trace.json": "4af87d58262a69825a8d5df24fe4722a67224ecb868673389936bdba14199f4b",
+        "result.json": "e837d3ec1c6bf9be3437bd7426a8fce9692f593e81e626f26ec7156a51260629",
+        "projection.json": "596dec5b0b79427277b15d1be34e65e7bac89089da80b21247dfadf726128cab",
+        "released.json": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+      },
+      "runner_error": "missing preview evidence in old result.json"
+    },
+    "run-g1-pctlaps02": {
+      "acceptance": false,
+      "error": "Gazebo model observations do not cover the complete pose interval",
+      "preflight": 0,
+      "max_gap_s": 0.460641,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native",
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 20.139808654785156,
+            "t_simp": 29.655040740966797,
+            "t_trav": 6.082560062408447
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 26.45199966430664,
+            "t_simp": 31.92527961730957,
+            "t_trav": 3.1334400177001953
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 3,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 22.339616775512695,
+            "t_simp": 28.080896377563477,
+            "t_trav": 4.128223896026611
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 4,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 12.039872169494629,
+            "t_simp": 25.329248428344727,
+            "t_trav": 3.937407970428467
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -5.16987387917814,
+        1.100000923640374,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 6
+      },
+      "sha256": {
+        "result.trace.json": "158b1b49d1b7793e4a175b00c49a2e73b4eb78ba0b9f7ab400b0689b04661212",
+        "result.json": "161d1136b2c1765f1e2ac63f89be90844dbedaa759e33f51733372d63658f56f",
+        "projection.json": "2c7096a3a258198b5079591bf6475b86d5cae8d98d99ba4a6ffcbc89d9850bbf",
+        "released.json": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+      }
+    },
+    "run-g1-pctlaps03": {
+      "acceptance": false,
+      "error": "Gazebo model observations do not cover the complete pose interval",
+      "preflight": 0,
+      "max_gap_s": 0.411777,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native",
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 17.595359802246094,
+            "t_simp": 26.005504608154297,
+            "t_trav": 3.717952013015747
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 12.126815795898438,
+            "t_simp": 37.58902359008789,
+            "t_trav": 5.7491841316223145
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 3,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 14.128864288330078,
+            "t_simp": 23.392736434936523,
+            "t_trav": 3.039232015609741
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 4,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 17.059839248657227,
+            "t_simp": 27.757568359375,
+            "t_trav": 4.517888069152832
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -5.178153313812559,
+        1.0999979391748713,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 6
+      },
+      "sha256": {
+        "result.trace.json": "d70294a87d57c0a0a4a3941a0523795bb10ae62a55296a48b919bf3bb2b7537e",
+        "result.json": "9edbe7ea8a7348be0161acf5ed820d056da769042b3129139ee6692c4a11a1d7",
+        "projection.json": "a7df8947540bc5c1b4b264967d71b25c05cda9e1e9acf89162fdd4efce93527d",
+        "released.json": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+      }
+    },
+    "run-g1-pctlaps05": {
+      "acceptance": false,
+      "error": "Gazebo model observations do not cover the complete pose interval",
+      "preflight": 0,
+      "max_gap_s": 0.404928,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native",
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 14.025728225708008,
+            "t_simp": 20.191743850708008,
+            "t_trav": 2.569727897644043
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 20.639711380004883,
+            "t_simp": 29.937664031982422,
+            "t_trav": 4.937727928161621
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 3,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 16.295455932617188,
+            "t_simp": 31.919679641723633,
+            "t_trav": 3.860352039337158
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 4,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 10.782560348510742,
+            "t_simp": 18.033855438232422,
+            "t_trav": 3.344383955001831
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -5.170338330254884,
+        1.1000164840715665,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 6
+      },
+      "sha256": {
+        "result.trace.json": "7d16e8bd6cccafefeb5fcf56925776ae8be7477753bb7422c49564985381f540",
+        "result.json": "179869898b2b203a75c7e7d967665b9aa7bce4fe0dbc3e22089f011c14b1f2f3",
+        "projection.json": "138a5d49a524fe1259af4bdcc6f6356c813907709ebe530c3a14a92a9987a166",
+        "released.json": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+      }
+    },
+    "run-g1-pctlaps06": {
+      "acceptance": true,
+      "error": null,
+      "preflight": 0,
+      "max_gap_s": 0.101965,
+      "window": "T20261230-PCT-upstairs",
+      "preview": [
+        "native",
+        "native",
+        "native",
+        "native"
+      ],
+      "status": [
+        {
+          "seq": 1,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 17.845888137817383,
+            "t_simp": 39.43052673339844,
+            "t_trav": 5.906688213348389
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 2,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 18.595840454101562,
+            "t_simp": 25.480863571166992,
+            "t_trav": 4.5814080238342285
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 3,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 16.39299201965332,
+            "t_simp": 37.94015884399414,
+            "t_trav": 3.320863962173462
+          },
+          "transitions": 0
+        },
+        {
+          "seq": 4,
+          "source": "pct_gpmp",
+          "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+          "timings": {
+            "t_map": 23.683231353759766,
+            "t_simp": 37.66432189941406,
+            "t_trav": 5.91648006439209
+          },
+          "transitions": 0
+        }
+      ],
+      "bt": "arrived",
+      "confirmed": true,
+      "pose": [
+        -5.16321084378747,
+        1.0999877071405386,
+        1.1
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "released": {
+        "released": true,
+        "rc": 0
+      },
+      "sha256": {
+        "result.trace.json": "f482af19578063a427c69ea2da52001d593bd5686f7d9384015f68e1f853ac62",
+        "result.json": "472e5b094daae49ac9224b4e36f6d3731e1d20f8b4b72ff82e5e100b30362366",
+        "projection.json": "6cd17b9c13300408fbc61dadbbc7002d83dc745cd8d94a8eff8ddf9c7590237f",
+        "released.json": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+      }
+    }
+  },
+  "installed_sha256": {
+    "clean/lib/python3/dist-packages/nav_platform/runtime/app_trace.py": "96726c85e002e78dd25793888f7b12c97633e4b185c1266f3e3e873c5c122eb1",
+    "clean/share/nav_platform/framework/nodes/app_runner_execute.py": "3061a6c6c7c5b37940e12824ae85d6ee4ce1218121a1cfe4af934445471f974f",
+    "native/worker.py": "9d53e54889118ce4cd7d3b643adde83f0bbc6bdd434c143f2d3757ebf9290372",
+    "native/tomography/scripts/tomogram.py": "d97a86da9aabd0bf6f87eeec2ea75ab3715f531af4cf9c874680090b1150e13e",
+    "native/tomography/scripts/kernels.py": "a3e9ba14964126406673b43c3151b642cf5498cd2ea223cf7f452c7a813bed3e",
+    "native/planner/lib/a_star.cpython-38-x86_64-linux-gnu.so": "77b8835b59ff3da5af7e08f60e6985701f18a9cfdb53f24bcbbe0778ae6e5e9e",
+    "native/planner/lib/ele_planner.cpython-38-x86_64-linux-gnu.so": "4742173696e2883d0e3dbc7a2eef552d5fb7f06bde6ab11eda58d7fbd708e79e",
+    "native/planner/lib/py_map_manager.cpython-38-x86_64-linux-gnu.so": "c9e787d8d6dca235cd896df711ba9336cd7394349d27987cc2dfe83ce3af337f",
+    "native/planner/lib/traj_opt.cpython-38-x86_64-linux-gnu.so": "280d4f369b1f6d5d0c3f9ee6819bd7fb924c82912f0b2f6cee996689bfb634d5",
+    "native/planner/lib/build/src/a_star/liba_star_search.so": "b652f73d61e9f5f0bee5947103d13798f083b7f7a511ca31ba09b5edc8497e80",
+    "native/planner/lib/build/src/ele_planner/libele_planner_lib.so": "a18c98c83d53590583312920d2a9119074dfee4cf008d288b75e9dd4e2bc3b2a",
+    "native/planner/lib/build/src/map_manager/libmap_manager.so": "02ded6e1c74dccc2c73d63358aa3446b071cc54ce3fe9472b6aad8ec356ab89a",
+    "native/planner/lib/build/src/trajectory_optimization/libgpmp_optimizer.so": "0411f215362073ba2f045733e9d3bd517df56ee895bb2f52da5be6231706b72c",
+    "clean/lib/global_pct/pct_native.py": "7bccb77a039bdabb86c5c76d6bed67bed60fa5c78fe2be91ce8da23dd3f2135c",
+    "clean/lib/global_pct/pct_node.py": "230678fe69a02501388e0f19bc5f3e9df30f706f9b1edf2aa2c2e43c23e7b2ad",
+    "clean/lib/global_pct/pct_planner.py": "7338f76ea5d8d8064360288b682221bf48baf5c6490a9655f0af4f6222e12cb3",
+    "clean/lib/global_pct/run_pct_node.py": "522319169cb37ea5d71e352f28a49606a7fad9024afa21edb540c863afbf5fe5",
+    "../sim_live/live.py": "8d10e19f39dd77cd09a2dbc35e78225bb6c60eb482044fcc50fad25eb61d9225",
+    "../sim_live/experiments.py": "b33d89754a92cb4e3ec7e22a78699e2e76d9fa9c972debc61f0f5cf66f204fb5"
+  },
+  "log_sha256": {
+    "logs/probe01/run.log": "fefe8084496ac76b56a4cc6914d8aeb226c5d54eac018db240e788c59c02a08e",
+    "logs/unit05/run.log": "bef3b239e22b57e3c3e880c2bd74ef80a7663756aa42e954f82b0559af522ea0",
+    "logs/exectest02/run.log": "2faf206ddfbd99df7aa4ee861f96e0e3c1cf8f40f638370a3551b5bd36ca272c",
+    "logs/trace_suite/run.log": "2fb384f9d879d90365c4ecf5104178d3ef6e14041c839df4231c092eccd0778a",
+    "logs/scenario/run.log": "81bc7e6d715dc2666c8b92defd890e6b4a2173ca6d49f41e891593793604dfdc",
+    "logs/console03/run.log": "dbe86f1272d713a82634b72812b08d25df064486834c71852ed5761ca39a1fdd",
+    "logs/replay01/run.log": "114988857636558a851f951b5f2297a019210cbde37a2f0c156cf5e052a24c4d",
+    "logs/replay02/run.log": "bf64ffec3d60424a9a111d7517446082e33267d26cdcb089e66e7f36b3b419ee",
+    "logs/launcher": "a3c13c0c03b0b8b347a7da71d255db1023fecc619fb1a5b6d452d6ea0723b610",
+    "logs/dispatch02/run.log": "ed3d7f2f08b7f95b4fa673d828d064dbc5862278f1bdb68463b5c432071c95f9",
+    "logs/py2": "b485f24a3d3a5b33efc214c135b34758cc993621606296b85cd9f452768b3401",
+    "logs/build": "1f9daba0c4f614ec764bac144bfc7465eb67eab65f713b61e19f80d5047da68d"
+  }
+}

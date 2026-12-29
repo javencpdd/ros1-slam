@@ -25,8 +25,9 @@
   <arg name="traversability_target" default="x86_sim"/>
   <arg name="execution_domain" default="simulation"/>
   <arg name="require_traversability_view" default="false"/>
-  <!-- Project-native clean-room PCT tomography planner (CPU). -->
+  <arg name="engine" default="$(optenv NAV_PCT_ENGINE native)"/>
   <node pkg="global_pct" type="run_pct_node.py" name="pct_planner" output="screen">
+    <param name="engine" value="$(arg engine)"/>
     <param name="map_topic" value="$(arg map_topic)"/>
     <param name="start_topic" value="$(arg start_topic)"/>
     <param name="goal_topic" value="$(arg goal_topic)"/>

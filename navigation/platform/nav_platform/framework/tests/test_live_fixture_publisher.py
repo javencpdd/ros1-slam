@@ -3,6 +3,7 @@
 import json
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 _PKG_SRC = Path(__file__).resolve().parents[3] / 'src'
@@ -45,6 +46,16 @@ class LiveFixturePublisherTests(unittest.TestCase):
                  'overhead_clearance_m': 1.0, 'support_width_m': 1.0},
             ],
         }
+
+    def test_fixed_gazebo_geometry_reuses_snapshot_and_advances_heartbeat(self):
+        publisher = runner.LiveFixturePublisher(live, self._template(), 'fixed', static_geometry=True)
+        first = publisher.next_messages(2.)
+        with patch.object(live, 'geometry_digest', side_effect=AssertionError('unneeded digest')):
+            second = publisher.next_messages(3.)
+        self.assertIsNone(second['snapshot'])
+        self.assertEqual(second['heartbeat']['snapshot_digest'], first['snapshot']['snapshot_digest'])
+        self.assertEqual(second['heartbeat']['seq'], 2)
+        self.assertEqual(second['heartbeat']['stamp'], 3.)
 
     def test_snapshot_only_on_first_or_geometry_change_heartbeat_is_light(self):
         template = self._template()

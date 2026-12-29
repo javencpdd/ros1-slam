@@ -156,6 +156,46 @@ class ExecutionTests(unittest.TestCase):
         ros.set_param.assert_not_called()
         ros.init_node.assert_called_once_with('navigation_app_runner', anonymous=True, disable_signals=True)
 
+    def test_gazebo_trace_keeps_original_samples_and_failure_evidence(self):
+        from nav_platform.runtime.app_trace import Trace
+        trace = Trace({'backend': 'gazebo'}, limit=1)
+        payload = {'xyz': [1., 2., 3.]}
+        trace.record('pose', payload, 4., 5.)
+        payload['xyz'][0] = 9.
+        self.assertEqual(trace.snapshot()['events'], [
+            dict(kind='pose', payload={'xyz': [1., 2., 3.]}, ros_time=4., wall_monotonic=5.)])
+        trace.record('pose', payload, 4.5, 5.5)
+        trace.record('pose', {'xyz': [float('nan')]}, 6., 7.)
+        snapshot = trace.snapshot()
+        self.assertFalse(snapshot['capture_ok'])
+        self.assertTrue(snapshot['overflow'])
+        self.assertEqual(len(snapshot['events']), 1)
+        self.assertEqual(snapshot['errors'][0]['kind'], 'pose')
+
+    def test_gazebo_trace_decodes_only_sampled_messages_with_original_wire_type(self):
+        from app_runner_execute import deferred_message_type
+        from nav_platform.runtime.app_trace import Trace
+
+        class Raw:
+            def __init__(self, payload):
+                self._buff = payload
+
+        class States:
+            _type, _md5sum, _full_text = 'gazebo_msgs/ModelStates', 'fixture', 'schema'
+            deserialize = Mock(side_effect=lambda x: {'sample': x})
+
+        message = deferred_message_type(Raw, States)
+        self.assertEqual((message._type, message._md5sum, message._full_text),
+                         (States._type, States._md5sum, States._full_text))
+        trace = Trace({})
+        observer = app_runner.trace_observer(trace, 'gazebo_model', lambda m: m.decode(),
+                                             lambda: 2., iter([1., 1.005, 1.03]).__next__,
+                                             period_s=.02)
+        for value in ('first', 'discard', 'last'):
+            observer(message(value))
+        self.assertEqual(States.deserialize.call_args_list, [call('first'), call('last')])
+        self.assertEqual([e['payload']['sample'] for e in trace.snapshot()['events']], ['first', 'last'])
+
     def test_model_trace_sampling_keeps_current_sample_time_and_reports_errors(self):
         from nav_platform.runtime.app_trace import Trace
         clocks = {'wall': 1., 'ros': 20.}

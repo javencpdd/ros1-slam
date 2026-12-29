@@ -1,0 +1,124 @@
+--- a/planner/lib/src/a_star/a_star_search.h
++++ b/planner/lib/src/a_star/a_star_search.h
+@@ -64,4 +64,7 @@
+   void Debug() { debug_ = true; }
+
++  // The host supplies legal directed surface transitions in (layer,row,col).
++  void SetSupport(const Eigen::MatrixXi& edges, int limit, double penalty);
++  int expansions = 0;
+   bool Search(const Eigen::Vector3i& start, const Eigen::Vector3i& goal);
+
+@@ -77,4 +80,10 @@
+   double CalculateStepCost(const Node* node1, const Node* node2) const;
+
++  int budget_ = 0;
++  double transition_penalty_ = 0;
++  std::unordered_map<int, std::vector<Node*>> portals_;
++  int Key(const Node* p) const {
++    return (p->layer * max_y_ + p->idx[1]) * max_x_ + p->idx[2];
++  }
+   int DecideLayer(const Node* cur_node) const;
+
+--- a/planner/lib/src/a_star/a_star_search.cc
++++ b/planner/lib/src/a_star/a_star_search.cc
+@@ -79,4 +79,17 @@
+ }
+
++void Astar::SetSupport(const Eigen::MatrixXi& edges, int limit, double penalty) {
++  if (edges.cols() != 6 || limit <= 0) throw std::invalid_argument("invalid support graph");
++  budget_ = limit;
++  transition_penalty_ = penalty;
++  portals_.clear();
++  for (int r = 0; r < edges.rows(); ++r) {
++    auto at = [&](int k) {
++      return &grid_map_.at(edges(r,k)).at(edges(r,k+1)).at(edges(r,k+2));
++    };
++    portals_[Key(at(0))].push_back(at(3));
++  }
++}
++
+ bool Astar::Search(const Eigen::Vector3i& start, const Eigen::Vector3i& goal) {
+   auto t0 = std::chrono::high_resolution_clock::now();
+@@ -87,4 +100,5 @@
+   }
+
++  expansions = 0;
+   auto start_node = &grid_map_[start[0]][start[2]][start[1]];
+   auto goal_node = &grid_map_[goal[0]][goal[2]][goal[1]];
+@@ -107,5 +121,5 @@
+     open_set.pop();
+
+-    if (current_node->idx == goal_node->idx) {
++    if (current_node == goal_node) {
+       while (current_node->parent != nullptr) {
+         // search_result_.emplace_back(Eigen::Vector3i(
+@@ -115,4 +129,5 @@
+         current_node = current_node->parent;
+       }
++      search_result_.emplace_back(start_node);
+       std::reverse(search_result_.begin(), search_result_.end());
+       if (debug_) ConvertClosedSetToMatrix(closed_set);
+@@ -124,5 +139,6 @@
+     }
+
+-    closed_set[GetHash(current_node->idx)] = current_node;
++    if (++expansions > budget_) return false;
++    closed_set[Key(current_node)] = current_node;
+
+     // int layer = current_node->layer;
+@@ -132,5 +148,8 @@
+     //   layer = std::max(layer - 1, 0);
+     // }
+-    int layer = DecideLayer(current_node);
++    const int layer = current_node->layer;
++    std::vector<Node*> candidates;
++    auto portal = portals_.find(Key(current_node));
++    if (portal != portals_.end()) candidates = portal->second;
+
+     int i, j = 0;
+@@ -144,5 +163,11 @@
+       }
+
+-      auto neighbor_node = &grid_map_[layer][i][j];
++      // A diagonal cannot cut an unknown or blocked corner.
++      if (neighbor[0] && neighbor[1] &&
++          (grid_map_[layer][i][current_node->idx[2]].cost > cost_threshold_ ||
++           grid_map_[layer][current_node->idx[1]][j].cost > cost_threshold_)) continue;
++      candidates.push_back(&grid_map_[layer][i][j]);
++    }
++    for (Node* neighbor_node : candidates) {
+
+       if (neighbor_node->cost > cost_threshold_) {
+@@ -164,4 +189,5 @@
+       double step_cost = step_cost_weight_ * neighbor_node->cost;
+       if (step_cost < 5) step_cost = 0.0;
++      if (neighbor_node->layer != layer) step_cost += transition_penalty_;
+       tentative_g =
+           current_node->g +
+@@ -169,5 +195,5 @@
+           step_cost;
+
+-      auto p_neighbor = closed_set.find(GetHash(neighbor_node->idx));
++      auto p_neighbor = closed_set.find(Key(neighbor_node));
+       if (p_neighbor != closed_set.end()) {
+         if (tentative_g >= p_neighbor->second->g) {
+--- a/planner/lib/src/ele_planner/offline_ele_planner.h
++++ b/planner/lib/src/ele_planner/offline_ele_planner.h
+@@ -25,4 +25,8 @@
+             const bool optimize = true);
+
++  void SetSupport(const Eigen::MatrixXi& edges, int limit, double penalty) {
++    path_finder_.SetSupport(edges, limit, penalty);
++  }
++  int Expansions() const { return path_finder_.expansions; }
+   void SetReferenceHeight(const double height) {
+     trajectory_optimizer_wnoj_.SetReferenceHeight(height);
+--- a/planner/lib/src/ele_planner/python_interface.cc
++++ b/planner/lib/src/ele_planner/python_interface.cc
+@@ -11,4 +11,6 @@
+       .def(py::init<double, bool>(), py::arg("max_heading_rate"),
+            py::arg("use_quintic") = false)
++      .def("set_support", &OfflineElePlanner::SetSupport)
++      .def("expansions", &OfflineElePlanner::Expansions)
+       .def("init_map", &OfflineElePlanner::InitMap)
+       .def("plan", &OfflineElePlanner::Plan)

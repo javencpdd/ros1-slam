@@ -13,6 +13,11 @@ from targets.gazebo.maps.collections import local, TASKS_REL
 
 PATROL = 'gazebo.patrol/v1'
 WINDOW_ID = 'T20261229-SCAN-upstairs'
+
+
+def window_for(algorithm, case, default):
+    return 'T20261230-PCT-' + case if algorithm == 'pct' else default
+
 MAX_GOALS = 16  # nav_bt pending queue, including all repetitions
 MIN_DWELL = 1  # 2 Hz BT outcome stream, also the default XML dwell
 MAX_DWELL = 30

@@ -16,9 +16,10 @@ import scenarios
 import test_tasks
 
 
-def task(name, key):
+def task(name, key, algorithm='support'):
     if name in ('upstairs', 'downstairs', 'upper_detour'):
-        return dict(flow='fixed', idempotency_key=key, task_id='two_floor_'+name)
+        return dict(flow='fixed', idempotency_key=key, task_id='two_floor_'+name,
+                    params={'global': algorithm, 'local': 'scan_planner'})
     start = [-5.1, 1.1, 1.1, 0]
     one = [-7.1, 1.1, 1.1, 0]
     two = start
@@ -27,7 +28,7 @@ def task(name, key):
         one, two = [-5.9, 1.1, 1.1, 0], one
     free = dict(flow='free', idempotency_key=key, test_type='navigation',
                 scene='two_floor_open', initial_pose=start, visualize=True,
-                algorithms={'global': 'support', 'local': 'scan_planner'})
+                algorithms={'global': algorithm, 'local': 'scan_planner'})
     if name == 'free':
         return dict(free, goal_pose=one)
     return dict(free, patrol=dict(laps=1 if name == 'cross' else 2, waypoints=[
@@ -59,10 +60,12 @@ def interrupt_bt(process, directory):
     (directory/'disconnect.json').write_text(json.dumps(dict(pid=pid, seconds=3.15)))
 
 
-def run(name, key, fault):
+def run(name, key, fault, algorithm='support'):
     if set(os.listdir('/sys/class/net')) != {'lo'} or not idle():
         raise RuntimeError('requires isolated container and unused loopback ports')
-    body = task(name, key)
+    if algorithm == 'pct':
+        os.environ['NAV_PCT_ENGINE'] = 'native'
+    body = task(name, key, algorithm)
     request = scenarios.validate_request(test_tasks.prepare_dispatch(body, root=ROOT)['scenario_request'], root=ROOT)
     plan = scenarios.build_dispatch(request, run_id=key)
     directory = Path(plan['host_dir'])
@@ -108,6 +111,20 @@ def run(name, key, fault):
     result = json.loads((directory/'result.json').read_text())
     frame = json.loads((directory/'projection.json').read_text())
     print('terminal', frame['stage'], frame['stop_reason'], frame.get('confirmed'))
+    if algorithm == 'pct':
+        trace = json.loads((directory/'result.trace.json').read_text())
+        offline = result['offline_plan']['tomograms']
+        statuses = [e['payload'] for e in trace['events']
+                    if e['kind'] == 'global_status' and e['payload'].get('ok')]
+        online = [s.get('tomogram', {}) for s in statuses]
+        if not offline or not online or not all(
+                t.get('engine') == 'native' and t.get('device') and t.get('cuda_ms')
+                for t in offline + online):
+            raise RuntimeError('missing native PCT evidence in preview or ROS trace')
+        sequences = {s.get('goal_seq') for s in statuses} - {None}
+        if not fault and result['ok'] and len(sequences) < len(offline):
+            raise RuntimeError('incomplete native PCT status history')
+        print('native PCT', online[0]['device'], 'preview', len(offline), 'online', len(online))
     if fault == 'link':
         frames = map(json.loads, (directory/'events.jsonl').read_text().splitlines())
         return (any(f['reason'] == 'bt_link_disconnected' for f in frames)
@@ -132,5 +149,6 @@ if __name__ == '__main__':
     parser.add_argument('case', choices=('upstairs', 'downstairs', 'upper_detour', 'free', 'laps', 'cross'))
     parser.add_argument('key')
     parser.add_argument('--fault', choices=('cancel', 'disconnect', 'link', 'crossing'))
+    parser.add_argument('--global', dest='algorithm', choices=('support', 'pct'), default='support')
     args = parser.parse_args()
-    sys.exit(0 if run(args.case, args.key, args.fault) else 1)
+    sys.exit(0 if run(args.case, args.key, args.fault, args.algorithm) else 1)

@@ -267,7 +267,7 @@ def validate_request(body, catalog=None, root=None):
                 or body.get('task_kind') != 'free_nav' or 'initial_pose' not in out
                 or 'goal_pose' in body or not out.get('visualize')
                 or not body.get('traversability_view')
-                or body.get('window_id') != patrol.WINDOW_ID):
+                or body.get('window_id') != patrol.window_for(body.get('algorithm'), body['case'], patrol.WINDOW_ID)):
             raise ScenarioError('two_floor 巡航需要自由导航任务、已登记的通行性视图和可视化过程')
         try:
             out['patrol'] = patrol.normalize(body['patrol'])

@@ -35,7 +35,7 @@ _ROLE_ALGORITHMS = {
     ),
     'global': (
         ('support', 'Support 3D 支撑图', ('nav.fw.global3d_topic',)),
-        ('pct', 'PCT 断层（CPU 版）', ('nav.fw.global_pct',)),
+        ('pct', 'PCT 断层（原生 CUDA）', ('nav.fw.global_pct',)),
     ),
     'local': (
         ('scan_planner', 'scan_planner（SCAN 局部）', ('nav.fw.scan_local',)),

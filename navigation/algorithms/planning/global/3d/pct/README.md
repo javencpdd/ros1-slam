@@ -1,47 +1,34 @@
-# global_pct · 仓内洁净室多层断层全局规划器
+# global_pct · 多层断层全局规划
 
-> 位置：`navigation/algorithms/planning/global/3d/pct/`；纯 CPU Python，无 CUDA/CuPy/GTSAM 依赖，
-> 不复用任何外部 GPLv2 源码。本包是项目自研的「多层断层（tomogram）」全局规划实现，
-> 借鉴公开 PCT 思路（同一 XY 堆叠多层、按层搜索跨层转移），接口/路径契约沿用本仓 Support 规划体系。
+在 x86 任务台选 PCT 或在 Gazebo 用例中指定 `--global pct`，默认运行原生 [PCT_planner](https://github.com/byangw/PCT_planner/tree/35cd73fd82bcd51bc538429294af7646b2a09815)。局部执行由 SCAN 负责。Support 是另一个独立的全局规划器。参见[构建、挂载与测试](../../../../../../tooling/pct_native/README.md)。
 
-## Traversability 机身扫掠避让
+## 模块与运行时
 
-传入 `traversability_map` 时，规划器先执行原最短路线搜索，再用与局部能力视图一致的机身半径复核整条路径。遇到楼梯边缘或其他扫掠不安全格时，会保留起终点连接并过滤中间不安全格后重搜；成功替代结果带 `body_sweep_reroute=true`。找不到安全替代时退回既有行为，仍由局部安全门拒绝，不能把原路线当作已通过机身扫掠。
+| 文件 | 职责 |
+|---|---|
+| `pct_planner.py` | 校验地图、端点、净空、机身几何和路径，构造跨层连接及 Route，保留 CPU 对照搜索 |
+| `pct_node.py` | 绑定任务和地图快照，取消旧请求，同一规划结果发布 Path、路径任务与 Route |
+| `pct_native.py` | 通过临时目录交换数据，隔离 CUDA 和 ROS Python，超时或取消时回收子进程 |
+| `tooling/pct_native/worker.py` | 部署在外部运行时，将支撑格中心送入上游 CuPy 断层，再调用 C++ A* 和同层 GPMP |
+| `tooling/pct_native/support.patch` | 适配上游的支撑面索引、合法换层边、斜向拐角与搜索预算 |
 
-## 接口
+ROS 节点的 `~engine` 默认取 `NAV_PCT_ENGINE`，未配置时为 `native`。Gazebo 执行前预规划使用相同默认值。原生引擎在缺少挂载或 CUDA 不可用时返回 `E_PLAN_NATIVE_UNAVAILABLE` 或 `E_PLAN_NATIVE`，不自动重试其他引擎。单次外部进程最长 60 秒，任务时限、取消和回放预算独立生效。仅支持 x86 仿真。真机未接入或验证。
 
-- 纯函数：`pct_planner.plan(mapping, start, goal, budget=..., cancel=..., min_clearance_m=...,
-  robot_radius_m=..., robot_height_m=..., goal_surface_id=..., start_surface_id=..., transition_cost=...)`
-  - 输入：`support_map` v1/v2/v3（经 `navigation_interfaces.validator` 校验；v3 尊重 `cells` 实测掩膜）。
-  - 输出：`path`（每点 `x,y,z,surface_id`）、`transitions`（surface 变化与 `step/slope/terrain` 种类）、
-    `expansions`、`length`、`tomogram` 统计；失败以 `PlannerError(code, detail)` 给出
-    （`E_PLAN_MAP_INVALID` / `E_PLAN_GOAL_INVALID` / `E_PLAN_NO_ROUTE` / `E_PLAN_BUDGET_EXCEEDED` /
-    `E_PLAN_CANCELLED` / `E_PLAN_CLEARANCE` / `E_PLAN_OBSTACLE`）。
-  - 分层：同 XY 多 surface 形成 tomogram column；支撑面内 8 邻、斜向不切未知角；跨面只走显式 `edges`
-    （portal 最近格对；`step/slope` 校验限值；`bidirectional` 决定反向）；`flat` 不换面。
-  - 3D 障碍/净空：`obstacles` 按 `robot_radius_m`/`robot_height_m` 膨胀并全程做线段包围盒检查；
-    `min_clearance_m` 检查上方支撑面净空（点与线段）。
-- 参考路由：`pct_planner.reference_route(result, mapping, identity, revision=1)` /
-  `plan_reference(request, identity, ...)` 产出 `v9.route/1`，`backend="pct"`，经过
-  `route_contract.validate_route` / `validate_reference_route`；显式身份、地图版本与
-  deadline 过期校验沿用 Support 的参考信封语义。
-- ROS 节点：`pct_node.py`（`run_pct_node.py` 入口；`launch/pct_stack.launch`）。默认话题与
-  `manifest_global_pct.json` 端口逐字一致（可用私有参数覆盖）：输入 `map=/nav_support_map`（String JSON
-  support_map 或请求包）、`start=/nav/global/start`、`goal=/nav/global/goal`（PoseStamped），
-  另有 `plan_request`/`goal_identity`/`cancel`；输出 `path=/global_path`（nav_msgs/Path）、
-  `route=/nav/local/route`（String JSON Route）、`status=/global_path/status`（String JSON）。
+纯 Python 接口 `plan(mapping, start, goal, engine=...)` 可显式选 `native` 或 `cpu`。离线库调用未指定时先读环境变量，有 `/opt/pct-native` 挂载时默认原生，否则沿用 CPU 对照实现。需要确定后端的测试必须显式选择。两种实现均保留 `backend=pct`。检查 `tomogram.engine` 和原生的 `device`、`cuda_ms`、`path_source` 区分实际计算路径。
 
-## 边界（如实披露）
+## 地图、路径与停止
 
-- 外部 `pct_planner`（GPLv2 + CUDA >= 11.7 + CuPy + GTSAM）不进入本仓；本实现是洁净室 CPU 版本，
-  不是上游逐行移植，也不宣称与其轨迹数值一致。
-- 本包直接产出 `v9.route/1`（`backend="pct"`），不产出 `WaypointStream`；ROS 节点尚未接入
-  现有场景图，端到端 Gazebo 运行未验证（NOT_RUN）；真机/ARM 尚未验证（NOT_RUN）。
+- 输入是同一版本的 `support_map` v1/v2/v3，v3 保留 `cells` 掩膜。每个支撑格中心按支撑面高度生成一点。此输入不含未写入地图的原始点云细节。障碍盒在适配层按机身尺寸膨胀。
+- 同一 XY 可有多个支撑面。仅在允许的有向连接处换层。拒绝穿越未知角、无支撑段、障碍物或净空不足的路径。传入通行视图时复核机身扫掠。原生路径的扫掠失败后，允许一次受限重搜，仍然失败就拒绝。
+- 输出 `path` 每点含 `x,y,z,surface_id`，另有 `transitions`、`expansions` 和 `length`。同层平滑提议须经过相同的有序安全格和连续几何检查。跨层保留原生 A* 台阶点。
+- `plan_with_reference` 同时返回结果和 `v9.route/1`，`plan_reference` 保留只返回 Route 的接口。ROS 的 BT 目标以 ROS 时钟检验有效期。取消或替换任务时丢弃过时的结果。
+- `launch/pct_stack.launch` 默认话题见 `components/manifest_global_pct.json`。双层仿真中查看 `/nav/3d/global/status`、`/nav/3d/global/path` 和 `/nav/local/route`。全局路径生成、局部跟踪、BT 到达和完整轨迹验收分别判定。
 
-## 测试与验证
+## 回归
 
 ```bash
-python3 -m unittest discover -s navigation/algorithms/planning/global/3d/pct/tests -v
+NAV_PCT_ENGINE=cpu python3 -B -m unittest discover -s navigation/algorithms/planning/global/3d/pct/tests
+python3 -B tooling/pct_native/probe.py
 ```
 
-套件登记在 `navigation/verification/verification/catalog.py` 的 `global.pct`。
+第一条包含原生接口的受控反例，第二条要求真实 GPU 和更新过的 x86 安装。

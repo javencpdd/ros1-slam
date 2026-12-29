@@ -1,0 +1,19 @@
+# Additional read-only runtime for x86 Noetic simulation.
+services:
+  sim:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - "${PCT_NATIVE_DIR:?set PCT_NATIVE_DIR to the native build}:/opt/pct-native:ro"
+    environment:
+      NAV_PCT_ENGINE: native
+  sim-viz:
+    volumes:
+      - "${PCT_NATIVE_DIR:?set PCT_NATIVE_DIR to the native build}:/opt/pct-native:ro"
+    environment:
+      NAV_PCT_ENGINE: native
