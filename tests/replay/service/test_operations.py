@@ -1,4 +1,5 @@
 """Run in the x86 Noetic build environment, with fresh A4_OUTPUT and installed A4_PREFIX."""
+from contextlib import closing
 import json
 from pathlib import Path
 import subprocess
@@ -126,8 +127,8 @@ class Services(unittest.TestCase):
 
     def test_time_and_input_faults(self):
         for fault in ('reverse', 'freeze', 'break', 'lost', 'permit', 'lease'):
-            with self.subTest(fault=fault):
-                s, _ = self.start(lease_ms=900 if fault == 'lease' else 300000)
+            lease = 900 if fault == 'lease' else 300000
+            with self.subTest(fault=fault), closing(self.start(lease_ms=lease)[0]) as s:
                 p = s.port
                 if fault == 'reverse':
                     p.jump = -5
@@ -148,7 +149,6 @@ class Services(unittest.TestCase):
                 self.feedback(s, 'stopped')
                 self.assertEqual(s.state['stage'], 'aborted')
                 self.assertEqual(len(p.commands), 1)
-                s.close()
 
     def test_unconfirmed(self):
         s, start = self.start()
@@ -208,6 +208,45 @@ class Services(unittest.TestCase):
         self.feedback(s, 'stopped')
         self.assertEqual(s.state['stage'], 'cancelled')
         self.assertEqual(len(s.port.commands), 1)
+
+    def test_replan_requires_new_measurement_after_brake(self):
+        for fault in ('break', 'freeze'):
+            with self.subTest(fault=fault), closing(self.start()[0]) as s:
+                p = s.port
+                self.feedback(s, 'blocked')
+                self.assertEqual(s.visits.last_sample, s.visits.stop_at)
+                if fault == 'break':
+                    p.online = False
+                else:
+                    p.jump = -10  # same source timestamp on the ack poll
+                self.feedback(s, 'stopped')
+                self.assertEqual(s.state['safety'], 'stopped')
+                self.assertEqual(len(p.commands), 1)
+                self.assertEqual(s.state['attempt'], 1)
+                p.now += 990
+                s.poll()
+                self.assertTrue(s.state['cancel_latched'])
+                self.feedback(s, 'stopped')
+                self.assertEqual(s.state['stage'], 'aborted')
+                self.assertEqual(s.state['stop_reason'], 'input_expired')
+                self.assertEqual(len(p.commands), 1)
+
+    def test_replan_waits_for_measurement_when_stop_ack_is_early(self):
+        s, _ = self.start()
+        p = s.port
+        self.feedback(s, 'blocked')
+        p.online = False
+        self.feedback(s, 'stopped')
+        self.assertEqual(len(p.commands), 1)
+        p.online = True
+        p.now += 1
+        s.poll()
+        self.assertEqual(len(p.commands), 2)
+        self.assertEqual(s.state['attempt'], 2)
+        self.feedback(s, 'blocked')
+        self.feedback(s, 'stopped')
+        self.assertEqual(s.state['stage'], 'aborted')
+        self.assertEqual(s.state['stop_reason'], 'retry_exhausted')
 
     def test_projection(self):
         s, _ = self.start()

@@ -37,6 +37,7 @@ class Visits:
     deadline = 0
     last_sample = -1
     last_receipt = -1
+    fresh_sample = False
     stopped = arrived = False
     pending = None
     reason = 'ready'
@@ -65,6 +66,7 @@ class Visits:
         self.state.update(source_ms=source, localization='valid', pose=list(sample['pose']),
                           measured_ms=stamp)
         append(self.record.path / 'trace.jsonl', sample)
+        return True
 
     def check(self, execute=False):
         require(self.state['localization'] == 'valid' and self.clock() < self.deadline,
@@ -140,15 +142,20 @@ class Visits:
                 self._brake('arrival')
             if not self.stopped:
                 return 'RUNNING'
-            if self.pending == 'replan' and self.last_sample < self.stop_at:
+            # A sample at brake request time may still be within the watchdog
+            # window when the stop ack arrives. It cannot authorize a retry.
+            if self.pending == 'replan' and not self._measured_since(self.confirmed_at):
                 return 'RUNNING'
         elif name == 'Dwell':
-            if self.last_sample < self.dwell_until:
+            if not self._measured_since(self.dwell_until):
                 return 'RUNNING'
             require(near(s['pose'], self.goal['pose']), 'moved_during_dwell')
         else:
             raise ValueError('unrecognized leaf')
         return 'SUCCESS'
+
+    def _measured_since(self, boundary):
+        return self.fresh_sample and self.last_sample >= boundary and self.last_sample > self.stop_at
 
     def _tick(self, reset=False):
         result = self.record.tree.tick(self._leaf,
@@ -206,7 +213,8 @@ class Visits:
                     and max(map(abs, receipt['velocity'])) <= .001):
                 self.stopped = True
                 self.stops.append(receipt)
-                self.dwell_until = self.clock() + round(self.goal['dwell_s']*1000)
+                self.confirmed_at = self.clock()
+                self.dwell_until = self.confirmed_at + round(self.goal['dwell_s']*1000)
                 self.emit('stop_confirmed', safety='stopped', tracking='stopped',
                           cancel_ack=self.state['cancel_latched'], **{'local': 'stopped'})
                 if not self.pending:
@@ -228,7 +236,7 @@ class Visits:
         try:
             if self.pending not in ('aborted', 'cancelled'):
                 self.check(self.running)
-                self.sample(self.port.sample())
+                self.fresh_sample = bool(self.sample(self.port.sample()))
                 self.check(self.running)
             if self.running:
                 if self.stop and not self.stopped and self.clock()-self.stop_at >= 2000:
