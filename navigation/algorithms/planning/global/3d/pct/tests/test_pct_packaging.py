@@ -23,6 +23,14 @@ LEGACY_REQUEST = '/nav/global/plan_request'
 
 
 class PackagingTest(unittest.TestCase):
+    def test_native_planner_is_only_declared_for_simulation(self):
+        folder = PKG / 'components'
+        manifest = json.loads((folder / 'manifest_global_pct.json').read_text())
+        component = json.loads((folder / 'component.json').read_text())
+        self.assertEqual(manifest['execution']['modes'], ['simulation'])
+        self.assertEqual(component['targets'], ['x86_sim'])
+        self.assertEqual(manifest, json.loads((MANIFESTS / 'manifest_global_pct.json').read_text()))
+
     def test_manifest_launch_ports_and_index(self):
         manifest = json.loads((MANIFESTS / 'manifest_global_pct.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['id'], 'nav.fw.global_pct')
