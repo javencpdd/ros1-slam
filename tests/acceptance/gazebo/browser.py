@@ -8,6 +8,7 @@ import shutil
 import sys
 import threading
 import time
+from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -70,7 +71,35 @@ def run(source, out, chrome):
                 if name != 'planning':
                     stage('following', stale=name == 'expired')
                 expect(page.locator('#bt-progress')).to_contain_text(label)
+                if name == 'following':
+                    expect(page.locator('#bt-tree-view [data-bt-id]')).to_have_count(len(frames[0]['nodes']))
+                    expect(page.locator('[data-bt-node="wait_arrival"] .bt-tree-badge')).to_have_text('RUNNING')
+                if name == 'expired':
+                    expect(page.locator('#bt-tree-view [data-bt-id]')).to_have_count(0)
                 page.locator('#bt-tree-card').screenshot(path=str(out/(name+'.png')))
+            # Temporary XML and a matching synthetic snapshot exercise
+            # identical names with distinct statuses, independent of the
+            # real recording above. Invert event order to rule out zipping.
+            tree = out/'duplicate.xml'
+            tree.write_text('<BehaviorTree ID="Duplicate"><Sequence name="root">'
+                            '<WaitForGoal name="step"/><WaitForGoal name="step"/>'
+                            '</Sequence></BehaviorTree>')
+            sample = server.bt_tree._parse(tree)
+            stage('following')
+            frame = json.loads((folder/'projection.json').read_text())
+            frame.update(tree='Duplicate', tree_sha256=sample['sha256'], nodes=[
+                dict(id=3, parent=1, order=1, name='step', type='WaitForGoal', status='RUNNING'),
+                dict(id=2, parent=1, order=0, name='step', type='WaitForGoal', status='SUCCESS'),
+                dict(id=1, parent=-1, order=0, name='root', type='Sequence', status='RUNNING')])
+            with patch.object(server.bt_tree, 'load_tree', return_value=dict(sample, ok=True)):
+                server.capability.write_json_atomic(folder/'projection.json', frame)
+                page.locator('#bt-tree-refresh').dispatch_event('click')
+                badges = page.locator('[data-bt-node="step"] .bt-tree-badge')
+                expect(badges).to_have_text(['SUCCESS', 'RUNNING'])
+                frame['nodes'][0]['order'] = 0
+                server.capability.write_json_atomic(folder/'projection.json', frame)
+                expect(badges).to_have_count(0)
+            stage('following', stale=True)
             state.update(status='done', stop_reason='arrived', success=True)
             save()
             page.locator('#bt-reload').click()

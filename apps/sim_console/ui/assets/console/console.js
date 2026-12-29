@@ -2565,16 +2565,47 @@
     }
   }
   function btStatusOverlay() {
-    const overlayMap = {};
     const parsed = btView.parsed;
-    if (btView.projection && btView.projection.tree_sha256 !== btTree.loaded.sha256) return overlayMap;
-    if (parsed && parsed.tree && parsed.tree !== btTree.loaded.main_tree_to_execute) return overlayMap;
-    if (parsed && Array.isArray(parsed.nodes)) {
-      parsed.nodes.forEach((node) => {
-        if (node && node.name) overlayMap[node.name] = node.status || 'IDLE';
+    const tree = btTree.loaded;
+    const result = new Map();
+    if (!Array.isArray(parsed?.nodes)) return result;
+    if (btView.projection && btView.projection.tree_sha256 !== tree.sha256) return result;
+    if (parsed.tree && parsed.tree !== tree.main_tree_to_execute) return result;
+    // The XML BehaviorTree wrapper has no runtime ID. Match each real
+    // child by its parent's instance ID and ordinal, even for repeated names.
+    const rows = parsed.nodes;
+    if (!btView.projection && rows.every(row => row && row.id == null)) {
+      // Old status-only publishers have no topology. Only unambiguous
+      // names can be overlaid for these recordings.
+      const xml = [];
+      function collect(node) { xml.push(node); node.children.forEach(collect); }
+      tree.root.children.forEach(collect);
+      for (const node of xml) {
+        if (!node.name || xml.filter(n => n.name === node.name).length !== 1) continue;
+        const matches = rows.filter(n => n.name === node.name);
+        if (matches.length === 1) result.set(node, matches[0]);
+      }
+      return result;
+    }
+    const positions = new Map();
+    const ids = new Set();
+    for (const row of rows) {
+      if (!row || !Number.isInteger(row.id) || row.id < 1 || ids.has(row.id)
+          || !Number.isInteger(row.parent) || !Number.isInteger(row.order)) return new Map();
+      ids.add(row.id);
+      const position = row.parent + '/' + row.order;
+      if (positions.has(position)) return new Map();
+      positions.set(position, row);
+    }
+    function bind(parent, xml) {
+      return xml.children.every((node, index) => {
+        const row = positions.get(parent + '/' + index);
+        if (!row || row.type !== node.tag || (node.name && row.name !== node.name)) return false;
+        result.set(node, row);
+        return bind(row.id, node);
       });
     }
-    return overlayMap;
+    return bind(-1, tree.root) && result.size === rows.length ? result : new Map();
   }
   function renderBtTree() {
     const box = $('bt-tree-view');
@@ -2585,11 +2616,13 @@
     }
     const statuses = btStatusOverlay();
     function nodeHtml(node) {
-      const state = statuses[node.name];
+      const instance = statuses.get(node);
+      const state = instance?.status;
       const cls = state ? ' bt-' + String(state).toLowerCase().replace(/[^a-z0-9_-]/g, '') : '';
       const attrs = Object.keys(node.attrs || {}).map((key) =>
         escapeHtml(key) + '="' + escapeHtml(node.attrs[key]) + '"').join(' ');
       let html = '<div class="bt-tree-row' + cls + '"' +
+        (instance?.id ? ' data-bt-id="' + instance.id + '"' : '') +
         (node.name ? ' data-bt-node="' + escapeHtml(node.name) + '"' : '') + '>' +
         '<span class="bt-tree-tag">' + escapeHtml(node.tag) + '</span>';
       if (node.name) {

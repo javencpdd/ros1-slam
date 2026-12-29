@@ -12,7 +12,8 @@
     "run-g1-obst003",
     "run-g1-obst004",
     "run-g1-up004",
-    "run-g1-upper02"
+    "run-g1-upper02",
+    "run-g1-route01"
   ],
   "runs": [
     {
@@ -1684,6 +1685,132 @@
           "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
         }
       ]
+    },
+    {
+      "run": "gazebo/runs/run-g1-route01",
+      "case": "patrol",
+      "fault": "crossing",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total": 4,
+      "events": 66,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "46476c3c3a5229254e5a379624eb15befea4a8444b8a1638b7a5d6d8329a7eca",
+      "events_sha256": "e3a189ea7c51825731677448ccca1a16ed429c9ce52cc8830e2d6480f192d63d",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.06815598355603836,
+        "command_integral_max_z_error_m": 0.0,
+        "global_paths": 4,
+        "local_plans": 22,
+        "pose_samples": 1383,
+        "visited_height_levels": [
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.0
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "waiting_target_time",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 2,
+          "lap": 1,
+          "point": 2,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 3,
+          "lap": 2,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 4,
+          "lap": 2,
+          "point": 2,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-route01/result.json",
+          "sha256": "abcfd4f48da19a16b14e0bea986d31160e57ee51772a4e3e42cfbd514aaf535b"
+        },
+        {
+          "file": "gazebo/runs/run-g1-route01/result.app.json",
+          "sha256": "e362ba6f152e9a77092fc0f95a8148c66eaeff9cac0af72f9ae12de03990681a"
+        },
+        {
+          "file": "gazebo/runs/run-g1-route01/projection.json",
+          "sha256": "c393b57b0512c9b8f885316e00ac257be23dd5761f3d01ae52e1c459073f97f0"
+        },
+        {
+          "file": "gazebo/runs/run-g1-route01/request.json",
+          "sha256": "cb69f97082a12f52202dd047d9072f205a2fa606eac4a15809860504b5ddf431"
+        },
+        {
+          "file": "gazebo/runs/run-g1-route01/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ],
+      "injection": {
+        "seq": 11,
+        "stage": "following",
+        "goal_index": 1,
+        "time_ms": 1798549415946,
+        "velocity": [
+          -0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "terminal_ms": 1798549439286
     }
   ],
   "tools": [
@@ -2630,6 +2757,58 @@
     {
       "file": "logs/replays/upper02.html",
       "sha256": "b4495c109eb8dd0277505205e398039e31b3fc00e8a1690a2f456fbbcc90f1dd"
+    },
+    {
+      "file": "logs/release-02/manifest.json",
+      "sha256": "e6c0e1f7706861ec07eb0c9caa4ca050f24b2244ea9f95c6e88edfc161ddf5a4"
+    },
+    {
+      "file": "logs/route-review.log",
+      "sha256": "4106717f9b0e433a9496f8b56e7e9662cfc8c9c411b0d4946e6a8a9fc31fb210"
+    },
+    {
+      "file": "logs/install-02.log",
+      "sha256": "11a8aa04e6e9409f4bbe5468e05996c8372b769e5f13806bfad9d8cacc42387d"
+    },
+    {
+      "file": "logs/online03.log",
+      "sha256": "e0a97ac23ebc405a768ef3d354331abc0f5b341e6717afbfe41e5b950ee0b9ed"
+    },
+    {
+      "file": "logs/export02.log",
+      "sha256": "455a234a903f02c7d36882c9b036acc1ee7cca1176404082cfe9897ae40211f7"
+    },
+    {
+      "file": "logs/ui-features04.log",
+      "sha256": "86794120640779cb671ba5e0c86a20ba9e34a1c58d875f22e893ed52afef9026"
+    },
+    {
+      "file": "logs/replays/route01.html",
+      "sha256": "2aa2a674f3e02cb1c267daefd1ddea2fa235ffbc9f8b03ef634a74231904a42e"
+    },
+    {
+      "file": "ui5.log",
+      "sha256": "d60adc7738dc5e682456f0311078f2033fd0a31198496e2c6479e99678087882"
+    },
+    {
+      "file": "ui5/duplicate.xml",
+      "sha256": "79586c5016ef1168de1c26e38ec8fc2dd88b25ba845ea8d7ef58ceb325cb2a71"
+    },
+    {
+      "file": "ui5/planning.png",
+      "sha256": "e1db3a26370af0ecd1ea360025c043c4116a11f203b673eb5582cca6e4ea6d2d"
+    },
+    {
+      "file": "ui5/following.png",
+      "sha256": "11d69fe3ec9a2cf196217fe54140e067097f52ffbc1e636b3e562ff49bb98e81"
+    },
+    {
+      "file": "ui5/expired.png",
+      "sha256": "2fab20aa190bf6b612ea0db6c1670f5c42acbc66c1a929d3a8cda80fc920b0b8"
+    },
+    {
+      "file": "ui5/replay.png",
+      "sha256": "ef4c9a0ac06da6fa477a54420d728b82da28ae1991e805e497dda1d94f49db74"
     }
   ]
 }

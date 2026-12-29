@@ -13,6 +13,14 @@ def render(source):
     if not frames or frames[0]['seq'] != 1 or any(
             frame['seq'] != i for i, frame in enumerate(frames, 1)):
         raise ValueError('complete recording required')
+    # Native BT recordings are bounded. Keep the independent A4 snapshot
+    # stream usable without imposing a Gazebo terminal on either domain.
+    if any('bt_seq' in event for event in events):
+        if (events[-1].get('terminal') is not True or any(e.get('terminal') for e in events[:-1])
+                or not events[0].get('tree_sha256') or any(
+                    e['domain'] != 'gazebo' or 'bt_seq' not in e or not e.get('nodes')
+                    or e.get('tree_sha256') != events[0]['tree_sha256'] for e in events)):
+            raise ValueError('complete single-tree Gazebo recording required')
     data = json.dumps(frames, ensure_ascii=False, allow_nan=False).replace('<', '\\u003c')
     template = Path(__file__).resolve().parents[3]/'navigation/platform/nav_observation/views/timeline.html'
     return template.read_text().replace('/*FRAMES*/[]', data)

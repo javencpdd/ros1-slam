@@ -25,12 +25,16 @@ class ObservationTest(unittest.TestCase):
     def setUp(self):
         self.bt = dict(current_seq=4, path_state='ready', cancel_requested=False, leg_active=True,
                        outcome='', nodes=[dict(name='wait_arrival', status='RUNNING')])
-        self.local = dict(mission_id=4, reason='track', stop=False, reference=dict(revision=8))
+        self.bt.update(task_session='current', task_mission='mission')
+        identity = dict(goal_seq=4, mission_id='mission', session_id='current', execution_generation=1)
+        ref = dict(revision=8, path_revision=8, route_id='active', identity=identity)
+        self.route = dict(ref, validity=dict(valid_from=2., valid_until=9.))
+        self.local = dict(mission_id=4, reason='track', stop=False, reference=ref)
         self.mux = dict(reason='track')
 
     def project(self, node='wait_arrival', lock=True, **changes):
         self.bt['nodes'][0]['name'] = node
-        return axes(self.bt, dict(self.local, **changes), self.mux, {}, lock)
+        return axes(self.bt, dict(self.local, **changes), self.mux, {}, lock, self.route, 5000)
 
     def test_global_vs_local_and_unrelated_feedback(self):
         self.assertEqual(self.project('wait_path')['stage'], 'planning')
@@ -43,6 +47,23 @@ class ObservationTest(unittest.TestCase):
         self.mux['reason'] = 'hold'
         self.assertEqual(self.project()['stage'], 'waiting_local')
         self.assertEqual(self.project('wait_path', lock=False)['stage'], 'localization_lost')
+
+    def test_same_sequence_foreign_session_or_replan_stays_unknown(self):
+        ref = self.local['reference']
+        valid = self.route
+        for bad in (dict(route_id='previous'), dict(revision=9),
+                    dict(identity=dict(ref['identity'], execution_generation=2)),
+                    dict(validity=dict(valid_from=1., valid_until=5.))):
+            self.route = dict(valid, **bad)
+            out = self.project()
+            self.assertEqual(out['stage'], 'waiting_local')
+            self.assertIsNone(out['path_version'])
+        self.route = valid
+        self.assertEqual(self.project(reference=dict(ref, path_revision=7))['tracking'], 'unknown')
+        for field in ('task_session', 'task_mission'):
+            with mock.patch.dict(self.bt, {field: 'foreign'}):
+                self.assertEqual(self.project()['local'], 'unknown')
+        self.assertEqual(self.project('wait_path')['tracking'], 'unknown')
 
     def test_terminal_local_reason_does_not_hide_dwell_or_cancel(self):
         stopped = dict(latched=True, stop=True)

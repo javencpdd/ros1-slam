@@ -14,7 +14,23 @@ ROOT = Path(__file__).resolve().parents[3]
 TTL = 1.5
 
 
-def axes(bt, local, mux, carrier, locked):
+def route_matches(bt, local, route, source_ms):
+    """Only report tracking for a live reference to this exact published route."""
+    identity = route.get('identity') or {}
+    validity = route.get('validity') or {}
+    ref = local.get('reference') or {}
+    goal = bt['current_seq']
+    revision = route.get('revision')
+    return (type(goal) is int and goal > 0 and goal == identity.get('goal_seq') == local.get('mission_id')
+            and bool(bt.get('task_session')) and bt['task_session'] == identity.get('session_id')
+            and bool(bt.get('task_mission')) and bt['task_mission'] == identity.get('mission_id')
+            and ref.get('identity') == identity
+            and bool(route.get('route_id')) and route['route_id'] == ref.get('route_id')
+            and type(revision) is int and revision == ref.get('revision') == ref.get('path_revision')
+            and validity.get('valid_from', float('inf')) <= source_ms / 1000. < validity.get('valid_until', 0))
+
+
+def axes(bt, local, mux, carrier, locked, route, source_ms):
     """Keep BT intent separate from local feedback and mux output."""
     running = {n['name'] for n in bt['nodes'] if n['status'] == 'RUNNING'}
     planning = bool(running & {'request_path', 'wait_path'})
@@ -22,10 +38,9 @@ def axes(bt, local, mux, carrier, locked):
     if planning and path != 'failed':
         path = 'planning'
     reference = local.get('reference') or {}
-    goal = (reference.get('identity') or {}).get('goal_seq', local.get('mission_id'))
-    same = bool(bt['current_seq']) and goal == bt['current_seq']
+    same = route_matches(bt, local, route, source_ms)
     why = local.get('reason', 'unknown') if same else 'unknown'
-    tracking = (same and why == 'track' and local.get('stop') is False
+    tracking = (same and path == 'ready' and why == 'track' and local.get('stop') is False
                 and not local.get('latched') and bt['leg_active'])
     safety = mux.get('reason', 'unknown')
     if locked is False:
@@ -54,6 +69,7 @@ def axes(bt, local, mux, carrier, locked):
         stage = 'standby'
     return dict(stage=stage, local=why, tracking='following' if tracking else 'unknown',
                 path_version=reference.get('revision') if same else None,
+                route_id=reference.get('route_id') if same else None,
                 local_stop=local.get('stop') if same else None,
                 safety=safety, localization={True: 'truth', False: 'lost'}.get(locked, 'unknown'),
                 pose=carrier.get('position'), velocity=carrier.get('velocity'),
@@ -96,6 +112,7 @@ class Run:
         self.subs = []
         for key, topic, kind in (
                 ('bt', '/nav/bt/events', String),
+                ('route', '/nav/local/route', String),
                 ('local', '/nav/local/status', String),
                 ('mux', '/nav/3d/mux/status', String),
                 ('carrier', '/nav/3d/carrier/status', String),
@@ -131,13 +148,17 @@ class Run:
     def record(self, now, reason, changes=(), terminal=None):
         packet = self.packet
         bt = packet['status']
+        # Routes are published on change, not at the status heartbeat.
+        # Use their ROS clock validity and match the fresh consumer's revision.
+        route = self.samples.get('route', (0, {}))[1]
         axes_now = axes(bt, self.sample('local', now, {}), self.sample('mux', now, {}),
-                        self.sample('carrier', now, {}), self.sample('lock', now))
+                        self.sample('carrier', now, {}), self.sample('lock', now),
+                        route, packet['source_ms'])
         index = bt['goal_index']
         stamp = int((time.time() - (time.monotonic() - now)) * 1000)
         self.seq += 1
         frame = dict(domain='gazebo', task_session=self.directory.name, task_mission=bt['task_mission'],
-                     revision=bt['task_revision'], seq=self.seq, tree_sha256=self.tree,
+                     bt_session=bt['task_session'], revision=bt['task_revision'], seq=self.seq, tree_sha256=self.tree,
                      source_ms=packet['source_ms'], tree=bt['tree'], bt_seq=packet['seq'], time_ms=stamp,
                      expires_ms=stamp + int(TTL * 1000), nodes=bt['nodes'], changes=changes,
                      goal_index=index, goals_total=bt['goals_total'] or 1,
@@ -171,7 +192,7 @@ class Run:
             frame.update(terminal)
             if now - self.last >= TTL:
                 frame['nodes'] = [dict(n, status='unknown') for n in bt['nodes']]
-                frame.update(local='unknown', tracking='unknown', path_version=None,
+                frame.update(local='unknown', tracking='unknown', path_version=None, route_id=None,
                              **{'global': 'unknown'})
         self.projector.apply(frame)
         self.stream.write(json.dumps(frame, ensure_ascii=False, allow_nan=False) + '\n')
