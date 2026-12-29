@@ -1002,7 +1002,7 @@ def main():
     from sensor_msgs.msg import PointCloud2
     from sensor_msgs import point_cloud2
     from std_msgs.msg import Bool, String
-    from scan_planner.msg import Bspline
+    from scan_planner.msg import BoundSpline, BoundCommand
     from tf2_ros import Buffer, TransformListener
     try:
         from tf2_ros import TransformException
@@ -1018,7 +1018,7 @@ def main():
     global_path_topic = rospy.get_param('~global_path_topic', '/nav/3d/global/path')
     route_topic = str(rospy.get_param('~route_topic', '/nav/local/route') or '/nav/local/route')
     goal_task_topic = str(rospy.get_param('~goal_task_topic', '/nav/local/goal_task') or '/nav/local/goal_task')
-    bspline_topic = str(rospy.get_param('~bspline_topic', '/planning/bspline') or '/planning/bspline')
+    bspline_topic = '/scan_local/bound_spline'
     max_input_age = float(rospy.get_param('~input_max_age_s', 1.0))
     if not (math.isfinite(max_input_age) and max_input_age > 0.0):
         raise ValueError('input_max_age_s must be positive')
@@ -1040,7 +1040,7 @@ def main():
     cloud_out_topic = rospy.get_param('~cloud_out_topic', '/scan_local/cloud_world')
     scan_goal_topic = rospy.get_param('~scan_goal_topic', '/scan_planner/goal')
     initial_path_topic = rospy.get_param('~initial_path_topic', '/initial_path')
-    scan_cmd_topic = rospy.get_param('~scan_cmd_topic', '/scan_local/cmd_vel')
+    scan_cmd_topic = '/scan_local/bound_command'
     local_cmd_topic = str(rospy.get_param('~local_cmd_topic', '/nav/local/cmd_vel_3d') or '/nav/local/cmd_vel_3d')
     local_twist_topic = str(rospy.get_param('~local_twist_topic', '/cmd_vel_raw') or '')
     local_trajectory_topic = rospy.get_param('~local_trajectory_topic', '/nav/local/trajectory')
@@ -1109,7 +1109,7 @@ def main():
     status_pub = rospy.Publisher(local_status_topic, String, queue_size=20)
     cancel_ack_pub = rospy.Publisher(cancel_ack_topic, String, queue_size=5)
 
-    from scan_path_gate import Match
+    from scan_path_gate import Match, map_key
     route_robot = str(rospy.get_param('~route_robot_id', '') or '')
     if route_robot and (not sim_boxes or traversability_view is not None or p4_gate):
         raise ValueError('map-bound route is only for the private Gazebo fixture')
@@ -1155,6 +1155,12 @@ def main():
         'bspline_traj_id': None,
         'bspline_seen': False,
         'bspline_start': None,
+        'reference_stamp': None,
+        'last_reference': rospy.Time(0),
+        'reference_goal': None,
+        'reference_route': None,
+        'bound_curve': None,
+        'map_barrier': rospy.Time(0),
         'bspline_duration': 0.0,
         'bspline_check_cache': None,
         'command_check_cache': None,
@@ -1723,7 +1729,18 @@ def main():
             item.pose.position.x, item.pose.position.y, item.pose.position.z = x, y, z
             item.pose.orientation.w = 1.0
             path.poses.append(item)
-        initial_path_pub.publish(path)
+        with lock:
+            if (state['goal'] is not goal or state.get('route') is not route
+                    or state['stop_latched'] or state['cancelled']):
+                return
+            # One monotonically distinct token per reference, even within a clock tick.
+            if stamp <= state['last_reference']:
+                stamp = state['last_reference'] + rospy.Duration(0, 1)
+                path.header.stamp = stamp
+            state.update(reference_stamp=stamp, last_reference=stamp,
+                         reference_goal=goal, reference_route=route, bound_curve=None)
+            state['bspline_points'] = None
+            initial_path_pub.publish(path)
 
     def _tracking_error_now(points, start, duration, pose):
         if not points or pose is None or not isinstance(duration, (int, float)) \
@@ -2073,12 +2090,25 @@ def main():
             try:
                 raw = json.loads(msg.data)
                 value = raw.get('map', raw)
-                if not value['map_id'] or value['map_version'] is None:
-                    raise ValueError('missing map identity')
+                map_key(raw)
             except (ValueError, TypeError, AttributeError, KeyError):
                 value = None
             with lock:
-                if state.get('mapping') != value:
+                old = state.get('mapping')
+                if value is None or (old is not None and map_key(old) != map_key(value)):
+                    if atomic is not None:
+                        atomic.revoke()
+                    # Never unlock the previous task merely because a new map heartbeat arrived.
+                    seq = int((state.get('route_identity') or {}).get('goal_seq') or
+                              state.get('task_goal_seq') or 0)
+                    state.update(revoked_goal_seq=max(state['revoked_goal_seq'], seq),
+                                 map_barrier=rospy.Time.now(), goal=None, path=None, route=None,
+                                 route_points=None, route_identity=None, task_identity=None,
+                                 pending_task_goal=None, reference_stamp=None, reference_goal=None,
+                                 reference_route=None, bound_curve=None, bspline_points=None,
+                                 route_error='E_TRAV_MAP_MISMATCH', cancelled=True, stop_latched=True)
+                    _publish_zero()
+                if old != value or value is None:
                     state['boxes_at'] = -1e100
                     state['mapping'] = value
                     if sim_boxes:
@@ -2499,7 +2529,11 @@ def main():
                     publish_trajectory('tracking')
                     _publish_status(False, 'track')
 
-    def on_bspline(message):
+    def on_bspline(sample):
+        message = sample.curve
+        with lock:
+            if state['reference_stamp'] != sample.reference_stamp:
+                return
         points = sample_bspline_xyz(message)
         now_ros = rospy.get_time()
         start = None
@@ -2515,8 +2549,13 @@ def main():
                  now_ros >= start - 0.5 and now_ros <= start + duration + 0.5)
         layout = _bspline_layout(message)
         with lock:
+            if (state['reference_stamp'] != sample.reference_stamp or state['cancelled']
+                    or state['goal'] is not state['reference_goal']
+                    or state.get('route') is not state['reference_route']):
+                return
             route_identity = state.get('route_identity')
-            if valid and layout is not None:
+            if (valid and layout is not None and message.start_time >= sample.reference_stamp):
+                state['bound_curve'] = (sample.reference_stamp, message.start_time, message.traj_id)
                 ctrl, knots, order, _lo, _hi = layout
                 state['bspline_points'] = points
                 state['bspline_control_points'] = [[float(q[0]), float(q[1]), float(q[2])]
@@ -2537,6 +2576,7 @@ def main():
                 state['bspline_knots'] = None
                 state['bspline_order'] = None
                 state['bspline_identity'] = None
+                state['bound_curve'] = None
                 state['bspline_at'] = -1e100
                 state['bspline_ros_at'] = -1e100
                 state['bspline_start'] = None
@@ -2651,6 +2691,8 @@ def main():
             _publish_status(False, 'track')
             return
         with lock:
+            if p4_gate and msg.header.stamp <= state['map_barrier']:
+                return
             if atomic is not None and not matched and (state['atomic_mode'] or state['stop_latched']):
                 return
             if msg.header.frame_id != frame:
@@ -2884,8 +2926,27 @@ def main():
         publish_trajectory('arrived')
         _publish_status(True, 'arrived')
 
-    def on_scan_cmd(msg):
+    def command_matches(sample):
+        return (state['reference_stamp'] is not None
+                and state['reference_stamp'] == sample.reference_stamp
+                and state['goal'] is state['reference_goal']
+                and state.get('route') is state['reference_route']
+                and state['bound_curve'] == (sample.reference_stamp, sample.trajectory_start,
+                                              sample.traj_id)
+                and state['bspline_points'] is not None
+                and 0 <= (rospy.Time.now()-sample.stamp).to_sec() <= .25
+                and 0 <= (sample.stamp-sample.trajectory_start).to_sec()
+                    <= state['bspline_duration'] + .5)
+
+    def on_scan_cmd(sample):
+        msg = sample.twist
         with lock:
+            if not command_matches(sample):
+                _publish_zero()
+                reason = ('cancel' if state['cancelled'] else 'arrived' if state['arrived']
+                          else state.get('route_error') or 'E_LOCAL_WAIT_BOUND_SPLINE')
+                _publish_status(True, reason)
+                return
             pose = state['pose']
             goal = state['goal']
             arrived = state['arrived']
@@ -3009,7 +3070,8 @@ def main():
         out.twist.linear.x, out.twist.linear.y, out.twist.linear.z = vx, vy, 0.0
         out.twist.angular.z = 0.0
         with lock:
-            invalidated = (state.get('cancelled') != cancelled
+            invalidated = (not command_matches(sample)
+                           or state.get('cancelled') != cancelled
                            or state.get('stop_latched') != stop_latched
                            or state.get('arrived') != arrived
                            or state.get('route_identity') is not route_identity
@@ -3168,10 +3230,10 @@ def main():
     rospy.Subscriber(global_path_topic, Path, on_global_path, queue_size=2)
     if not route_robot:
         rospy.Subscriber(goal_topic, PoseStamped, on_goal, queue_size=5)
-    rospy.Subscriber(scan_cmd_topic, Twist, on_scan_cmd, queue_size=20)
+    rospy.Subscriber(scan_cmd_topic, BoundCommand, on_scan_cmd, queue_size=4)
     rospy.Subscriber(arrived_topic, Bool, on_arrived, queue_size=5)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=5)
-    rospy.Subscriber(bspline_topic, Bspline, on_bspline, queue_size=5)
+    rospy.Subscriber(bspline_topic, BoundSpline, on_bspline, queue_size=4)
     rospy.Subscriber(map_topic, String, on_map, queue_size=1)
     if route_mode:
         rospy.Subscriber(route_topic, String, on_route, queue_size=5)

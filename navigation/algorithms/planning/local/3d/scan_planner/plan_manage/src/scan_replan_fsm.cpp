@@ -1,5 +1,6 @@
 
 #include <plan_manage/scan_replan_fsm.h>
+#include <scan_planner/BoundSpline.h>
 #include <cmath>
 #include <cstdlib>
 
@@ -96,6 +97,7 @@ namespace scan_planner
     odom_sub_ = nh.subscribe(body_pose_topic, 1, &SCANReplanFSM::odometryCallback, this);
     go2_execution_frozen_sub_ = nh.subscribe("/planning/go2_execution_frozen", 10, &SCANReplanFSM::go2ExecutionFrozenCallback, this);
 
+    bound_spline_pub_ = nh.advertise<scan_planner::BoundSpline>("/scan_local/bound_spline", 4);
     bspline_pub_ = nh.advertise<scan_planner::Bspline>("/planning/bspline", 10);
     data_disp_pub_ = nh.advertise<scan_planner::DataDisp>("/planning/data_display", 100);
     self_inflation_pub_ = nh.advertise<visualization_msgs::Marker>("self_inflation", 10, true);
@@ -356,6 +358,7 @@ namespace scan_planner
 
   void SCANReplanFSM::pathCallback(const nav_msgs::PathConstPtr &msg)
   {
+    reference_stamp_ = ros::Time();
     if (!msg || msg->poses.empty())
     {
       ROS_WARN_THROTTLE(1.0, "[pathCallback] Received empty /initial_path, ignore.");
@@ -419,6 +422,7 @@ namespace scan_planner
 
     if (success)
     {
+      reference_stamp_ = msg->header.stamp;
       /*** FSM ***/
       if (exec_state_ == WAIT_TARGET)
       {
@@ -983,6 +987,10 @@ namespace scan_planner
       }
 
       bspline_pub_.publish(bspline);
+      scan_planner::BoundSpline bound;
+      bound.reference_stamp = reference_stamp_;
+      bound.curve = bspline;
+      bound_spline_pub_.publish(bound);
 
       visualization_->displayOptimalTraj(info->position_traj_, 0);
     }
@@ -1022,6 +1030,10 @@ namespace scan_planner
     }
 
     bspline_pub_.publish(bspline);
+    scan_planner::BoundSpline bound;
+    bound.reference_stamp = reference_stamp_;
+    bound.curve = bspline;
+    bound_spline_pub_.publish(bound);
 
     return true;
   }

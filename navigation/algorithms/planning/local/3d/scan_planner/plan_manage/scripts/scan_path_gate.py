@@ -6,6 +6,13 @@ import threading
 import time
 
 
+def map_key(raw):
+    value = raw.get('map', raw)
+    if not value['map_id'] or value['map_version'] is None:
+        raise ValueError('missing map identity')
+    return value['map_id'], value['map_version']
+
+
 def identity(data):
     ids = tuple(data.get(k) for k in ('mission_id','path_revision','execution_generation'))
     if any(type(n) is not int or n<0 for n in ids) or ids[0] < 1:
@@ -14,7 +21,9 @@ def identity(data):
 
 
 class Match:
-    def __init__(self, require_bt=True):
+    def __init__(self, require_bt=True, require_map=False):
+        self.require_map = require_map
+        self.mapping = None
         self.require_bt = require_bt
         self.path = self.task = self.sent = None
         self.revoked = 0
@@ -28,7 +37,12 @@ class Match:
         self.active = self.sent = self.task = self.path = None
 
     def receive(self, name, data, now):
-        if name == 'cancel':
+        if name == 'map':
+            key = map_key(data)
+            if self.mapping is not None and key != self.mapping:
+                self.revoke()
+            self.mapping = key
+        elif name == 'cancel':
             self.revoke()
         elif name == 'loc':
             self.last_loc = now if data else None
@@ -69,6 +83,8 @@ class Match:
             setattr(self,name,data)
 
     def current(self, now):
+        if self.require_map and self.mapping is None:
+            return None
         if self.last_loc is None or now-self.last_loc > 1. or not self.path or not self.task:
             return None
         key = identity(self.path)
@@ -97,7 +113,7 @@ def main():
     if (rospy.get_param('~execution_domain', '') != 'simulation'
             or not rospy.get_param('/use_sim_time', False)):
         raise RuntimeError('P4 path gate requires a simulated clock and simulation domain')
-    state = Match()
+    state = Match(require_map=True)
     lock = threading.RLock()
     goals = rospy.Publisher('/p4/scan_goal',PoseStamped,queue_size=4)
     commands = rospy.Publisher('/nav/local/cmd_vel_3d',TwistStamped,queue_size=4)
@@ -111,6 +127,8 @@ def main():
                 match = state.current(now)
             except (ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
                 state.revoke()
+                if name == 'map':
+                    state.mapping = None
                 rospy.logerr('P4 SCAN message rejected: %s',exc)
                 match = None
             if match and match[0] != state.sent and goals.get_num_connections():
@@ -139,6 +157,7 @@ def main():
                     commands.publish(stop)
 
     for topic, typ, name in [
+        (rospy.get_param('~map_topic', '/nav_support_map'), String, 'map'),
         ('/nav/3d/global/path_task',String,'path'), (rospy.get_param('~goal_task_topic'),String,'task'),
         (rospy.get_param('~localization_topic'),Bool,'loc'), ('/nav/bt/status',String,'bt'),
         (rospy.get_param('~cancel_topic'),String,'cancel'), ('/p4/scan_cmd',TwistStamped,'cmd')]:

@@ -36,6 +36,18 @@ class PathGateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.receive('path', invalid, .4)
 
+    def test_map_change_revokes_p4_sequence(self):
+        gate = Match(require_map=True)
+        self.ready(gate)
+        self.assertIsNone(gate.current(.1))
+        gate.receive('map', dict(map_id='a', map_version=1), .1)
+        self.assertTrue(gate.current(.1))
+        gate.receive('map', dict(map_id='a', map_version=2), .2)
+        self.ready(gate)
+        self.assertIsNone(gate.current(.3))
+        self.ready(gate, 2)
+        self.assertEqual(gate.current(.3)[0][0], 2)
+
     def test_out_of_order_waypoints(self):
         gate = Match()
         self.ready(gate)

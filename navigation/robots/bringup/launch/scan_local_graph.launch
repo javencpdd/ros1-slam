@@ -46,6 +46,7 @@
         pkg="scan_planner" type="scan_path_gate.py" required="true" output="screen">
     <param name="execution_domain" value="$(arg execution_domain)"/>
     <param name="command_topic" value="$(arg command_topic)"/>
+    <param name="map_topic" value="$(arg map_topic)"/>
     <param name="cancel_topic" value="$(arg cancel_topic)"/>
     <param name="goal_task_topic" value="$(arg goal_task_topic)"/>
     <param name="localization_topic" value="$(arg localization_topic)"/>
@@ -127,6 +128,7 @@
   <param name="/scan_local/closed_loop_controller/max_vyaw" value="1.0" type="double"/>
   <param name="/scan_local/closed_loop_controller/finish_dist" value="$(arg finish_dist)" type="double"/>
   <node pkg="scan_planner" name="closed_loop_controller" type="closed_loop_controller" ns="scan_local" output="screen">
+    <param name="require_reference" value="true" type="bool"/>
     <remap from="planning/bspline" to="/planning/bspline"/>
     <remap from="planning/go2_execution_frozen" to="/planning/go2_execution_frozen"/>
   </node>

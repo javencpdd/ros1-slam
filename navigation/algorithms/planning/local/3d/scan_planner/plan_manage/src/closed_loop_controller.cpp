@@ -12,6 +12,8 @@
 
 #include "bspline_opt/uniform_bspline.h"
 #include "scan_planner/Bspline.h"
+#include "scan_planner/BoundCommand.h"
+#include "scan_planner/BoundSpline.h"
 
 namespace
 {
@@ -20,6 +22,9 @@ using scan_planner::UniformBspline;
 constexpr double kMaxVYawLimit = 1.0;
 
 ros::Publisher cmd_vel_pub;
+ros::Publisher bound_command_pub;
+ros::Time reference_stamp;
+ros::Time trajectory_start;
 ros::Publisher execution_frozen_pub;
 ros::Subscriber bspline_sub;
 ros::Subscriber odom_sub;
@@ -29,7 +34,7 @@ bool receive_traj = false;
 bool have_odom = false;
 std::vector<UniformBspline> traj;
 double traj_duration = 0.0;
-int traj_id = 0;
+int64_t traj_id = 0;
 
 Eigen::Vector3d odom_pos = Eigen::Vector3d::Zero();
 double odom_yaw = 0.0;
@@ -115,11 +120,26 @@ double estimateDesiredYaw(double t_cur, const Eigen::Vector3d &pos_des)
   return std::atan2(dir(1), dir(0));
 }
 
+void publishCommand(const geometry_msgs::Twist &cmd)
+{
+  if (bound_command_pub)
+  {
+    scan_planner::BoundCommand sample;
+    sample.stamp = ros::Time::now();
+    sample.reference_stamp = reference_stamp;
+    sample.trajectory_start = trajectory_start;
+    sample.traj_id = traj_id;
+    sample.twist = cmd;
+    bound_command_pub.publish(sample);
+  }
+  cmd_vel_pub.publish(cmd);
+}
+
 void publishStop(double vyaw = 0.0)
 {
   geometry_msgs::Twist cmd;
   cmd.angular.z = clamp(vyaw, -max_vyaw, max_vyaw);
-  cmd_vel_pub.publish(cmd);
+  publishCommand(cmd);
 }
 
 void publishExecutionFrozen(bool frozen)
@@ -158,7 +178,18 @@ void bsplineCallback(const scan_planner::BsplineConstPtr &msg)
   last_update_time = ros::Time::now();
   receive_traj = true;
 
-  ROS_WARN("[closed_loop_controller] received bspline traj_id=%d duration=%.3f", traj_id, traj_duration);
+  ROS_WARN("[closed_loop_controller] received bspline traj_id=%lld duration=%.3f", static_cast<long long>(traj_id), traj_duration);
+}
+
+void boundCallback(const scan_planner::BoundSplineConstPtr &sample)
+{
+  if (sample->reference_stamp.isZero() || sample->reference_stamp < reference_stamp ||
+      sample->curve.start_time < sample->reference_stamp ||
+      (sample->reference_stamp == reference_stamp && sample->curve.start_time < trajectory_start))
+    return;
+  bsplineCallback(scan_planner::BsplineConstPtr(sample, &sample->curve));
+  reference_stamp = sample->reference_stamp;
+  trajectory_start = sample->curve.start_time;
 }
 
 void odomCallback(const nav_msgs::OdometryConstPtr &msg)
@@ -221,7 +252,7 @@ void cmdCallback(const ros::TimerEvent &)
   if (exec_time >= traj_duration && pos_err.norm() < finish_dist)
     cmd = geometry_msgs::Twist();
 
-  cmd_vel_pub.publish(cmd);
+  publishCommand(cmd);
 }
 } // namespace
 
@@ -234,7 +265,13 @@ int main(int argc, char **argv)
   if (!loadParams(nh))
     return 1;
 
-  bspline_sub = node.subscribe("planning/bspline", 10, bsplineCallback);
+  if (nh.param("require_reference", false))
+  {
+    bound_command_pub = node.advertise<scan_planner::BoundCommand>("/scan_local/bound_command", 4);
+    bspline_sub = node.subscribe("/scan_local/bound_spline", 4, boundCallback);
+  }
+  else
+    bspline_sub = node.subscribe("planning/bspline", 10, bsplineCallback);
   odom_sub = node.subscribe(body_pose_topic, 20, odomCallback, ros::TransportHints().tcpNoDelay());
   cmd_vel_pub = node.advertise<geometry_msgs::Twist>("cmd_vel", 20);
   execution_frozen_pub = node.advertise<std_msgs::Bool>("planning/go2_execution_frozen", 10);

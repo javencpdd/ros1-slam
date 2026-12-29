@@ -29,6 +29,8 @@ find_package(catkin REQUIRED COMPONENTS
 add_message_files(
   FILES
   Bspline.msg
+  BoundCommand.msg
+  BoundSpline.msg
   DataDisp.msg
   )
   
