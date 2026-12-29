@@ -76,19 +76,19 @@ bash subprojects/console/console/start_agent.sh --start
     直接列 `two_floor / upstairs|downstairs|upper_detour`、
     `sim_mapping_auto`、`sim_world_test_yard`、`loc_sim_hdl`、`R5 门禁`、`R5 12 计划安装矩阵`；
     选中任务只渲染该任务声明的参数（two_floor 显示全局规划 `support|pct`、
-    局部规划 `local_native|scan_planner`、初始定位位姿 `x,y,z,yaw`、BT 树与可视化；建图/定位在 two_floor 仅接
+    局部规划固定为 `scan_planner`、初始定位位姿 `x,y,z,yaw`、BT 树与可视化；建图/定位在 two_floor 仅接
     `prebuilt_map`/`carrier`，由后端固定并发送默认值，界面不再显示单值假下拉；其他任务只显示真实支持的参数），算法选项同时显示名称与 ID，后端也接受名称或 ID。`POST /api/tasks/dispatch` 校验并下发；
     `GET /api/tasks/runs/<run_id>` / `GET /api/tasks/runs/<run_id>/live` 返回状态、日志与实时遥测；
     页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。
   - ②「自由场景测试」独立页签（拆为三类测试卡片）：
     - 自由导航测试：场景/先验地图（`two_floor_nav/open` 声明支撑图及已转换登记的 `自建 PCD 地图 / selfbuilt_*`）；场景下方先验提示会检查对应 Gazebo world 的 PCD 地图数量，当前世界无 PCD 地图时显式警告“暂无对应 PCD 地图”，已转换自建 PCD 场景会标明来源、初始点/目标点（x,y,z,yaw）、按名称或 ID 选
-      全局规划/局部规划算法、BT 树与可视化，下发 `test_type=navigation`；建图 `prebuilt_map` 与定位 `carrier` 是 Gazebo 预置地图/真值位姿绑定，不提供选择也不接入 BT 算法树（后端固定并拒绝其他值）；目标点也可在左侧与场景匹配的
-      支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。自由/固定 `two_floor` 可用场景默认绑定 traversability view，使全局 route 接到 `local_native`（`route_execution`）；`local_native` 选 waypoint 时跳过 body-sweep 被 view 拒绝或落入静态障碍膨胀包络的点；`app_runner` 对持续 `E_LOCAL_NO_ROUTE`/`E_TRAV_VIEW_BLOCKED` 等拒绝在 2s 后提前失败，不再空等 app timeout。
+      全局规划、BT 树与可视化，局部规划固定为 SCAN，下发 `test_type=navigation`；建图 `prebuilt_map` 与定位 `carrier` 是 Gazebo 预置地图/真值位姿绑定，不提供选择也不接入 BT 算法树（后端固定并拒绝其他值）；目标点也可在左侧与场景匹配的
+      支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。自由/固定 `two_floor` 可用场景默认绑定 traversability view，全局路线、当前航点与实际 B 样条在 SCAN 桥接器中关联。收到旧目标或无效路线时停止输出运动指令。
     - 自由建图测试：建图配置（仅 `mapping_save`）、仿真世界、bag；无定时/自动行驶、无初始点/目标点/算法/BT，下发
       `test_type=mapping`（`manual=true` 强制），执行 `sim_m1 + mapping_save + mapping_mux`（不启动 `mapping_drive`），开始后由「③ Gazebo 视图与遥控 → 仿真机器人遥控」手动驾驶（后端经 rosbridge 发布到安全 mux app/estop 源），点击「结束建图并保存」调用 `POST /api/tasks/runs/<run_id>/stop` 触发停止并自动保存到 `data/gazebo/collections/<世界>/mapYYYYMMDDNN/`，含 `map.pcd` 与 `info.json`（如 2026-12-01 第 1 张为 `collections/m1_world/map2026121101`）。
       自动建图在①固定测试任务 `sim_mapping_auto`（仅 m1 走廊世界，`mapping_drive` 自动前进 2.5 m 后掉头返回，定时停止）。
       页面独立「PCD 地图」卡片提供「PCD 地图 → 转为导航地图」：`POST /api/maps/convert` 读取所选 `<世界>/<mapYYYYMMDDNN>` 的 `info.json`/`map.pcd`，调用 `map_from_pcd.py` 离线转成 support_map、登记 `data/gazebo/registry.json`、生成 `_bt_app.yaml` 并刷新地图库；转换后的 `selfbuilt_*` 场景出现在自由导航测试中，
-      走 `kind=mapped_app`，由 `app_runner.py` 按所选 Support / PCT 与 local_native / SCAN 组合执行 BT 导航。两层世界保留上下层实测支撑面。自建地图在本机登记。
+      走 `kind=mapped_app`，由 `app_runner.py` 按所选 Support / PCT 与 SCAN 组合执行 BT 导航。两层世界保留上下层实测支撑面。自建地图在本机登记。
       自建图运行到达后返回 `status=done`、`execution_ok=true`、`acceptance_status=not_evaluated`、`success=null`。页面显示「已到达，未独立验收」。历史记录只凭退出码结束时显示「运行已结束，未独立验收」。
     - 自由定位测试：当前无通用适配器（`loc_sim_hdl` 仅为固定观察栈且 R5-01 发散阻塞在册），界面按钮/参数禁用，
       后端对 `test_type=localization` 明确拒绝；待适配器与判据确认后启用，可在①固定测试任务运行 `loc_sim_hdl` 观察。
@@ -207,7 +207,7 @@ bash subprojects/console/console/start_agent.sh --start
 - **自建地图转换与导航（2026-12-22）**：`GET /api/maps/pcds` 列出 `data/gazebo/collections/<世界>/mapYYYYMMDDNN/` 中的 PCD 地图（名校验 `mapYYYYMMDDNN`，每日每世界两位序号）；
   `POST /api/maps/convert` 核对 `info.json` 中的世界、文件尺寸、PCD SHA-256 和坐标变换，再用临时目录调用容器内 `map_from_pcd.py`。两层世界使用 1.60 m 的支撑面上限和实测格，M1 继续使用平地提取参数。
   转换结果与 PCD 及坐标声明的哈希一致后，发布支撑图、任务和 BT 应用，再更新 registry。场景和运行记录会显示采集算法与来源。
-  自由导航可组合 Support / PCT 与 local_native / SCAN。装配沿用 Gazebo 载体位姿。无通行性视图时，SCAN 使用全局路径和实时深度点云。需要在同一张图上验证 LIO 或重定位时，须使用有 LiDAR、IMU 和已核对坐标系的独立传感器装配。
+  自由导航可组合 Support / PCT 与 SCAN。装配沿用 Gazebo 载体位姿。无通行性视图时，SCAN 仍需校验全局路线、位姿和实时障碍输入。需要在同一张图上验证 LIO 或重定位时，须使用有 LiDAR、IMU 和已核对坐标系的独立传感器装配。
   `GET /api/maps/pcd-catalog` 按对应 Gazebo 地图分组列出 `data/gazebo/collections/<世界>/mapYYYYMMDDNN/map.pcd`（含本地绝对路径、目录、点数/字节/来源/`info.json`）；空目录返回 `worlds: []`。页面「PCD 地图」卡片的「PCD 目录」展示各组本地路径/目录与复制按钮，本地 Foxglove 桌面版可直接 Open file 打开这些 PCD，Foxglove 指引同步说明。
   边界：只验证 x86 仿真（m1 走廊实测建图→转换→导航到达），真机/ARM NOT_RUN；转换参数为当前默认值，其他世界/几何需现场复核；自建产物在本地 `data/gazebo/generated`（Git 忽略），不自动提交。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；

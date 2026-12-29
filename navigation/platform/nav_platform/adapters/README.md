@@ -15,7 +15,7 @@
 ```bash
 python3 -B navigation/platform/nav_platform/src/nav_platform/adapters/io_match.py wiring \
   navigation/platform/nav_platform/registry/data/manifests \
-  --select=nav.odometry.faster_lio,nav.global_localization,nav.fw.map_file,nav.fw.global3d_topic,nav.fw.local_native,nav.safety_arbiter
+  --select=nav.odometry.faster_lio,nav.global_localization,nav.fw.map_file,nav.fw.global3d_topic,nav.fw.scan_local,nav.safety_arbiter
 ```
 
 CLI rc 0 为报告、rc 5 为拒绝、rc 9 为用法错误。

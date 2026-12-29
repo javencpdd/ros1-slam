@@ -59,7 +59,7 @@ bash scripts/migration/verify_no_gpu_console.sh run-20261224-155022-7326c1
 
 `T-20261224-06` 已用最终配置完成以下验证。
 
-- 固定任务 `two_floor_upstairs` 用 Support + local_native 完成上楼并通过全部场景校验。
+- 历史固定任务 `two_floor_upstairs` 用 Support + local_native 完成上楼并通过全部场景校验。现行局部规划固定为 SCAN，跨层能力须单独复测。
 - 自由导航 `two_floor_open` 的近距离目标完成并返回 `rc=0`。
 - live 四通道均为真，全局路径 57 点，局部轨迹 3 点。
 - 使用 `--disable-gpu` 的 headless Chrome 打开控制台，3D 场景显示载体位于 `(-5.73, 1.10, 1.10)`，路径与 BT 在线。

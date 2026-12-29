@@ -30,7 +30,7 @@ done
 ## 运行边界
 
 - [现场服务](../../../targets/lite3/operations/service.py) 使用临时现场库。合成静止房间加入向下采样，Super-LIO 输出末帧位姿用于配准一帧原始点云，保留原始点密度。生成现场地图对后，另起私有 master，HDL 用该对中的 `localization.pcd` 和显式初值匹配。输入相同场景，不评估泛化误差或动态定位。HDL 的里程计输出按当前实现落到地平面。
-- [仿真服务](../../../targets/gazebo/operations/service.py) 封存并复验 two_floor 声明几何，用隔离位姿源。未运行 Gazebo 物理世界。两域以不同格式保存任务，均用 Support 预览和重算，用 local_native 产生候选。测试端按候选样本推进位姿，单独注入到达、制动、测速与停车回执。时间为受控时钟，断开客户端用例使用单调实时时钟。没有速度输出、真实制动测量或现场标定。
+- [仿真服务](../../../targets/gazebo/operations/service.py) 封存并复验 two_floor 声明几何，用隔离位姿源。未运行 Gazebo 物理世界。两域以不同格式保存任务，均用 Support 预览和重算，用 SCAN 桥接器裁剪参考路径作为测试候选。测试端按候选样本推进位姿，单独注入到达、制动、测速与停车回执。时间为受控时钟，断开客户端用例使用单调实时时钟。没有速度输出、真实制动测量或现场标定。
 - [服务核心](../../../navigation/platform/nav_platform/src/nav_platform/orchestration/operations.py) 每个实例绑定一份设备或世界身份、一个数据目录、一个安装前缀和一个隔离端口。安装树必须有对应组件与 [BT 树](../../../navigation/platform/nav_bt/trees/headless/patrol_leg.xml)。真实现场与在线 Gazebo 的输入绑定仍待独立接入。服务重启建立新会话、新操作授权，旧记录仅可读。单次会话仅受理一次执行。
 - `resolved.json` 保存装配来源和树拓扑，`mission.json` 保存实际起点、任务、地图和参数，`events.jsonl` 保存有序变化和周期快照，`route.jsonl` 仅记录已派发的全局路径和局部候选，`trace.jsonl` 保存观测，`stop.json` 和 `result.json` 分别保存停机证据和终态。每次重规划先撤销上一尝试并确认停车。停留按新测量时间判定，超时的停车回执不能恢复任务。
 

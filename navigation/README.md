@@ -1,6 +1,6 @@
 # Navigation 源码与迁移状态
 
-> 最新更新时间：2026-12-28 CST
+> 最新更新时间：2026-12-30 CST
 
 本目录是 Navigation 业务源码的唯一权威目标。现有公共契约、地图格集几何、机器人能力和轨迹校验已各自提供 Python 分发入口，Platform 的 Catkin 包也已落到 `platform/` 并可独立构建安装。地图资产登记和 SupportMap 发布已进入 `maps/`。后续各组件与验证工具的目录归属见[v10 文件迁移表](../note/计划书v10/22_物理路径与迁移.md#文件迁移表)。主仓 `ws/` 过渡工作区已于 2026-12-08 清退（T-20261208-19），全部 ROS 包按责任域落在本目录或仿真分仓；现行寻址以 [04 算法与路径映射](../note/开发避坑指南/04_算法与路径映射.md) 为准。
 
@@ -43,7 +43,7 @@ python3 -m pip install ./navigation/interfaces \
 | app、task、地图与 graph 绑定 | [`app_runner.py`](platform/nav_platform/framework/nodes/app_runner.py)与[framework 说明](platform/nav_platform/framework/README.md) |
 | v3执行域、机器人身份与运行前拒绝 | [`execution.py`](platform/nav_platform/src/nav_platform/assembly/execution.py)和[框架说明](platform/nav_platform/framework/README.md)；声明/静态检查不作硬件许可 |
 | Lite3 本机 graph/应用模板 | [`nav_platform/configs/robot/`](platform/nav_platform/configs/robot/)；各机覆盖使用 `*.local.app.yaml` |
-| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](algorithms/common/pose_safety/pose_safety/__init__.py)、[`local ros_node.py`](algorithms/planning/local/3d/local_native/ros_node.py)、[`Lite3 carrier`](platform/nav_platform/framework/nodes/carrier_node.py)；物理停止链另验 |
+| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](algorithms/common/pose_safety/pose_safety/__init__.py)、[`scan_local_bridge.py`](algorithms/planning/local/3d/scan_planner/plan_manage/scripts/scan_local_bridge.py)、[`Lite3 carrier`](platform/nav_platform/framework/nodes/carrier_node.py)；物理停止链另验 |
 | 装配/算法/协议阅读地图 | [项目架构与目录](../note/架构/项目架构与目录.md) |
 | 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](platform/nav_platform/framework/tools/map_from_pcd.py) |
 | Gazebo world/launch | [`gazebo_sim/`](../subprojects/simulation/ws/src/gazebo_sim/) |

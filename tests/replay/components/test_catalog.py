@@ -63,6 +63,15 @@ class InstalledCatalog(unittest.TestCase):
             self.assertTrue(all(row['assets'].values()))
         self.assertEqual(self.lock(), self.lock())
 
+    def test_retired_local_planner_is_not_shipped(self):
+        framework = self.prefix / 'share/nav_platform/framework'
+        self.assertEqual(list(framework.rglob('local_native*')), [])
+        self.assertFalse((self.prefix / 'share/local_planning/components/component.json').exists())
+        nodes = self.prefix / 'lib/local_planning'
+        self.assertTrue((nodes / 'path_goal_node.py').is_file())
+        for name in ('ros_node.py', 'local_native.py', 'run_local_ros_node.py'):
+            self.assertFalse((nodes / name).exists(), name)
+
     def test_legacies_are_consistent(self):
         row = self.real[self.global_id]
         path = self.root / 'share/nav_platform/registry/data/manifests/manifest_global3d_topic.json'

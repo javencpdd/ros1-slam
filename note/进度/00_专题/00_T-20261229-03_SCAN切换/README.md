@@ -55,3 +55,12 @@
 - `logs/gate01` 以安装目录下的 ROS 节点、独立 master 与模拟时钟跑 `tests/replay/components/scan_goal_probe.py`。按旧目标有效、换目标后旧指令、新目标有效、指令过期四种情况依次输出 0.1、0、0.1、0 m/s。桥接与门控单测 16 项通过，障碍判据 3 项通过。
 - `logs/p4suite05` 在最后两次关联整改前，正常导航末距 0.0966 m，沿路径投障最小外扩余量 0.2248 m，零侵入。仅跑前两项，停车不代表绕行。
 - `gazebo/runs/run-g1-scanlaps07` 真实 Gazebo 两轮同层巡航报告到达，但 2499 个模型观测间最大间隔 0.34856 s 超过 0.25 s，故本次证据验收失败。未降低采样要求。
+
+### 安装核对与用户入口
+
+- 独立单元 `/root/scan_l1`（`codex@scan_l1`）代码层复审至 `ac7bb7d0` 通过。P4 末级关联已完成，组件包内来源记录同步到该提交。最终实跑证据另行复核。
+- `logs/framework07` 的 503 项通过。`logs/probe03`、`fixture04`、`a2bound02` 均在新目标门控下重跑通过。前者 22 步，含延迟旧曲线、旧指令、换图等反例。后两者分别验证无视图的停止与恢复、独立规划回放。
+- 旧参数和冒烟脚本只留源码。以 `bound` 为底，在独立的 `clean` 前缀内重新安装 nav_platform，安装前移出整个 share/nav_platform。普通文件逐字节摘要比对见 `logs/build05/compare.json`，共 1481 个文件一致，移除 8 个旧参数和一个冒烟脚本，另有文档和构建前缀元数据差异。执行文件、ROS 消息、控制参数和组件索引没有更换。未在实跑中覆盖 `bound`。
+- `logs/checkclean01` 检查组件 17、服务 11、任务接口 11、自建图 12、角色 4 项全部通过。展开三份 launch 均包含 SCAN。唯一局部候选 `nav.fw.scan_local`，航点分发仍安装。`logs/a2clean01` 重放 51 个采样点、11 个控制点，终点误差 0.04998 m。
+- 本机 `../simexp/sim_live` 的入口脚本在仓库外，使用 `../simexp/scan_migration_1229/ws/install` 指向 `clean`。手动执行 `./run p4 nav`、`./run p4 loc` 或 `./run two_floor laps`，无需指定算法和精停参数。此次复核使用无窗口仿真，`logs/checks05/gui-clean.log` 只检启动计划、布局与既有录制，两次历史失败、两次历史成功判定保持不变。本轮未重录 GUI。
+- 官网、任务台、部署及导航说明区分当前唯一入口与历史实验。`logs/checks05` 中 `docs-wire.log` 核对接线示例，`web-test-build.log` 13 项通过，`site-final.log` 构建 86 个静态文件，另用 `web/build.py --verify` 校验通过。未部署网站。

@@ -24,3 +24,4 @@
 - `14fd0e65` 在 `CMakeLists.txt`、`components/`、`scripts/scan_path_gate.py` 与 `scripts/scan_local_bridge.py` 安装 P4 航点门，接入场景障碍、终点支撑和步态联锁。`63dcc434` 补齐组件端口及上述两脚本的原子任务与失效检查。
 - `3bc24337` 更新 `scripts/scan_local_bridge.py`，增加 HDL 配准点云近场制动，避免仅依赖框检测时停得过晚。
 - `212ce265` 修改 `CMakeLists.txt`，增加 `msg/BoundSpline.msg` 与 `msg/BoundCommand.msg`。在 `include/plan_manage/scan_replan_fsm.h`、`src/scan_replan_fsm.cpp` 和 `src/closed_loop_controller.cpp` 逐级传递参考路径时间、轨迹编号和起始时间。`scripts/scan_local_bridge.py` 核对曲线与命令，和 `scripts/scan_path_gate.py` 一起撤销换图前的任务，防止旧控制输出用于新任务。保留原 B 样条观察话题。
+- `ac7bb7d0` 调整 `scripts/scan_local_bridge.py` 和 `scripts/scan_path_gate.py`。P4 最后一级用原目标时间戳绑定指令，换航点时拒绝延迟到达的旧目标速度。安装态 ROS 反例见 `tests/replay/components/scan_goal_probe.py`。

@@ -226,7 +226,7 @@ docker compose exec sim-viz bash -lc '
 
 前置：本机 registry 有 app 所需的 `nist_sensor@2`，图/任务/世界与地图匹配。`--interactive` 等待 RViz **Publish Point** 选面；`--rviz` 带 TF、markers 和显示模型。app 无 `--world` 参数，世界在 carrier YAML 选择。
 
-3D与楼梯使用同一 `support_map → support_planner → local_native → cmd3d_mux → gazebo_carrier3d` 技术面。`app_carrier` 是运动学载体，不能证明四足接触或真机爬楼。LIO定位变体还须独立 `/Odometry` 源，app 不替你完成 SLAM。
+3D与楼梯使用同一 `support_map → support_planner → scan_planner → cmd3d_mux → gazebo_carrier3d` 技术面。`app_carrier` 是运动学载体，不能证明四足接触或真机爬楼。LIO定位变体还须独立 `/Odometry` 源，app 不替你完成 SLAM。
 
 ### 4.7 键盘采集 → 自建支撑图 → 导航
 

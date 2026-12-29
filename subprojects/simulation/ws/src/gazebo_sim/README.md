@@ -53,7 +53,7 @@ cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态�
 ## 交互式与自建图入口（R1116—R1121）
 
 **技术面归属（先读）**：楼梯导航与 3D 导航是**同一技术面**，共用
-`app_runner` + support_map + `support_planner` + `local_native` + `cmd3d_mux` +
+`app_runner` + support_map + `support_planner` + `scan_planner` + `cmd3d_mux` +
 `gazebo_carrier3d`，只是楼梯场景使用图上的 `step/slope` 边和踏面边界语义；
 不是独立栈。2D 导航栈及其交互入口已随 R3-06F 及后续残留清理移除；3D 建图是产图环节；
 四足物理/真机爬楼是另一执行面。下面 R1119 平层与 R1121 楼梯是同一 3D 栈的两个场景。

@@ -2,14 +2,14 @@
 
 > 最新更新：2026-12-22 · 代码基线：`06ad7450`
 
-当前只保留两套最新、互补的架构视图：
+2026-12-30 更新。局部规划已统一为 [SCAN](../../navigation/algorithms/planning/local/3d/scan_planner/plan_manage/README.md)。以下两套架构图保留 2026-12-22 基线，图中的 Local Native 已退出运行入口。
 
 | 视图 | 内容 | 入口 |
 | --- | --- | --- |
 | **planning-flow** | 规划算法执行逻辑：Support/PCT 全局、Local Native/SCAN 局部、path_goal、track_segment、能力视图 | [planning-flow/planning-flow.html](planning-flow/planning-flow.html) |
 | **system-architecture** | 整个系统：主机面/Console、运行时链、源码分层、构建/验证/证据 | [system-architecture/system-architecture.html](system-architecture/system-architecture.html) |
 
-当前状态（2026-12-22）：
+历史状态（2026-12-22）：
 
 - 默认链 `mode_sim_bt.launch` 固定 support + local_native；BT + nav_platform 装配；`navigation_safety` 是唯一 `/cmd_vel` 写者。
 - PCT 是 Console `two_floor` 可选实验全局算法；SCAN 通过 `scan_local_graph + scan_local_bridge + scan_planner` 作为可选 local 角色。

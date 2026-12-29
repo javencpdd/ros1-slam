@@ -59,12 +59,12 @@ endif()
 install(DIRECTORY ${NAV_RUNTIME_DIRS}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
         REGEX "/(registry/data|framework/fixtures)/manifests/manifest_[^/]+[.]json$" EXCLUDE
+        PATTERN "local_native*.yaml" EXCLUDE
+        PATTERN "local_native_graph_smoke.py" EXCLUDE
         PATTERN "__pycache__" EXCLUDE
         PATTERN "*.pyc" EXCLUDE
         PATTERN "tests" EXCLUDE
-        PATTERN "test_*.py" EXCLUDE
-        PATTERN "__pycache__" EXCLUDE
-        PATTERN "*.pyc" EXCLUDE)
+        PATTERN "test_*.py" EXCLUDE)
 
 # Source aliases point across packages. Resolve them before installation so the
 # old readers can open regular files without a source tree in the runtime image.
