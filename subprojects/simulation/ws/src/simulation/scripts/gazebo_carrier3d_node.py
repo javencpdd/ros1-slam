@@ -47,10 +47,12 @@ def main():
     reference = rospy.get_param('~reference_frame', 'world')
     cloud_topic = rospy.get_param('~cloud_topic', '/cloud_registered')
 
-    rospy.wait_for_service('/gazebo/set_model_state', timeout=20.)
-    set_state = rospy.ServiceProxy('/gazebo/set_model_state', SetModelState)
-    delete = rospy.ServiceProxy('/gazebo/delete_model', DeleteModel)
+    # In externally driven worlds (P4) this instance has no owned box.
+    # Leave all Gazebo model writes to the world plugin in that case.
     if spawn:
+        rospy.wait_for_service('/gazebo/set_model_state', timeout=20.)
+        set_state = rospy.ServiceProxy('/gazebo/set_model_state', SetModelState)
+        delete = rospy.ServiceProxy('/gazebo/delete_model', DeleteModel)
         rospy.wait_for_service('/gazebo/spawn_sdf_model', timeout=20.)
         spawner = rospy.ServiceProxy('/gazebo/spawn_sdf_model', SpawnModel)
         # 2026-11-23 P1：给载体挂 Gazebo 原生 ray 传感器，由 libgazebo_ros_block_laser.so
@@ -78,13 +80,13 @@ def main():
         if not result.success:
             raise SystemExit('spawn failed: ' + result.status_message)
 
-    shared = {'velocity': (0., 0., 0.), 'at': -1e9, 'map': {'surfaces': []}}
+    shared = {'commands': [], 'map': {'surfaces': []}}
     lock = __import__('threading').Lock()
 
     def on_cmd(message):
         with lock:
-            shared['velocity'] = (message.linear.x, message.linear.y, message.linear.z)
-            shared['at'] = time.monotonic()
+            shared['commands'].append((time.monotonic(),
+                                       (message.linear.x, message.linear.y, message.linear.z)))
 
     def on_map(message):
         try:
@@ -106,26 +108,30 @@ def main():
     status_pub = rospy.Publisher(status_topic, String, queue_size=20)
 
     position = start
+    current = (-1e9, (0., 0., 0.))
     last = time.monotonic()
     tick = 0
     print('READY', flush=True)
     rate = rospy.Rate(rate_hz)
     try:
         while not rospy.is_shutdown():
-            now = time.monotonic()
             with lock:
-                velocity = (shared['velocity'] if now - shared['at'] <= .5
-                            else (0., 0., 0.))
+                now = time.monotonic()
+                commands, shared['commands'] = shared['commands'], []
                 map_value = dict(shared['map'])
                 map_value['surfaces'] = list(map_value.get('surfaces', []))
-            position = carrier_kinematics.piecewise_advance(
-                position, velocity, max(0., now - last), map_value['surfaces'],
-                resolution=map_value.get('resolution'), snap_m=snap_m,
-                body_radius_m=body_radius_m)
-            position = carrier_kinematics.snap_position(position, velocity,
-                                                        map_value['surfaces'], snap_m,
-                                                        body_radius_m=body_radius_m,
-                                                        resolution=map_value.get('resolution'))
+            for dt, velocity in carrier_kinematics.command_steps(last, now, current, commands):
+                if dt <= 0.:
+                    continue
+                position = carrier_kinematics.piecewise_advance(
+                    position, velocity, dt, map_value['surfaces'],
+                    resolution=map_value.get('resolution'), snap_m=snap_m,
+                    body_radius_m=body_radius_m)
+                position = carrier_kinematics.snap_position(
+                    position, velocity, map_value['surfaces'], snap_m,
+                    body_radius_m=body_radius_m, resolution=map_value.get('resolution'))
+            if commands:
+                current = commands[-1]
             last = now
             stamp = rospy.Time.now()
             pose = PoseStamped()
@@ -150,15 +156,16 @@ def main():
             cam.transform.rotation.w = 0.70710678
             tf_broadcaster.sendTransform(cam)
             loc_pub.publish(Bool(data=True))
-            state = ModelState()
-            state.model_name, state.reference_frame = model, reference
-            state.pose.position.x, state.pose.position.y = position[0], position[1]
-            state.pose.position.z = position[2] + center_z
-            state.pose.orientation.w = 1.
-            try:
-                set_state(state)
-            except rospy.ServiceException:
-                pass
+            if spawn:
+                state = ModelState()
+                state.model_name, state.reference_frame = model, reference
+                state.pose.position.x, state.pose.position.y = position[0], position[1]
+                state.pose.position.z = position[2] + center_z
+                state.pose.orientation.w = 1.
+                try:
+                    set_state(state)
+                except rospy.ServiceException:
+                    pass
             if tick % 10 == 0:
                 status_pub.publish(String(data=json.dumps({
                     'ok': True, 'position': list(position), 'velocity': list(velocity),

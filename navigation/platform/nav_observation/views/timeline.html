@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>巡航回放 · BT 事件</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6f6;color:#142e36;font:15px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:1140px;padding:26px;margin:auto}header,.row,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:17px}
+small,#meta{color:#526c75}article,nav,.card{background:white;border:1px solid #d9e3e5;border-radius:13px;padding:18px}
+#axes,.split{display:grid;gap:12px;margin:14px 0;grid-template-columns:repeat(4,1fr)}
+.split{grid-template-columns:1.2fr 1fr}.card{border-top:4px solid #cddadd}.card strong{display:block;font-size:21px}
+[data-hot=true]{border-color:#087e75;background:#edfffb;color:#00655e}
+button,select{font:inherit;cursor:pointer;padding:7px 13px;background:white;color:#143944;border:1px solid #bacecf;border-radius:7px}
+button:hover,select:hover{background:#eef9f7}button:disabled{opacity:.5;cursor:default}#play{background:#086e64;color:white}
+input{width:100%;accent-color:#08786f}nav{padding:12px 18px}#progress{margin-left:auto;font-variant-numeric:tabular-nums}
+#tree{padding:0}ul{margin:1px 0 1px 12px;padding-left:17px;border-left:1px solid #bdd1d4}
+li{list-style:none}.node,.event{display:flex;align-items:center;gap:7px;border-radius:6px;padding:5px 8px}
+.node span{margin-left:auto;font:12px monospace}b{font-weight:600}i{font:12px monospace;color:#627984}
+.RUNNING,.active{background:#dbf6f0;color:#00695e}.SUCCESS{color:#1657a1}.FAILURE{color:#a2470e}
+.node.changed{outline:1px solid #78969e}.event{width:100%;text-align:left;border:0;margin:2px 0;overflow-wrap:anywhere}
+.event i{min-width:40px}#events{max-height:304px;overflow:auto;margin:10px 0}
+#detail{border-top:1px solid #dde7e7;padding-top:12px;overflow-wrap:anywhere}
+#meta{font-size:13px;margin-top:8px;overflow-wrap:anywhere}#position{font-weight:600;color:#0a6159}
+@media(max-width:740px){main{padding:12px}#axes{grid-template-columns:repeat(2,1fr)}.split{display:block}article{margin:12px 0}
+.card{padding:11px}.card strong{font-size:17px}#progress{margin:0}h1{font-size:21px}#events{max-height:210px}}
+#motion{padding:13px 18px}#motion .row{justify-content:space-between;gap:4px}
+#motion svg{display:block;width:100%;height:92px;cursor:crosshair}
+#motion output{color:#0a6159;font-variant-numeric:tabular-nums}
+#motion .speed{color:#215ba0}#motion .height{color:#087e75}
+#verdict{font-size:14px;margin:6px 0;overflow-wrap:anywhere}
+</style>
+<main>
+<header><div><h1 id="title">巡航回放</h1><small>只读录制 · 不连接底盘</small></div><div id="position"></div></header>
+<nav><input aria-label="事件进度" type="range" min="0" value="0" id="slider">
+<button id="back">上一帧</button><button id="play">播放</button><button id="next">下一帧</button>
+<select aria-label="跳转阶段" id="jump"><option value="">跳转阶段</option></select><span id="progress"></span></nav>
+<div id="axes"></div>
+<article id="motion" hidden>
+<div class="row"><h2>运动记录</h2><output id="sample"></output></div>
+<svg id="chart" viewBox="0 0 1000 92" preserveAspectRatio="none" aria-label="高度和速度采样，点击跳转到相应事件"></svg>
+<div class="row"><small><span class="height" id="height"></span>　<span class="speed" id="speed"></span></small>
+<small>按记录时间采样 · 点击跳转 · 缺测处留空</small></div>
+</article>
+<p id="verdict" hidden></p>
+<div class="split">
+<article><h2>行为树 · BT</h2><small>边框标出本帧变化的节点。取消条件返回 FAILURE 时继续巡航分支。</small>
+<ul id="tree"></ul></article>
+<article><h2>状态变化</h2><div id="events"></div><div id="detail"></div><p id="meta"></p></article>
+</div>
+<small>按事件顺序播放，每帧 0.35 秒。时间显示为服务时钟，离线回放使用可控时钟。候选轨迹、许可和跟踪回执分别记录。</small>
+</main>
+<script>
+"use strict";
+const frames=/*FRAMES*/[], $=id=>document.getElementById(id);
+const names={standby:"待命",mapping:"采集",sealed:"已封存",built:"已建图",mapped:"已选图",localizing:"定位中",localized:"已定位",draft:"草稿",previewing:"预览中",previewed:"预览就绪",accepted:"已受理",planning:"规划中",local_planning:"局部规划",executing:"执行中",stopping:"等待停稳",arrived:"已到达",dwell:"停留",completed:"已完成",cancelled:"已取消",aborted:"已终止",stop_unconfirmed:"停机未确认",idle:"空闲",ready:"路径就绪",candidate:"候选已生成",replanning:"重规划中",following:"局部跟踪中",braking:"制动中",inhibited:"未许可",permitted:"已许可",stop_pending:"停车待确认",stopped:"已停稳",waiting:"等跟踪回执",active:"跟踪中 · 已收到回执",valid:"定位有效",lost:"定位丢失",uninitialized:"未初始化",initializing:"初始化",patrol_leg:"单段巡航",cancel:"取消分支",visit:"到访分支",check_localization:"定位检查",request_path:"全局规划",follow_path:"局部规划与派发",wait_arrival:"等待到达",stop:"停车确认",dwell_at_goal:"到点停留",blocked:"受阻",operator_cancel:"操作员取消",failed:"失败"};
+Object.assign(names,{mission:"执行巡航",cancel:"处理取消",unknown:"未知",localization_ok:"定位正常",truth:"Gazebo 真值", waiting_local:"等待局部跟踪", waiting_target_time:"局部轨迹等待通行", bt_link_disconnected:"BT 连接断开", localization_lost:"定位丢失",
+  lost:"已失锁", track:"跟踪", blocked:"局部路径受阻", reached:"到点", arrived:"到点并停车",
+  E_LOCAL_ROUTE_COMPLETE:"本段完成", E_LOCAL_COLLISION:"碰撞风险锁停", segment_complete:"分段完成",
+  request_path:"请求全局路径", wait_path:"等待全局规划", follow_path:"下发局部目标",
+  wait_arrival:"等待局部跟踪到达", dwell_at_goal:"到点停留", stop_after_success:"到点停车",
+  mission_or_cancel_or_recovery:"任务、撤销与恢复", recovery_on_failure:"故障恢复"});
+Object.assign(names,{not_cancelled:"检查取消请求",wait_goal:"等待任务",cancel_current:"撤销当前目标",
+  E_LOCAL_NO_TRAJECTORY:"等待局部轨迹", E_LOCAL_CANCELLED:"局部已取消", E_CMD3D_STALE:"速度指令过期",
+  hold:"保持停车",bt_stream_lost:"BT 数据超时",bt_stream_gap:"BT 序列不连续",queued:"目标已入队",
+  obstacle_injected:"动态障碍进入",cancelled_before_dispatch:"派发前已取消",cancel_unacknowledged:"未收到取消确认"});
+const label=x=>names[x]||x;
+const reasons={opened:"新会话","mapping.start":"开始采集","mapping.finish":"封存原件","maps.build":"生成地图","maps.activate":"载入地图","localization.start":"定位初始化","localization.seed":"初值已验证","draft.save":"保存草稿","patrol.preview":"检查各段","preview_ready":"预览完成",accepted:"受理巡航",next_goal:"派发准备",global_ready:"全局路径就绪",candidate:"生成局部轨迹",dispatched:"目标已派发",tracking:"收到跟踪回执",replan:"重新规划同一点",ignored_receipt:"忽略过期或不匹配回执",arrived:"位置及朝向合格",arrival:"已请求停车",stop_confirmed:"停车已确认",dwell:"开始计时",completed:"全部到访",feedback:"底盘反馈",blocked:"局部受阻",operator_cancel:"操作员取消",clock_reversed:"时钟回跳",input_expired:"输入超时",permission_lost:"许可失效",localization_lost:"定位丢失"};
+const reason=x=>reasons[x]||label(x);
+function item(kind,text,cls=""){const el=document.createElement(kind);el.textContent=text;el.className=cls;return el}
+let timer,idx=0;
+const changes=[];
+const sample=(f,key)=>Array.isArray(f[key])&&f[key].length>=3&&f[key].slice(0,3).every(Number.isFinite);
+const z=f=>sample(f,"pose")?f.pose[2]:null;
+const speed=f=>sample(f,"velocity")?Math.hypot(...f.velocity.slice(0,3)):null;
+const elapsed=f=>f.time_ms-frames[0].time_ms;
+const span=Math.max(1,elapsed(frames[frames.length-1]));
+const x=f=>1000*elapsed(f)/span;
+function svg(tag,attrs){
+ const shape=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const [key,value] of Object.entries(attrs))shape.setAttribute(key,value);
+ $("chart").append(shape);return shape;
+}
+function plot(read,id,title,unit,color){
+ const values=frames.map(read).filter(Number.isFinite);
+ if(!values.length)return;
+ const [lo,hi]=values.reduce(([a,b],v)=>[Math.min(a,v),Math.max(b,v)],[0,0]);
+ $(id).textContent=title+" "+lo.toFixed(2)+" – "+hi.toFixed(2)+" "+unit;
+ let path="",pen=false;
+ frames.forEach((f,i)=>{
+  const v=read(f);
+  if(v===null){pen=false;return}
+  if(i&&f.time_ms>frames[i-1].expires_ms)pen=false;
+  path+=(pen?"L":"M")+x(f)+" "+(84-(v-lo)*76/(hi-lo||1))+" ";pen=true;
+ });
+ svg("path",{d:path,stroke:color,fill:"none","stroke-width":2,"vector-effect":"non-scaling-stroke"});
+}
+let marker;
+if(frames[0].domain==="gazebo"&&frames.some(f=>f.bt_seq&&z(f)!==null)){
+ $("motion").hidden=false;
+ [8,46,84].forEach(y=>svg("line",{x1:0,x2:1000,y1:y,y2:y,stroke:"#dce7e9"}));
+ plot(z,"height","高度","m","#087e75");plot(speed,"speed","速度","m/s","#215ba0");
+ marker=svg("line",{y1:0,y2:92,stroke:"#b8491c","stroke-width":2,"vector-effect":"non-scaling-stroke"});
+ $("chart").onclick=e=>{
+  const rect=$("chart").getBoundingClientRect(),at=1000*(e.clientX-rect.left)/rect.width;
+  go(frames.reduce((j,f,i)=>Math.abs(x(f)-at)<Math.abs(x(frames[j])-at)?i:j,0));
+ };
+ const result=frames[frames.length-1].validation;
+ $("verdict").hidden=false;
+ $("verdict").textContent=result||"本页只显示执行记录。轨迹验收结果见任务报告。";
+}
+function eventText(f){
+ if(!f.bt_seq)return reason(f.reason);
+ if(f.reason==="arrived")return "执行端到达";
+ if(f.reason==="localization_ok")return f.stage==="planning"?"请求全局路径":label(f.local);
+ return reason(f.reason);
+}
+function draw(i){
+ idx=Math.max(0,Math.min(i,frames.length-1));const f=frames[idx];
+ $("title").textContent=(f.domain==="lite3"?"Lite3 现场格式":"Gazebo 场景")+" · 巡航回放";
+ $("position").textContent=f.goal_index?"第 "+f.lap+" 圈 · 第 "+f.point+" 点 · 目标 "+f.goal_index+" / "+f.goals_total+" · 尝试 "+f.attempt:"任务准备";
+ $("progress").textContent="事件 "+f.seq+" / "+frames.length+" · +"+((f.time_ms-frames[0].time_ms)/1000).toFixed(3)+" s";
+ if(marker){
+  marker.setAttribute("x1",x(f));marker.setAttribute("x2",x(f));
+  $("sample").textContent=(z(f)===null?"位置缺测":"X / Y / Z　"+f.pose.slice(0,3).map(v=>v.toFixed(2)).join(" / ")+" m")
+    +"　"+(speed(f)===null?"速度缺测":speed(f).toFixed(2)+" m/s");
+ }
+ $("slider").value=idx;$("back").disabled=idx===0;$("next").disabled=idx===frames.length-1;
+ $("axes").replaceChildren();
+ for(const [title,key,hint] of [["任务阶段","stage",label(f.localization)],["全局规划","global",f.path_version?"路径版本 "+f.path_version:"等待路径回执"],["局部规划","local",label(f.tracking)],["安全仲裁","safety",f.bt_seq&&f.terminal?(f.confirmed?"保持指令及零速已核验":"未收到零速回执"):f.cancel_latched?"取消已锁存":reason(f.stop_reason)||"无停车请求"]]){
+ const card=item("div","","card");card.dataset.hot=["planning","replanning","following","stop_pending","stop_unconfirmed","candidate"].includes(f[key]);
+ card.append(item("small",title),item("strong",key==="safety"&&f[key]==="track"?"指令通过":label(f[key])),item("small",hint));$("axes").append(card)}
+ $("tree").replaceChildren();const parents=new Map([[-1,$("tree")]]);
+ for(const n of f.nodes){const li=item("li",""),row=item("div","","node "+n.status+((n.id===f.node?.id || f.changes?.some(c=>c.id===n.id))?" changed":""));
+ row.append(item("i","#"+n.id),item("b",n.name==="cancelled"?"取消请求":label(n.name)),item("span",n.status));
+ const sub=item("ul","");li.append(row,sub);parents.get(n.parent).append(li);parents.set(n.id,sub)}
+ const active=changes.filter(j=>j<=idx).pop()??0;
+ $("events").replaceChildren();
+ for(const j of changes.slice(Math.max(0,changes.indexOf(active)-5),changes.indexOf(active)+3)){
+ const r=frames[j],btn=item("button","","event"+(j===active?" active":""));
+ btn.append(item("i","#"+r.seq),item("span",label(r.stage)+" · "+eventText(r)));btn.onclick=()=>go(j);$("events").append(btn)}
+ $("detail").textContent=f.node?"节点 #"+f.node.id+" · "+f.node.before+" → "+f.node.after+" · "+reason(f.reason):eventText(f);
+ if(f.changes?.length)$("detail").textContent=f.changes.map(c=>"#"+c.id+" "+c.before+" → "+c.after).join(" · ");
+ $("meta").textContent="会话 "+f.task_session+" · 任务修订 "+f.revision+" · 树 "+f.tree_sha256.slice(0,12);
+ if(idx===frames.length-1)pause()
+}
+function pause(){clearInterval(timer);timer=null;$("play").textContent="播放"}
+function go(i){pause();draw(i)}
+frames.forEach((f,i)=>{if(!f.node&&f.reason!=="heartbeat"&&(!f.bt_seq||!i||f.terminal||f.changes?.length||["stage","global","local","safety","localization"].some(k=>frames[i-1][k]!==f[k]))){changes.push(i);$("jump").add(new Option("#"+f.seq+" "+(f.bt_seq?label(f.stage):reason(f.reason)),i))}});
+$("slider").max=frames.length-1;$("slider").oninput=e=>go(+e.target.value);
+$("jump").onchange=e=>{if(e.target.value!=="")go(+e.target.value);e.target.value=""};
+$("back").onclick=()=>go(idx-1);$("next").onclick=()=>go(idx+1);
+$("play").onclick=()=>{if(timer)return pause();if(idx===frames.length-1)draw(0);$("play").textContent="暂停";timer=setInterval(()=>draw(idx+1),350)};
+draw(Math.max(0,frames.findIndex(f=>f.reason==="tracking"||f.stage==="following")));
+</script></html>

@@ -452,6 +452,25 @@ def _point_obstacle_free(shared, point, config):
     return True
 
 
+def descent_target(shared):
+    # Only the explicitly enabled kinematic stair fixture uses this mode.
+    if not shared.get('sim_contact_egress') or not shared.get('route_min_goal_m'):
+        return False
+    path = (shared.get('active_route') or {}).get('path', [])
+    index = shared.get('route_target_index', 0)
+    if not 0 <= index < len(path) - 1:
+        return False
+    start = max(0, shared.get('route_cursor', 0))
+    return any(a['xyz'][2] > b['xyz'][2] and a['surface_id'] != b['surface_id']
+               for a, b in zip(path[start:index+1], path[start+1:index+2]))
+
+
+def descent_tolerance(mapping, config):
+    # Resolve intermediate tread approach/landing cells before advancing.
+    # The final goal and all acceptance tolerances stay unchanged.
+    return min(config.goal_tolerance_m, mapping['resolution'] / 4.)
+
+
 def _select_target(shared, route, start_index, pose, config):
     """Pick the next route waypoint, skipping ones whose body sweep is invalid."""
     min_goal = float(shared.get('route_min_goal_m', 0.0) or 0.0)
@@ -475,6 +494,26 @@ def _select_target(shared, route, start_index, pose, config):
             return False
         return _point_view_open(shared, point, config)
 
+    if min_goal > 0 and pose is not None and shared.get('sim_contact_egress'):
+        # A distance-only lookahead can jump over the last upper cell and
+        # stop inside the old tread's clearance band. Keep the approach and
+        # use an existing waypoint further onto the same, lower tread.
+        path = route['path']
+        for i in range(max(1, start_index), target_index + 1):
+            upper, lower = path[i-1], path[i]
+            if upper['xyz'][2] <= lower['xyz'][2] or upper['surface_id'] == lower['surface_id']:
+                continue
+            if (i > start_index
+                    and math.dist(pose, upper['xyz']) > descent_tolerance(shared['map'], config)
+                    and valid(i-1)):
+                return i-1
+            for j in range(i, len(path)):
+                if path[j]['surface_id'] != lower['surface_id']:
+                    break
+                if (math.dist(path[j]['xyz'][:2], lower['xyz'][:2]) >= config.radius_m + config.clearance_m
+                        and valid(j)):
+                    return j
+            break
     if valid(target_index):
         return target_index
     for index in range(start_index, len(route['path'])):
@@ -649,11 +688,20 @@ def advance_route(shared, config, now, wall_now, max_age, accept_goal):
     else:
         index = shared['reference']['waypoint_index']
     current = route['path'][index]
-    if math.dist(pose, current['xyz']) > config.goal_tolerance_m:
+    tolerance = (descent_tolerance(shared['map'], config) if descent_target(shared)
+                 else config.goal_tolerance_m)
+    if math.dist(pose, current['xyz']) > tolerance:
         return
     association = native.associate(shared['map'], pose, config)
     if not association['valid'] or association['surface_id'] != current['surface_id']:
         return
+    if shared.get('sim_contact_egress'):
+        # A target may be within the waypoint tolerance while the controller
+        # is still exiting the previous tread. Do not preempt that transfer.
+        result = shared.get('result') or {}
+        points = result.get('trajectory') or []
+        if len(points) >= 2 and points[0][2] > points[1][2]:
+            return
     if index == last:
         _stop_route(shared, route, 'completed', 'E_LOCAL_ROUTE_COMPLETE', now)
         return

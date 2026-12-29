@@ -138,7 +138,8 @@ class ClientIdentityTest(unittest.TestCase):
         self.assertEqual(self.stacks['mapping_save']['save_map'],
                          'data/gazebo/saved_maps/mapping_save.pcd')
         drive = self.stacks['mapping_drive']
-        self.assertEqual(drive.get('requires'), ['mapping_save'])
+        self.assertEqual(drive.get('requires'), ['mapping_mux'])
+        self.assertIn('--topic /robot/teleop/app_cmd_vel ', drive['cmd'])
         self.assertIn('mapping_drive.py', drive['cmd'])
         self.assertEqual(drive.get('pid_match'), 'mapping_drive.py')
         mux = self.stacks['mapping_mux']

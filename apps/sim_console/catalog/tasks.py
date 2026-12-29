@@ -16,9 +16,9 @@ import sim_tools
 
 ROLE_ORDER = algorithm_catalog.ROLE_ORDER
 TWO_FLOOR_WINDOWS = {
-    'upstairs': 'T20261219-BT-upstairs',
-    'downstairs': 'T20261219-BT-downstairs',
-    'upper_detour': 'T20261219-BT-upper_detour',
+    'upstairs': 'T20261229-G1-upstairs',
+    'downstairs': 'T20261229-G1-downstairs',
+    'upper_detour': 'T20261229-G1-upper_detour',
 }
 BT_TREES = ('navigate_with_planner.xml',)
 def _scenario_options(scenario_id, role):

@@ -1917,6 +1917,21 @@
     if (live.global_path || live.local_trajectory) {
       try { updatePathState(); draw(); } catch (error) { /* map not ready */ }
     }
+    if (btView.run === runId && live.projection) {
+      const f = live.projection;
+      if (f.observation !== 'current' || f.task_session !== runId || f.terminal) {
+        clearBtSample(f.terminal ? '正在结束任务' : 'BT 状态已过期');
+        return;
+      }
+      if (patrolRun && patrolRun.run_id === runId) patrolReceipts = live.mission_progress;
+      const ttl = f.expires_ms - live.server_ms;
+      if (!(ttl > 0)) { clearBtSample('BT 状态已过期'); return; }
+      btView.projection = f;
+      btView.replies = '';
+      showBtSample({ ...f, event: f.reason, tree: f.tree, current_seq: f.current_seq,
+                     goal_seq: f.current_seq, root: f.nodes[0].status }, ttl, null, 0);
+      return;
+    }
     if (btView.run === runId && live.bt_status) {
       if (patrolRun && patrolRun.run_id === runId) patrolReceipts = live.mission_progress;
       const global = live.global_status || {};
@@ -2051,6 +2066,7 @@
         if (run.task_kind === 'free_mapping') { refreshPcdList(); refreshPcdCatalog(); }
         if (btView.run === runId) {
           btView.run = null;
+          if (run.observed) reloadRecordings();
           clearBtSample(run.status === 'failed' ? '任务失败' :
                         run.status === 'cancelled' ? '任务已停止' : '任务已结束');
         }
@@ -2086,6 +2102,7 @@
       const response = await fetch(agentBase() + '/api/tasks/runs', { cache: 'no-store' });
       const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      listRecordings(payload.runs || []);
       const run = (payload.runs || []).find(matcher);
       if (!run) {
         if (ui.state) ui.state.textContent = '未运行';
@@ -2489,6 +2506,7 @@
 
   // ---------------------------------------------------------------- BT tree / capability / route
   const BT_NODE_LABELS = {
+    mission: '执行巡航', cancel: '处理取消',
     wait_goal: '等目标', check_localization: '检查定位', request_path: '请求全局规划',
     wait_path: '等待全局路径', send_goal: '发导航目标', dispatch_navigation: '派发导航',
     follow_path: '下发路径', wait_arrival: '局部跟踪 / 到点确认', wait_result: '等结果',
@@ -2521,7 +2539,8 @@
   }
 
   function clearBtSample(message) {
-    btView.parsed = btView.local = null;
+    btView.parsed = btView.local = btView.projection = null;
+    btView.replies = '';
     btView.globalExpires = 0;
     btView.message = message;
     renderBtTreeStatus();
@@ -2548,6 +2567,7 @@
   function btStatusOverlay() {
     const overlayMap = {};
     const parsed = btView.parsed;
+    if (btView.projection && btView.projection.tree_sha256 !== btTree.loaded.sha256) return overlayMap;
     if (parsed && parsed.tree && parsed.tree !== btTree.loaded.main_tree_to_execute) return overlayMap;
     if (parsed && Array.isArray(parsed.nodes)) {
       parsed.nodes.forEach((node) => {
@@ -2598,6 +2618,8 @@
     parts.push('sha256 ' + escapeHtml(String(btTree.loaded.sha256 || '').slice(0, 12)) + '…');
     const parsed = btView.parsed;
     if (parsed) {
+      if (btView.projection && btView.projection.tree_sha256 !== btTree.loaded.sha256)
+        parts.push('运行树文件不同，暂停叠加');
       if (parsed.tree && parsed.tree !== btTree.loaded.main_tree_to_execute)
         parts.push('运行树不同，暂停叠加 · ' + escapeHtml(parsed.tree));
       if (parsed.root) parts.push('root=' + escapeHtml(parsed.root));
@@ -2607,6 +2629,59 @@
       parts.push('等待 /nav/bt/status');
     }
     meta.innerHTML = parts.join(' · ');
+  }
+  const recordings = $('bt-recordings');
+  function selectRecording() {
+    const link = $('bt-replay');
+    link.hidden = !recordings.value;
+    if (recordings.value) link.href = agentBase() + '/api/tasks/runs/' +
+      encodeURIComponent(recordings.value) + '/replay';
+    else link.removeAttribute('href');
+  }
+  function listRecordings(runs) {
+    const selected = recordings.value;
+    const rows = runs.filter(r => r.observed && r.stop_reason && !['starting','running'].includes(r.status));
+    recordings.replaceChildren(...rows.map(r => new Option(
+      (r.updated_at || '').replace('T',' ') + ' · ' + (r.task_label || r.case || r.run_id) +
+      ' · ' + runStatusLabel(r), r.run_id)));
+    if (!rows.length) recordings.add(new Option('暂无已结束的巡航', ''));
+    if (rows.some(r => r.run_id === selected)) recordings.value = selected;
+    selectRecording();
+  }
+  async function reloadRecordings() {
+    try {
+      const payload = await fetchJson(agentBase() + '/api/tasks/runs', {cache:'no-store'});
+      listRecordings(payload.runs || []);
+    } catch (error) { listRecordings([]); }
+  }
+  recordings.addEventListener('change', selectRecording);
+  $('bt-reload').addEventListener('click', reloadRecordings);
+  function renderObservation(f) {
+    const names = { standby:'等待目标', planning:'全局规划中', replanning:'全局重规划中',
+      following:'局部跟踪中', waiting_local:'等待局部跟踪', waiting_target_time:'局部轨迹等待通行', dwell:'到点停留', reached:'已到点',
+      ready:'已生成路径', failed:'失败', idle:'待命', running:'规划中', unknown:'未知',
+      E_LOCAL_NO_TRAJECTORY:'等待局部轨迹', E_LOCAL_CANCELLED:'局部已取消', E_CMD3D_STALE:'速度指令过期',
+      track:'跟踪', E_LOCAL_ROUTE_COMPLETE:'本段完成', E_LOCAL_COLLISION:'碰撞风险，已锁停', hold:'保持停车', arrived:'已到达', cancelled:'已取消', blocked:'局部路径受阻',
+      stop_pending:'等待停车回执', localization_lost:'定位丢失', segment_complete:'分段完成',
+      truth:'Gazebo 真值', lost:'已失锁', stopped:'已确认停车', stop_unconfirmed:'未确认停车' };
+    const label = v => names[v] || v || '—';
+    $('bt-progress').dataset.phase = ({ planning:'global', replanning:'global', following:'local',
+      waiting_local:'hold', waiting_target_time:'hold', dwell:'hold', blocked:'error', failed:'error',
+      localization_lost:'error', stop_pending:'hold', reached:'done' })[f.stage] || 'idle';
+    $('bt-phase').textContent = label(f.stage);
+    $('bt-global').textContent = label(f.global) + (f.global === 'ready' ? ' · ' + f.path_points + ' 点' : '');
+    $('bt-local').textContent = label(f.local) + (f.path_version ? ' · 路径 v' + f.path_version : '');
+    $('bt-progress-goal').textContent = f.goal_index
+      ? '第 ' + f.lap + ' 圈 · 第 ' + f.point + ' 点 · 目标 ' + f.goal_index + ' / ' + f.goals_total
+      : '等待任务';
+    $('bt-location').textContent = label(f.localization);
+    const moving = f.velocity && f.velocity.some(v => Math.abs(v) > .05);
+    $('bt-safety').textContent = (f.safety === 'track' ? '指令通过' : label(f.safety))
+      + (f.velocity ? (moving ? ' · 运动中' : ' · 低速或静止') : '');
+    const active = f.nodes.filter(n => n.status === 'RUNNING');
+    $('bt-branch').hidden = false;
+    $('bt-branch').textContent = active.map(n => BT_NODE_LABELS[n.name] || n.name).join(' › ')
+      || '本次更新没有运行中的节点';
   }
   function renderBtTreeStatus() {
     renderPatrolProgress();
@@ -2626,13 +2701,18 @@
     $('bt-progress-goal').textContent = bt && bt.goal_index && bt.goals_total
       ? '目标 ' + bt.goal_index + ' / ' + bt.goals_total
       : bt && bt.current_seq ? '目标序号 ' + bt.current_seq : '目标 —';
-    const leaf = bt && bt.nodes.find(node => node.status === 'RUNNING' &&
+    const leaf = bt && bt.nodes.slice().reverse().find(node => node.status === 'RUNNING' &&
       BT_NODE_LABELS[node.name] && node.name !== 'mission_or_cancel_or_recovery' &&
       node.name !== 'navigate_or_cancel_or_stop');
-    $('bt-leaf').textContent = leaf ? leaf.name : '';
+    $('bt-leaf').textContent = leaf ? BT_NODE_LABELS[leaf.name] : '';
     $('bt-source').textContent = btView.run ? '当前任务 · ' + btView.run : bt ? 'rosbridge' : '';
     setPill('bt-tree-state', bt ? '状态在线' : '无实时状态', bt ? 'on' : '');
-    renderBtStage(bt, phase.label);
+    if (btView.projection) renderObservation(btView.projection);
+    else {
+      $('bt-branch').hidden = true;
+      $('bt-location').textContent = $('bt-safety').textContent = '—';
+    }
+    renderBtStage(bt, $('bt-phase').textContent);
     if (!btTree.loaded) return;
     renderBtTree();
     updateBtTreeMeta();

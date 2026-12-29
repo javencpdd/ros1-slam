@@ -228,9 +228,17 @@
             <div class="bt-planners">
               <div class="bt-global"><span>全局规划</span><b id="bt-global">—</b></div>
               <div class="bt-local"><span>局部规划与跟踪</span><b id="bt-local">—</b></div>
+              <div><span>定位来源</span><b id="bt-location">—</b></div>
+              <div><span>安全仲裁</span><b id="bt-safety">—</b></div>
             </div>
+            <div id="bt-branch" hidden></div>
             <div id="bt-replies" hidden></div>
             <div class="patrol-progress" id="bt-patrol-progress" hidden></div>
+          </div>
+          <div class="toolbar" id="bt-history">
+            <label>巡航回放 <select id="bt-recordings" aria-label="历史巡航"></select></label>
+            <button id="bt-reload" type="button">刷新</button>
+            <a id="bt-replay" target="_blank" rel="noopener" hidden>查看行为树和停车记录 ↗</a>
           </div>
           <details id="bt-tree-details">
             <summary>节点详情 <span id="bt-leaf"></span></summary>

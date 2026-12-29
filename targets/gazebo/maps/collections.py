@@ -729,7 +729,31 @@ def localization_prior(root, world_id):
     capture = _resolve_collection_map(root, max(refs))
     if capture['pcd_name'] != 'map.pcd':
         raise SelfbuiltMapError('HDL 场景需要标准 map.pcd')
-    return 'collections/' + capture['map_id'] + '/map'
+    meta = capture_metadata(capture, world_spec(world_id))
+    if meta['frame'] == 'map':
+        return 'collections/' + capture['map_id'] + '/map'
+    # HDL consumes map-frame points. Apply the same declared Rz(yaw) *
+    # Ry(pitch) and translation as the support map conversion, exactly once.
+    from navigation.maps.geometry.pointcloud import read_cloud, write_cloud
+    cloud, _, dropped = read_cloud(capture['pcd'], meta['sha256'], with_intensity=False)
+    if dropped or len(cloud) != capture['info'].get('points'):
+        raise SelfbuiltMapError('PCD 有无效坐标或点数不匹配')
+    x, y, z, yaw, pitch = ([float(v) for v in meta['frame_transform'].split(',')] + [0.])[:5]
+    cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+    ax = cp * cloud[:, 0] + sp * cloud[:, 2]
+    cloud[:, 2] = -sp * cloud[:, 0] + cp * cloud[:, 2] + z
+    cloud[:, 0] = cy * ax - sy * cloud[:, 1] + x
+    cloud[:, 1] = sy * ax + cy * cloud[:, 1] + y
+    folder = local(root, 'data/gazebo/priors')
+    folder.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as stage:
+        output = Path(stage) / 'map.pcd'
+        write_cloud(output, cloud)
+        name = hashlib.sha256(output.read_bytes()).hexdigest()
+        target = local(folder, name + '.pcd')
+        os.replace(output, target)
+    return 'priors/' + name
 
 
 def _surface_for_goal(map_value, pose):

@@ -131,7 +131,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(req['roles'], {'mapping': 'prebuilt_map', 'localization': 'carrier',
                                         'global': 'pct', 'local': 'local_native'})
         self.assertEqual(req['bt_tree'], 'navigate_with_planner.xml')
-        self.assertEqual(req['window_id'], 'T20261219-BT-upstairs')
+        self.assertEqual(req['window_id'], 'T20261229-G1-upstairs')
         self.assertEqual(req['initial_pose'], [5.0, 1.0, 0.2, 0.0])
         self.assertTrue(req['visualize'])
         self.assertEqual(req['task_kind'], 'fixed')
@@ -280,7 +280,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(req['algorithm'], 'pct')
         self.assertEqual(req['initial_pose'], [-6.0, 1.0, 1.1, 0.0])
         self.assertEqual(req['goal_pose'], [5.1, 1.1, 0.0, 0.0])
-        self.assertEqual(req['window_id'], 'T20261219-BT-upstairs')
+        self.assertEqual(req['window_id'], 'T20261229-G1-upstairs')
         self.assertTrue(req['visualize'])
         self.assertRegex(req['traversability_view'], r'^tm-[0-9a-f]{16}$')
 

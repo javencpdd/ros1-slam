@@ -15,7 +15,8 @@ PROFILE = 'deploy/profiles/gazebo.json'
 EXCLUDED = {'calibration', 'message_transformer', 'task_tools', 'ros2qnx', 'nx2app',
             'robot_extrinsics.json', '01_sensors.launch', 'bt_console_real.yaml.template',
             'manifest_robot.json', 'patrol_console', 'lite3_console', 'lite3-source.json'}
-FILES = [PROFILE, 'deploy/profiles/mujoco.json', 'scripts/sim/two_floor_nav.py',
+FILES = [PROFILE, 'navigation/platform/nav_observation/views/timeline.html',
+         'navigation/maps/geometry/pointcloud.py', 'deploy/profiles/mujoco.json', 'scripts/sim/two_floor_nav.py',
          'scripts/verify/_window_receipt.tsv', 'scripts/verify/p4_regression.sh',
          'targets/mujoco/experiments/capability_runner.py']
 
@@ -102,7 +103,17 @@ def probe(root, prefix):
 import json, sys
 from pathlib import Path
 from nav_platform.assembly import catalog
+from nav_observation import projector
+import inspect
 prefix = Path('install').resolve()
+if prefix not in Path(projector.__file__).resolve().parents:
+    raise ValueError('loaded source projector')
+sys.path.insert(0, 'navigation/platform/nav_platform/framework/nodes')
+import app_runner_execute
+if 'observer_factory' not in inspect.signature(app_runner_execute.main).parameters:
+    raise ValueError('rebuild x86 prefix with Gazebo observation support')
+if '/*FRAMES*/[]' not in Path('navigation/platform/nav_observation/views/timeline.html').read_text():
+    raise ValueError('missing timeline template')
 if prefix not in Path(catalog.__file__).resolve().parents:
     raise ValueError('loaded source catalog')
 rows = catalog.catalog(prefix)
@@ -117,6 +128,8 @@ print(json.dumps(dict(components=sorted(rows), world=world.resolve('.', {})[0],
                       scenarios=[s['id'] for s in scenarios.load_catalog()['scenarios']])))
 """))
     run('apps/sim_console/server.py', '--help')
+    run('targets/gazebo/operations/online.py', '--help')
+    controls['observer'] = True
     controls['offline_plan'] = [json.loads(run('scripts/sim/two_floor_nav.py', '--case', case))
                                 for case in ('upstairs', 'downstairs', 'upper_detour')]
     # This stage is new and must not contain data. Never probe against an operator's library.

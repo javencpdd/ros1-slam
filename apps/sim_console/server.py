@@ -253,7 +253,7 @@ def _start_live_relay(run_id, plan):
     script = (
         'source /opt/ros/noetic/setup.bash >/dev/null 2>&1 || true; '
         'export ROS_MASTER_URI=http://127.0.0.1:%d; '
-        'exec python3 /opt/ros1-slam/scripts/console/live_telemetry.py '
+        'exec python3 /opt/ros1-slam/apps/sim_console/live_telemetry.py '
         '--master http://127.0.0.1:%d --out %s --tag %s --pid-file %s'
         % (int(master), int(master), shlex.quote(str(container_out)), shlex.quote(str(tag)),
            shlex.quote(pid_file)))
@@ -298,17 +298,61 @@ def _stop_live_relay(run_id):
         pass
 
 
+def _replay_page(run_id):
+    if not isinstance(run_id, str) or not RUN_ID_RE.fullmatch(run_id):
+        return None
+    state = _read_scenario_state(run_id)
+    if (not state or state.get('run_id') != run_id or not state.get('observed')
+            or state.get('status') not in ('done', 'failed', 'cancelled')):
+        return None
+    path = _scenario_runs_dir() / run_id / 'events.jsonl'
+    if path.resolve() != path or not path.is_file() or path.stat().st_size > 64 * 1024 * 1024:
+        return None
+    with path.open(encoding='utf-8') as stream:
+        frames = [json.loads(line) for line in stream]
+    if not frames or frames[-1].get('terminal') is not True or any(f.get('terminal') for f in frames[:-1]):
+        return None
+    for i, frame in enumerate(frames, 1):
+        if (frame.get('task_session') != run_id or frame.get('domain') != 'gazebo'
+                or frame.get('seq') != i or not frame.get('nodes')
+                or frame.get('tree_sha256') != frames[0]['tree_sha256']):
+            return None
+    if state.get('status') == 'cancelled':
+        verdict = '任务已取消'
+    elif state.get('status') == 'done' and state.get('success') is True:
+        verdict = '轨迹验收通过'
+    else:
+        verdict = '任务未通过 · ' + str(state.get('error') or '缺少验收结果')[:500]
+    frames[-1]['validation'] = verdict
+    template = HERE.parents[1] / 'navigation/platform/nav_observation/views/timeline.html'
+    data = json.dumps(frames, allow_nan=False, ensure_ascii=False).replace('<', '\\u003c')
+    return template.read_text().replace('/*FRAMES*/[]', data).encode('utf-8')
+
+
 def _read_live(run_id):
     if not isinstance(run_id, str) or not RUN_ID_RE.match(run_id):
         return None
     path = _scenario_runs_dir() / run_id / 'live.json'
-    if not path.is_file():
-        return None
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return None
-    return payload if isinstance(payload, dict) else None
+    def read_object(file):
+        try:
+            data = json.loads(file.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    payload = read_object(path)
+    payload.pop('projection', None)
+    frame = read_object(path.with_name('projection.json'))
+    if frame.get('domain') == 'gazebo' and frame.get('task_session') == run_id:
+        now = int(time.time() * 1000)
+        if frame.get('terminal') is True or (
+                type(frame.get('time_ms')) is int and type(frame.get('expires_ms')) is int
+                and frame['time_ms'] <= now < frame['expires_ms']):
+            payload['projection'] = frame
+            payload['server_ms'] = now
+        else:
+            payload.update(projection={'observation': 'expired'}, bt_status='', local_status=None)
+    return payload or None
 
 
 LOCAL_REFUSAL_RE = re.compile(r'\b(?:E_TRAV_VIEW_BLOCKED|E_LOCAL_COLLISION)\b[^\r\n]*')
@@ -407,6 +451,30 @@ def _scenario_watch(run_id, process, state_path, output_path, *, expected_scenar
             state['success'] = code == 0
             if code != 0:
                 state['error'] = 'runner exited with code %s' % code
+        if state.get('observed'):
+            terminal = (_read_live(run_id) or {}).get('projection') or {}
+            stopped = terminal.get('terminal') is True and terminal.get('confirmed') is True
+            state['stopped'] = stopped
+            state['stop_reason'] = terminal.get('stop_reason')
+            if not stopped:
+                state.update(status='failed', success=False, error='未收到停车确认')
+            elif state.get('stop_requested') and terminal.get('stage') != 'cancelled':
+                state.update(status='failed', success=False, error='已停车，未收到取消确认')
+            elif not state.get('stop_requested'):
+                # Reaching a waypoint and passing the independent trace
+                # validator are separate exit conditions.
+                try:
+                    verdict = json.loads(Path(output_path).read_text(encoding='utf-8'))
+                except (OSError, TypeError, ValueError):
+                    verdict = {}
+                if not isinstance(verdict, dict):
+                    verdict = {}
+                if terminal.get('stage') != 'arrived':
+                    state.update(status='failed', success=False,
+                                 error=str(state['stop_reason'] or '未确认到达')[:500])
+                elif verdict.get('ok') is not True or code != 0:
+                    state.update(status='failed', success=False,
+                                 error=str(verdict.get('validation_error') or '未通过轨迹验收')[:500])
         if state.get('patrol'):
             patrol.finish(state, Path(output_path).with_name('result.app.json'), _read_live(run_id))
         if expected_scenario == 'selfbuilt':
@@ -504,6 +572,7 @@ def dispatch_scenario(client, body):
             'goal_pose': request.get('goal_pose'),
             'patrol': request.get('patrol'),
             'visualize': bool(request.get('visualize')),
+            'observed': bool(plan.get('observed')),
             'command': plan['preview'], 'output_path': plan['output_path'],
             'log_path': str(plan['log_path']),
             'created_at': now, 'updated_at': now, 'started_at': now,
@@ -535,8 +604,9 @@ def dispatch_scenario(client, body):
                          args=(run_id, process, state_path, plan['output_path']),
                          kwargs={'expected_scenario': request['scenario']},
                          daemon=True).start()
-        threading.Thread(target=_scenario_local_watch,
-                         args=(run_id, process, state_path), daemon=True).start()
+        if not plan.get('observed'):
+            threading.Thread(target=_scenario_local_watch,
+                             args=(run_id, process, state_path), daemon=True).start()
         audit_json(client, 'scenario_dispatch', key=key, result='ok',
                    detail='%s/%s/%s' % (request['scenario'], request['case'], request['mode']))
         return 202, {'ok': True, 'duplicate': False, 'run': state}
@@ -895,6 +965,12 @@ def _container_run_pids(pattern):
 
 
 def _signal_scenario_run(run_id, state, process):
+    if state.get('observed'):
+        try:
+            (_scenario_runs_dir() / run_id / 'cancel.request').touch(exist_ok=True)
+        except OSError as error:
+            return False, str(error)
+        return True, 'cancel requested'
     run_token = re.escape(run_id)
     command = state.get('command') or ''
     if state.get('scenario') == 'selfbuilt' or 'app_runner.py' in command:
@@ -2141,6 +2217,21 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(200, {'ok': True, 'run': state, 'log': r5_log_tail(parts[3])})
                     return
                 self._json(404, {'ok': False, 'error': 'unknown task run'})
+                return
+            if len(parts) == 5 and parts[4] == 'replay':
+                try:
+                    page = _replay_page(parts[3])
+                except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                    page = None
+                if not page:
+                    self._json(404, {'ok': False, 'error': 'no complete Gazebo recording'})
+                    return
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('Content-Length', str(len(page)))
+                self.end_headers()
+                self.wfile.write(page)
                 return
             if len(parts) == 5 and parts[4] == 'live':
                 live = _read_live(parts[3])

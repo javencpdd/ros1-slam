@@ -13,6 +13,27 @@ def advance(position, velocity, dt):
     return tuple(position[i] + velocity[i] * dt for i in range(3))
 
 
+def command_steps(last, now, current, incoming):
+    """Split a carrier tick at mux reception times and the 0.5 s watchdog.
+
+    A freshly arrived command must not be applied retroactively to the
+    entire preceding tick. The last item reports the current velocity.
+    """
+    zero = (0., 0., 0.)
+    cursor = last
+    for stamp, velocity in incoming:
+        dt = min(stamp, current[0] + .5) - cursor
+        if dt > 0.:
+            yield dt, current[1]
+        cursor = max(cursor, stamp)
+        current = (stamp, velocity)
+    dt = min(now, current[0] + .5) - cursor
+    if dt > 0.:
+        yield dt, current[1]
+    if dt <= 0. or now - current[0] > .5:
+        yield 0., current[1] if now - current[0] <= .5 else zero
+
+
 def _candidate_indices(position, resolution):
     axes = []
     for axis in (0, 1):
@@ -80,6 +101,15 @@ def snap_position(position, velocity, surfaces, snap_m, body_radius_m=0., resolu
             downward = [item for item in choices if item[1] <= position[2] + 1e-9]
             if downward:
                 choices = downward
+    if cell_map and len(choices) > 1 and any(abs(v) > 1e-9 for v in velocity):
+        # The epsilon neighbourhood pins travel at an edge. Once there,
+        # report the height of the cell containing the moving centre. With
+        # overlapping snap bands the preceding tread can still be closer.
+        owners = [item for item in choices if rep.surface_cells(item[2])
+                  and rep.contains_xy(item[2], resolution, position[0], position[1],
+                                      cells=rep.surface_cells(item[2]))]
+        if owners:
+            choices = owners
     if not choices:
         return position
     return (position[0], position[1],

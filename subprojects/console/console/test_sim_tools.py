@@ -43,15 +43,16 @@ class SimToolExecutionTest(unittest.TestCase):
 
         result = sim_tools.execute_tool(
             {'tool': 'mapping_auto', 'duration_s': 5, 'record_bag': True},
-            self.stacks, start, stop, lambda stack, tail: 'log-' + stack['name'],
+            self.stacks, start, stop, lambda stack, tail: ('[mapping_drive] returned to start'
+                                                if stack['name'] == 'mapping_drive' else 'log-' + stack['name']),
             lambda message: None, lambda seconds: calls.append('sleep:%s' % seconds))
         self.assertTrue(result['ok'])
         self.assertEqual(result['stacks'],
-                         ['sim_m1', 'mapping_save', 'mapping_drive', 'bag_record'])
+                         ['sim_m1', 'mapping_save', 'mapping_mux', 'mapping_drive', 'bag_record'])
         self.assertEqual(calls, [
-            'start:sim_m1:m1_world.world', 'start:mapping_save', 'start:mapping_drive',
+            'start:sim_m1:m1_world.world', 'start:mapping_save', 'start:mapping_mux', 'start:mapping_drive',
             'start:bag_record', 'sleep:5.0', 'stop:bag_record',
-            'stop:mapping_drive', 'stop:mapping_save', 'stop:sim_m1'])
+            'stop:mapping_drive', 'stop:mapping_mux', 'stop:mapping_save', 'stop:sim_m1'])
         self.assertEqual(result['logs']['mapping_save'], 'log-mapping_save')
         self.assertEqual(result['failures'], [])
 
@@ -80,8 +81,8 @@ class SimToolExecutionTest(unittest.TestCase):
             timer.cancel()
         self.assertTrue(result['ok'], result)
         self.assertTrue(result['stopped'])
-        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_drive'])
-        self.assertEqual(calls[-3:], ['stop:mapping_drive', 'stop:mapping_save', 'stop:sim_m1'])
+        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_mux', 'mapping_drive'])
+        self.assertEqual(calls[-4:], ['stop:mapping_drive', 'stop:mapping_mux', 'stop:mapping_save', 'stop:sim_m1'])
 
     def test_mapping_auto_pre_stopped_event_skips_starts(self):
         import threading
@@ -113,10 +114,11 @@ class SimToolExecutionTest(unittest.TestCase):
             self.stacks, start, lambda stack, cascade=True: (True, 'stopped'),
             lambda stack, tail: '', lambda message: None,
             lambda seconds: calls.append('sleep:%s' % seconds))
-        self.assertTrue(result['ok'])
+        self.assertFalse(result['ok'])
+        self.assertIn('automatic drive incomplete', result['failures'][0])
         self.assertEqual(result['world'], 'm1_world_v2.world')
-        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_drive'])
-        self.assertIn('start:mapping_drive', calls[2])
+        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_mux', 'mapping_drive'])
+        self.assertIn('start:mapping_drive', calls[3])
         with self.assertRaises(ValueError):
             sim_tools.validate_tool_request(
                 {'tool': 'mapping_auto', 'duration_s': 5, 'world': 'open.world'})

@@ -102,6 +102,55 @@ class TaskStopHttpTest(unittest.TestCase):
         self.assertIsNone(run['success'])
         self.assertTrue(json.loads(path.read_text(encoding='utf-8'))['success'])
 
+    def test_observed_stop_requires_matching_confirmation_and_validation(self):
+        key = 'run-20261229-proof'
+        directory = self.data_dir / 'runs' / key
+        directory.mkdir()
+        proj = directory / 'projection.json'
+        result = directory / 'result.json'
+        frame = dict(task_session=key, domain='gazebo', terminal=True, confirmed=True,
+                     stage='arrived', stop_reason='arrived')
+        state = self._write_scenario_state(key, observed=True)
+        with mock.patch.object(agent, 'docker') as docker:
+            self.assertTrue(agent._signal_scenario_run(key, {'observed': True}, FakeProcess())[0])
+            docker.assert_not_called()
+        self.assertTrue((directory / 'cancel.request').exists())
+        for cancel, changes, error, status in (
+                (True, dict(task_session='foreign'), '未收到停车确认', 'failed'),
+                (True, dict(confirmed=False), '未收到停车确认', 'failed'),
+                (True, {}, '已停车，未收到取消确认', 'failed'),
+                (True, dict(stage='cancelled', stop_reason='cancelled'), 'stopped by user', 'cancelled'),
+                (False, {}, 'support mismatch', 'failed')):
+            state = self._write_scenario_state(key, observed=True, stop_requested=cancel)
+            proj.write_text(json.dumps(dict(frame, **changes)))
+            result.write_text(json.dumps(dict(ok=False, validation_error='support mismatch')))
+            with mock.patch.object(agent, '_stop_live_relay'):
+                agent._scenario_watch(key, FakeProcess(6), state, result, expected_scenario='two_floor')
+            end = json.loads(state.read_text())
+            self.assertEqual((end['status'], end['error']), (status, error))
+            self.assertFalse(end['success'])
+
+    def test_projection_expires_and_replay_rejects_foreign_or_broken_log(self):
+        key = 'run-20261229-timeline'
+        directory = self.data_dir / 'runs' / key
+        directory.mkdir()
+        self._write_scenario_state(key, observed=True, status='done')
+        first = dict(task_session=key, domain='gazebo', seq=1, tree_sha256='1'*64,
+                     time_ms=1, expires_ms=2, nodes=[dict(id=1, name='</script><bad>')])
+        (directory/'projection.json').write_text(json.dumps(first))
+        self.assertEqual(agent._read_live(key)['projection'], {'observation': 'expired'})
+        for changes in ({'seq': 3}, {'task_session': 'other'}, {'tree_sha256': '2'*64},
+                        {'terminal': False}, {}):
+            last = dict(first, seq=2, terminal=True)
+            last.update(changes)
+            (directory/'events.jsonl').write_text(json.dumps(first) + '\n' + json.dumps(last))
+            page = agent._replay_page(key)
+            if changes:
+                self.assertIsNone(page)
+            else:
+                self.assertIn(key.encode(), page)
+                self.assertNotIn(b'</script><bad>', page)
+
     def test_sim_tool_stop_sets_event_and_is_idempotent(self):
         run_id = 'run-20261223-stop-0001'
         path = self._write_scenario_state(

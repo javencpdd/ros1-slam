@@ -14,7 +14,8 @@ def render(source):
             frame['seq'] != i for i, frame in enumerate(frames, 1)):
         raise ValueError('complete recording required')
     data = json.dumps(frames, ensure_ascii=False, allow_nan=False).replace('<', '\\u003c')
-    return Path(__file__).with_name('timeline.html').read_text().replace('/*FRAMES*/[]', data)
+    template = Path(__file__).resolve().parents[3]/'navigation/platform/nav_observation/views/timeline.html'
+    return template.read_text().replace('/*FRAMES*/[]', data)
 
 
 if __name__ == '__main__':

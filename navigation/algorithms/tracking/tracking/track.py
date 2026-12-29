@@ -13,6 +13,49 @@ from local_motion.base import (
     Config, LocalError, _distance, _planned_contact, _support_at,
     _support_contains_segment, _xyz, associate, body_collision)
 
+
+def _on_step_segment(value, start, end, observed, predicted, source, target, edge,
+                     surfaces, cells, config):
+    """Recognise only the interior of the accepted straight step on convex footprints.
+
+    This is a motion check, not a support association. Cell maps (holes),
+    ambiguous contacts and out-of-segment feedback must fail closed.
+    """
+    if edge.get('kind') != 'step' or any(cells[s['surface_id']] is not None for s in (source, target)):
+        return False
+    delta = [end[i] - start[i] for i in range(3)]
+    if not 0. < abs(delta[2]) <= min(config.max_step_m, edge['max_step_height_m']) + 1e-9:
+        return False
+    for point, owner in ((start, source), (end, target)):
+        if _support_at(value, point, config, surfaces, cells) is not owner:
+            return False
+    # The convex footprints must overlap on this segment. Intersect its
+    # parameter interval with each axis of the common rectangle.
+    lo, hi = 0., 1.
+    for i, axis in enumerate(('x', 'y')):
+        left = max(s['footprint']['min_' + axis] for s in (source, target))
+        right = min(s['footprint']['max_' + axis] for s in (source, target))
+        if left > right:
+            return False
+        if abs(delta[i]) < 1e-15:
+            if not left <= start[i] <= right:
+                return False
+            continue
+        a, b = sorted(((left - start[i]) / delta[i], (right - start[i]) / delta[i]))
+        lo, hi = max(lo, a), min(hi, b)
+    if lo > hi:
+        return False
+    norm = sum(v*v for v in delta)
+    for point in (observed, predicted):
+        fraction = sum((point[i] - start[i]) * delta[i] for i in range(3)) / norm
+        if not 0. <= fraction <= 1.:
+            return False
+        if math.sqrt(sum((point[i] - start[i] - fraction*delta[i])**2
+                         for i in range(3))) > config.support_tol_m:
+            return False
+    return True
+
+
 def track_segment(map_value, result, pose, now, obstacles, config=None, control_period_s=.05,
                   feedback_pose=None, uncertainty_m=0., previous_velocity=None, contact_egress=None):
     """Execute one accepted local segment using actual position feedback.
@@ -105,6 +148,13 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
                                         observed[0], observed[1],
                                         cells=cell_sets.get(item['surface_id']))
                         for item in (source_surface, target_surface)))
+            if not declared_transfer and not association['ambiguous']:
+                directed = edge or next((item for item in target_surface.get('edges', ())
+                                         if item.get('bidirectional') and item['to'] == contacts[0]), None)
+                if directed:
+                    declared_transfer = _on_step_segment(
+                        map_value, a, target, observed, pose, source_surface, target_surface,
+                        directed, surfaces, cell_sets, config)
             # 过渡已越到目标面上方/下方、但只差一个既有传输窗内的量：允许继续
             # 跟踪并纠正回目标，不把 support 置为目标面、也不认证完成。
             # 窗口用既有 command_latency_bound_s * max_speed_mps，不新增常量。

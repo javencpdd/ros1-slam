@@ -165,8 +165,14 @@ class DomainTests(unittest.TestCase):
                 files = make_selfbuilt_fixture(root)
                 request, = library.selfbuilt_scenes(root)
                 library.selected_files(root, request)
-                self.assertEqual(library.localization_prior(root, 'm1_world.world'),
-                                 'collections/' + files['collection_ref'] + '/map')
+                from navigation.maps.geometry.pointcloud import read_cloud
+                source = (root / files['collection_pcd']).read_bytes()
+                prior = library.localization_prior(root, 'm1_world.world')
+                self.assertRegex(prior, r'^priors/[0-9a-f]{64}$')
+                points, digest, _ = read_cloud(root/'data/gazebo'/(prior+'.pcd'))
+                self.assertEqual('priors/'+digest, prior)
+                self.assertAlmostEqual(float(points[0, 2]), .45)
+                self.assertEqual((root / files['collection_pcd']).read_bytes(), source)
                 with self.assertRaises(ValueError):
                     library.localization_prior(root, 'open.world')
                 (root / files[key]).write_text('{}')

@@ -290,7 +290,7 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
                  initial_pose=None, goal_pose=None, local='local_native',
                  traversability_view=None, traversability_profile=None,
                  traversability_policy=None, traversability_scenario=None,
-                 app_path=None):
+                 app_path=None, observe=False, crossing=False, disconnect_bt=False):
     # All fail-closed checks precede process creation; plan is allowed anywhere.
     output = Path(output).absolute()
     if not output.parent.is_dir():
@@ -298,6 +298,13 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
     custom, pose_override, external_app = input_kind(app_path, initial_pose, goal_pose)
     paths = {'summary': output, 'app': output.with_suffix('.app.json'),
              'trace': output.with_suffix('.trace.json'), 'preflight': output.with_suffix('.preflight.log')}
+    if (crossing or disconnect_bt) and not observe:
+        raise ValueError('fault injection requires observation')
+    if observe:
+        if interactive or rviz:
+            raise ValueError('observation requires a bounded run')
+        for name in ('events.jsonl', 'projection.json'):
+            paths[name] = output.parent / name
     input_dir = None
     if pose_override:
         input_dir = output.parent / (output.name + '.inputs')
@@ -339,10 +346,16 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
                      traversability_profile=traversability_profile,
                      traversability_policy=traversability_policy,
                      traversability_scenario=traversability_scenario)
-    command = [sys.executable, str(scene.PLATFORM / 'framework/nodes/app_runner.py'),
+    runner = (ROOT / 'targets/gazebo/operations/online.py' if observe else
+              scene.PLATFORM / 'framework/nodes/app_runner.py')
+    command = [sys.executable, str(runner),
                '--app', str(app_path), '--execute',
                '--out', str(paths['app']), '--trace-out', str(paths['trace']),
                '--port', str(port), '--timeout-s', str(timeout_s)]
+    if crossing:
+        command.append('--crossing')
+    if disconnect_bt:
+        command.append('--disconnect-bt')
     command += ['--algorithm', algorithm]
     command += ['--local', local]
     if bt_tree:
@@ -412,6 +425,10 @@ def _normalize_pose_argv(argv):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    faults = parser.add_mutually_exclusive_group()
+    faults.add_argument('--disconnect-bt', action='store_true', help='exercise loss of the BT observer link')
+    faults.add_argument('--crossing', action='store_true', help='exercise a crossing obstacle on upper -X travel')
+    parser.add_argument('--observe', action='store_true', help='record native Gazebo BT events')
     parser.add_argument('--case', choices=scene.CASES, default='upstairs')
     parser.add_argument('--execute', action='store_true', help='requires registered window, prepared x86 env and original preflight rc0')
     parser.add_argument('--out', type=Path)
@@ -446,9 +463,10 @@ def main():
                                   traversability_profile=args.traversability_profile,
                                   traversability_policy=args.traversability_policy,
                                   traversability_scenario=args.traversability_scenario,
-                                  app_path=args.app_path)
+                                  app_path=args.app_path, observe=args.observe, crossing=args.crossing,
+                                  disconnect_bt=args.disconnect_bt)
         else:
-            if args.gui or args.interactive or args.rviz or args.window_id or args.timeout_s is not None:
+            if args.crossing or args.disconnect_bt or args.observe or args.gui or args.interactive or args.rviz or args.window_id or args.timeout_s is not None:
                 raise ValueError('runtime options require --execute')
             result = plan_case(args.case, args.algorithm, args.bt_tree, initial_pose, goal_pose,
                                app_path=args.app_path,

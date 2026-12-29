@@ -583,6 +583,7 @@ def main():
     contact_egress_enabled = simulation_contact_egress(
         rospy.get_param('~sim_contact_egress', False), sim_clock_value,
         profile=profile, body_enabled=twist_pub is not None)
+    shared['sim_contact_egress'] = contact_egress_enabled
     pose_input = LocalPoseInput(shared, max_age, require_orientation=twist_pub is not None)
     path_pub = rospy.Publisher(rospy.get_param('~trajectory_topic', '/nav/local/trajectory'),
                                String, queue_size=1, latch=True)
@@ -1106,7 +1107,8 @@ def main():
                                 continue
                             last_plan_tick = tick
                         if not worker.submit(value, snapshot['pose'], snapshot['goal'],
-                                             snapshot['obstacles'], stamp, snapshot['generation']):
+                                             snapshot['obstacles'], stamp, snapshot['generation'],
+                                             descent=route_execution.descent_target(snapshot)):
                             if not worker.process.is_alive():
                                 with lock:
                                     shared.update(result=None, last_error='E_LOCAL_PLANNER_DEAD')

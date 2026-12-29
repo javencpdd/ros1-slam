@@ -20,6 +20,7 @@
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <sstream>
+#include <vector>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -1857,6 +1858,75 @@ void localizationCallback(const std_msgs::Bool::ConstPtr& msg)
   }
   g_state.last_event = "localization_ok";
 }
+
+// Keep the 2 Hz compatibility status and lease independent of the event stream.
+// Status callbacks run inline during a tick, including brief SUCCESS -> IDLE resets.
+class ObservationStream
+{
+  ros::Publisher publisher_;
+  std::vector<std::string> descriptions_;
+  std::vector<BT::TreeNode::StatusChangeSubscriber> listeners_;
+  std::string changes_;
+  std::uint64_t sequence_ = 0;
+
+public:
+  ObservationStream(ros::NodeHandle& nh, BT::Tree& tree)
+  {
+    publisher_ = nh.advertise<std_msgs::String>("/nav/bt/events", 100, true);
+    std::map<const BT::TreeNode*, std::pair<int, int>> parents;
+    parents[tree.rootNode()] = {-1, 0};
+    for (size_t i = 0; i < tree.nodes.size(); ++i)
+    {
+      auto* node = tree.nodes[i].get();
+      if (auto* control = dynamic_cast<BT::ControlNode*>(node))
+      {
+        int order = 0;
+        for (auto* child : control->children()) parents[child] = {int(i+1), order++};
+      }
+      if (auto* decorator = dynamic_cast<BT::DecoratorNode*>(node))
+        parents[decorator->child()] = {int(i+1), 0};
+    }
+    for (size_t i = 0; i < tree.nodes.size(); ++i)
+    {
+      auto& node = *tree.nodes[i];
+      auto parent = parents.at(&node);
+      const std::string id = std::to_string(i+1);
+      descriptions_.push_back("{\"id\":" + id + ",\"parent\":" + std::to_string(parent.first) +
+          ",\"order\":" + std::to_string(parent.second) +
+          ",\"type\":" + jsonString(node.registrationName()) +
+          ",\"name\":" + jsonString(node.name()));
+      listeners_.push_back(node.subscribeToStatusChange(
+          [this, id](BT::TimePoint, const BT::TreeNode&, BT::NodeStatus from, BT::NodeStatus to) {
+            if (!changes_.empty()) changes_ += ",";
+            changes_ += "{\"id\":" + id + ",\"before\":" + jsonString(statusName(from)) +
+                        ",\"after\":" + jsonString(statusName(to)) + "}";
+          }));
+    }
+  }
+
+  bool pending() const { return !changes_.empty(); }
+
+  std::string nodes(const BT::Tree& tree) const
+  {
+    std::string result = "[";
+    for (size_t i = 0; i < descriptions_.size(); ++i)
+    {
+      if (i) result += ",";
+      result += descriptions_[i] + ",\"status\":" + jsonString(statusName(tree.nodes[i]->status())) + "}";
+    }
+    return result + "]";
+  }
+
+  void publish(const std_msgs::String& status)
+  {
+    std_msgs::String batch;
+    batch.data = "{\"seq\":" + std::to_string(++sequence_) +
+                 ",\"source_ms\":" + std::to_string(ros::Time::now().toNSec()/1000000) +
+                 ",\"changes\":[" + changes_ + "],\"status\":" + status.data + "}";
+    publisher_.publish(batch);
+    changes_.clear();
+  }
+};
 }  // namespace
 
 int main(int argc, char** argv)
@@ -2089,6 +2159,7 @@ int main(int argc, char** argv)
            path_status_topic.c_str());
   ROS_INFO("[bt] Groot2 ZMQ publisher ports %d/%d", zmq_pub_port, zmq_sub_port);
 
+  ObservationStream observations(nh, tree);
   ros::WallRate loop_rate(20.0);
   auto last_status = std::chrono::steady_clock::time_point();
   while (ros::ok())
@@ -2096,13 +2167,15 @@ int main(int argc, char** argv)
     tree.tickRoot();
     ros::spinOnce();
 
-    if (std::chrono::duration<double>(std::chrono::steady_clock::now() - last_status).count() >= 0.5)
+    const bool heartbeat =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - last_status).count() >= 0.5;
+    if (heartbeat)
     {
       std_msgs::Bool lease;
       lease.data = true;
       lease_pub.publish(lease);
     }
-    if (std::chrono::duration<double>(std::chrono::steady_clock::now() - last_status).count() >= 0.5)
+    if (heartbeat || observations.pending())
     {
       std_msgs::String status;
       std::string event, path_state, outcome;
@@ -2177,14 +2250,7 @@ int main(int argc, char** argv)
         task_sequence = g_state.task_last_sequence;
         backend_cancel_reason = g_state.backend_cancel_reason;
       }
-      std::string nodes = "[";
-      for (size_t i = 0; i < tree.nodes.size(); ++i)
-      {
-        if (i) nodes += ",";
-        nodes += std::string("{\"name\":\"") + tree.nodes[i]->name() +
-                 "\",\"status\":\"" + statusName(tree.nodes[i]->status()) + "\"}";
-      }
-      nodes += "]";
+      const std::string nodes = observations.nodes(tree);
       status.data = std::string("{\"tree\":\"") +
                     (g_state.execution_request_pub ? "NavigateWithAction" : "NavigateWithPlanner") +
                     "\",\"root\":\"" +
@@ -2233,8 +2299,12 @@ int main(int argc, char** argv)
                     ",\"task_sequence\":" + std::to_string(task_sequence) +
                     ",\"backend_cancel_reason\":\"" + backend_cancel_reason + "\"" +
                     ",\"nodes\":" + nodes + "}";
-      status_pub.publish(status);
-      last_status = std::chrono::steady_clock::now();
+      observations.publish(status);
+      if (heartbeat)
+      {
+        status_pub.publish(status);
+        last_status = std::chrono::steady_clock::now();
+      }
     }
     loop_rate.sleep();
   }

@@ -396,7 +396,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
                       '--case', normalized['case'],
                       '--algorithm', normalized['algorithm'],
                       '--local', (normalized.get('roles') or {}).get('local', 'local_native'),
-                      '--bt-tree', normalized['bt_tree'], *pose_args, '--execute',
+                      '--bt-tree', normalized['bt_tree'], *pose_args, '--execute', '--observe',
                       '--window-id', normalized['window_id'],
                       '--out', container_root + '/' + rel,
                       '--port', str(normalized['port'])]
@@ -411,6 +411,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
         plan.update(argv=argv, preview=shlex.join(argv),
                     output_path=str(out), container=scenario['container'])
+        plan['observed'] = True
         attach_live(normalized['port'])
         return plan
     if scenario['id'] == 'p4_hdl':

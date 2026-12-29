@@ -36,6 +36,30 @@ TASK_ARRIVAL_OVERRIDABLE = {'E_LOCAL_SUPPORT', 'E_LOCAL_NO_TRAJECTORY', 'E_LOCAL
                             'E_LOCAL_WORLD_UPDATED', 'hold', 'segment_complete'}
 
 
+def descent_command(out, raw, owner, mapping, period):
+    """On the kinematic fixture the upper tread constrains Z until the shared edge."""
+    if out.get('reason') != 'track' or out['velocity'][2] >= 0. or not owner:
+        return out
+    points = owner.get('trajectory', [])
+    surfaces = owner.get('surfaces', [])
+    if (len(points) < 2 or len(surfaces) < 2 or points[1][2] >= points[0][2]
+            or surfaces[0] == surfaces[1]):
+        return out
+    target = next((s for s in mapping['surfaces'] if s['surface_id'] == surfaces[1]), None)
+    cells = native.rep.surface_cells(target) if target else None
+    # Keep the checked 3D command when this control interval reaches the
+    # shared edge. Waiting for another pose would discard the remaining
+    # horizontal travel of the crossing tick at every tread.
+    if not cells or any(native.rep.contains_xy(target, mapping['resolution'],
+                                                raw[0] + dt * out['velocity'][0],
+                                                raw[1] + dt * out['velocity'][1], cells=cells)
+                        for dt in (0., period)):
+        return out
+    # While constrained by the upper tread do not accumulate downward travel.
+    return dict(out, velocity=[out['velocity'][0], out['velocity'][1], 0.],
+                descent_pending=True)
+
+
 def _has_arrival_support(snapshot, config):
     """In projection mode, completion still requires actual support on the goal layer."""
     value = snapshot.get('map')
@@ -297,6 +321,9 @@ class LocalControl:
             # Header/history describe publication time, not the older tracking
             # sample. Lockstep's input tick only selects the calculation above.
             stamp_sec = latest_ros if finite_number(latest_ros) and latest_ros > 0. else 0.
+            if self.sim_contact_egress and self._egress is None and out.get('reason') == 'track':
+                out = descent_command(out, self.shared.get('pose'), self.shared.get('result'),
+                                      self.shared.get('map'), period)
             out = publish_output(out, self.shared.get('pose_orientation'), stamp_factory(stamp_sec),
                                  self.sequence, self.command_pub, self.twist_pub, self.messages)
             self.sequence += 1

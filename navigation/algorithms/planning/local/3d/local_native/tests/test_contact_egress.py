@@ -49,6 +49,38 @@ def pose_at(x, y, z, stamp):
 
 
 class ContactEgressGeometryTests(unittest.TestCase):
+    def test_descent_is_constrained_until_command_reaches_next_cell(self):
+        from ros_node_control import descent_command
+        value = scene_map()
+        owner = descending_result(value)
+        command = dict(reason='track', velocity=[.5, 0., -.1])
+        for x, vz in ((-3.3, 0.), (-3.22, -.1), (-3.2, -.1)):
+            out = descent_command(command, (x, 1.2, 1.1), owner, value, .05)
+            self.assertEqual(out['velocity'], [.5, 0., vz])
+        stop = dict(reason='hold', velocity=[0., 0., 0.])
+        self.assertIs(descent_command(stop, None, owner, value, .05), stop)
+        with self.assertRaisesRegex(native.LocalError, 'E_LOCAL_INPUT'):
+            native.plan(value, (-3.3, 1.2, 1.1), (-2.8, 1.2, .99),
+                        robot_profile={}, sim_descent=True)
+
+    def test_descent_selection_stays_on_the_declared_route(self):
+        import route_execution as route
+        value = scene_map()
+        path = [dict(surface_id=s, xyz=[x, 1.1, scene_z(value, s)]) for x, s in (
+            (-3.5, 'step10'), (-3.3, 'step10'), (-3.1, 'step09'),
+            (-2.9, 'step09'), (-2.7, 'step09'), (-2.5, 'step09'))]
+        state = dict(active_route={'path': path}, map=value, route_cursor=0,
+                     route_target_index=1, sim_contact_egress=True, route_min_goal_m=.4)
+        self.assertTrue(route.descent_target(state))
+        self.assertEqual(route._select_target(state, state['active_route'], 0,
+                                              path[0]['xyz'], config()), 1)
+        self.assertEqual(route._select_target(state, state['active_route'], 1,
+                                              path[1]['xyz'], config()), 4)
+        state['route_target_index'] = len(path)-1
+        self.assertFalse(route.descent_target(state))
+        state.update(sim_contact_egress=False, route_target_index=1)
+        self.assertFalse(route.descent_target(state))
+
     def setUp(self):
         self.value = scene_map()
         self.config = config()

@@ -329,6 +329,7 @@ class FixtureInputHeartbeat:
 
     def __init__(self, obstacle_pub, hold_pub, string_type, bool_type,
                  period_s=0.05):
+        self.obstacle_json = '[]'
         self.obstacle_pub = obstacle_pub
         self.hold_pub = hold_pub
         self.string_type = string_type
@@ -342,7 +343,7 @@ class FixtureInputHeartbeat:
 
     def _run(self):
         while not self.stop_event.is_set():
-            self.obstacle_pub.publish(self.string_type(data='[]'))
+            self.obstacle_pub.publish(self.string_type(data=self.obstacle_json))
             self.hold_pub.publish(self.bool_type(data=False))
             self.stop_event.wait(self.period_s)
 
@@ -454,7 +455,11 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             interactive=False, rviz=False, real=False, trace_path=None,
             bt_tree=None, algorithm=None, local=None,
             traversability_view=None, traversability_profile=None,
-            traversability_policy=None, traversability_scenario=None):
+            traversability_policy=None, traversability_scenario=None,
+            observer_factory=None):
+    if observer_factory and (real or not with_gazebo or interactive):
+        raise ValueError('run observation requires a bounded Gazebo execution')
+    observer = None
     prepared = prepare_execution(app_path, real=real, with_gazebo=with_gazebo,
                                  bt_tree=bt_tree, algorithm=algorithm, local=local,
                                  traversability_view=traversability_view,
@@ -520,6 +525,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
     hold_pub = None
     fixture_input_heartbeat = None
     old_handlers = {}
+    arrived = False
     stop_requested = {'value': False}
     result = {'scope': 'navigation_app_execute', 'app': str(resolved['app_path']),
               'layer1_fixture_inputs': fixture_inputs,
@@ -782,6 +788,9 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             fixture_input_heartbeat = FixtureInputHeartbeat(
                 obstacle_pub, hold_pub, String, Bool)
             fixture_input_heartbeat.start()
+        if observer_factory:
+            observer = observer_factory(Path(out_path).parent, prepared['graph'],
+                                        fixture_input_heartbeat, resolved['map_value'])
         live_template, live_pub, live_snapshot_pub = None, None, None
         live_protocol = None
         live_generation = None
@@ -867,6 +876,8 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                     % (live.get('subreason'), live.get('error'),
                        live.get('heartbeat_seq'), live.get('evaluation_ms'),
                        float(readiness.get('waited_s') or 0.0)))
+        if observer:
+            observer.before_dispatch()
         start_pub.publish(signed(start))
         if not interactive:
             if len(mission_goals) > 1:
@@ -899,7 +910,6 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 }
                 goal_task_pub.publish(String(data=json.dumps(goal_task, ensure_ascii=False)))
         deadline = time.monotonic() + timeout_s
-        arrived = False
         if interactive:
             def request_stop(_signum, _frame):
                 stop_requested['value'] = True
@@ -933,6 +943,9 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         failfast_tracker = {'reason': '', 'since': 0.0}
         while not interactive and time.monotonic() < deadline and not rospy.is_shutdown():
             publish_live_fixture()
+            if observer and observer.poll():
+                result['error'] = observer.failure
+                break
             local_failure = local_failfast(failfast_tracker, state.get('local_status'),
                                            time.monotonic())
             failure = bt_mission_failure(state)
@@ -957,8 +970,9 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 z_error = abs(pose[2] - local_goal_now[2])
                 if mission_goal_arrived(state, len(mission_goals), distance, z_error,
                                         goal_tolerance_m):
-                    arrived = True
-                    break
+                    if not observer or observer.arrival_confirmed():
+                        arrived = True
+                        break
             if assembly_failed(assembly, result):
                 quiesce_before_failure_snapshot()
                 break
@@ -1013,7 +1027,15 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             fixture_input_heartbeat.stop()
         try:
             quiesce_before_stop(hold_pub, Bool, real)
+            if observer:
+                result['observation'] = observer.finish(arrived, result.get('error'))
+                if observer.failure:
+                    result.update(ok=False, error=observer.failure)
+                if not result['observation']['confirmed']:
+                    result.update(ok=False, error=result.get('error') or 'stop_unconfirmed')
         except Exception as error:
+            if observer:
+                result.update(ok=False, error=result.get('error') or 'observation_failed')
             result['stop_error'] = repr(error)
         if assembly is not None:
             try:
@@ -1060,7 +1082,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
     return 0 if result['ok'] else 6
 
 
-def main():
+def main(observer_factory=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--app', required=True)
     parser.add_argument('--out', default='/tmp/navigation_app.json')
@@ -1104,6 +1126,7 @@ def main():
     return execute(args.app, args.out, args.port, not args.real and not args.no_gazebo, args.gui,
                    args.timeout_s, interactive=args.interactive or args.rviz,
                    rviz=args.rviz, real=args.real, trace_path=args.trace_out,
+                   observer_factory=observer_factory,
                    bt_tree=args.bt_tree, algorithm=args.algorithm, local=args.local,
                    traversability_view=args.traversability_view,
                    traversability_profile=args.traversability_profile,

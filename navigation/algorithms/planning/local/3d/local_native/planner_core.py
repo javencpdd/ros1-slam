@@ -50,7 +50,7 @@ except ModuleNotFoundError:
 from local_motion.base import (
     SUPPORT_TOL_S, Config, LocalError, _ObstacleIndex, _distance, _near_boundary,
     _obstacles, _planned_contact, _steppable_surfaces, _surface_blocks, _swept_hit,
-    _xyz, associate)
+    _xyz, associate, dynamic_margin_extra)
 
 
 def _point_segment_distance(point, a, b):
@@ -118,13 +118,15 @@ def _profile_limits(robot_profile, config):
 
 
 def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
-         robot_profile=None, cancel=None, traversability_map=None):
+         robot_profile=None, cancel=None, traversability_map=None, sim_descent=False):
     """Return a newly searched finite 3D trajectory or an explicit refusal.
 
     A trajectory has absolute timestamps, map id/version, valid_until, layer
     identities and a stationary terminal segment. A partial horizon must make
     geometric progress; a trapped robot is refused, not returned as success.
     """
+    if sim_descent and robot_profile is not None:
+        raise LocalError('E_LOCAL_INPUT', 'simulated descent is unavailable with a robot profile')
     config = config or Config()
     config.validate()
     start, goal = _xyz(start, 'start'), _xyz(goal, 'goal')
@@ -173,7 +175,20 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                 for obstacle in static_index.query(
                     a, b, config.radius_m + config.clearance_m)):
             return True
-        return any(_swept_hit(a, b, obstacle, config) for obstacle in dynamic_moving)
+        if not dynamic_moving:
+            return False
+        # Tracking can execute a short grid edge faster than one search
+        # tick. Reserve its reaction/braking distance at the permitted
+        # speed, and check both nominal and earliest arrival. A stationary
+        # wait retains its full duration with the zero-speed margin.
+        length = _distance(a, b)
+        moving_edge = length > 1e-9
+        margin = dynamic_margin_extra(config, config.max_speed_mps if moving_edge else 0.)
+        earliest = (*b[:3], a[3] + length / config.max_speed_mps)
+        return any(_swept_hit(a, b, obstacle, config, margin)
+                   or (moving_edge and earliest[3] < b[3]
+                       and _swept_hit(a, earliest, obstacle, config, margin))
+                   for obstacle in dynamic_moving)
     surfaces = {s['surface_id']: s for s in map_value['surfaces']
                 if s['traversability'] == 'supported'}
     if view_index is not None:
@@ -261,7 +276,14 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
             t = k / steps
             sample = tuple(source_point[i] + (target_point[i] - source_point[i]) * t
                            for i in range(3))
-            for sid in surfaces_to_check:
+            owners = surfaces_to_check
+            if sim_descent and source_point[2] > target_point[2] and source_sid != target_sid:
+                # At each sample the tread under the centre owns the sweep.
+                # On shared support check both. A gap in coverage still fails.
+                owners = [sid for sid in surfaces_to_check if inside(surfaces[sid], sample)]
+                if not owners:
+                    return False
+            for sid in owners:
                 extra = ()
                 if source_sid != target_sid:
                     extra = (target_sid,) if sid == source_sid else (source_sid,)

@@ -167,7 +167,7 @@ reset_stack() {
   # 旧编排没拆就搬车，它会继续把车开回上一个目标（实测 60 s 走掉 1.2 m），
   # 而 HDL 已经在 START 初始化了 ⇒ 位姿与真值错位，"到达"判定全歪。
   kill_v8
-  place "$START_X" "$START_Y"
+  place "$START_X" "$START_Y" || return 1
   if [ "$M2" = "1" ]; then
     # ★M2 验收模式★：定位输入链（闸门）由图内 `nav.fw.lio_gate` 组件提供，不在本脚本里 rosrun。
     # 就绪判定放在**图起来之后**（见函数末尾），判的是 loc 真正消费的位姿话题。

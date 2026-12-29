@@ -35,8 +35,12 @@ def _planner_worker(requests, responses, traversability_map=None):
             return
         started = time.perf_counter()
         try:
+            config = item['config']
+            if item.get('descent'):
+                from route_execution import descent_tolerance
+                config = native.replace(config, goal_tolerance_m=descent_tolerance(item['map'], config))
             result = native.plan(item['map'], item['pose'], item['goal'], item['obstacles'],
-                                 now=item['now'], config=item['config'],
+                                 now=item['now'], config=config, sim_descent=item.get('descent', False),
                                  robot_profile=item['profile'],
                                  traversability_map=(item.get('traversability_map')
                                                     if 'traversability_map' in item else traversability_map))
@@ -74,7 +78,7 @@ class PlannerWorker:
         self.seq = 0
         self.pending = None
 
-    def submit(self, map_value, pose, goal, obstacles, now, generation):
+    def submit(self, map_value, pose, goal, obstacles, now, generation, descent=False):
         if self.pending is not None or not self.process.is_alive():
             return False
         self.seq += 1
@@ -82,7 +86,7 @@ class PlannerWorker:
             self.requests.put_nowait({'seq': self.seq, 'map': map_value, 'pose': pose,
                                       'goal': goal, 'obstacles': obstacles, 'now': now,
                                       'generation': generation, 'config': self.config,
-                                      'profile': self.profile})
+                                      'profile': self.profile, 'descent': descent})
         except queue.Full:
             return False
         self.pending = self.seq

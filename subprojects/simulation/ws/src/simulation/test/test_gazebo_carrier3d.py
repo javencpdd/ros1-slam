@@ -29,6 +29,18 @@ def surface(surface_id, cells, footprint=None, z=0.):
 
 
 class CarrierKinematicsTests(unittest.TestCase):
+    def test_tick_respects_arrival_time_and_watchdog(self):
+        zero, drive = (0., 0., 0.), (.6, 0., 0.)
+        steps = list(carrier_kinematics.command_steps(
+            1., 1.02, (1., zero), [(1.005, drive), (1.015, zero)]))
+        self.assertAlmostEqual(sum(dt*v[0] for dt, v in steps), .006)
+        self.assertEqual(steps[-1][1], zero)
+        steps = list(carrier_kinematics.command_steps(1.49, 1.8, (1., drive), []))
+        self.assertAlmostEqual(sum(dt for dt, _ in steps), .01)
+        self.assertEqual(steps[-1][1], zero)
+        steps = list(carrier_kinematics.command_steps(1., 1.02, (1., drive), [(1.02, zero)]))
+        self.assertEqual(steps[-1], (0., zero))
+
     def test_same_height_command_cannot_integrate_past_step_edge(self):
         value = scene_map()
         position = (-0.7752064741284673, 1.2000000000000002,
@@ -158,6 +170,21 @@ class CarrierKinematicsTests(unittest.TestCase):
             (-3.5, 1.2, target_z - .01), (0., 0., -.6), value['surfaces'],
             snap_m=.03, resolution=value['resolution'])
         self.assertAlmostEqual(out[2], target_z, places=12)
+
+    def test_shared_edge_with_overlapping_scene_snap_bands(self):
+        value = scene_map()
+        start = surface_z(value, 'step10')
+        edge = carrier_kinematics.snap_position(
+            (-3.2, 1.1, start), (.58, 0., 0.), value['surfaces'],
+            snap_m=.12, resolution=value['resolution'])
+        self.assertAlmostEqual(edge[2], surface_z(value, 'step09'))
+        for x, vz, expected in [(-3.200000000000001, -.6, surface_z(value, 'step09')),
+                                (-3.200000000000001, 0., start), (-3.21, -.6, start)]:
+            with self.subTest(x=x, vz=vz):
+                pose = carrier_kinematics.snap_position(
+                    (x, 1.2, start-.012), (0., 0., vz), value['surfaces'],
+                    snap_m=.12, resolution=value['resolution'])
+                self.assertAlmostEqual(pose[2], expected, places=12)
 
     def test_snap_position_cell_map_keeps_intermediate_height_until_snap_window(self):
         value = scene_map()

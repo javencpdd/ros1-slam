@@ -35,11 +35,11 @@ TOOL_SPECS = {
     'mapping_auto': {
         'label': '固定自动建图（m1 走廊）',
         'description': '固定测试：启动 m1 走廊世界 + super_lio + mapping_drive 自动前进/掉头返回，按时长停止并归档原始 PCD',
-        'stacks': ('sim_m1', 'mapping_save'),
+        'stacks': ('sim_m1', 'mapping_save', 'mapping_mux'),
         'motion_stack': 'mapping_drive',
         'motion_worlds': ('m1_world.world', 'm1_world_v2.world'),
         'supports_bag': True,
-        'default_duration_s': 15,
+        'default_duration_s': 60,
         'worlds': CORRIDOR_WORLDS,
         'default_world': 'm1_world.world',
     },
@@ -194,6 +194,12 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
             logs[name] = stack_log(stacks[name], 80)
         except Exception as error:  # noqa: BLE001
             logs[name] = 'log unavailable: %s' % error
+    if tool == 'mapping_auto' and not stopped and not failures:
+        drive_log = logs['mapping_drive']
+        if isinstance(drive_log, list):
+            drive_log = '\n'.join(drive_log)
+        if '[mapping_drive] returned to start' not in drive_log:
+            failures.append('automatic drive incomplete (no return to start)')
     return {
         'ok': not failures,
         'tool': tool,

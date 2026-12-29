@@ -341,6 +341,36 @@ class ExecutionTests(unittest.TestCase):
         evidence = record(value, [(*raw, 0.), (.6, 0., .15, 1.2)], cfg)
         self.assertTrue(evaluate.evaluate(value, evidence, [])['ok'])
 
+    def test_moving_box_reserves_tracker_braking_distance_before_departure(self):
+        cfg = replace(native.Config(), tick_s=1.2, horizon_s=8.4, validity_s=8.,
+                      resolution=.4, radius_m=.3, clearance_m=.05, goal_tolerance_m=.2)
+        box = dict(BOX, stamp=5.675, min=[-1.208, -.45, 0.], max=[-1.008, -.25, .5],
+                   velocity=[0., .45, 0.])
+        value = flat()
+        start, goal = (0., 0., 0.), (-.567, 0., 0.)
+        path = native.plan(value, start, goal, [box], now=7.196, config=cfg)
+        self.assertEqual(path['trajectory'][1][:3], start)
+        out = native.track_segment(value, path, start, 7.282, [box], cfg)
+        self.assertEqual(out['hold_branch'], 'waiting_target_time')
+        self.assertEqual(out['velocity'], [0., 0., 0.])
+        later = native.plan(value, start, goal, [box], now=8.5, config=cfg)
+        self.assertEqual(native.track_segment(value, later, start, 8.55, [box], cfg)['reason'], 'track')
+
+    def test_interior_transfer_requires_exact_path_contacts_and_directed_step(self):
+        value = layers()
+        config = replace(native.Config(), tick_s=1.2, validity_s=2.)
+        path = native.plan(value, (-.4, 0., 0.), (.6, 0., .15), config=config)
+        mid = (-.1, 0., .075)
+        out = native.track_segment(value, path, mid, .6, [], config)
+        self.assertFalse(out['stop'])
+        self.assertFalse(out['complete'])
+        for raw in ((-.1, .002, .075), (-.1, 0., .076), (-.1, 0., .5)):
+            out = native.track_segment(value, path, mid, .6, [], config, feedback_pose=raw)
+            self.assertEqual(out['reason'], 'E_LOCAL_SUPPORT')
+        value['surfaces'][0]['edges'].clear()
+        self.assertEqual(native.track_segment(value, path, mid, .6, [], config)['reason'],
+                         'E_LOCAL_SUPPORT')
+
     def test_delayed_feedback_terminal_controller_settles_with_replan(self):
         value = layers()
         goal = (.6, 0., .15)

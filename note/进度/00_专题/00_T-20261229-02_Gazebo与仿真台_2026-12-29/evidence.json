@@ -1,0 +1,2635 @@
+{
+  "root": "../simexp/v10_g1_20261229",
+  "base": "9d189aeb9dd40ffd8c729dafb4308af39551155b",
+  "principal": [
+    "run-g1-cancl03",
+    "run-g1-cross03",
+    "run-g1-down09",
+    "run-g1-down10",
+    "run-g1-free01",
+    "run-g1-laps04",
+    "run-g1-link001",
+    "run-g1-obst003",
+    "run-g1-obst004",
+    "run-g1-up004",
+    "run-g1-upper02"
+  ],
+  "runs": [
+    {
+      "run": "gazebo/runs/run-g1-cancel01",
+      "case": "patrol",
+      "fault": "cancel",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "cancelled",
+      "arrivals": [],
+      "total": 4,
+      "events": 15,
+      "stage": "cancelled",
+      "stop": "cancelled",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "dd5e8c8918ea18566ab702409004a0640f889c76c207b22d624967c24cefc054",
+      "events_sha256": "ee1446dd491f82af59762e4627ab7e60f2637239667b7b5ad9bf0190ce80a3b4"
+    },
+    {
+      "run": "gazebo/runs/run-g1-cancl02",
+      "case": "patrol",
+      "fault": "cancel",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "cancelled",
+      "arrivals": [],
+      "total": 4,
+      "events": 15,
+      "stage": "cancelled",
+      "stop": "cancelled",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "17dbd39c0be1de770e50e8bd433df8a59973a08f8d5921525fc2445fe3849f50",
+      "events_sha256": "1be336563e85f31409c6a3c73c05cdb4caecbdbd8347d69faee04ddc3d5813fd"
+    },
+    {
+      "run": "gazebo/runs/run-g1-cancl03",
+      "case": "patrol",
+      "fault": "cancel",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "cancelled",
+      "arrivals": [],
+      "total": 4,
+      "events": 15,
+      "stage": "cancelled",
+      "stop": "cancelled",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "d51c758f03292d9e887a6da68e67a003ae09bf4d6ed2b27082bd59dc2ffaea45",
+      "events_sha256": "50d3ca48cd628179ef031ad646a3b7ef3f8e0ca92e4d66df109b9aacd09c0886",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {},
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "stop_pending",
+        "cancelled"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": false,
+          "end": "cancelled",
+          "confirmed_arrival": false
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-cancl03/result.json",
+          "sha256": "3b4343b7a2748ada953c7b76d927ebcbf97b957c2f4e57eb5823df839faa7c8a"
+        },
+        {
+          "file": "gazebo/runs/run-g1-cancl03/result.app.json",
+          "sha256": "5e19a852e599cbb2d26c69a24a32237d63f5916945963438f70c2ce8bc0f9354"
+        },
+        {
+          "file": "gazebo/runs/run-g1-cancl03/projection.json",
+          "sha256": "1df95b74459d97ec650d74315536ef5972edd2daff7427f5f782979d67ccc19f"
+        },
+        {
+          "file": "gazebo/runs/run-g1-cancl03/request.json",
+          "sha256": "3617a652a4950a36b04c5219478353b23c17a488f6ec9e06a48469a688bb297a"
+        },
+        {
+          "file": "gazebo/runs/run-g1-cancl03/released.json",
+          "sha256": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+        }
+      ],
+      "injection": {
+        "seq": 10,
+        "stage": "following",
+        "goal_index": 1,
+        "time_ms": 1798544719761,
+        "velocity": [
+          -0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "terminal_ms": 1798544720330
+    },
+    {
+      "run": "gazebo/runs/run-g1-cross01",
+      "case": "patrol",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2
+      ],
+      "total": 2,
+      "events": 67,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "704adc71350eb33a183d697ab143b5a8976529f6359111c82605a5b31cf13a48",
+      "events_sha256": "d5e18a52b05b0a2c21b393996476111d0a3c05935dc67759d4675222b7b1afa0"
+    },
+    {
+      "run": "gazebo/runs/run-g1-cross02",
+      "case": "patrol",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2
+      ],
+      "total": 2,
+      "events": 67,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "caec7f2e5ba54f57cfb94565aab4266fadcab8cdf2cc58a7f82f69adbf84bc79",
+      "events_sha256": "4d3605fab52ff808cadfa3edf122332753ec8663c8383b19be6704fc41ef1c65"
+    },
+    {
+      "run": "gazebo/runs/run-g1-cross03",
+      "case": "patrol",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2
+      ],
+      "total": 2,
+      "events": 64,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "9b2cdcb4b54c79c037fa187797d274f05a464ca89a2cc063fd5ea69d2599991f",
+      "events_sha256": "4b37943ea707a47fe0f6fac8889ef89a8f469554b2a6ff9866e72398dff1deea",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.03323060577968137,
+        "command_integral_max_z_error_m": 0.5211070543381788,
+        "global_paths": 2,
+        "local_plans": 30,
+        "pose_samples": 1500,
+        "visited_height_levels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.03410861164551382
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 2,
+          "lap": 1,
+          "point": 2,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-cross03/result.json",
+          "sha256": "ed9a27c656d00fe2374974bb6ed8f5311b25ac8243be2e511a71c8825ae2c923"
+        },
+        {
+          "file": "gazebo/runs/run-g1-cross03/result.app.json",
+          "sha256": "906e53bc96bd2b4159b7e94c0fd5d633d7f33ff112bb0c0a987a4c731aa7e58a"
+        },
+        {
+          "file": "gazebo/runs/run-g1-cross03/projection.json",
+          "sha256": "59cd4b91d770d954d54dd9af04bf3813e0c0dc2f49cccb5a9a08304855d55c56"
+        },
+        {
+          "file": "gazebo/runs/run-g1-cross03/request.json",
+          "sha256": "fa0a4c5b1cb6c6b07c0384843878028e9c8e2db1751438793db90e66217b300d"
+        },
+        {
+          "file": "gazebo/runs/run-g1-cross03/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ]
+    },
+    {
+      "run": "gazebo/runs/run-g1-disco01",
+      "case": "patrol",
+      "fault": "disconnect",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "bt_stream_lost",
+      "arrivals": [],
+      "total": 4,
+      "events": 13,
+      "stage": "failed",
+      "stop": "bt_stream_lost",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "fe42a45c1d679b9983cbcc0a59b463007643761631755294e4f653adb420a076",
+      "events_sha256": "acebec30bfedad9c20ee93a1d94950db6f49e5085128b6c2e3d175ca93daef1c"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down01",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "local planner refused: E_LOCAL_NO_ROUTE | E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon | start=(-3.675007742672768, 1.0999699589642669, 1.1) goal=(-3.1, 1.1, 0.99) now=9.308 obs=0 | live subreason=ok heartbeat_seq=9 evaluation_ms=0.313",
+      "arrivals": [],
+      "total": 1,
+      "events": 24,
+      "stage": "failed",
+      "stop": "local planner refused: E_LOCAL_NO_ROUTE | E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon | start=(-3.675007742672768, 1.0999699589642669, 1.1) goal=(-3.1, 1.1, 0.99) now=9.308 obs=0 | live subreason=ok heartbeat_seq=9 evaluation_ms=0.313",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "a7accdb95da401d55defac7438cec9141760dabda79bb7cdfaace2c5597c2e43",
+      "events_sha256": "75846ccde94b8ae3708e4897b32367afe5f0ae5e254d21c2ba87b3e35e5261ee"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down02",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "local planner refused: E_LOCAL_COLLISION",
+      "arrivals": [],
+      "total": 1,
+      "events": 22,
+      "stage": "failed",
+      "stop": "local planner refused: E_LOCAL_COLLISION",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "00b011e9ee171fb48aba75712eacce0c5868c5c86567096926a546220216a556",
+      "events_sha256": "91f32388efb8071db677c8a8bdac1f86cc3b11e82fd0ed196d6422a13cec99cd"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down03",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "linear command integral does not explain observed Z motion",
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 124,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "b1bf390f7ba227c2de416a128b741e6bf437160ebac678c74344e1a094e100fd",
+      "events_sha256": "7290924003f079cd08602db198ec5f16de6a4e1d58a5a26383c6284deba770c7"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down04",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "observed execution left global route corridor (0.502 m > 0.350 m)",
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 120,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "43c5f0bcfb3bb234d8cbdb5074e4b1622fcf0fd1bc75f06726cd6b2dcf3bc22b",
+      "events_sha256": "58b303e7e79cc2a606a86ddf2078b59485956162786280aad45a27aa4b64d360"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down05",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "observed execution left global route corridor (0.502 m > 0.350 m)",
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 114,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "1560193c24c5bee9dffcb926c0d2b7860a5d77c6df7159ee43b291a6e5f11c11",
+      "events_sha256": "705de76c8707d8b64c891ca92b39b597a93afd0d253f3c246d86460dbc2ffecd"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down06",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "generated map support/unknown violation in pose at (-3.2, 1.0999985297767756, 1.1)",
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 56,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "a7d3de1c65a5be93558aaa660338d6fe16518bd0b028a84b542777737d4cf545",
+      "events_sha256": "81ffde8ecda7e40bfb5710c8b725f689e35ae4359efcd861d53d2ae1b9cd69ff"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down07",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "linear command integral does not explain observed XY motion",
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 60,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "99fcc2f83bb835078485a3c4605239301a01ed98b7a0b226a28d4ddb7f5074cb",
+      "events_sha256": "908c850c23d0d3c3063e61190792aeabf813a3e83bef2b708330456b8bf5ba0d"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down08",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "linear command integral does not explain observed XY motion",
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 62,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "f99480b294ef64789130ec2c0f5a77416646ecdcf1dd3623f74f30d6ac701927",
+      "events_sha256": "13a28c231b93f7a0e38a57c6a842d1eeba07c1bcbf013e4f68ada1b3ed1ebb0f"
+    },
+    {
+      "run": "gazebo/runs/run-g1-down09",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 56,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "01b20ec38f464f7806a2206bb4b583ab0643bddfa84d3b21ee83870b285d3187",
+      "events_sha256": "1c87bb24c24e520f080bdf36117e9a0c1e63b367887279a00c4da90442f08051",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.12704040674563305,
+        "command_integral_max_z_error_m": 1.0575193353004126,
+        "global_paths": 1,
+        "local_plans": 27,
+        "pose_samples": 1393,
+        "visited_height_levels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.03360163252921744
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-down09/result.json",
+          "sha256": "ae26080f084f44a814eaa05d14a6d4615f7f042d8c81720ba32313405a614db4"
+        },
+        {
+          "file": "gazebo/runs/run-g1-down09/result.app.json",
+          "sha256": "9b20ce2e79ea15b6d027466cd39a8795676e938c49e6ec092c545c67fbed2d1c"
+        },
+        {
+          "file": "gazebo/runs/run-g1-down09/projection.json",
+          "sha256": "11ce8e18805909024c38372170971c10e29a0adedd819cac0e35e14144d326ee"
+        },
+        {
+          "file": "gazebo/runs/run-g1-down09/request.json",
+          "sha256": "91ccf6cbc8d825817d331ecde098f9a922f31e73d852e874bb43dbc7a7d7259f"
+        },
+        {
+          "file": "gazebo/runs/run-g1-down09/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ]
+    },
+    {
+      "run": "gazebo/runs/run-g1-down10",
+      "case": "two_floor_downstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 55,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "3df239a473cd0be2176e863b2222b3a13d73b59ff1e08c29a72e34be1bee48d2",
+      "events_sha256": "edf67305d472d1523d05e3893d8bdd88c70657587a8b75eaf08d70cc94d25a6b",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.07793153288162123,
+        "command_integral_max_z_error_m": 1.06115447085118,
+        "global_paths": 1,
+        "local_plans": 27,
+        "pose_samples": 1346,
+        "visited_height_levels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.03692404844774155
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-down10/result.json",
+          "sha256": "ac0f1dbf90a2274d0cf3b92f0702e0ade497426c97ff29cee98cad92924e0665"
+        },
+        {
+          "file": "gazebo/runs/run-g1-down10/result.app.json",
+          "sha256": "8d3436f6a0a3154c5512cfaa6ed750f3695783da44f2921f83dd828fe1160425"
+        },
+        {
+          "file": "gazebo/runs/run-g1-down10/projection.json",
+          "sha256": "8c573bedd1fceeda789d269518dda6d7dcdbc60d6b49f92104880ed291ce4e1c"
+        },
+        {
+          "file": "gazebo/runs/run-g1-down10/request.json",
+          "sha256": "ff7cb1a630b3fe7b6a3a7de896bd330fcbb5cad774a319a61bfa134f3aa1854e"
+        },
+        {
+          "file": "gazebo/runs/run-g1-down10/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ]
+    },
+    {
+      "run": "gazebo/runs/run-g1-free01",
+      "case": "free",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 20,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "65733380b7ae62a3be836a5c595e525266ed8e147330dc618be26c5d64077100",
+      "events_sha256": "dba55a8fc1cc0b45c8ca6654c92f75e68ff97ce745eb2a7edc6c6d2a53f088e7",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.020329135784415087,
+        "command_integral_max_z_error_m": 0.0,
+        "global_paths": 1,
+        "local_plans": 5,
+        "pose_samples": 403,
+        "visited_height_levels": [
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.0
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-free01/result.json",
+          "sha256": "1ef66cd79d36111fb66ad7ac0aa7227c218db9f74db14acde00d951f9a2c810e"
+        },
+        {
+          "file": "gazebo/runs/run-g1-free01/result.app.json",
+          "sha256": "47d446270cc736a44e8a46d218fe758ed86bd4a66e0608a612c6f35ea395a655"
+        },
+        {
+          "file": "gazebo/runs/run-g1-free01/projection.json",
+          "sha256": "ff4b2e08a7f72fd1a70a276581f017d135db52eb2242e15d08f42af77bc13f6f"
+        },
+        {
+          "file": "gazebo/runs/run-g1-free01/request.json",
+          "sha256": "c83be1cfee1094757fcd3bbfaf350bf2c01af4bbe412aa4aacd421de9d343404"
+        },
+        {
+          "file": "gazebo/runs/run-g1-free01/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ]
+    },
+    {
+      "run": "gazebo/runs/run-g1-laps02",
+      "case": "patrol",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total": 4,
+      "events": 62,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "fc5dccb91e9599ba307721222072070befdfccff8e552547a0a3e9dc6e9aa57c",
+      "events_sha256": "9d2a31542ce635353efcb0e7179121cbb7b50a6dd45600cd1868a89eca76f7d7"
+    },
+    {
+      "run": "gazebo/runs/run-g1-laps03",
+      "case": "patrol",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total": 4,
+      "events": 63,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "00391dbf54aa9541d63fd7d95bad5819fc611181de9d47c6ad1ab650005ac592",
+      "events_sha256": "43f58f2dfac9270308450573f310e87f2c539bb6064916f5b9d165bea11a1952"
+    },
+    {
+      "run": "gazebo/runs/run-g1-laps04",
+      "case": "patrol",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total": 4,
+      "events": 63,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "7faceecc0f5bc86ff634b6f7cf61c0430c177f313aa7d6e3a6b5a5aa6e63c137",
+      "events_sha256": "4755589159f79879f628420f388a3094bdf81d1971dcc45b1cef2b150a822351",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.055600850342306884,
+        "command_integral_max_z_error_m": 0.0,
+        "global_paths": 4,
+        "local_plans": 20,
+        "pose_samples": 1223,
+        "visited_height_levels": [
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.0
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 2,
+          "lap": 1,
+          "point": 2,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 3,
+          "lap": 2,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 4,
+          "lap": 2,
+          "point": 2,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-laps04/result.json",
+          "sha256": "62740370da1c3803d46a583f474b17017c3d31f47423c26e60860a6c8ba1649f"
+        },
+        {
+          "file": "gazebo/runs/run-g1-laps04/result.app.json",
+          "sha256": "b43986eb624d8bd29bec5187c4aec8a5043859eab3bd079ef39a09ed85812fef"
+        },
+        {
+          "file": "gazebo/runs/run-g1-laps04/projection.json",
+          "sha256": "ab92ea169f3db3a8fcaabd651fd68c868fd86ab04bfa5505a2020484bcd1d9bc"
+        },
+        {
+          "file": "gazebo/runs/run-g1-laps04/request.json",
+          "sha256": "0bddacbad7fa7578f17bc16e921f4ba4e4384e430684e2ef9eaf126a083735da"
+        },
+        {
+          "file": "gazebo/runs/run-g1-laps04/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ]
+    },
+    {
+      "run": "gazebo/runs/run-g1-link001",
+      "case": "patrol",
+      "fault": "link",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "bt_stream_lost",
+      "arrivals": [],
+      "total": 4,
+      "events": 10,
+      "stage": "failed",
+      "stop": "bt_stream_lost",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "1150336625d07248a33ce459dbee764a3079efad713b3878cc458c5e8ae1a96d",
+      "events_sha256": "e44320765215666a782dc0e6f24889d53829fb07847019c2213de84d87887a58",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {},
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "failed"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": false,
+          "end": "failed",
+          "confirmed_arrival": false
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-link001/result.json",
+          "sha256": "21cd57affb7f1562705ae22352962f4a6953e97f9afba397bc77dc1a47e32458"
+        },
+        {
+          "file": "gazebo/runs/run-g1-link001/result.app.json",
+          "sha256": "2c2d75ed22685d4e8f6b11343c9e0cfd696aa2bc3611568ea84daa128cd60d6b"
+        },
+        {
+          "file": "gazebo/runs/run-g1-link001/projection.json",
+          "sha256": "2b4bfd6d3cec3b837468f9070dbac381703a6d14632aa15aa2f8051e14854f01"
+        },
+        {
+          "file": "gazebo/runs/run-g1-link001/request.json",
+          "sha256": "ca2b717cb177498fb96202785bf0e90111f3302901ce06519373966e1c3f7ec5"
+        },
+        {
+          "file": "gazebo/runs/run-g1-link001/released.json",
+          "sha256": "b0bf046451a322fdca9cd05dc4e81c4f8c021845193c84a352148f81d03cc49b"
+        }
+      ],
+      "injection": {
+        "seq": 9,
+        "stage": "following",
+        "goal_index": 1,
+        "time_ms": 1798544657043,
+        "velocity": [
+          -0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "terminal_ms": 1798544658939
+    },
+    {
+      "run": "gazebo/runs/run-g1-obst001",
+      "case": "patrol",
+      "fault": "crossing",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total": 4,
+      "events": 64,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "08cab939b39a460638175edef150ed22f49987cb7e7325959f99eb0d142377c1",
+      "events_sha256": "ac2d091e4c2a1e9f8684594ac0225c496b0d7c5c63e44620037ee9f545a3fd32"
+    },
+    {
+      "run": "gazebo/runs/run-g1-obst002",
+      "case": "patrol",
+      "fault": "crossing",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 6
+      },
+      "accepted": false,
+      "error": "local planner refused: E_LOCAL_COLLISION",
+      "arrivals": [],
+      "total": 4,
+      "events": 15,
+      "stage": "failed",
+      "stop": "local planner refused: E_LOCAL_COLLISION",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "76a650bcad6eeb69692444cf101adc9a721b744cdd57a9c8d3b305e790202dd1",
+      "events_sha256": "7d6400eadf6660c0279480c39d924b2cc6f8ffdc42ab3e02242466405b9d1656"
+    },
+    {
+      "run": "gazebo/runs/run-g1-obst003",
+      "case": "patrol",
+      "fault": "crossing",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total": 4,
+      "events": 68,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "15d164a617308fd4489042cb2a4fa3d7fc11394cf12fa77d02a5e97c952f8aac",
+      "events_sha256": "75fd98a0f8cd6dbce002464e97c43241c7d74c69023f0f97833f6e240ca90f35",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.05490247443083707,
+        "command_integral_max_z_error_m": 0.0,
+        "global_paths": 4,
+        "local_plans": 22,
+        "pose_samples": 1383,
+        "visited_height_levels": [
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.0
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "waiting_target_time",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 2,
+          "lap": 1,
+          "point": 2,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 3,
+          "lap": 2,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 4,
+          "lap": 2,
+          "point": 2,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-obst003/result.json",
+          "sha256": "61ac763c5e14348003ec6ff7c09a05bab855fa09512b62d0199cdf5f0ff916dd"
+        },
+        {
+          "file": "gazebo/runs/run-g1-obst003/result.app.json",
+          "sha256": "214a253658b6511869f407b56adec1ed2573575906e6e75c6b0d7ef3e741f953"
+        },
+        {
+          "file": "gazebo/runs/run-g1-obst003/projection.json",
+          "sha256": "47b8c85e7f14d4d9ce52e1c168c55843768506bce0b95a3fabca2232525a86fb"
+        },
+        {
+          "file": "gazebo/runs/run-g1-obst003/request.json",
+          "sha256": "830898590170923fb35ff155c1406fabbd51e35912a3041d2a97f0490edc5a1d"
+        },
+        {
+          "file": "gazebo/runs/run-g1-obst003/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ],
+      "injection": {
+        "seq": 11,
+        "stage": "following",
+        "goal_index": 1,
+        "time_ms": 1798544919465,
+        "velocity": [
+          -0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "terminal_ms": 1798544942910
+    },
+    {
+      "run": "gazebo/runs/run-g1-obst004",
+      "case": "patrol",
+      "fault": "crossing",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total": 4,
+      "events": 65,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "d58b5b160d72e7b1b178b3ae5486e36886db0ae295245b1e987d8aabc5b4f5ca",
+      "events_sha256": "b0278a38b10ef41080c82ea6760987fbad360a3ce199cfc7b7af8ad1321769b5",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.0648296898056282,
+        "command_integral_max_z_error_m": 0.0,
+        "global_paths": 4,
+        "local_plans": 23,
+        "pose_samples": 1352,
+        "visited_height_levels": [
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.0
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "waiting_target_time",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 2,
+          "lap": 1,
+          "point": 2,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 3,
+          "lap": 2,
+          "point": 1,
+          "dwell": true,
+          "end": "reached",
+          "confirmed_arrival": true
+        },
+        {
+          "goal": 4,
+          "lap": 2,
+          "point": 2,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-obst004/result.json",
+          "sha256": "7614c0607c33159658b63bae84bcecb90952e5213db4e8b0b1146cedd1155f46"
+        },
+        {
+          "file": "gazebo/runs/run-g1-obst004/result.app.json",
+          "sha256": "f3e8e326759447e8273b657006c19a5ec4d196060aa4c45adcf038abf22b9e59"
+        },
+        {
+          "file": "gazebo/runs/run-g1-obst004/projection.json",
+          "sha256": "b1e3f6067290e3abec5ffe19c9589035263bdd6566b4b6b6c3009167940a4121"
+        },
+        {
+          "file": "gazebo/runs/run-g1-obst004/request.json",
+          "sha256": "c0c7206afca68244a9b39a6a70bc28e130b457d5652ddbab86d489adf8e88dc7"
+        },
+        {
+          "file": "gazebo/runs/run-g1-obst004/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ],
+      "injection": {
+        "seq": 11,
+        "stage": "following",
+        "goal_index": 1,
+        "time_ms": 1798546212134,
+        "velocity": [
+          -0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "terminal_ms": 1798546234365
+    },
+    {
+      "run": "gazebo/runs/run-g1-up002",
+      "case": "two_floor_upstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 54,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "c1b6b57d3c079f7cdb56fbf509224bab83b46902ec5b48a45ffd41b2e4056ce8",
+      "events_sha256": "653c36c5913491a5665752dd4f78279f873c2c92e6f36dcfc7ccd6d732bb3ad8"
+    },
+    {
+      "run": "gazebo/runs/run-g1-up003",
+      "case": "two_floor_upstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 53,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "8b302579a805aaaa6edb026a45806f6808eacc34bd3678f8e28a3f3f75a3ac87",
+      "events_sha256": "b6646e17329a7d6a4801fb6a01a8f6854f593e6df94f5ae3dd8472d26c05830b"
+    },
+    {
+      "run": "gazebo/runs/run-g1-up004",
+      "case": "two_floor_upstairs",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 52,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "028823f954e2f8989f2962693b2767de9ea1476ca0f16c68638cc9dac64f426a",
+      "events_sha256": "b2cbf2beaad18e6c1d636ae5b00220d85cc29ef7188980685edfee9fc8b4725a",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.05078058717356625,
+        "command_integral_max_z_error_m": 0.5366987326850053,
+        "global_paths": 1,
+        "local_plans": 27,
+        "pose_samples": 1252,
+        "visited_height_levels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.03620445151639995
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-up004/result.json",
+          "sha256": "cc430a3f13214f672d04dc385e1cd8dd13b6565e0107ba32b91d5c7a704bbae4"
+        },
+        {
+          "file": "gazebo/runs/run-g1-up004/result.app.json",
+          "sha256": "f78de206835476cd9cea1acdc8cd1382a1d13a0e197b316034bf8fa71a766d6f"
+        },
+        {
+          "file": "gazebo/runs/run-g1-up004/projection.json",
+          "sha256": "2ea37f5cce4a0d4ae8bedabce1e93a0c49cf1306b4c8f087e17f7a73edf96026"
+        },
+        {
+          "file": "gazebo/runs/run-g1-up004/request.json",
+          "sha256": "4763407984655f0170ac0183178b1605c151a31f21a1186a9a65da98bf788e05"
+        },
+        {
+          "file": "gazebo/runs/run-g1-up004/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ]
+    },
+    {
+      "run": "gazebo/runs/run-g1-upper01",
+      "case": "two_floor_upper_detour",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 28,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "cafee8a1ea1b2b19ff142fde3bb018daeee972a6f77505999564d2070e605044",
+      "events_sha256": "86b80608a9645d2e2b782eb2d418ab13b2a045b910f0b26c544c5541445f0571"
+    },
+    {
+      "run": "gazebo/runs/run-g1-upper02",
+      "case": "two_floor_upper_detour",
+      "preflight": 0,
+      "release": {
+        "released": true,
+        "rc": 0
+      },
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 27,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "view": "tm-4d2486bb29e16a51",
+      "sequence": true,
+      "trace": "64f18cb46c8363bed58e20967557c61115e11443555bf014b1173c1fb38f07c7",
+      "events_sha256": "4295b37ccb0a2b9177cb70e28b122a6012cd24c649d5369d2cbac35baf00d564",
+      "telemetry": [
+        "global_path",
+        "local_trajectory",
+        "pose"
+      ],
+      "validation": {
+        "command_integral_max_xy_error_m": 0.044324845443801324,
+        "command_integral_max_z_error_m": 0.0,
+        "global_paths": 1,
+        "local_plans": 10,
+        "pose_samples": 595,
+        "visited_height_levels": [
+          10
+        ],
+        "max_local_plan_route_deviation_m": 0.28617482109281295
+      },
+      "phases": [
+        "standby",
+        "planning",
+        "waiting_local",
+        "following",
+        "dwell",
+        "reached",
+        "arrived"
+      ],
+      "legs": [
+        {
+          "goal": 1,
+          "lap": 1,
+          "point": 1,
+          "dwell": true,
+          "end": "arrived",
+          "confirmed_arrival": true
+        }
+      ],
+      "proof": [
+        {
+          "file": "gazebo/runs/run-g1-upper02/result.json",
+          "sha256": "11edd609abb120c19b0464cce8e9d9be30c1224ee88bafc9c26800ae3c538adb"
+        },
+        {
+          "file": "gazebo/runs/run-g1-upper02/result.app.json",
+          "sha256": "6a432cdeda4ac998985c015055819b7dbc6039c3fa68ab41135acc595a71c0c5"
+        },
+        {
+          "file": "gazebo/runs/run-g1-upper02/projection.json",
+          "sha256": "2650c65360666b3903e978c612ea39ad4b4adffd7d1ee5a0ac301f693dffa850"
+        },
+        {
+          "file": "gazebo/runs/run-g1-upper02/request.json",
+          "sha256": "5fc6f6d9c5b25b4ee4d1794c6509e83097e7ca915d8a3930f527d208c332aded"
+        },
+        {
+          "file": "gazebo/runs/run-g1-upper02/released.json",
+          "sha256": "609547b2ed281a166f0d9e467f081d98673b88eedf79d3e5abc329c604799114"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "run": "m1",
+      "files": [
+        {
+          "file": "logs/m1/preflight.log",
+          "sha256": "8ef6c8a8e5d293ddd0def3836bb72eb529e962c83b2aed37662a4d1311f1b935"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "mapping_save",
+        "record_bag": true,
+        "manual": true,
+        "world": "m1_world.world"
+      },
+      "ok": false,
+      "released": true,
+      "error": "RuntimeError('master not owned')",
+      "models": [],
+      "run": "m1b",
+      "files": [
+        {
+          "file": "logs/m1b/summary.json",
+          "sha256": "60b4a9b0eee14b84304805f183a16f72a121f092d126a0c93f5f37a3d2a787f8"
+        },
+        {
+          "file": "logs/m1b/preflight.log",
+          "sha256": "83bf036dc84d3a7001ce698b193d253732e0774bc0960dec5b449e1933be4fd6"
+        },
+        {
+          "file": "logs/m1b/track.json",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "mapping_save",
+        "record_bag": true,
+        "manual": true,
+        "world": "m1_world.world"
+      },
+      "ok": true,
+      "tool": "mapping_save",
+      "world": "m1_world.world",
+      "released": true,
+      "duration_s": null,
+      "pcd_points": 17758,
+      "pcd_sha256": "192ea1e01fddd275aa1e0583db73ab341ea2722ffa1e400cb5f7aa28ec79532b",
+      "bag_messages": 672,
+      "max_travel": 0.14644318264296988,
+      "world_sha256": "6da40073a7ff83636a869770e48a070818668269b5153445a06573be94b61a65",
+      "models": [
+        "feature_corridor_xwall",
+        "ground_plane",
+        "lite3_planar",
+        "obs_1",
+        "obs_2",
+        "obs_3",
+        "obs_4",
+        "obs_5",
+        "obs_6",
+        "perimeter_north",
+        "perimeter_south"
+      ],
+      "run": "m1c",
+      "files": [
+        {
+          "file": "logs/m1c/summary.json",
+          "sha256": "496b5c08f0ef75bb4956e6d66a7e6199b1316f853bec1f96b9f321ea594c9ac9"
+        },
+        {
+          "file": "logs/m1c/preflight.log",
+          "sha256": "77a3b8ae1f1b27c1c278117516cf3b9fd109eb0f53b5629fc05dd194df4b79a5"
+        },
+        {
+          "file": "logs/m1c/track.json",
+          "sha256": "c030ccff2417191c49ed63e19d60dad42709061ee17de9a2e293d28648cdd031"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "mapping_save",
+        "record_bag": false,
+        "manual": true,
+        "world": "m1_world_v2.world"
+      },
+      "ok": true,
+      "tool": "mapping_save",
+      "world": "m1_world_v2.world",
+      "released": true,
+      "duration_s": null,
+      "pcd_points": 14034,
+      "pcd_sha256": "e9bf7e638e087ff466f96e46d2a7884112c04f934218f925ae7bfac2d676a841",
+      "max_travel": 0.1118980637959057,
+      "world_sha256": "57c3aa28bf64a081c8ef14295e6bb72cdcac7c5fde96f375ad026d5449dde567",
+      "models": [
+        "door_n",
+        "door_s",
+        "ground_plane",
+        "jut_s0",
+        "jut_s1",
+        "jut_s2",
+        "lite3_planar",
+        "obs_1",
+        "obs_2",
+        "obs_3",
+        "obs_4",
+        "obs_5",
+        "obs_6",
+        "perimeter_north",
+        "perimeter_south",
+        "pil_c0",
+        "pil_c1",
+        "pil_c2",
+        "pil_c3",
+        "pyl_1",
+        "pyl_2",
+        "pyl_3",
+        "pyl_4",
+        "rib_n0",
+        "rib_n1",
+        "rib_n2",
+        "rib_n3",
+        "rib_n4",
+        "rib_n5",
+        "rib_s0",
+        "rib_s1",
+        "rib_s2",
+        "rib_s3",
+        "rib_s4",
+        "rib_s5"
+      ],
+      "run": "m1v2",
+      "files": [
+        {
+          "file": "logs/m1v2/summary.json",
+          "sha256": "d625110173847f66bfc40950c800f312cba1fb71c716ca9daec3b0e81a8e9d94"
+        },
+        {
+          "file": "logs/m1v2/preflight.log",
+          "sha256": "7d760283069ce12bef8cd27e84fd66f94ca793f6d8f985144ad76b0c5e2ca692"
+        },
+        {
+          "file": "logs/m1v2/track.json",
+          "sha256": "5242dbeffd1636ce41879e74cedc56714b0a0907064cf2914819170de50fe740"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "mapping_save",
+        "record_bag": false,
+        "manual": true,
+        "world": "demo_two_floor.world"
+      },
+      "ok": true,
+      "tool": "mapping_save",
+      "world": "demo_two_floor.world",
+      "released": true,
+      "duration_s": null,
+      "pcd_points": 38503,
+      "pcd_sha256": "b76c3b5cbc99533bda302f3716471b14ecdb46a64c4d555e3737494202a6faf8",
+      "max_travel": 0.21544319400272907,
+      "world_sha256": "c670af7ecf7a20717d4832dc6f7ec14f832e7f2882f9e0a984f2b791e31624ab",
+      "models": [
+        "demo_two_floor_geometry",
+        "ground_plane",
+        "lite3_planar"
+      ],
+      "run": "demo",
+      "files": [
+        {
+          "file": "logs/demo/summary.json",
+          "sha256": "090096215770c36d10178e788ff57292901c5733ddbd71c98fcaa7fa05aac73c"
+        },
+        {
+          "file": "logs/demo/preflight.log",
+          "sha256": "c9f739f23f49965877d32befafceee0142986b104fe0a59d7c0d5a7ad0ec6cec"
+        },
+        {
+          "file": "logs/demo/track.json",
+          "sha256": "4b24ec815117c72317a1671b1b1cd69e8f5d8590ab9b92ee7ca985f803491c2e"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "mapping_save",
+        "record_bag": false,
+        "manual": true,
+        "world": "open.world"
+      },
+      "ok": true,
+      "tool": "mapping_save",
+      "world": "open.world",
+      "released": true,
+      "duration_s": null,
+      "pcd_points": 58447,
+      "pcd_sha256": "4bb65686b32e11dc313639d38214b9818d5f5be49b25779208baa9a54f4d5fd1",
+      "max_travel": 0.20348010196763497,
+      "world_sha256": "5c4a94bc9c5c3a75dc3b156633e97dc8f941d9fe9becd0194855051ba82a5ec2",
+      "models": [
+        "lite3_planar",
+        "two_floor_geometry"
+      ],
+      "run": "open",
+      "files": [
+        {
+          "file": "logs/open/summary.json",
+          "sha256": "f65923be98850c9f9c68fe35dbcf7a3edd4c689f45f58cd661bd37093b19b421"
+        },
+        {
+          "file": "logs/open/preflight.log",
+          "sha256": "ede9e2d65f650f0d91c3d97c0db0180e8c7d5524067f76f9802e9f977f63e176"
+        },
+        {
+          "file": "logs/open/track.json",
+          "sha256": "ab62015a8c61df37547123a37a5540e6418a5dd5cc1d9455fd4b8ea2d3e7e1dc"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "mapping_auto",
+        "record_bag": false,
+        "manual": false,
+        "world": "m1_world.world",
+        "duration_s": 43
+      },
+      "ok": true,
+      "tool": "mapping_auto",
+      "world": "m1_world.world",
+      "released": true,
+      "duration_s": 43.0,
+      "pcd_points": 137755,
+      "pcd_sha256": "6ef34d3beb082954085f69bb4835ed529293ad72e068863af83ac4611d9f7e0b",
+      "max_travel": 2.391314171587474,
+      "world_sha256": "6da40073a7ff83636a869770e48a070818668269b5153445a06573be94b61a65",
+      "models": [
+        "feature_corridor_xwall",
+        "ground_plane",
+        "lite3_planar",
+        "obs_1",
+        "obs_2",
+        "obs_3",
+        "obs_4",
+        "obs_5",
+        "obs_6",
+        "perimeter_north",
+        "perimeter_south"
+      ],
+      "run": "auto1",
+      "files": [
+        {
+          "file": "logs/auto1/summary.json",
+          "sha256": "98e6bff58a8f3c71ebeee3e4dcb7dbe32c88adc83098411b83d3e3b4a192288a"
+        },
+        {
+          "file": "logs/auto1/preflight.log",
+          "sha256": "f771200c47d9a0e23d7317f616da1b75b19cbd5e804a3c22c05e665f0f4e6915"
+        },
+        {
+          "file": "logs/auto1/track.json",
+          "sha256": "a590c620310d259f4b0f42c9ec29bb1f4c277ac90f93776abbc875b21b11382f"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "mapping_auto",
+        "record_bag": false,
+        "manual": false,
+        "world": "m1_world_v2.world",
+        "duration_s": 43
+      },
+      "ok": false,
+      "tool": "mapping_auto",
+      "world": "m1_world_v2.world",
+      "released": true,
+      "duration_s": 43.0,
+      "error": "RuntimeError('automatic drive incomplete')",
+      "pcd_points": 100816,
+      "pcd_sha256": "1fc9ee790a3143fa88fc81f42e7fa0b09acd2339af27373b069f7c037d3c7627",
+      "max_travel": 2.392172068605961,
+      "world_sha256": "57c3aa28bf64a081c8ef14295e6bb72cdcac7c5fde96f375ad026d5449dde567",
+      "models": [
+        "door_n",
+        "door_s",
+        "ground_plane",
+        "jut_s0",
+        "jut_s1",
+        "jut_s2",
+        "lite3_planar",
+        "obs_1",
+        "obs_2",
+        "obs_3",
+        "obs_4",
+        "obs_5",
+        "obs_6",
+        "perimeter_north",
+        "perimeter_south",
+        "pil_c0",
+        "pil_c1",
+        "pil_c2",
+        "pil_c3",
+        "pyl_1",
+        "pyl_2",
+        "pyl_3",
+        "pyl_4",
+        "rib_n0",
+        "rib_n1",
+        "rib_n2",
+        "rib_n3",
+        "rib_n4",
+        "rib_n5",
+        "rib_s0",
+        "rib_s1",
+        "rib_s2",
+        "rib_s3",
+        "rib_s4",
+        "rib_s5"
+      ],
+      "run": "auto2",
+      "files": [
+        {
+          "file": "logs/auto2/summary.json",
+          "sha256": "ff99042a29d6a8fc31b0ec6915466df5d64b6817629daaea0c2af418d586f8b8"
+        },
+        {
+          "file": "logs/auto2/preflight.log",
+          "sha256": "ea958b82f4c0ad211ad52a77956109bb8d7d88207fe4e60b5d153f2b3a4dc2ff"
+        },
+        {
+          "file": "logs/auto2/track.json",
+          "sha256": "44baf1642a39240c2a20b504a25f3b0d5b2d046d3968faf130ed82cc1331a5d8"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "mapping_auto",
+        "record_bag": false,
+        "manual": false,
+        "world": "m1_world_v2.world"
+      },
+      "ok": true,
+      "tool": "mapping_auto",
+      "world": "m1_world_v2.world",
+      "released": true,
+      "duration_s": 60.0,
+      "pcd_points": 169972,
+      "pcd_sha256": "f8aa0ce4238d22f6198e9c7fd755f10ebcffacc43ab6ae0f3e58560b52551199",
+      "max_travel": 2.402632931262375,
+      "world_sha256": "57c3aa28bf64a081c8ef14295e6bb72cdcac7c5fde96f375ad026d5449dde567",
+      "models": [
+        "door_n",
+        "door_s",
+        "ground_plane",
+        "jut_s0",
+        "jut_s1",
+        "jut_s2",
+        "lite3_planar",
+        "obs_1",
+        "obs_2",
+        "obs_3",
+        "obs_4",
+        "obs_5",
+        "obs_6",
+        "perimeter_north",
+        "perimeter_south",
+        "pil_c0",
+        "pil_c1",
+        "pil_c2",
+        "pil_c3",
+        "pyl_1",
+        "pyl_2",
+        "pyl_3",
+        "pyl_4",
+        "rib_n0",
+        "rib_n1",
+        "rib_n2",
+        "rib_n3",
+        "rib_n4",
+        "rib_n5",
+        "rib_s0",
+        "rib_s1",
+        "rib_s2",
+        "rib_s3",
+        "rib_s4",
+        "rib_s5"
+      ],
+      "run": "auto2b",
+      "files": [
+        {
+          "file": "logs/auto2b/summary.json",
+          "sha256": "51661175556be6989d1755f317d8e0b1ab8611ef573e5ca195ae707dbf393cd4"
+        },
+        {
+          "file": "logs/auto2b/preflight.log",
+          "sha256": "ba3c0a2d47ebcddc87469f84e57aeffbc2cbca3263dca4bbced03e0b4a6056ce"
+        },
+        {
+          "file": "logs/auto2b/track.json",
+          "sha256": "a58a5216cb571d5ce2b2f9681a6fdf86840c99ebd011c96ef563b4ee552e6ad1"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "stairstudy",
+        "record_bag": false,
+        "manual": false
+      },
+      "ok": true,
+      "tool": "stairstudy",
+      "world": "",
+      "released": true,
+      "duration_s": 15.0,
+      "models": [
+        "ground_plane",
+        "lite3_planar",
+        "ramp_envelope",
+        "sidewall_envelope",
+        "stairs_blocked_mid",
+        "stairs_easy",
+        "stairs_mid",
+        "stairs_steep",
+        "wall_h045",
+        "wall_h080"
+      ],
+      "run": "yard",
+      "files": [
+        {
+          "file": "logs/yard/summary.json",
+          "sha256": "d40d131f1fe870ddc849728b5b211ee47e3da7a96ac00b5165de74ff699da5a5"
+        },
+        {
+          "file": "logs/yard/preflight.log",
+          "sha256": "ac7dbf98d56427f5d0966b6de747b3f51cd9d2d7346e35e345956baec61dbaec"
+        },
+        {
+          "file": "logs/yard/track.json",
+          "sha256": "8c9071e08456f678a7fcec5206144e66869332eb8fb251dd0d9bde2e34c16a60"
+        }
+      ]
+    },
+    {
+      "request": {
+        "tool": "loc_sim_hdl",
+        "record_bag": false,
+        "manual": false
+      },
+      "ok": true,
+      "tool": "loc_sim_hdl",
+      "world": "",
+      "released": true,
+      "duration_s": 15.0,
+      "models": [
+        "feature_corridor_xwall",
+        "ground_plane",
+        "lite3_planar",
+        "obs_1",
+        "obs_2",
+        "obs_3",
+        "obs_4",
+        "obs_5",
+        "obs_6",
+        "perimeter_north",
+        "perimeter_south"
+      ],
+      "run": "hdl",
+      "files": [
+        {
+          "file": "logs/hdl/summary.json",
+          "sha256": "bbdd21229fc5779caf0e97f149f82afa3d9433579234b54ca54592ddb11baae7"
+        },
+        {
+          "file": "logs/hdl/preflight.log",
+          "sha256": "baf4b01c946acc8c477e1b378d4102b27ff87c346450672dceaf36bfa9e23708"
+        },
+        {
+          "file": "logs/hdl/track.json",
+          "sha256": "0c124d5f1d71586a2ffe502c64acc50a18b9f232ee14763df280dc817210c8f8"
+        }
+      ]
+    },
+    {
+      "ok": false,
+      "released": true,
+      "run": "hdl-p4a",
+      "files": [
+        {
+          "file": "logs/hdl-p4a/summary.json",
+          "sha256": "159acd0cedb819c6d4c1f8ae04f5ae576bc0a1b6a049f160d7e8705040893380"
+        },
+        {
+          "file": "logs/hdl-p4a/preflight.log",
+          "sha256": "bf186bc1e72171a15e9fa5d827a5c71cacc6063838c26b705a4c1e6cf49ec198"
+        },
+        {
+          "file": "logs/hdl-p4a/track.json",
+          "sha256": "b1c9c2946e7187a53f5bfd614676fc27ddc0ba3e4e4d07669db9fb66002ad268"
+        },
+        {
+          "file": "logs/hdl-p4a/loc_offset.json",
+          "sha256": "55cd89978481dddb6a8e35c60b4fab0b395f38338581e561631a97a84a7dd756"
+        }
+      ]
+    },
+    {
+      "ok": false,
+      "released": true,
+      "run": "hdl-p4b",
+      "files": [
+        {
+          "file": "logs/hdl-p4b/summary.json",
+          "sha256": "a34207c1655d4336827cf45677904fbcdcbfdd114eb5417d6b6cbd26dbede617"
+        },
+        {
+          "file": "logs/hdl-p4b/preflight.log",
+          "sha256": "aa604ea361e3914cf61a25081a5bfb346f127305a74592f30e9fa404018884c5"
+        },
+        {
+          "file": "logs/hdl-p4b/track.json",
+          "sha256": "fad9be166a795b75a0b714a148323bdf60e2628c9d0a86bfe5bcbfd49d9049e4"
+        },
+        {
+          "file": "logs/hdl-p4b/loc_offset.json",
+          "sha256": "fbcab1d0564ac0de4574e3171fc737132871f60f132864339126fdbec5600819"
+        },
+        {
+          "file": "logs/hdl-p4b/p4/obstacle.json",
+          "sha256": "4ea1208dd974fe915b7f0cd5f7274d0cf55d5b5d1446a67068b4c37e4d243dde"
+        }
+      ]
+    },
+    {
+      "ok": false,
+      "released": true,
+      "run": "hdl-p4c",
+      "files": [
+        {
+          "file": "logs/hdl-p4c/summary.json",
+          "sha256": "40372048083e77930602925edc6b0b05807121401485424e9dc36175cbbda958"
+        },
+        {
+          "file": "logs/hdl-p4c/preflight.log",
+          "sha256": "be6e14dc51c3e49cd668e6d8449a31fecc8e6de2b636e796028024036939c6ba"
+        },
+        {
+          "file": "logs/hdl-p4c/track.json",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ]
+    },
+    {
+      "ok": false,
+      "released": true,
+      "run": "hdl-p4d",
+      "files": [
+        {
+          "file": "logs/hdl-p4d/summary.json",
+          "sha256": "c1b420e7a6bbebfe810339f6ab000b071a9192fa911f17fdb360bd072c8e89b3"
+        },
+        {
+          "file": "logs/hdl-p4d/preflight.log",
+          "sha256": "c159917d0300117a500b733193618f2be401c0dd6870a511689635c41601e9ff"
+        },
+        {
+          "file": "logs/hdl-p4d/track.json",
+          "sha256": "88fdde7dfc63556c9a455c00725f02dfaa9fa1bc3aa662594fa582534ab3259a"
+        },
+        {
+          "file": "logs/hdl-p4d/loc_offset.json",
+          "sha256": "a05d5ff5b9d94f470fc38bdba3cf441edfc2b2d3e110abb0dbdd19530b2bdd4c"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/cancel.json",
+          "sha256": "d4d2c05383b84e6ca8635b0d0f405d0f56c7a90afc364c3bf3a2c8abfdf6be8d"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/cancel_goal_once.json",
+          "sha256": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/cancel_replay.json",
+          "sha256": "54b7c00c81b2090c09503ba32ea8d111e7a3bdf8904fe8165bf7e4424c268c13"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/loc_goal_once.json",
+          "sha256": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/loc_rearm.json",
+          "sha256": "4fb20a685e73b92524b00b6eccc3f106fa6d0c897ea1ae207b7f028cf0edaedc"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/loc_rearm_goal_once.json",
+          "sha256": "8bb45ad7b59a982125d0b8f070ab96c9e78cf036e28120b7e8bad0d13fbe0789"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/loc_rearm_nav.json",
+          "sha256": "d43f2119c7b79c6f28e8ef6cd8e18d91eafd4e4325220ef337ba5b8aa1794ee5"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/loc_recovery.json",
+          "sha256": "17d03a6e4c4e2211c0ee3455731aba96012e14aa7a35830d1109f8e626b2d6e9"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/loc_stop.json",
+          "sha256": "7423b838c596ed611a8b060fbb1f6d816176ac53c06fd135a7eba297bf3d9080"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/nav_arrival.json",
+          "sha256": "e24a374763b697aa1101de661c8b6d3cd0d401e4992f0e85dcdfb0f1450be64a"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/nav_goal_once.json",
+          "sha256": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/nav_probe.json",
+          "sha256": "5e3b45eff22328f6cc7c70852327c21164725e48144bbfc8ede51fa80ba0d3be"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/obstacle.json",
+          "sha256": "4ea1208dd974fe915b7f0cd5f7274d0cf55d5b5d1446a67068b4c37e4d243dde"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/obstacle_goal_once.json",
+          "sha256": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e"
+        },
+        {
+          "file": "logs/hdl-p4d/p4/obstacle_inmotion.json",
+          "sha256": "e753aa36b5528291bcc4bec381c41bb88cabb66393c69edd401ddb45ada4aae0"
+        }
+      ]
+    },
+    {
+      "ok": false,
+      "released": true,
+      "run": "hdl-p4e",
+      "files": [
+        {
+          "file": "logs/hdl-p4e/summary.json",
+          "sha256": "d6390817f17bc34ac705fe29b07c3ae262dcd381d0ef94ae21f6859593b4c135"
+        },
+        {
+          "file": "logs/hdl-p4e/preflight.log",
+          "sha256": "63ecb27662b435446b721830b0f34b9b5e4e8943704eb55472f9ebdc1612cf89"
+        },
+        {
+          "file": "logs/hdl-p4e/track.json",
+          "sha256": "ef602a47075f2c8d61985f728a1f882b0390e4bc6133c272db7bdc6faf26cfe1"
+        },
+        {
+          "file": "logs/hdl-p4e/loc_offset.json",
+          "sha256": "c5339c404f0c47cd56b935365f6189e52b73897d977870301cf9c6cfea865378"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/cancel.json",
+          "sha256": "527fb985d8b613173aa822483ec70493e7c6c31edb2afdf823de9fd44749e52a"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/cancel_goal_once.json",
+          "sha256": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/cancel_replay.json",
+          "sha256": "e3616f1303c86f66f6360e75ebb2abd8de5913e1f68d5524a09e7740c1c31348"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/loc_goal_once.json",
+          "sha256": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/loc_rearm.json",
+          "sha256": "b9fc7c1ae2ad0f00c4fe5f89bb416c8384918fd8de4bb4a085688b3d84b7fec6"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/loc_rearm_goal_once.json",
+          "sha256": "8bb45ad7b59a982125d0b8f070ab96c9e78cf036e28120b7e8bad0d13fbe0789"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/loc_rearm_nav.json",
+          "sha256": "927c02431a3b491d9a87fde87b57ab34d93dde1394624b3037b3e8a059f7223e"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/loc_recovery.json",
+          "sha256": "c99b6cff719f3550bce1975525b30cec49efd8d49ca0ed25fc8d5687c1499480"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/loc_stop.json",
+          "sha256": "99e30cba7731fa7467f077d527a4d7b5c39b1617826816e6635d2c987de54f30"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/nav_arrival.json",
+          "sha256": "4c34bc16c88ad4ffb296b5a184f799b3245e25192daea855891c0512c0bde80f"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/nav_goal_once.json",
+          "sha256": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/nav_probe.json",
+          "sha256": "c5895c3a64af57e5ce3978fac877a6ecc5e0b98ef8dc9059bf1cb7b54ed040cd"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/obstacle.json",
+          "sha256": "4ea1208dd974fe915b7f0cd5f7274d0cf55d5b5d1446a67068b4c37e4d243dde"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/obstacle_goal_once.json",
+          "sha256": "8452cd8daa261345636a09ef05f436098ef745fe645bf7e9476fa73ba0a0515e"
+        },
+        {
+          "file": "logs/hdl-p4e/p4/obstacle_inmotion.json",
+          "sha256": "4a44c37f4696f0a6ef3a78ef8ac91f67a10ca4972bd95164e1746b95a15d142d"
+        }
+      ]
+    }
+  ],
+  "early_cli": [
+    {
+      "run": "ws/baseline-up",
+      "case": "upstairs",
+      "preflight": 0,
+      "release": {},
+      "accepted": true,
+      "arrivals": [],
+      "total": 1,
+      "events": 0
+    },
+    {
+      "run": "logs/fixed-detour",
+      "case": "upper_detour",
+      "preflight": 0,
+      "release": {},
+      "accepted": true,
+      "arrivals": [
+        1
+      ],
+      "total": 1,
+      "events": 26,
+      "stage": "arrived",
+      "stop": "arrived",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sequence": true,
+      "trace": "35d1f4252f25eb6f3838fda4c7c8c7872a23051f2f91165b9a3e5faa4eac9a64",
+      "events_sha256": "35bf1572caf7dd5356602c59b972508884fbddec382c7c6caa14a30332c1f2d3"
+    },
+    {
+      "run": "logs/fixed-down",
+      "case": "downstairs",
+      "preflight": 0,
+      "release": {},
+      "accepted": false,
+      "error": "unexpected app subprocess return code: 6",
+      "arrivals": [],
+      "total": 1,
+      "events": 334,
+      "stage": "failed",
+      "stop": "timeout",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sequence": true,
+      "trace": "15882feb7347c1ae8bb4b4e3b86a7e97a64a4b0459cdd379bbf852ec75c757cb",
+      "events_sha256": "bf7bd8ee23c89ac9db9e70d02c88211a865232612b6c03938aeef87267fcf858"
+    },
+    {
+      "run": "logs/fixed-down-b",
+      "case": "downstairs",
+      "preflight": 0,
+      "release": {},
+      "accepted": false,
+      "error": "local planner refused: E_LOCAL_SUPPORT | live subreason=not_configured",
+      "arrivals": [],
+      "total": 1,
+      "events": 32,
+      "stage": "failed",
+      "stop": "local planner refused: E_LOCAL_SUPPORT | live subreason=not_configured",
+      "confirmed": true,
+      "hold": true,
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sequence": true,
+      "trace": "16b632fd0ba0ef3866f28afed6cbbf24325ad91194af9103554b09ea113be1de",
+      "events_sha256": "c0951560a03c4deeed0e5cafd985275d285e21a4d8c5f2a0adcfa0e116cdcbaa"
+    }
+  ],
+  "other": [
+    {
+      "file": "logs/native-suite04.log",
+      "sha256": "458c2b27c1c659593cee4732bd178fb4922a0318885c7d39bc69188e728a23c4"
+    },
+    {
+      "file": "logs/carrier05.log",
+      "sha256": "1782e4a8e3a506e17ec242524bdefff71f87553fcc160465d8d057fbebf8dcfb"
+    },
+    {
+      "file": "logs/online02.log",
+      "sha256": "ba4213a43e849a6b35e6125aba1ce04b88e2ca29ca7c9e75250964c8aeb88df4"
+    },
+    {
+      "file": "logs/scenes01.log",
+      "sha256": "57d0d6e0f57ea6a59436f6ceb7fdd66cb7d6b42b2f41fca3d03f8457b5ee8933"
+    },
+    {
+      "file": "logs/console02.log",
+      "sha256": "3b2df5d55c3250310d3c915c835bb9faecde62fa57c459a261ad5def3f1d124f"
+    },
+    {
+      "file": "logs/arch02.log",
+      "sha256": "688eafb202d018ad8e0a163e375dedbdd2761870bcc387dde9e528e432784372"
+    },
+    {
+      "file": "logs/build-01.log",
+      "sha256": "74191a2cc892594c3035e11371cbe96c88d866b091d051a87cd529a5c38041c1"
+    },
+    {
+      "file": "logs/install-01.log",
+      "sha256": "7130225073abd24983a1dd78b5618972b26cf28494b5b877fff039f106399abc"
+    },
+    {
+      "file": "logs/release-01/manifest.json",
+      "sha256": "e90a79396ba1b65605c0f373d1fde03727ad9e6e76fe75c1f06d093ce5e8949c"
+    },
+    {
+      "file": "logs/console03.log",
+      "sha256": "c25913554e0cee9237c40a595d01da7eced28459c9f402a053bd2e6565300a4a"
+    },
+    {
+      "file": "logs/arch03.log",
+      "sha256": "981eb4996fb7dd721beae44d649ccd9213eabbf95213315ae9f947de4f72133f"
+    },
+    {
+      "file": "logs/release-check.log",
+      "sha256": "462857764661fb1e473929456e23a8cc5b0366ac7681219b0a8b365dbc971580"
+    },
+    {
+      "file": "logs/a4/suite.log",
+      "sha256": "65da66559a060232d3b3e5bcccfadfe8bfc47c2762624db7d4e61f65888d20c7"
+    },
+    {
+      "file": "logs/a4-clean/suite.log",
+      "sha256": "2c2a6f85c0d6375fbf8f20a0672cf5a798e8f7bd5f73e31baf41e59e59e731a0"
+    },
+    {
+      "file": "logs/a4-clean/compare.log",
+      "sha256": "9df2bb9589ae25f6889505a3b6e92d686adf6bf538660e3e110d6a179b2bd327"
+    },
+    {
+      "file": "logs/release01.log",
+      "sha256": "7f7e1da6466e8c9b3ba1b889750fa66d8d9d95abe41b5a9cc1a2970dffef8289"
+    },
+    {
+      "file": "logs/scenes02.log",
+      "sha256": "0610fff1cb119295bd4452c030ff3348fa4878149ef8fd4e553a5d9cfb0310f4"
+    },
+    {
+      "file": "logs/hdl-p4e/p4/run.log",
+      "sha256": "f68ac1949c4ec01fdca34e4efbb9695444146785b20f8a651c1cf195979d0951"
+    },
+    {
+      "file": "logs/hdl-p4d/p4/run.log",
+      "sha256": "e6ecdd01da8b204d9d418c50457cdee872e33c34da6ce7ed7dd77d99c2db07ef"
+    },
+    {
+      "file": "logs/workspace/.profiles/x86_sim/install.ready.json",
+      "sha256": "90fdebdad85af918f1e8c397807ff7170c57db8801795fb143b899381d76f5e8"
+    },
+    {
+      "file": "check-html.log",
+      "sha256": "cfeb586b25f26383c3cb6e81b0c4a317f16142fbddd183cba58e9d5adf055ee7"
+    },
+    {
+      "file": "ui4.log",
+      "sha256": "bc3e83665184023b2af547517001af9d73f9ae3ada45fa30127c51e97b024e0c"
+    },
+    {
+      "file": "ui4/expired.png",
+      "sha256": "2fab20aa190bf6b612ea0db6c1670f5c42acbc66c1a929d3a8cda80fc920b0b8"
+    },
+    {
+      "file": "ui4/following.png",
+      "sha256": "11d69fe3ec9a2cf196217fe54140e067097f52ffbc1e636b3e562ff49bb98e81"
+    },
+    {
+      "file": "ui4/planning.png",
+      "sha256": "e1db3a26370af0ecd1ea360025c043c4116a11f203b673eb5582cca6e4ea6d2d"
+    },
+    {
+      "file": "ui4/replay.png",
+      "sha256": "ef4c9a0ac06da6fa477a54420d728b82da28ae1991e805e497dda1d94f49db74"
+    },
+    {
+      "file": "logs/replays/cancl03.html",
+      "sha256": "96e17c9f5840c4b9178b511b070dc1cfef7a283a89d46a7406713509adda4d28"
+    },
+    {
+      "file": "logs/replays/cross03.html",
+      "sha256": "db8aab8832da6b9a1d03adf656ef63f4b8486e19913b55b178191cc0d6f65616"
+    },
+    {
+      "file": "logs/replays/down09.html",
+      "sha256": "c29a3fe4b07d4045776042f03399ce75b7d7249552ddb5a75ef1d492d05d384a"
+    },
+    {
+      "file": "logs/replays/laps04.html",
+      "sha256": "a26d20ca8b6c497053317c5f3b5679f1aedd9a8744f7b1513c90547948973a31"
+    },
+    {
+      "file": "logs/replays/link001.html",
+      "sha256": "8b044990dbbbd4a65f355bbda670282220e1713e152f11a7a07f238ca3004f92"
+    },
+    {
+      "file": "logs/replays/obst003.html",
+      "sha256": "de9720c494cbde5d13666df36805acba34e4a4cd8f7e7dc78555c48ee4f58296"
+    },
+    {
+      "file": "logs/replays/up004.html",
+      "sha256": "8cdba39d1c647cda01fcf0b36ba35841c9a9b98e72b617be277b03da0d4fc4c2"
+    },
+    {
+      "file": "logs/replays/upper02.html",
+      "sha256": "b4495c109eb8dd0277505205e398039e31b3fc00e8a1690a2f456fbbcc90f1dd"
+    }
+  ]
+}
