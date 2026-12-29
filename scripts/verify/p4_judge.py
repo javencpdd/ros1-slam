@@ -111,31 +111,26 @@ def judge_nav(root):
 def judge_obstacle(root):
     data = load(root, 'obstacle.json')
     online = load(root, 'obstacle_inmotion.json')
-    if not data:
-        return 'INVALID', '缺 obstacle.json', '-'
-    if data.get('guard') != 'scan_local_bridge.swept_blocked':
-        return 'INVALID', '缺 SCAN 出口保护证据', '-'
-    if online and (not online.get('route_bound') or not online.get('spawned')
-                   or not online.get('deleted') or online.get('verdict') == 'INVALID'):
-        return 'INVALID', '缺有效路径投障', online.get('reason', '-')
-    judgement = data.get('judgement') or data
+    current = bool(data and data.get('guard') == 'scan_local_bridge.swept_blocked')
+    judgement = (data.get('judgement') or data) if current else {}
     verdict = judgement.get('verdict')
     per = judgement.get('per_scene') or {}
-    detail = ' '.join('%s=%s' % (k.split('_')[0], v) for k, v in sorted(per.items())) or '-'
-    ok = (verdict == 'PASS')
-    # ★在线段必须也有证据且 PASS★：离线只验算法本身，证不了"运动中整条链会停/绕"。
-    if not online:
-        ok = False
-        extra = '在线=缺'
-    elif online.get('verdict') != 'PASS':
-        ok = False
-        extra = '在线=%s' % online.get('verdict')
-    else:
-        extra = '在线PASS(zero=%ss,pen=%s)' % (online.get('max_zero_run_s'),
-                                               online.get('penetrations'))
-    if verdict not in ('PASS', 'FAIL'):
-        return 'INVALID', detail, extra
-    return ('PASS' if ok else 'FAIL'), detail, extra
+    detail = ' '.join('%s=%s' % (k.split('_')[0], v) for k, v in sorted(per.items())) or '缺 SCAN 出口保护证据'
+    online = online or {}
+    extra = '在线=%s zero=%s pen=%s' % (online.get('verdict', '缺'),
+                                        online.get('max_zero_run_s'), online.get('penetrations'))
+    if online.get('cleanup_error'):
+        extra += ' 清理失败'
+    if (verdict == 'FAIL' or 'FAIL' in per.values() or online.get('verdict') == 'FAIL'
+            or online.get('penetrations', 0)):
+        return 'FAIL', detail, extra
+    scenes = {'A_complex_real_frame', 'A2_lshape_controlled', 'B_narrow_corridor',
+              'C_dynamic_obstacle', 'D_open_space'}
+    valid = (verdict == 'PASS' and set(per) == scenes and all(v == 'PASS' for v in per.values())
+             and online.get('verdict') == 'PASS' and online.get('penetrations') == 0
+             and all(online.get(k) is True for k in
+                     ('route_bound', 'spawned', 'deleted', 'moving_before_spawn', 'responded')))
+    return ('PASS' if valid else 'INVALID'), detail, extra
 
 
 def judge_loc(root):

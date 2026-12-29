@@ -34,7 +34,10 @@ instances:
     component: nav.fw.scan_local
     params:
       execution_domain: real_robot
-      double_cylinder_radius: 0.35
+      # Preserve the 0.35 m body envelope plus 0.10 m local clearance.
+      double_cylinder_radius: 0.45
+      tol_arrive: 0.08
+      finish_dist: 0.04
       body_height: 0.436
       cloud_topic: /cloud_registered
       map_topic: /nav_support_map

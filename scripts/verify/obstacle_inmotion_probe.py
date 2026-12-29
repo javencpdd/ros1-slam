@@ -63,8 +63,8 @@ def placement(path, start, goal, lead, half):
 
 
 def response(start, box, gt, commands, half):
-    if not gt or not commands:
-        raise ValueError('missing ground truth or commands')
+    if not gt:
+        raise ValueError('missing ground truth')
     x, y = start
     bx, by = box
     distance = math.dist(start, box)
@@ -86,6 +86,8 @@ def response(start, box, gt, commands, half):
 
 def main():
     import rospy
+    from collections import Counter
+    from std_msgs.msg import String
     from gazebo_msgs.srv import DeleteModel, SpawnModel
     from nav_msgs.msg import Odometry, Path
     from geometry_msgs.msg import Pose, Point, Quaternion, Twist
@@ -102,7 +104,7 @@ def main():
     args = ap.parse_args()
 
     rospy.init_node('obstacle_inmotion_probe', anonymous=True)
-    st = {'gt': [], 'cmd': []}
+    st = {'gt': [], 'cmd': [], 'status': []}
 
     def on_gt(m):
         p = m.pose.pose.position
@@ -111,6 +113,11 @@ def main():
     def on_cmd(m):
         st['cmd'].append((time.monotonic(), math.hypot(m.linear.x, m.linear.y)))
 
+    def on_local(msg):
+        value = json.loads(msg.data)
+        st['status'].append((time.monotonic(), value.get('reason')))
+
+    rospy.Subscriber('/nav/local/status', String, on_local, queue_size=20)
     rospy.Subscriber(args.gt_topic, Odometry, on_gt, queue_size=50)
     rospy.Subscriber('/cmd_vel', Twist, on_cmd, queue_size=50)
 
@@ -152,12 +159,21 @@ def main():
         seg = [(t, gx, gy) for (t, gx, gy) in st['gt'] if t >= t_spawn]
         cmd_seg = [(t, v) for (t, v) in st['cmd'] if t >= t_spawn]
 
+        res['local_reasons'] = dict(Counter(reason for t, reason in st['status'] if t >= t_spawn))
+        if seg:
+            res['min_expanded_box_margin_m'] = round(min(
+                max(abs(gx-bx), abs(gy-by))-half for _, gx, gy in seg), 4)
+            res.update(response((x, y), (bx, by), seg, cmd_seg, half))
+            if res['penetrations']:
+                res.update(verdict='FAIL', reason='expanded obstacle boundary crossed')
         for series in (seg, cmd_seg):
             if (not series or series[0][0]-t_spawn > .5 or time.monotonic()-series[-1][0] > .5
                     or any(b[0]-a[0] > .5 for a, b in zip(series, series[1:]))
                     or not all(math.isfinite(value) for row in series for value in row)):
+                if res.get('verdict') == 'FAIL':
+                    res['observation_incomplete'] = True
+                    break
                 raise ValueError('incomplete observation')
-        res.update(response((x, y), (bx, by), seg, cmd_seg, half))
         checks = dict(moving_before_spawn=True, no_penetration=res['penetrations'] == 0,
                       responded=res['responded'])
         res['checks'] = checks
@@ -173,7 +189,9 @@ def main():
             res['deleted'] = False
 
     if res['spawned'] and not res['deleted']:
-        res.update(verdict='INVALID', reason='obstacle cleanup failed')
+        res['cleanup_error'] = True
+        if res.get('verdict') != 'FAIL':
+            res.update(verdict='INVALID', reason='obstacle cleanup failed')
     text = json.dumps(res, ensure_ascii=False)
     print(text)
     if args.out:

@@ -153,6 +153,17 @@ def swept_blocked(start, end, boxes, radius, height, speed):
     return False
 
 
+def near_returns(points, position):
+    """Map-aligned HDL returns before downsampling. Keep the P4 body-height band."""
+    x, y, z = position
+    out = []
+    for u, v, h in points:
+        if (.15 <= h-z <= .60 and .35 < math.hypot(u-x, v-y) <= 1.5):
+            # A single visible face is enough, even if it cannot form a cluster.
+            out.append({'min': (u, v, z-.1), 'max': (u, v, h)})
+    return out
+
+
 def moving_boxes(boxes, now, mapping, max_age=None):
     """Translate the Gazebo fixture's map-frame predictions to the current instant."""
     if not isinstance(boxes, list):
@@ -1155,6 +1166,7 @@ def main():
         'stop_latched': False,
         'stop_reason': None,
         'atomic_mode': robot,
+        'returns': [],
         'boxes_at': -1e100,
         'boxes': [],
         'pose_at': -1e100,
@@ -2002,7 +2014,24 @@ def main():
                     return
                 tf = latest
             transform = (tf.transform.translation, tf.transform.rotation)
+        if p4_gate:
+            with lock:
+                position = pose_xyz()
+            try:
+                if position is None or src != frame:
+                    raise ValueError('P4 requires registered map-frame returns')
+                raw = list(point_cloud2.read_points(msg, skip_nans=True, field_names=('x', 'y', 'z')))
+                if not raw:
+                    raise ValueError('empty registered cloud')
+                nearby = near_returns(raw, position)
+            except Exception as exc:
+                with lock:
+                    state['cloud_invalid'] = True
+                rospy.logwarn_throttle(2., 'invalid registered cloud: %s', exc)
+                return
         with lock:
+            if p4_gate:
+                state['returns'] = nearby
             state['cloud_at'] = time.monotonic()
             state['cloud_ros_at'] = now_ros
             state['cloud_source_stamp'] = stamp
@@ -3008,8 +3037,14 @@ def main():
                     revoke_atomic()
                 if not runtime_error and not sim_boxes and pose is not None:
                     p = pose.pose.position
-                    if swept_blocked((p.x, p.y, p.z), (p.x+vx*.35, p.y+vy*.35, p.z),
-                                     state['boxes'], guard_radius, body_height, math.hypot(vx, vy)):
+                    start, end = (p.x, p.y, p.z), (p.x+vx*.35, p.y+vy*.35, p.z)
+                    speed = math.hypot(vx, vy)
+                    # HDL registration allowance plus half of a 10 cm perception voxel.
+                    # The command guard consumes no simulator truth or test obstacle poses.
+                    if p4_gate and swept_blocked(start, end, state['returns'], guard_radius+.15+.05,
+                                                 body_height, speed):
+                        runtime_error = 'E_LOCAL_CLOUD_CLEARANCE'
+                    elif swept_blocked(start, end, state['boxes'], guard_radius, body_height, speed):
                         runtime_error = 'E_LOCAL_OBSTACLE'
             if robot and not stop and not invalidated:
                 gait = gait_hold.update(state['desired'], state['gait'], state['gait_at'], now)

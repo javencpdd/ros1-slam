@@ -42,7 +42,7 @@ carrier保留TF/odom的原非零源stamp；frame/child必须匹配配置map/base
 
 ## 配置值与来源边界
 
-两张真机模板均使用 `nav.fw.scan_local`。默认输入为地图系 `/cloud_registered`，默认速度上限 0.40 m/s。局部命令保留地图系，底盘收到的是经过步态联锁的机体系 `/cmd_vel_raw`。本轮只验证离线装配。实机输入的坐标系、底盘反馈、停车距离和足迹仍需现场标定与验证。P4 的航点转换与 two_floor 的障碍框只适用于仿真。
+两张真机模板均使用 `nav.fw.scan_local`。模板沿用 0.35 m 机体半径与 0.10 m 局部余量，SCAN 使用 0.45 m 包络半径。默认输入为地图系 `/cloud_registered`，默认速度上限 0.40 m/s。局部命令保留地图系，底盘收到的是经过步态联锁的机体系 `/cmd_vel_raw`。本轮只验证离线装配。实机输入的坐标系、底盘反馈、停车距离和足迹仍需现场标定与验证。P4 的航点转换与 two_floor 的障碍框只适用于仿真。
 
 [生产mux配置](../../../../platform/navigation_safety/config/cmd_vel_mux.yaml) 当前恒20 Hz，线性上限0.5 m/s、角速度1.0 rad/s；cap required=true，cap过期退到0.1 m/s。它没有把超声缺失解释为正常全速，也不是所有失效均停车：超声缺失的现行策略是低速限制。
 

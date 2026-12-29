@@ -454,7 +454,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         # the declared simulation obstacle heartbeat and the support map.
         graph['instances']['local']['params']['sim_box_cloud'] = True
     if (fixture_inputs and not traversability_view and 'bt' in graph['instances']
-            and graph['instances']['global']['component'] == 'nav.fw.global3d_topic'):
+            and graph['instances']['global']['component'] in ALGORITHM_COMPONENTS.values()):
         bind_selfbuilt_planners(graph, resolved['map_entry'], task)
     view_meta = None
     if traversability_view:

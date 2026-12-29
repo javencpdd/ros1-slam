@@ -1,10 +1,22 @@
 """Adversarial placement and response checks without ROS or Gazebo."""
 import unittest
+from unittest.mock import patch
+
+import p4_judge
 
 from obstacle_inmotion_probe import placement, response
 
 
 class ObstacleTests(unittest.TestCase):
+    def test_known_failures_survive_incomplete_evidence(self):
+        failed = dict(guard='scan_local_bridge.swept_blocked', judgement=dict(verdict='FAIL'))
+        for offline, online in [(failed, dict(verdict='INVALID')),
+                                (None, dict(verdict='FAIL', penetrations=1, cleanup_error=True))]:
+            with patch.object(p4_judge, 'load', side_effect=[offline, online]):
+                self.assertEqual(p4_judge.judge_obstacle('')[0], 'FAIL')
+        with patch.object(p4_judge, 'load', side_effect=[dict(verdict='PASS'), dict(verdict='PASS')]):
+            self.assertEqual(p4_judge.judge_obstacle('')[0], 'INVALID')
+
     def test_sideways_motion_towards_negative_x(self):
         start, target = (.05, -.05), (-.85, -1.25)
         box = placement([start, target], start, target, 1.2, .55)

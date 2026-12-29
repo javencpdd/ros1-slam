@@ -72,6 +72,14 @@ class ScanLocalBridgeTests(unittest.TestCase):
         self.assertNotIn((3.0, 0.0, 0.0), points)
         self.assertIn((1.0, 0.0, 0.0), points)
 
+    def test_registered_cloud_guard_catches_sparse_side_return(self):
+        clear = [(0., 0., .25), (.1, .1, .17), (.5, 0., .03), (-.3, -.4, .8)]
+        self.assertEqual(bridge.near_returns(clear, (0., 0., 0.)), [])
+        boxes = bridge.near_returns(clear+[(-.47, -.53, .28)], (0., 0., 0.))
+        self.assertEqual(len(boxes), 1)
+        self.assertTrue(bridge.swept_blocked((0., 0., 0.), (-.06, -.07, 0.), boxes, .50, .30, .20))
+        self.assertFalse(bridge.swept_blocked((0., 0., 0.), (-.06, -.07, 0.), boxes, .30, .30, .20))
+
     def test_fixture_route_binding_and_box_expiry(self):
         source = dict(map_id='floor', map_version=3)
         cap = dict(robot_id='sim', capability_version='selfbuilt_gazebo_kinematic_v1')
